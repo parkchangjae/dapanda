@@ -998,7 +998,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-[#1d1d1f]">주간 달력 캡처</h3>
-          <p class="text-xs text-[#86868b]">글자 잘림 없이 1120px 고정 해상도로 깔끔하게 렌더링했습니다.</p>
+          <p class="text-xs text-[#86868b]">📱 아이패드·아이폰: 이미지를 길게 눌러 <strong>사진에 저장</strong>하거나 아래 버튼을 누르세요.</p>
         </div>
         <button type="button" id="btnCloseCaptureModal" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.09] flex items-center justify-center text-[#6e6e73]" aria-label="닫기">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1008,7 +1008,7 @@
       <div class="flex items-center justify-end">
         <button type="button" id="btnDownloadCapturedPng" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold transition">
           <i data-lucide="download" class="w-4 h-4"></i>
-          <span>PNG 저장</span>
+          <span>사진에 저장 · 다운로드</span>
         </button>
       </div>
     </div>
@@ -5612,15 +5612,34 @@ ${CTA_WAKKU_GUIDE}`;
 
       document.getElementById('btnCaptureWeeklyPng').addEventListener('click', captureWeeklyCalendar);
       document.getElementById('btnCloseCaptureModal').addEventListener('click', () => document.getElementById('captureModal').classList.add('hidden'));
-      document.getElementById('btnDownloadCapturedPng').addEventListener('click', () => {
+      document.getElementById('btnDownloadCapturedPng').addEventListener('click', async () => {
         if (!lastCapturedDataUrl) return;
-        const a = document.createElement('a');
-        a.href = lastCapturedDataUrl;
-        a.download = `dapanda-weekly-${state.weekStart}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        showToast('주간 달력 PNG를 저장했습니다.');
+        try {
+          const res = await fetch(lastCapturedDataUrl);
+          const blob = await res.blob();
+          const filename = `dapanda-weekly-${state.weekStart}.png`;
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: 'Da Panda 주간 달력' });
+              showToast('공유 메뉴에서 "이미지 저장"을 누르면 사진 앱에 저장됩니다.');
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = objUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+          showToast('파일(다운로드) 폴더에 PNG를 저장했습니다.');
+        } catch (err) {
+          showToast('이미지를 길게 눌러 "사진에 저장"을 선택해 주세요.');
+        }
       });
 
       document.getElementById('captureFileInput').addEventListener('change', e => {
