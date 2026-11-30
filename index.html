@@ -246,22 +246,34 @@
           <!-- 4-Core Parallel Telemetry Grid (Jensen Huang + Elon Musk) -->
           <div class="space-y-2.5">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div class="rounded-2xl bg-white border border-black/[0.06] px-3.5 py-2.5 shadow-2xs">
-                <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 공부</p>
+              <button type="button" id="btnHeroToday" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+                <div class="flex items-center justify-between">
+                  <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 공부</p>
+                  <span class="text-[10px] text-[#86868b] opacity-0 group-hover:opacity-100 transition">일간 ›</span>
+                </div>
                 <p id="heroTodayTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#1d1d1f] mt-0.5">0m</p>
-              </div>
-              <div class="rounded-2xl bg-white border border-black/[0.06] px-3.5 py-2.5 shadow-2xs">
-                <p class="text-[10.5px] font-semibold text-[#86868b]">이번 주 페이스</p>
+              </button>
+              <button type="button" id="btnHeroWeek" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+                <div class="flex items-center justify-between">
+                  <p class="text-[10.5px] font-semibold text-[#86868b]">이번 주 페이스</p>
+                  <span class="text-[10px] text-[#007aff] opacity-0 group-hover:opacity-100 transition">주간 ›</span>
+                </div>
                 <p id="heroWeekTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#007aff] mt-0.5">0m</p>
-              </div>
-              <div class="rounded-2xl bg-white border border-black/[0.06] px-3.5 py-2.5 shadow-2xs">
-                <p class="text-[10.5px] font-semibold text-[#86868b]">남은 오답</p>
+              </button>
+              <button type="button" id="btnHeroWrong" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-rose-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+                <div class="flex items-center justify-between">
+                  <p class="text-[10.5px] font-semibold text-[#86868b]">남은 오답</p>
+                  <span class="text-[10px] text-rose-500 opacity-0 group-hover:opacity-100 transition">오답 풀기 ›</span>
+                </div>
                 <p id="heroWrongCount" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-rose-600 mt-0.5">0개</p>
-              </div>
-              <div class="rounded-2xl bg-white border border-black/[0.06] px-3.5 py-2.5 shadow-2xs">
-                <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 알림·강의</p>
+              </button>
+              <button type="button" id="btnHeroDue" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-emerald-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+                <div class="flex items-center justify-between">
+                  <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 알림·강의</p>
+                  <span class="text-[10px] text-emerald-600 opacity-0 group-hover:opacity-100 transition">알림 ›</span>
+                </div>
                 <p id="heroDueCount" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-emerald-600 mt-0.5">0건</p>
-              </div>
+              </button>
             </div>
             <p id="homeSamOneLiner" class="text-xs sm:text-[13px] text-[#6e6e73] leading-relaxed px-0.5"></p>
             <div id="homeDueChecklist" class="hidden space-y-1"></div>
@@ -2303,16 +2315,20 @@
       for (let i = 0; i < rawLines.length; i++) {
         const line = rawLines[i];
         const normLine = line.replace(/[│┃]/g, '|');
-        const nextNormLine = (i + 1 < rawLines.length) ? rawLines[i + 1].replace(/[│┃]/g, '|') : '';
+        const nextRaw = (i + 1 < rawLines.length) ? rawLines[i + 1] : '';
+        const nextNormLine = nextRaw.replace(/[│┃]/g, '|');
+        const next2NormLine = (i + 2 < rawLines.length) ? rawLines[i + 2].replace(/[│┃]/g, '|') : '';
         const pipeCount = (normLine.match(/\|/g) || []).length;
         const nextPipeCount = (nextNormLine.match(/\|/g) || []).length;
+        const next2PipeCount = (next2NormLine.match(/\|/g) || []).length;
 
-        // Absorb horizontal rule lines (──── or |---|) when inside a table or bridging two pipe-table rows
-        if (isHorizSep(line) && (curTable.length > 0 || nextPipeCount >= 2)) {
+        // Absorb horizontal rule lines (──── or |---|) when inside a table or bridging pipe-table rows (including 2-column tables)
+        if (isHorizSep(line) && (curTable.length > 0 || nextPipeCount >= 1)) {
           if (curTable.length > 0) curTable.push(line);
           continue;
         }
-        if (pipeCount >= 1 && (pipeCount >= 2 || curTable.length > 0)) {
+        const startsTwoColTable = pipeCount === 1 && (nextPipeCount >= 1 || (isHorizSep(nextRaw) && next2PipeCount >= 1));
+        if (pipeCount >= 2 || (pipeCount === 1 && (curTable.length > 0 || startsTwoColTable))) {
           flushText();
           curTable.push(line);
         } else {
@@ -3300,6 +3316,13 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
           <div class="text-[#ff3b30]">일</div><div class="text-[#86868b]">월</div><div class="text-[#86868b]">화</div><div class="text-[#86868b]">수</div><div class="text-[#86868b]">목</div><div class="text-[#86868b]">금</div><div class="text-[#007aff]">토</div>
         </div>
         <div class="grid grid-cols-7 gap-y-0.5">${cells.join('')}</div>
+        <div class="pt-1.5 border-t border-black/[0.05] flex items-center justify-between text-[10px] text-[#86868b]">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#007aff]"></span>공부 기록</span>
+            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>복습 예정</span>
+          </div>
+          <span>날짜 클릭 → 일간</span>
+        </div>
       `;
     }
 
@@ -7809,6 +7832,23 @@ ${CTA_WAKKU_GUIDE}`;
 
     document.getElementById('appleMegaBackdrop')?.addEventListener('click', closeAppleMegaMenu);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAppleMegaMenu(); });
+
+
+    document.getElementById('btnHeroToday')?.addEventListener('click', () => {
+      state.selectedDate = TODAY;
+      switchView('day');
+    });
+    document.getElementById('btnHeroWeek')?.addEventListener('click', () => {
+      switchView('week');
+    });
+    document.getElementById('btnHeroWrong')?.addEventListener('click', () => {
+      if (typeof setQuizViewMode === 'function') setQuizViewMode('test');
+      switchView('quiz');
+      setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 80);
+    });
+    document.getElementById('btnHeroDue')?.addEventListener('click', () => {
+      switchView('review');
+    });
 
     document.getElementById('btnHeaderAdd')?.addEventListener('click', () => {
       openLogModal({ date: state.selectedDate || TODAY });
