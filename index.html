@@ -8386,8 +8386,39 @@ ${CTA_WAKKU_GUIDE}`;
       wakeLock: null,
       audioCtx: null,
       audioNode: null,
-      gainNode: null
+      gainNode: null,
+      autoPaused: false
     };
+
+    const META_TIMER_KEY = 'dapanda_meta_timer_v2';
+    function persistMetaTimer() {
+      try {
+        localStorage.setItem(META_TIMER_KEY, JSON.stringify({
+          running: !!metaRoom.running,
+          startTs: Number(metaRoom.startTs) || 0,
+          accumMs: Math.max(0, Number(metaRoom.accumMs) || 0),
+          seatId: Number(metaRoom.seatId) || 701,
+          savedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+    function restoreMetaTimer() {
+      try {
+        const raw = localStorage.getItem(META_TIMER_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object') return;
+        metaRoom.accumMs = Math.max(0, Number(saved.accumMs) || 0);
+        metaRoom.startTs = Math.max(0, Number(saved.startTs) || 0);
+        metaRoom.seatId = Number(saved.seatId) || 701;
+        // 실행 중이던 세션은 실제 경과시간 기준으로 복원한다.
+        metaRoom.running = !!saved.running && metaRoom.startTs > 0;
+        if (metaRoom.running) {
+          metaRoom.tickId = setInterval(updateMetaRoomUI, 1000);
+        }
+      } catch (e) {}
+    }
+    restoreMetaTimer();
 
     function getMetaElapsedMs() {
       return metaRoom.accumMs + (metaRoom.running ? (Date.now() - metaRoom.startTs) : 0);
@@ -8531,7 +8562,7 @@ ${CTA_WAKKU_GUIDE}`;
             playElevChime();
             setTimeout(() => setMetaStage('corridor'), 450);
           }
-        }, 330);
+        }, 850);
       } else if (stage === 'corridor') {
         if (bgImg) bgImg.src = META_CORR_BG;
         elev?.classList.add('hidden');
@@ -8684,8 +8715,13 @@ ${CTA_WAKKU_GUIDE}`;
       if (metaRoom.running) return;
       metaRoom.startTs = Date.now();
       metaRoom.running = true;
+      metaRoom.autoPaused = false;
       clearInterval(metaRoom.tickId);
-      metaRoom.tickId = setInterval(updateMetaRoomUI, 1000);
+      metaRoom.tickId = setInterval(() => {
+        updateMetaRoomUI();
+        persistMetaTimer();
+      }, 1000);
+      persistMetaTimer();
       toggleMetaWakeLock(true);
       updateMetaRoomUI();
     }
@@ -8696,6 +8732,7 @@ ${CTA_WAKKU_GUIDE}`;
       metaRoom.running = false;
       clearInterval(metaRoom.tickId);
       metaRoom.tickId = null;
+      persistMetaTimer();
       toggleMetaWakeLock(false);
       updateMetaRoomUI();
     }
@@ -8713,7 +8750,8 @@ ${CTA_WAKKU_GUIDE}`;
     }
 
     function closeMetaStudyRoom() {
-      pauseMetaTimer();
+      // 독서실 화면을 닫거나 인강 앱으로 전환해도 공부 세션은 계속 진행한다.
+      persistMetaTimer();
       clearInterval(metaRoom.elevTimer);
       metaRoom.dndActive = false;
       stopMetaAmbient();
@@ -9391,21 +9429,24 @@ ${CTA_WAKKU_GUIDE}`;
         if (b.dataset.map === 'lounge') openLounge(); else setMetaStage(b.dataset.map);
       });
 
-      // --- 백그라운드 타이머 수정: 자습 모드는 화면을 벗어나면 자동 일시정지, 인강 모드만 계속 ---
-      function autoPauseIfAway() {
-        if (metaRoom.running && !metaRoom.lectureMode && !metaRoom.yptMode && metaRoom.stage === 'booth') {
-          pauseMetaTimer(); metaRoom.autoPaused = true;
-        }
-      }
+      // --- 백그라운드 타이머: JS 실행 지속을 가정하지 않고 시작시각으로 경과시간 복원 ---
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) autoPauseIfAway();
-        else if (metaRoom.autoPaused) {
-          metaRoom.autoPaused = false;
-          showMetaBubble('📵 자리를 비워서 타이머가 멈췄어요 · ▶ 계속', 4000);
-          if (typeof showToast === 'function') showToast('자습 모드: 앱을 벗어나 타이머가 일시정지됐어요. 인강을 볼 땐 🎧 인강 모드를 켜주세요.');
+        if (document.hidden) {
+          persistMetaTimer();
+        } else {
+          if (metaRoom.running && !metaRoom.tickId) {
+            metaRoom.tickId = setInterval(() => { updateMetaRoomUI(); persistMetaTimer(); }, 1000);
+          }
+          updateMetaRoomUI();
+          persistMetaTimer();
+          if (metaRoom.running && 'wakeLock' in navigator) toggleMetaWakeLock(true);
         }
       });
-      addEventListener('pagehide', autoPauseIfAway);
+      addEventListener('pagehide', persistMetaTimer);
+      addEventListener('pageshow', () => {
+        if (metaRoom.running && !metaRoom.tickId) metaRoom.tickId = setInterval(() => { updateMetaRoomUI(); persistMetaTimer(); }, 1000);
+        updateMetaRoomUI();
+      });
 
 
       // =====================================================
@@ -9621,32 +9662,144 @@ ${CTA_WAKKU_GUIDE}`;
         if (W3.reader) W3.reader.material.color.set(0x35d07f);
       }
       function makeChar() {
-        const T = window.THREE, g = new T.Group(), M = c => new T.MeshStandardMaterial({ color: c, roughness: 0.75 });
-        const add = (geo, c, x, y, z, par, sx, sy, sz) => { const m = new T.Mesh(geo, M(c)); m.position.set(x, y, z); if (sx) m.scale.set(sx, sy, sz); (par || g).add(m); return m; };
-        const piv = (x, y, par) => { const q = new T.Group(); q.position.set(x, y, 0); (par || g).add(q); return q; };
-        const skin = 0xf3cfae, hair = 0x1c1511, shirt = 0xf4f4f1, pants = 0x2e3446;
-        const C = (rt, rb, h) => new T.CylinderGeometry(rt, rb, h, 20), S = r => new T.SphereGeometry(r, 20, 16);
-        const tor = piv(0, 0.88); const c = {};
-        add(C(0.15, 0.135, 0.52), shirt, 0, 0.26, 0, tor); add(C(0.156, 0.14, 0.06), 0xd0342c, 0, 0.3, 0, tor);
-        add(S(0.14), pants, 0, 0.0, 0, g, 1.05, 0.8, 0.9); g.children[g.children.length - 1].position.y = 0.88;
-        add(S(0.055), shirt, -0.19, 0.48, 0, tor); add(S(0.055), shirt, 0.19, 0.48, 0, tor);
-        add(C(0.045, 0.045, 0.07), skin, 0, 0.56, 0, tor);
-        c.head = piv(0, 0.62, tor);
-        add(S(0.17), skin, 0, 0.17, 0, c.head, 1, 1.08, 1);
-        add(S(0.185), hair, 0, 0.2, -0.025, c.head, 1, 1, 1); add(S(0.16), hair, 0, 0.3, 0.05, c.head, 1, 0.45, 1);
-        add(S(0.018), 0x1a1a1a, -0.06, 0.17, 0.158, c.head); add(S(0.018), 0x1a1a1a, 0.06, 0.17, 0.158, c.head);
-        add(S(0.028), 0xf0a8a0, -0.1, 0.12, 0.13, c.head, 1, 0.6, 0.5); add(S(0.028), 0xf0a8a0, 0.1, 0.12, 0.13, c.head, 1, 0.6, 0.5);
-        const arm = side => { const sh = piv(0.2 * side, 0.48, tor), el = piv(0, -0.3, sh);
-          add(C(0.045, 0.042, 0.3), shirt, 0, -0.15, 0, sh); add(S(0.043), shirt, 0, -0.3, 0, sh);
-          add(C(0.04, 0.036, 0.28), skin, 0, -0.14, 0, el); add(S(0.045), skin, 0, -0.29, 0, el); return [sh, el]; };
-        [c.shL, c.elL] = arm(-1); [c.shR, c.elR] = arm(1);
-        const leg = side => { const th = piv(0.085 * side, 0.88, g), kn = piv(0, -0.42, th);
-          add(C(0.065, 0.055, 0.42), pants, 0, -0.21, 0, th); add(S(0.055), pants, 0, -0.42, 0, th);
-          add(C(0.05, 0.042, 0.42), pants, 0, -0.21, 0, kn); add(S(0.06), 0xeeeeee, 0, -0.45, 0.04, kn, 1, 0.6, 1.5); return [th, kn]; };
-        [c.thL, c.knL] = leg(-1); [c.thR, c.knR] = leg(1);
-        c.tor = tor; c.g = g;
-        const lb = new T.Sprite(new T.SpriteMaterial({ transparent: true })); lb.scale.set(1.2, 0.3, 1); lb.position.set(0, 2.0, 0); g.add(lb); c.label = lb;
-        g.scale.setScalar(0.95); return c;
+        const T = window.THREE, g = new T.Group();
+        const mat = (color, roughness = 0.82, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness });
+        const skinMat = mat(0xe9c7a7), hairMat = mat(0x171615, 0.92), shirtMat = mat(0xf7f7f4), pantsMat = mat(0x252a34), shoeMat = mat(0xe9e9e6);
+        const add = (geo, material, x, y, z, parent = g, scale = null) => {
+          const mesh = new T.Mesh(geo, material); mesh.position.set(x, y, z);
+          if (scale) mesh.scale.set(scale[0], scale[1], scale[2]);
+          mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+        };
+        const pivot = (x, y, parent = g) => { const q = new T.Group(); q.position.set(x, y, 0); parent.add(q); return q; };
+        const sphere = (r, sx=1, sy=1, sz=1) => new T.SphereGeometry(r, 32, 24);
+        const capsule = (radius, length, material, parent, x, y, z, axis='y') => {
+          // Three.js r128 호환: 원기둥 + 양 끝 구체로 캡슐 형태 구성
+          const group = new T.Group(); group.position.set(x, y, z); parent.add(group);
+          const cyl = add(new T.CylinderGeometry(radius, radius, length, 20), material, 0, 0, 0, group);
+          add(new T.SphereGeometry(radius, 20, 16), material, 0, length / 2, 0, group);
+          add(new T.SphereGeometry(radius, 20, 16), material, 0, -length / 2, 0, group);
+          if (axis === 'x') group.rotation.z = Math.PI / 2;
+          return group;
+        };
+        const c = {};
+        // Natural torso silhouette; plain white shirt with no back print.
+        const tor = pivot(0, 0.91);
+        c.tor = tor;
+        add(sphere(0.255, 1, 1, 0.72), shirtMat, 0, 0.29, 0, tor, [1.0, 1.25, 0.72]);
+        // Shirt hem and collar, both white; no colored stripe or back graphic.
+        const collar = add(new T.TorusGeometry(0.105, 0.018, 12, 36), shirtMat, 0, 0.49, 0.005, tor);
+        collar.rotation.x = Math.PI / 2;
+        add(new T.CylinderGeometry(0.055, 0.06, 0.12, 24), skinMat, 0, 0.56, 0, tor);
+        // Small fox emblem on the wearer's LEFT chest only (front +Z surface).
+        const logoCanvas = document.createElement('canvas'); logoCanvas.width = 128; logoCanvas.height = 128;
+        const lg = logoCanvas.getContext('2d');
+        lg.clearRect(0,0,128,128); lg.fillStyle = '#55545a'; lg.strokeStyle = '#242328'; lg.lineWidth = 6;
+        lg.beginPath(); lg.moveTo(24,35); lg.lineTo(18,8); lg.lineTo(48,22); lg.quadraticCurveTo(64,14,80,22); lg.lineTo(110,8); lg.lineTo(104,37); lg.quadraticCurveTo(118,66,96,91); lg.quadraticCurveTo(64,119,32,91); lg.quadraticCurveTo(10,66,24,35); lg.closePath(); lg.fill(); lg.stroke();
+        lg.fillStyle='#f1eee8'; lg.beginPath(); lg.moveTo(31,70); lg.quadraticCurveTo(64,51,97,70); lg.quadraticCurveTo(82,103,64,103); lg.quadraticCurveTo(44,101,31,70); lg.fill();
+        lg.fillStyle='#171717'; lg.beginPath(); lg.arc(47,55,5,0,Math.PI*2); lg.arc(81,55,5,0,Math.PI*2); lg.fill();
+        const logoTex = new T.CanvasTexture(logoCanvas); logoTex.encoding = T.sRGBEncoding;
+        const logo = add(new T.PlaneGeometry(0.085,0.085), new T.MeshBasicMaterial({map:logoTex, transparent:true, side:T.DoubleSide}), -0.105, 0.34, 0.188, tor);
+        logo.rotation.y = 0.05;
+        // Shoulder caps and articulated arms.
+        add(sphere(0.105), shirtMat, -0.235, 0.48, 0, tor, [1,1.05,0.9]);
+        add(sphere(0.105), shirtMat, 0.235, 0.48, 0, tor, [1,1.05,0.9]);
+        const arm = side => {
+          const sh = pivot(0.235 * side, 0.48, tor), el = pivot(0, -0.29, sh);
+          capsule(0.072, 0.22, shirtMat, sh, 0, -0.14, 0);
+          add(sphere(0.071), shirtMat, 0, -0.28, 0, sh);
+          capsule(0.052, 0.22, skinMat, el, 0, -0.14, 0);
+          add(sphere(0.052), skinMat, 0, -0.28, 0, el);
+          return [sh, el];
+        };
+        [c.shL,c.elL] = arm(-1); [c.shR,c.elR] = arm(1);
+        // Natural head, ears, fringe and side-swept black hair.
+        c.head = pivot(0, 0.62, tor);
+        add(sphere(0.165), skinMat, 0, 0.16, 0, c.head, [0.94,1.12,0.92]);
+        add(sphere(0.048), skinMat, -0.158, 0.12, 0, c.head, [0.55,0.9,0.55]);
+        add(sphere(0.048), skinMat, 0.158, 0.12, 0, c.head, [0.55,0.9,0.55]);
+        add(sphere(0.174), hairMat, 0, 0.245, -0.018, c.head, [1.02,0.82,1.0]);
+        add(sphere(0.158), hairMat, 0, 0.305, 0.045, c.head, [1.0,0.45,0.92]);
+        // Separate tapered fringe locks give a less toy-like silhouette.
+        for (let i=0;i<9;i++) {
+          const x=-0.13+i*0.032;
+          const lock=add(new T.ConeGeometry(0.027,0.115+(i%3)*0.018,12),hairMat,x,0.145+(i%2)*0.012,0.13,c.head);
+          lock.rotation.z=(i-4)*0.10; lock.rotation.x=-0.12;
+        }
+        // Subtle facial features; face is visible when walking/turning.
+        const eyeMat = mat(0x171717,0.45), browMat = mat(0x24201e);
+        add(sphere(0.012),eyeMat,-0.057,0.16,0.151,c.head,[1,0.8,0.6]);
+        add(sphere(0.012),eyeMat,0.057,0.16,0.151,c.head,[1,0.8,0.6]);
+        const browL=add(new T.BoxGeometry(0.055,0.009,0.012),browMat,-0.058,0.19,0.15,c.head); browL.rotation.z=-0.05;
+        const browR=add(new T.BoxGeometry(0.055,0.009,0.012),browMat,0.058,0.19,0.15,c.head); browR.rotation.z=0.05;
+        add(new T.BoxGeometry(0.045,0.006,0.008),mat(0x805c50),0,0.075,0.157,c.head);
+        // Silver over-ear Sony-style headphones: padded cups and a curved headband.
+        const silver = mat(0xb8b8b4,0.38,0.42), pad = mat(0x55565a,0.92);
+        const cupL=add(new T.CylinderGeometry(0.085,0.085,0.055,32),silver,-0.19,0.18,0,c.head); cupL.rotation.z=Math.PI/2;
+        const cupR=add(new T.CylinderGeometry(0.085,0.085,0.055,32),silver,0.19,0.18,0,c.head); cupR.rotation.z=Math.PI/2;
+        const padL=add(new T.CylinderGeometry(0.067,0.067,0.062,32),pad,-0.218,0.18,0,c.head); padL.rotation.z=Math.PI/2;
+        const padR=add(new T.CylinderGeometry(0.067,0.067,0.062,32),pad,0.218,0.18,0,c.head); padR.rotation.z=Math.PI/2;
+        const band=add(new T.TorusGeometry(0.19,0.022,12,48,Math.PI),silver,0,0.23,-0.01,c.head); band.rotation.z=Math.PI;
+        // Lower body and legs; maintain joint references used by walking animation.
+        add(sphere(0.205),pantsMat,0,0.88,0,g,[1.0,0.62,0.86]);
+        const leg = side => {
+          const th=pivot(0.085*side,0.88,g), kn=pivot(0,-0.39,th);
+          capsule(0.078,0.29,pantsMat,th,0,-0.18,0);
+          add(sphere(0.074),pantsMat,0,-0.38,0,th);
+          capsule(0.064,0.29,pantsMat,kn,0,-0.17,0);
+          add(sphere(0.065),shoeMat,0,-0.38,0.045,kn,[1.0,0.55,1.65]);
+          return [th,kn];
+        };
+        [c.thL,c.knL]=leg(-1); [c.thR,c.knR]=leg(1);
+        // Fine character details: realistic-stylized face, fabric seams, fingers and headphone branding.
+        const detailMat = mat(0xd8d5cf, 0.88), skinShade = mat(0xd5aa8b, 0.9), whiteShade = mat(0xe8e8e4, 0.95);
+        // Ears and subtle nose bridge / nostrils / lips.
+        add(sphere(0.027), skinMat, -0.151, 0.17, 0.055, c.head, [0.55,1.0,0.7]);
+        add(sphere(0.027), skinMat, 0.151, 0.17, 0.055, c.head, [0.55,1.0,0.7]);
+        add(new T.SphereGeometry(0.012, 16, 12), skinShade, 0, 0.115, 0.164, c.head, [0.8,1.35,0.8]);
+        add(new T.SphereGeometry(0.008, 12, 8), browMat, -0.012, 0.103, 0.17, c.head, [0.7,0.6,0.6]);
+        add(new T.SphereGeometry(0.008, 12, 8), browMat, 0.012, 0.103, 0.17, c.head, [0.7,0.6,0.6]);
+        const lip = add(new T.BoxGeometry(0.042,0.006,0.006), mat(0x8b5e54), 0,0.055,0.157,c.head);
+        // Natural eyelids and tiny highlights.
+        const eyeWhite = mat(0xf4eee5,0.5), iris = mat(0x30251f,0.35);
+        [-1,1].forEach(side => {
+          add(new T.SphereGeometry(0.018,18,12),eyeWhite,side*0.057,0.16,0.149,c.head,[1.35,0.72,0.35]);
+          add(new T.SphereGeometry(0.008,14,10),iris,side*0.057,0.16,0.162,c.head,[1,1,0.55]);
+          add(new T.SphereGeometry(0.003,10,8),mat(0xffffff,0.2),side*0.054,0.164,0.166,c.head);
+        });
+        // Shirt collar ribbing and restrained fabric folds; back remains plain white.
+        const seamMat = mat(0xd9d9d5,0.98);
+        const seam = add(new T.TorusGeometry(0.108,0.006,8,40),seamMat,0,0.486,0.008,tor);
+        seam.rotation.x = Math.PI/2;
+        [-1,1].forEach(side => {
+          const fold = add(new T.CylinderGeometry(0.002,0.008,0.24,8),whiteShade,side*0.16,0.18,0.174,tor);
+          fold.rotation.z = side*0.22;
+          // Fingers are grouped so the hand silhouette reads naturally at desk distance.
+          const hand = new T.Group(); hand.position.set(side*0.235,-0.55,0.005); tor.add(hand);
+          add(new T.SphereGeometry(0.047,18,14),skinMat,0,-0.01,0,hand,[1.05,0.72,0.82]);
+          for(let f=0;f<4;f++){
+            const finger=add(new T.CapsuleGeometry(0.009,0.038,4,8),skinMat,(f-1.5)*0.019,-0.045,0.008,hand);
+            finger.rotation.z=(f-1.5)*0.12;
+          }
+          add(new T.CapsuleGeometry(0.01,0.027,4,8),skinMat,side*0.045,-0.012,0.006,hand).rotation.z=side*0.9;
+        });
+        // Small Sony-style wordmark on the silver ear cups, not on the shirt back.
+        const brandCanvas=document.createElement('canvas'); brandCanvas.width=256; brandCanvas.height=64;
+        const bg=brandCanvas.getContext('2d'); bg.clearRect(0,0,256,64); bg.fillStyle='#4d4d4b'; bg.font='22px Georgia'; bg.textAlign='center'; bg.textBaseline='middle'; bg.fillText('SONY',128,32);
+        const brandTex=new T.CanvasTexture(brandCanvas); brandTex.encoding=T.sRGBEncoding;
+        [-1,1].forEach(side=>{
+          const badge=add(new T.PlaneGeometry(0.075,0.022),new T.MeshBasicMaterial({map:brandTex,transparent:true,side:T.DoubleSide}),side*0.222,0.18,0.045,c.head);
+          badge.rotation.y=side*Math.PI/2;
+        });
+        // Neck-to-shirt transition and subtle shoulder stitching.
+        add(new T.CylinderGeometry(0.066,0.072,0.11,24),skinMat,0,0.53,0,tor);
+        [-1,1].forEach(side=>{
+          const stitch=add(new T.CylinderGeometry(0.003,0.003,0.19,8),detailMat,side*0.235,0.37,0.07,tor);
+          stitch.rotation.z=side*0.18;
+        });
+        c.g=g;
+        const lb = new T.Sprite(new T.SpriteMaterial({ transparent:true })); lb.scale.set(1.2,0.3,1); lb.position.set(0,2.0,0); g.add(lb); c.label=lb;
+        g.scale.setScalar(1.0);
+        return c;
       }
       function txtTex(text, w, h, bg, fg, font) {
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
@@ -9752,11 +9905,18 @@ ${CTA_WAKKU_GUIDE}`;
           g.position.set(0, -0.36, 0.2); g.rotation.y = Math.PI;
           const bob = Math.sin(t / 1400) * 0.02, pg = W3.page > 0 ? (W3.page += dt / 0.9, Math.sin(Math.min(1, W3.page) * Math.PI)) : 0; if (W3.page > 1) W3.page = 0;
           const rest = !metaRoom.running;
-          c.thL.rotation.x = c.thR.rotation.x = -1.55; c.knL.rotation.x = c.knR.rotation.x = 1.55;
-          c.shL.rotation.x = c.shR.rotation.x = -0.9; c.elL.rotation.x = -0.7; c.elR.rotation.x = -0.7 - pg * 0.5; c.shR.rotation.x = -0.9 - pg * 0.35;
-          c.tor.rotation.x = rest ? -0.12 : 0.1 + bob; c.head.rotation.x = rest ? 0 : 0.42 + Math.sin(t / 2600) * 0.05; c.head.rotation.y = rest ? Math.sin(t / 900) * 0.3 : 0;
-          if (W3.pageR) W3.pageR.rotation.z = pg * -0.4; g.position.y += bob * 0.3;
-          W3.cam.position.set(0.15, 1.75, 2.3); W3.cam.lookAt(0, 0.95, -0.4);
+          c.thL.rotation.x = c.thR.rotation.x = -1.48; c.knL.rotation.x = c.knR.rotation.x = 1.42;
+          // Both forearms rest on the desk; the right hand makes small writing movements.
+          c.shL.rotation.x = -0.98; c.shR.rotation.x = -0.98;
+          c.elL.rotation.x = -0.52; c.elR.rotation.x = -0.56 - pg * 0.22;
+          c.tor.rotation.x = rest ? -0.10 : 0.035 + bob;
+          c.head.rotation.x = rest ? 0.04 : 0.22 + Math.sin(t / 2600) * 0.025;
+          c.head.rotation.y = Math.sin(t / 3100) * 0.035;
+          c.head.rotation.z = Math.sin(t / 4200) * 0.012;
+          if (W3.pageR) W3.pageR.rotation.z = pg * -0.4;
+          g.position.y += bob * 0.3;
+          // Third-person shoulder camera: keep the book and desk in the same frame.
+          W3.cam.position.set(0.22, 1.82, 2.65); W3.cam.lookAt(0, 0.93, -0.48);
         } else {
           if (W3.tx !== null) {
             const dx = W3.tx - W3.x, dz = W3.tz - W3.z, d = Math.hypot(dx, dz);
