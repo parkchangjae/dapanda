@@ -2508,7 +2508,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             ${currentWideQuiz.archiveId ? `<button type="button" data-edit-archive-day="${escapeHtml(currentWideQuiz.archiveId)}" class="px-2 py-0.5 rounded-md bg-black/[0.05] hover:bg-black/[0.09] text-[11px] font-semibold text-[#6e6e73]">Day 변경</button>` : ''}
           </div>
           <div class="flex items-center gap-2">
-            ${currentWideQuiz.items.some(it => !it.wakku || it.wakku.includes('⏳') || it.wakku.includes('실패')) ? `<button type="button" id="btnEnrichCurrentQuiz" class="px-2.5 py-1 rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white text-[11px] font-semibold transition">✨ 미생성 해설·와꾸 채우기</button>` : ''}
+            ${currentWideQuiz.items.some(it => !it.wakku || it.wakku.includes('⏳') || it.wakku.includes('실패') || it.wakku.includes('오류')) ? `<button type="button" id="btnEnrichCurrentQuiz" class="px-2.5 py-1 rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white text-[11px] font-semibold transition">✨ 미생성 해설·와꾸 채우기</button>` : ''}
             <span class="text-xs font-medium text-[#86868b]">${currentWideQuiz.items.length}문항</span>
           </div>
         </div>
@@ -4547,15 +4547,14 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const apiKey = (state.geminiApiKey || '').trim();
       if (!apiKey || !Array.isArray(items) || items.length === 0) return;
 
+      const isMissingWakku = it => !it.wakku || it.wakku.includes('⏳') || it.wakku.includes('실패') || it.wakku.includes('오류');
       const pendingIndices = [];
       items.forEach((it, idx) => {
-        if (!it.wakku || it.wakku.includes('⏳') || it.wakku.includes('실패')) {
-          pendingIndices.push(idx);
-        }
+        if (isMissingWakku(it)) pendingIndices.push(idx);
       });
       if (pendingIndices.length === 0) return;
 
-      const chunkSize = 5;
+      const chunkSize = 3;
       let doneCount = 0;
       for (let i = 0; i < pendingIndices.length; i += chunkSize) {
         const batchIdxs = pendingIndices.slice(i, i + chunkSize);
@@ -4566,47 +4565,55 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
           choices: items[idx].choices,
           answerIndex: items[idx].answerIndex
         }));
-        try {
-          const pass2Prompt = `다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 확인하고, 아래 가이드에 맞춰 실전 와꾸(wakku)와 고등학생도 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
+
+        let batchOk = false;
+        for (let attempt = 0; attempt < 2 && !batchOk; attempt++) {
+          try {
+            if (attempt > 0) await new Promise(r => setTimeout(r, 800));
+            const pass2Prompt = `다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 확인하고, 아래 가이드에 맞춰 실전 와꾸(wakku)와 고등학생도 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
 ${CTA_WAKKU_GUIDE}
 입력 문제:
 ${JSON.stringify(miniPayload)}
 JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸] ...","choiceNotes":"① 출제 의도·함정 ② 단계별 쉬운 풀이(최신 법령·기준서 근거) ③ ①~⑤ 모든 선지 1:1 정오 해설"}]`;
-          const res2 = await callGeminiModel(apiKey, {
-            contents: [{ parts: [{ text: pass2Prompt }] }],
-            generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 32768, temperature: 0.1 }
-          });
-          if (!res2 || !res2.ok) throw new Error('API error');
-          const data2 = await res2.json();
-          let r2 = data2.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
-          r2 = r2.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-          let arr2 = [];
-          try {
-            arr2 = JSON.parse(r2);
-          } catch (eParse) {
-            const m = r2.match(/\[\s*\{[\s\S]*\}\s*\]/);
-            if (m) arr2 = JSON.parse(m[0]);
-          }
-          if (Array.isArray(arr2)) {
-            arr2.forEach(item => {
-              const target = items[item.idx];
-              if (target) {
-                if (typeof item.answerIndex === 'number') target.answerIndex = Math.max(0, Math.min(4, item.answerIndex));
-                if (item.wakku) target.wakku = item.wakku;
-                if (item.choiceNotes) target.choiceNotes = item.choiceNotes;
-                (state.reviews || []).forEach(rev => {
-                  if (rev.fullQuestion && target.question && rev.fullQuestion.trim() === target.question.trim()) {
-                    if (item.wakku) rev.memo = item.wakku;
-                    if (item.choiceNotes) rev.choiceNotes = item.choiceNotes;
-                  }
-                });
-                doneCount++;
-              }
+            const res2 = await callGeminiModel(apiKey, {
+              contents: [{ parts: [{ text: pass2Prompt }] }],
+              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 24576, temperature: 0.1 }
             });
-          }
-        } catch (errBatch) {
+            if (!res2 || !res2.ok) throw new Error(`API ${res2 ? res2.status : 'error'}`);
+            const data2 = await res2.json();
+            let r2 = data2.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
+            r2 = r2.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+            let arr2 = [];
+            try {
+              arr2 = JSON.parse(r2);
+            } catch (eParse) {
+              const m = r2.match(/\[\s*\{[\s\S]*\}\s*\]/);
+              if (m) arr2 = JSON.parse(m[0]);
+            }
+            if (Array.isArray(arr2) && arr2.length > 0) {
+              arr2.forEach(item => {
+                const target = items[item.idx];
+                if (target) {
+                  if (typeof item.answerIndex === 'number') target.answerIndex = Math.max(0, Math.min(4, item.answerIndex));
+                  if (item.wakku) target.wakku = item.wakku;
+                  if (item.choiceNotes) target.choiceNotes = item.choiceNotes;
+                  (state.reviews || []).forEach(rev => {
+                    if (rev.fullQuestion && target.question && rev.fullQuestion.trim() === target.question.trim()) {
+                      if (item.wakku) rev.memo = item.wakku;
+                      if (item.choiceNotes) rev.choiceNotes = item.choiceNotes;
+                    }
+                  });
+                  doneCount++;
+                }
+              });
+              batchOk = true;
+            }
+          } catch (errBatch) {}
+        }
+
+        if (!batchOk) {
           batchIdxs.forEach(idx => {
-            if (items[idx] && (!items[idx].wakku || items[idx].wakku.includes('⏳'))) {
+            if (items[idx] && isMissingWakku(items[idx])) {
               items[idx].wakku = '해설 생성에 일시적 오류가 발생했습니다. 상단 "✨ 미생성 해설·와꾸 채우기"를 눌러 재시도해 주세요.';
             }
           });
