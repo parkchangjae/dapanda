@@ -716,6 +716,55 @@
       });
       window.floorProps = floorProps;
 
+      // Elevator Entrance Frame on 2F~10F (at z = 5.2, behind spawn)
+      const exElevFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.7, 0.25), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.75, roughness: 0.25 }));
+      exElevFrame.position.set(0, 1.35, 5.4);
+      const exElevSign = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.1), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfbbf24, emissiveIntensity: 1.6 }));
+      exElevSign.position.set(0, 2.85, 5.25);
+      window.extraFloorGroup.add(exElevFrame, exElevSign);
+
+      // ---- REAL 3D ELEVATOR CABIN (Brushed Metal + Chrome Handrail + Glass Window + Digital LCD Ad + Sliding Doors) ----
+      const elevCabin = new THREE.Group();
+      const cabMetal = new THREE.MeshStandardMaterial({ color: 0x262932, metalness: 0.72, roughness: 0.28 });
+      const cabBronze= new THREE.MeshStandardMaterial({ color: 0x7c6548, metalness: 0.55, roughness: 0.35 });
+      const cabFloor = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25 }));
+      cabFloor.rotation.x = -Math.PI / 2;
+      const cabCeil  = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xfffbeb, emissiveIntensity: 0.5 }));
+      cabCeil.rotation.x = Math.PI / 2; cabCeil.position.y = 2.65;
+      const cabWallL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.65, 2.6), cabMetal); cabWallL.position.set(-1.3, 1.325, 0);
+      const cabWallR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.65, 2.6), cabBronze); cabWallR.position.set(1.3, 1.325, 0);
+      // Back Glass Window revealing scrolling night/day city shaft
+      const cabGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.0), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0.2 }));
+      cabGlass.position.set(0, 1.45, -1.28);
+      // Chrome Handrail
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.2, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 }));
+      rail.rotation.z = Math.PI / 2; rail.position.set(0, 0.95, -1.18);
+      // Vertical Digital Ad LCD Screen on Right Wall
+      const adCv = document.createElement('canvas'); adCv.width = 256; adCv.height = 440;
+      window.elevAdCv = adCv;
+      window.elevAdTex = new THREE.CanvasTexture(adCv);
+      const adScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.15), new THREE.MeshBasicMaterial({ map: window.elevAdTex }));
+      adScreen.rotation.y = -Math.PI / 2; adScreen.position.set(1.24, 1.48, -0.15);
+      // Sliding Doors at Front (+Z)
+      const cabDoorL = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.55, 0.08), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.22 }));
+      cabDoorL.position.set(-0.63, 1.275, 1.28);
+      const cabDoorR = cabDoorL.clone(); cabDoorR.position.set(0.63, 1.275, 1.28);
+      const cabLight = new THREE.PointLight(0xfff8e7, 2.2, 6); cabLight.position.set(0, 2.4, 0);
+      // Scrolling City Shaft Bars outside glass window
+      const shaftBars = new THREE.Group();
+      for (let i = -10; i <= 10; i += 2) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.15), new THREE.MeshBasicMaterial({ color: i % 4 === 0 ? 0xfbbf24 : 0x38bdf8 }));
+        bar.position.set(0, i * 1.4, -2.5);
+        shaftBars.add(bar);
+      }
+      elevCabin.add(cabFloor, cabCeil, cabWallL, cabWallR, cabGlass, rail, adScreen, cabDoorL, cabDoorR, cabLight, shaftBars);
+      elevCabin.visible = false;
+      scene.add(elevCabin);
+      window.elevCabin = elevCabin;
+      window.cabDoorL = cabDoorL;
+      window.cabDoorR = cabDoorR;
+      window.shaftBars = shaftBars;
+
       window.extraFloorGroup.add(exFloorMesh, exLight, exBoard, exCounter, exNpc, exKiosk);
       window.extraFloorGroup.visible = false;
       scene.add(window.extraFloorGroup);
@@ -941,7 +990,11 @@
       currentAction = null;
 
       if (app.floor === 1 && p.z < -2.6 && Math.abs(p.x) < 2.2) {
-        currentAction = { label: '🛗 7층 엘리베이터 타기', fn: rideElevator };
+        currentAction = { label: '🛗 엘리베이터 타기 (1F~10F)', fn: rideElevator };
+      } else if (app.floor === 7 && p.z > 6.2 && Math.abs(p.x) < 2.4) {
+        currentAction = { label: '🛗 엘리베이터 타기 (1F~10F)', fn: rideElevator };
+      } else if (app.floor !== 1 && app.floor !== 7 && p.z > 3.6 && Math.abs(p.x) < 2.4) {
+        currentAction = { label: '🛗 엘리베이터 타기 (1F~10F)', fn: rideElevator };
       } else if (app.floor === 1 && p.distanceTo(new THREE.Vector3(-3.2, 0, 2.3)) < 2.2) {
         currentAction = { label: '👮 관리사무소장님께 인사하기', fn: () => alert('👮 관리사무소장님: "어서 오세요! 밤에도 7층 독서실 따뜻하게 켜뒀습니다. 안쪽 엘리베이터 타고 올라가세요 :)"') };
       } else if (app.floor === 7 && !app.gateUnlocked && p.z > 3.2 && p.z < 6.5 && Math.abs(p.x) < 2.5) {
@@ -1072,6 +1125,13 @@
         app.inLounge = player.group.position.distanceTo(new THREE.Vector3(7.6, 0, -1.5)) < 2.6;
       }
 
+      // 3D Elevator Shaft Motion when riding
+      if (app.elevRiding && window.shaftBars) {
+        window.shaftBars.position.y += (app.elevDir || 1) * dt * -7.5;
+        if (window.shaftBars.position.y < -2.8) window.shaftBars.position.y += 2.8;
+        if (window.shaftBars.position.y > 2.8) window.shaftBars.position.y -= 2.8;
+      }
+
       // 3rd-Person GTA Follow Camera
       const pPos = player.group.position;
       const dist = app.seated ? 1.35 : 2.9;
@@ -1118,24 +1178,55 @@
       ov.classList.remove('hidden');
     }
 
+    function drawElevAd(floorNum) {
+      if (!window.elevAdCv || !window.elevAdTex) return;
+      const cx = window.elevAdCv.getContext('2d');
+      cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, 256, 440);
+      cx.fillStyle = '#2563eb'; cx.fillRect(0, 0, 256, 130);
+      cx.fillStyle = '#ffffff'; cx.font = 'bold 26px sans-serif'; cx.textAlign = 'center';
+      cx.fillText('청연 스터디 타워', 128, 56);
+      cx.font = 'bold 20px sans-serif'; cx.fillText(`${floorNum}F 이동 중`, 128, 96);
+      cx.fillStyle = '#e2e8f0'; cx.font = 'bold 18px sans-serif';
+      const ads = ['2F 식당 왕돈까스 특가', '1F 편의점 몬스터 1+1', '7F 1인 독서실 야경뷰', '10F 하늘정원 밤산책'];
+      cx.fillText(ads[floorNum % ads.length], 128, 220);
+      cx.fillStyle = '#38bdf8'; cx.font = '15px sans-serif';
+      cx.fillText('Da Panda Planner 연동', 128, 320);
+      window.elevAdTex.needsUpdate = true;
+    }
+
     function travelElevatorTo(target) {
       if (app.elevRiding) return;
       if (target === app.floor) { document.getElementById('elevOverlay').classList.add('hidden'); return; }
       app.elevRiding = true;
+      app.elevDir = target > app.floor ? 1 : -1;
+      // Show 3D Elevator Cabin & place player inside
+      floor1Group.visible = false; floor7Group.visible = false;
+      if (window.extraFloorGroup) window.extraFloorGroup.visible = false;
+      if (window.elevCabin) window.elevCabin.visible = true;
+      if (window.cabDoorL && window.cabDoorR) { window.cabDoorL.position.x = -0.63; window.cabDoorR.position.x = 0.63; }
+      player.group.position.set(-0.2, 0, 0.2);
+      player.yaw = Math.PI; player.group.rotation.y = Math.PI;
+      player.camYaw = Math.PI - 0.25; player.camPitch = 0.15;
+
       const flTxt = document.getElementById('elevFloorTxt');
-      const dir = target > app.floor ? 1 : -1;
       let cur = app.floor;
+      drawElevAd(cur);
       const iv = setInterval(() => {
-        cur += dir;
-        flTxt.textContent = `${cur}F ${dir > 0 ? '▲' : '▼'}`;
+        cur += app.elevDir;
+        flTxt.textContent = `${cur}F ${app.elevDir > 0 ? '▲' : '▼'}`;
+        drawElevAd(cur);
         if (cur === target) {
           clearInterval(iv);
-          app.elevRiding = false;
-          document.getElementById('elevOverlay').classList.add('hidden');
           playBeep();
-          goFloor(target);
+          if (window.cabDoorL && window.cabDoorR) { window.cabDoorL.position.x = -1.6; window.cabDoorR.position.x = 1.6; }
+          setTimeout(() => {
+            app.elevRiding = false;
+            if (window.elevCabin) window.elevCabin.visible = false;
+            document.getElementById('elevOverlay').classList.add('hidden');
+            goFloor(target);
+          }, 550);
         }
-      }, 420);
+      }, 520);
     }
     window.travelElevatorTo = travelElevatorTo;
 
