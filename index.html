@@ -2091,12 +2091,15 @@
     function renderWakkuHtml(raw) {
       const cleaned = formatWakkuText(raw || '');
       if (!cleaned) return '';
-      const lines = cleaned.split('\n');
+      const rawLines = cleaned.split('\n');
       const blocks = [];
       let curText = [];
       let curTable = [];
 
+      const isHorizSep = l => /^[\s|:\-─━═─]+$/.test(l) && l.trim().length >= 3;
+
       const flushText = () => {
+        while (curText.length > 0 && isHorizSep(curText[curText.length - 1])) curText.pop();
         if (curText.length > 0) {
           const txt = curText.join('\n').trim();
           if (txt) {
@@ -2108,9 +2111,8 @@
 
       const flushTable = () => {
         if (curTable.length > 0) {
-          // Filter out markdown separator lines like |---|---|
           const rows = curTable
-            .filter(r => !/^[\s|:\-─━]+$/.test(r))
+            .filter(r => !isHorizSep(r))
             .map(r => {
               let s = r.trim();
               if (s.startsWith('|')) s = s.slice(1);
@@ -2128,7 +2130,7 @@
             };
             const head = norm(rows[0]);
             const body = rows.slice(1).map(norm);
-            const isNumLike = val => /^[\s₩\-+(]*[0-9,.]+[%원단위시간배점]?[\s)]*$/.test(val || '');
+            const isNumLike = val => /^[\s₩\-+(]*[0-9,.]+[%원단위시간배점회]?[\s)]*$/.test(val || '');
             const thHtml = head.map(h => `<th class="px-2.5 py-1.5 text-left font-bold text-[#1d1d1f] whitespace-nowrap">${escapeHtml(h)}</th>`).join('');
             const trHtml = body.map(r => {
               const tds = r.map((c, ci) => {
@@ -2139,17 +2141,24 @@
             }).join('');
             blocks.push(`<div class="overflow-x-auto my-1.5 rounded-xl border border-[#007aff]/20 bg-white"><table class="w-full text-[11.5px] sm:text-xs border-collapse"><thead class="bg-[#007aff]/[0.08] border-b border-[#007aff]/15"><tr class="divide-x divide-black/[0.05]">${thHtml}</tr></thead><tbody class="divide-y divide-black/[0.06]">${trHtml}</tbody></table></div>`);
           } else {
-            curText.push(...curTable);
+            curText.push(...curTable.filter(r => !isHorizSep(r)));
             flushText();
           }
           curTable = [];
         }
       };
 
-      for (const line of lines) {
+      for (let i = 0; i < rawLines.length; i++) {
+        const line = rawLines[i];
         const pipeCount = (line.match(/\|/g) || []).length;
-        const isSep = /^[\s|:\-─━]+$/.test(line) && pipeCount >= 1;
-        if (pipeCount >= 1 && (pipeCount >= 2 || isSep || curTable.length > 0)) {
+        const nextPipeCount = (i + 1 < rawLines.length) ? (rawLines[i + 1].match(/\|/g) || []).length : 0;
+
+        // Absorb horizontal rule lines (──── or |---|) when inside a table or bridging two pipe-table rows
+        if (isHorizSep(line) && (curTable.length > 0 || nextPipeCount >= 2)) {
+          if (curTable.length > 0) curTable.push(line);
+          continue;
+        }
+        if (pipeCount >= 1 && (pipeCount >= 2 || curTable.length > 0)) {
           flushText();
           curTable.push(line);
         } else {
@@ -2720,9 +2729,9 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
               cls = 'bg-[#007aff] text-white';
             }
             const starRing = it.isStarred ? ' ring-2 ring-amber-400' : '';
-            return `<button type="button" data-jump-q="${idx}" class="w-7 h-7 rounded-lg text-[11px] font-bold tabular-nums transition ${cls}${starRing}">${idx + 1}${it.isStarred ? '★' : ''}</button>`;
+            return `<button type="button" data-jump-q="${idx}" class="w-6 h-6 rounded-md text-[10.5px] font-bold tabular-nums transition ${cls}${starRing}">${idx + 1}${it.isStarred ? '★' : ''}</button>`;
           }).join('');
-          return `<div id="quizNavStrip" class="rounded-2xl bg-white border border-black/[0.06] p-3 flex flex-wrap items-center gap-1.5 shadow-2xs">
+          return `<div id="quizNavStrip" class="rounded-2xl bg-white border border-black/[0.06] px-3 py-2.5 flex flex-wrap items-center gap-1 shadow-2xs">
             <span class="text-[11px] font-bold text-[#86868b] mr-1">번호 이동</span>${pills}
           </div>`;
         })()}
@@ -5108,7 +5117,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           const pill = document.querySelector(`#quizNavStrip [data-jump-q="${qi}"]`);
           if (pill && !currentWideQuiz?.isArchive) {
             const starred = currentWideQuiz?.items?.[qi]?.isStarred;
-            pill.className = `w-7 h-7 rounded-lg text-[11px] font-bold tabular-nums transition bg-[#007aff] text-white${starred ? ' ring-2 ring-amber-400' : ''}`;
+            pill.className = `w-6 h-6 rounded-md text-[10.5px] font-bold tabular-nums transition bg-[#007aff] text-white${starred ? ' ring-2 ring-amber-400' : ''}`;
           }
         }
       });
