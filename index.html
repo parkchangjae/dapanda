@@ -108,6 +108,13 @@
     body.dark .text-\[\#86868b\] {
       color: #98989f !important;
     }
+    body.dark .text-\[\#48484a\],
+    body.dark .text-\[\#3a3a3c\] {
+      color: #d1d1d6 !important;
+    }
+    body.dark .text-emerald-950 {
+      color: #ecfdf5 !important;
+    }
     body.dark .border-black\/\[0\.06\],
     body.dark .border-black\/\[0\.07\],
     body.dark .border-black\/\[0\.08\],
@@ -209,6 +216,12 @@
             <button type="button" data-feed-filter="all" class="feed-filter-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-black/[0.05] text-[#1d1d1f]">전체 피드</button>
             <button type="button" data-feed-filter="weak" class="feed-filter-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:bg-black/[0.04]">헷갈림 · 복습 필요</button>
             <button type="button" data-feed-filter="reflection" class="feed-filter-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:bg-black/[0.04]">회고 메모 있는 글</button>
+          </div>
+          <div class="pt-3 border-t border-black/[0.06]">
+            <button type="button" id="btnHomeOpenStats" class="w-full text-left px-3 py-2 rounded-xl bg-[#f5f5f7] hover:bg-black/[0.06] text-xs font-bold text-[#1d1d1f] flex items-center justify-between transition">
+              <span>📊 합격관리 · 회독 히트맵</span>
+              <span class="text-[#007aff] text-[11px]">열기 →</span>
+            </button>
           </div>
         </aside>
 
@@ -1047,6 +1060,12 @@
         </button>
       </div>
 
+      <!-- My Page Summary & Quick 합격관리 -->
+      <div class="rounded-2xl bg-[#1d1d1f] text-white p-4 space-y-3">
+        <div id="settingsSummaryGrid" class="grid grid-cols-4 gap-2 text-center"></div>
+        <button type="button" id="btnTopOpenStatsFromSettings" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">📊 합격관리 열기 (52단원 히트맵 · 모의고사 과락선) →</button>
+      </div>
+
       <!-- D-Day Settings -->
       <form id="ddayForm" class="rounded-2xl bg-[#f5f5f7] p-4 space-y-3">
         <p class="text-xs font-bold text-[#1d1d1f]">목표 D-Day 설정</p>
@@ -1518,6 +1537,49 @@
         const btn = document.querySelector(`[data-flash-rate="${mapDays[e.key]}"]`);
         if (btn) btn.click();
       }
+    });
+
+
+    function renderSettingsSummary() {
+      const box = document.getElementById('settingsSummaryGrid');
+      if (!box) return;
+      const totMins = (state.logs || []).reduce((a, b) => a + Number(b.durationMinutes || 0), 0);
+      const fcMastered = ensureFlashcards().filter(c => (c.mastered || 0) > 0).length;
+      let wrongRem = 0;
+      (state.savedMiniTests || []).forEach(t => {
+        wrongRem += (t.items || []).filter(it => (!it.isCorrect || it.isStarred) && !it.graduated).length;
+      });
+      box.innerHTML = `
+        <div><p class="text-[10px] text-white/60">누적 공부</p><p class="text-xs font-bold tabular-nums mt-0.5">${formatShortTime(totMins)}</p></div>
+        <div><p class="text-[10px] text-white/60">기록 수</p><p class="text-xs font-bold tabular-nums mt-0.5">${(state.logs || []).length}개</p></div>
+        <div><p class="text-[10px] text-white/60">암기 완료</p><p class="text-xs font-bold tabular-nums mt-0.5">${fcMastered}장</p></div>
+        <div><p class="text-[10px] text-white/60">남은 오답</p><p class="text-xs font-bold tabular-nums text-rose-300 mt-0.5">${wrongRem}개</p></div>
+      `;
+    }
+
+    document.getElementById('btnHomeOpenStats')?.addEventListener('click', () => {
+      switchView('stats');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('btnTopOpenStatsFromSettings')?.addEventListener('click', () => {
+      document.getElementById('settingsModal')?.classList.add('hidden');
+      switchView('stats');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const scrollTopBtn = document.getElementById('btnScrollTop');
+    window.addEventListener('scroll', () => {
+      if (!scrollTopBtn) return;
+      scrollTopBtn.classList.toggle('hidden', window.scrollY < 360);
+    }, { passive: true });
+    scrollTopBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      ['settingsModal', 'logModal', 'reminderModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'searchDrawer'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
     });
 
     renderAll();
@@ -2096,7 +2158,7 @@
       let curText = [];
       let curTable = [];
 
-      const isHorizSep = l => /^[\s|:\-─━═─]+$/.test(l) && l.trim().length >= 3;
+      const isHorizSep = l => /^[\s|:\-─━═┼┬┴╬+]+$/.test(l) && l.trim().length >= 3;
 
       const flushText = () => {
         while (curText.length > 0 && isHorizSep(curText[curText.length - 1])) curText.pop();
@@ -2135,7 +2197,8 @@
             const trHtml = body.map(r => {
               const tds = r.map((c, ci) => {
                 const align = (ci > 0 && isNumLike(c)) ? 'text-right tabular-nums' : 'text-left';
-                return `<td class="px-2.5 py-1.5 text-[#1d1d1f] ${align} whitespace-nowrap">${escapeHtml(c)}</td>`;
+                const wrapCls = (c || "").length > 16 ? "whitespace-normal break-words min-w-[110px]" : "whitespace-nowrap";
+                return `<td class="px-2.5 py-1.5 text-[#1d1d1f] ${align} ${wrapCls}">${escapeHtml(c)}</td>`;
               }).join('');
               return `<tr class="divide-x divide-black/[0.05]">${tds}</tr>`;
             }).join('');
@@ -5624,6 +5687,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
       });
 
       document.getElementById('btnHeaderSettings').addEventListener('click', () => {
+        if (typeof renderSettingsSummary === 'function') renderSettingsSummary();
         renderSettingsModal();
         document.getElementById('settingsModal').classList.remove('hidden');
       });
@@ -7320,5 +7384,9 @@ ${CTA_WAKKU_GUIDE}`;
       if (document.visibilityState === 'visible') syncWithGist(false);
     });
   </script>
+  <!-- Floating Scroll to Top Button -->
+  <button type="button" id="btnScrollTop" class="hidden fixed bottom-20 right-4 sm:right-7 z-30 w-9 h-9 rounded-full bg-[#1d1d1f]/85 hover:bg-[#1d1d1f] text-white shadow-lg backdrop-blur-md flex items-center justify-center transition" aria-label="맨 위로" title="맨 위로">
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+  </button>
 </body>
 </html>
