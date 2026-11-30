@@ -2420,6 +2420,8 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
       renderQuizView();
     }
 
+    let widePaperSubFilter = 'all'; // 'all' | 'wrong' | subjectId
+
     function renderQuizView() {
       const info = getMiniTestScheduleInfo(state.miniTestDay || 5, state.miniTestRound || 1);
       document.getElementById('quizDayBadge').textContent = `Day ${info.day} · ${info.round}회독 ${info.mult}`;
@@ -2506,12 +2508,17 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
 
       const paperId = 'wide-paper';
       const isArch = Boolean(currentWideQuiz.isArchive);
+      if (!isArch) widePaperSubFilter = 'all';
       const qCards = currentWideQuiz.items.map((q, qi) => {
+        if (isArch && widePaperSubFilter !== 'all') {
+          if (widePaperSubFilter === 'wrong' && q.isCorrect) return '';
+          if (widePaperSubFilter !== 'wrong' && (q.subjectId || 'tax') !== widePaperSubFilter) return '';
+        }
         const sub = getSubject(q.subjectId);
         return `
           <article class="rounded-2xl border border-black/[0.07] bg-white p-5 space-y-3" data-wq-idx="${qi}">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold" style="background:${state.darkMode ? (sub.darkTintBg || sub.tintBg) : sub.tintBg}; color:${state.darkMode ? (sub.darkText || sub.text) : sub.text}">${qi + 1}. ${escapeHtml(q.subjectName || sub.name)}</span>
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold" style="background:${state.darkMode ? (sub.darkBg || sub.tintBg) : sub.tintBg}; color:${state.darkMode ? (sub.darkText || sub.text) : sub.text}">${qi + 1}. ${escapeHtml(sub.name)}</span>
               <span class="text-[11px] text-[#86868b]">${escapeHtml(q.source || '')}</span>
             </div>
             <p class="text-[15.5px] sm:text-base font-semibold text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
@@ -2572,10 +2579,6 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
           const rightQ = currentWideQuiz.items.filter(it => it.isCorrect).length;
           const wrongQ = totalQ - rightQ;
           const pct = totalQ > 0 ? Math.round((rightQ / totalQ) * 100) : 0;
-          let cumWrong = 0;
-          (state.savedMiniTests || []).forEach(t => {
-            cumWrong += (t.items || []).filter(it => !it.isCorrect).length;
-          });
           const subMap = {};
           currentWideQuiz.items.forEach(it => {
             const sid = it.subjectId || 'tax';
@@ -2583,28 +2586,50 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             subMap[sid].tot++;
             if (it.isCorrect) subMap[sid].ok++;
           });
+          const allActive = widePaperSubFilter === 'all';
+          const wrongActive = widePaperSubFilter === 'wrong';
           const subPills = Object.entries(subMap).map(([sid, st]) => {
             const sub = getSubject(sid);
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11.5px] font-semibold text-[#1d1d1f] shadow-2xs">
-              <span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color}"></span>${escapeHtml(sub.name)} <strong class="${st.ok === st.tot ? 'text-emerald-600' : 'text-rose-600'} tabular-nums">${st.ok}/${st.tot}</strong>
-            </span>`;
+            const active = widePaperSubFilter === sid;
+            return `<button type="button" data-wide-sub-filter="${escapeHtml(sid)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${active ? 'bg-[#1d1d1f] text-white shadow-xs' : 'bg-white text-[#1d1d1f] hover:bg-black/[0.04] shadow-2xs'}">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${sub.color}"></span>
+              <span>${escapeHtml(sub.name)}</span>
+              <strong class="${active ? 'text-white' : (st.ok === st.tot ? 'text-emerald-600' : 'text-rose-600')} tabular-nums">${st.ok}/${st.tot}</strong>
+            </button>`;
           }).join('');
           return `
             <div class="rounded-2xl bg-[#f5f5f7] border border-black/[0.06] p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <span class="text-base sm:text-lg font-bold text-[#1d1d1f] tabular-nums">이번 시험 <span class="text-[#007aff]">${rightQ}/${totalQ}</span> (${pct}점)</span>
                   <span class="px-2.5 py-0.5 rounded-full bg-rose-500/12 text-rose-600 text-xs font-bold tabular-nums">이번 오답 ${wrongQ}개</span>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-full bg-white text-xs font-bold text-[#1d1d1f] shadow-2xs tabular-nums">지금까지 누적 오답 총 <span class="text-rose-600">${cumWrong}개</span></span>
-                </div>
+                <span class="text-[11px] text-[#86868b]">과목을 누르면 해당 파트만 모아 봅니다</span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5">${subPills}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-wide-sub-filter="all" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${allActive ? 'bg-[#1d1d1f] text-white shadow-xs' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs'}">전체 ${totalQ}</button>
+                ${wrongQ > 0 ? `<button type="button" data-wide-sub-filter="wrong" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${wrongActive ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-500/10 text-rose-600 hover:bg-rose-500/15'}">오답만 ${wrongQ}</button>` : ''}
+                ${subPills}
+              </div>
             </div>
           `;
         })() : ''}
         ${qCards}
+        ${isArch ? (() => {
+          let cumWrong = 0;
+          (state.savedMiniTests || []).forEach(t => {
+            cumWrong += (t.items || []).filter(it => !it.isCorrect).length;
+          });
+          return `
+            <div class="rounded-2xl bg-[#f5f5f7] border border-black/[0.06] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <p class="text-sm font-bold text-[#1d1d1f] tabular-nums">지금까지 누적 오답 총 <span class="text-rose-600">${cumWrong}개</span></p>
+                <p class="text-xs text-[#86868b]">저장된 모든 시험지에서 틀린 문제 합계입니다</p>
+              </div>
+              ${cumWrong > 0 ? `<button type="button" id="btnBottomOpenWrongOnly" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">누적 오답 ${cumWrong}문항 풀기 →</button>` : ''}
+            </div>
+          `;
+        })() : ''}
         ${!currentWideQuiz.isArchive ? `
           <button type="button" id="btnGradeWideQuiz" class="w-full py-3 rounded-2xl bg-[#007aff] hover:bg-[#0066d6] text-white text-sm font-bold shadow-sm transition">
             채점하기 (시험지·해설 저장 + 오답 복습 큐 자동 등록)
@@ -4867,6 +4892,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         if (!btn) return;
         const t = (state.savedMiniTests || []).find(x => String(x.id) === String(btn.dataset.openWideArchive));
         if (t) {
+          widePaperSubFilter = 'all';
           currentWideQuiz = { archiveId: t.id, title: `저장된 시험지 · Day ${t.day} (${t.date})`, day: t.day, round: state.miniTestRound || 1, scope: `${t.score}/${t.total}점`, isArchive: true, items: t.items };
           document.getElementById('quizArchiveModal')?.classList.add('hidden');
           renderQuizView();
@@ -4876,6 +4902,18 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         }
       });
       document.getElementById('quizPaperContainer').addEventListener('click', e => {
+        const subFilterBtn = e.target.closest('[data-wide-sub-filter]');
+        if (subFilterBtn) {
+          const val = subFilterBtn.dataset.wideSubFilter;
+          widePaperSubFilter = (widePaperSubFilter === val && val !== 'all') ? 'all' : val;
+          renderQuizView();
+          return;
+        }
+        if (e.target.closest('#btnBottomOpenWrongOnly')) {
+          openWrongOnlyQuiz(null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
         if (e.target.closest('#btnEnrichCurrentQuiz') && currentWideQuiz) {
           showToast('미생성 문항의 실전 와꾸와 상세 해설을 생성하고 있습니다...');
           enrichQuizExplanations(currentWideQuiz.items);
