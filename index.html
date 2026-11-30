@@ -2470,7 +2470,17 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
 
       // Render Paper
       const container = document.getElementById('quizPaperContainer');
-      if (!currentWideQuiz && state.activeQuiz) currentWideQuiz = state.activeQuiz;
+      if (!currentWideQuiz && state.activeQuiz) {
+        const aqFirstQ = state.activeQuiz?.items?.[0]?.question?.trim();
+        const dupGraded = aqFirstQ && (state.savedMiniTests || []).find(t => t.date === TODAY && t.items?.[0]?.question?.trim() === aqFirstQ);
+        if (dupGraded) {
+          state.activeQuiz = null;
+          saveState();
+          currentWideQuiz = { archiveId: dupGraded.id, title: `저장된 시험지 · Day ${dupGraded.day} (${dupGraded.date})`, day: dupGraded.day, round: state.miniTestRound || 1, scope: `${dupGraded.score}/${dupGraded.total}점`, isArchive: true, items: dupGraded.items };
+        } else {
+          currentWideQuiz = state.activeQuiz;
+        }
+      }
       if (!currentWideQuiz) {
         container.innerHTML = '<div class="rounded-2xl bg-[#f5f5f7] p-8 text-center text-xs text-[#86868b]">상단 버튼을 눌러 오늘자 시험지를 불러오세요.</div>';
         return;
@@ -4891,9 +4901,11 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         });
 
         if (!state.savedMiniTests) state.savedMiniTests = [];
+        const newSmtId = `smt-${Date.now()}`;
+        const gradedDay = currentWideQuiz.day || state.miniTestDay || 5;
         state.savedMiniTests.unshift({
-          id: `smt-${Date.now()}`,
-          day: state.miniTestDay || 5,
+          id: newSmtId,
+          day: gradedDay,
           date: TODAY,
           score: correct,
           total: currentWideQuiz.items.length,
@@ -4901,7 +4913,8 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           items: savedResults
         });
         state.miniTestDay = Math.min(30, (state.miniTestDay || 5) + 1);
-        currentWideQuiz = { ...currentWideQuiz, isArchive: true, items: savedResults };
+        state.activeQuiz = null;
+        currentWideQuiz = { archiveId: newSmtId, title: `저장된 시험지 · Day ${gradedDay} (${TODAY})`, day: gradedDay, round: state.miniTestRound || 1, scope: `${correct}/${savedResults.length}점`, isArchive: true, items: savedResults };
         saveState();
         renderAll();
         showToast(`채점 완료 (${correct}/${savedResults.length}점)! 시험지 저장 및 오답 ${wrongAdded}건 복습 큐 등록 완료.`);
