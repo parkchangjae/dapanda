@@ -4865,11 +4865,14 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         }
         const btn = e.target.closest('[data-open-wide-archive]');
         if (!btn) return;
-        const t = (state.savedMiniTests || []).find(x => x.id === btn.dataset.openWideArchive);
+        const t = (state.savedMiniTests || []).find(x => String(x.id) === String(btn.dataset.openWideArchive));
         if (t) {
           currentWideQuiz = { archiveId: t.id, title: `저장된 시험지 · Day ${t.day} (${t.date})`, day: t.day, round: state.miniTestRound || 1, scope: `${t.score}/${t.total}점`, isArchive: true, items: t.items };
           document.getElementById('quizArchiveModal')?.classList.add('hidden');
           renderQuizView();
+          renderInlineIcons();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`Day ${t.day} 시험지(${t.score}/${t.total}점)를 열었습니다.`);
         }
       });
       document.getElementById('quizPaperContainer').addEventListener('click', e => {
