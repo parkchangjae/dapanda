@@ -657,29 +657,29 @@
 
     <!-- ==================== VIEW: DEDICATED MINI-TEST QUIZ PAGE (문제풀이) ==================== -->
     <section id="viewQuiz" class="hidden space-y-6">
-      <!-- Top Bar: Day Progress & Actions -->
-      <div class="max-w-4xl mx-auto rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] px-4 py-3.5 sm:px-5 sm:py-4 shadow-2xs flex flex-col gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-xl font-bold tracking-tight text-[#1d1d1f]">세무사 1차 전 과목 문제풀이</h2>
+      <!-- Top Bar: Day Progress & Actions (Balanced 2-Zone Layout) -->
+      <div class="max-w-4xl mx-auto rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] px-4 py-3.5 sm:px-5 sm:py-4 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-5">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#1d1d1f]">세무사 1차 전 과목 문제풀이</h2>
             <div class="inline-flex items-center p-0.5 rounded-xl bg-black/[0.05] text-xs font-semibold">
               <button type="button" id="btnQuizModeTest" class="px-2.5 py-1 rounded-[10px] bg-white text-[#1d1d1f] shadow-2xs transition">문제풀이</button>
               <button type="button" id="btnQuizModeFlash" class="px-2.5 py-1 rounded-[10px] text-[#6e6e73] hover:text-[#1d1d1f] transition">🃏 5분 암기카드</button>
             </div>
             <span id="quizDayBadge" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-xs font-bold tabular-nums">Day 5 · 1회독 1.3배</span>
           </div>
-          <p id="quizScopeSub" class="text-xs text-[#86868b] mt-1">슬라이딩 누적복습 범위 · 틀린 문제는 에빙하우스 복습 큐에 자동 등록됩니다</p>
+          <p id="quizScopeSub" class="text-xs text-[#86868b] mt-1.5 leading-relaxed">슬라이딩 누적복습 범위 · 틀린 문제는 에빙하우스 복습 큐에 자동 등록됩니다</p>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" id="btnOpenQuizArchiveModal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/[0.05] hover:bg-black/[0.09] text-[#1d1d1f] text-xs font-semibold transition">📚 아카이브 · 설정</button>
-          <button type="button" id="btnQuizWrongOnly" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 transition">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap lg:grid lg:grid-cols-2 gap-1.5 shrink-0">
+          <button type="button" id="btnOpenQuizArchiveModal" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/[0.05] hover:bg-black/[0.09] text-[#1d1d1f] text-xs font-semibold transition whitespace-nowrap">📚 아카이브 · 설정</button>
+          <button type="button" id="btnQuizWrongOnly" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 transition whitespace-nowrap">
             <span>❌ 누적 오답만 풀기</span>
           </button>
-          <button type="button" id="btnQuizTogglePaste" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/[0.05] hover:bg-black/[0.08] text-xs font-semibold text-[#1d1d1f] transition">
+          <button type="button" id="btnQuizTogglePaste" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/[0.05] hover:bg-black/[0.08] text-xs font-semibold text-[#1d1d1f] transition whitespace-nowrap">
             <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
             <span>8시 문제지 · PDF</span>
           </button>
-          <button type="button" id="btnQuizAutoGenerate" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold transition">
+          <button type="button" id="btnQuizAutoGenerate" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-2xs transition whitespace-nowrap">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span>오늘자 새 시험지 출제</span>
           </button>
@@ -1657,6 +1657,16 @@
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
+    let isPopstateNav = false;
+    function pushNavHistory() {
+      if (isPopstateNav || !window.history || !window.history.pushState) return;
+      const curMode = (typeof quizViewMode !== 'undefined') ? quizViewMode : 'test';
+      const payload = { view: state.activeView, quizMode: curMode, date: state.selectedDate };
+      const prev = window.history.state;
+      if (prev && prev.view === payload.view && prev.quizMode === payload.quizMode && prev.date === payload.date) return;
+      try { window.history.pushState(payload, ''); } catch (_) {}
+    }
+
     function switchView(view) {
       if (view === 'calendar') {
         state.activeView = state.lastCalView || 'week';
@@ -1667,8 +1677,99 @@
         state.activeView = view;
       }
       saveState();
+      pushNavHistory();
       renderAll();
     }
+
+    window.addEventListener('popstate', e => {
+      const st = e.state;
+      if (!st || !st.view) return;
+      isPopstateNav = true;
+      try {
+        if (typeof closeAppleMegaMenu === 'function') closeAppleMegaMenu();
+        if (st.date) state.selectedDate = st.date;
+        if (st.quizMode && typeof quizViewMode !== 'undefined' && typeof setQuizViewMode === 'function') {
+          quizViewMode = st.quizMode;
+        }
+        switchView(st.view);
+      } finally {
+        isPopstateNav = false;
+      }
+    });
+
+    // Standalone PWA (홈 화면에 추가 웹앱) 전용 트랙패드·엣지 스와이프 뒤로/앞으로 제스처 지원
+    (() => {
+      const isStandalonePWA = () => (window.navigator && window.navigator.standalone === true) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+      function hasHorizontalScrollAncestor(el) {
+        let cur = el;
+        while (cur && cur !== document.body) {
+          if (cur.scrollWidth > cur.clientWidth + 4) {
+            const ov = getComputedStyle(cur).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+          cur = cur.parentElement;
+        }
+        return false;
+      }
+
+      let pwaWheelCooldown = 0;
+      let wheelAccumX = 0;
+      let wheelResetTimer = null;
+
+      window.addEventListener('wheel', e => {
+        if (!isStandalonePWA()) return;
+        const now = Date.now();
+        if (now < pwaWheelCooldown) return;
+        if (hasHorizontalScrollAncestor(e.target)) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.8 && Math.abs(e.deltaX) > 6) {
+          wheelAccumX += e.deltaX;
+          clearTimeout(wheelResetTimer);
+          wheelResetTimer = setTimeout(() => { wheelAccumX = 0; }, 160);
+          if (wheelAccumX < -55) {
+            pwaWheelCooldown = now + 550;
+            wheelAccumX = 0;
+            window.history.back();
+          } else if (wheelAccumX > 55) {
+            pwaWheelCooldown = now + 550;
+            wheelAccumX = 0;
+            window.history.forward();
+          }
+        }
+      }, { passive: true });
+
+      let edgeStartX = null;
+      let edgeStartY = null;
+      let edgeSide = null;
+      window.addEventListener('touchstart', e => {
+        if (!isStandalonePWA() || e.touches.length !== 1) { edgeSide = null; return; }
+        const t = e.touches[0];
+        if (t.clientX <= 28) {
+          edgeSide = 'left';
+          edgeStartX = t.clientX;
+          edgeStartY = t.clientY;
+        } else if (t.clientX >= window.innerWidth - 28) {
+          edgeSide = 'right';
+          edgeStartX = t.clientX;
+          edgeStartY = t.clientY;
+        } else {
+          edgeSide = null;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', e => {
+        if (!edgeSide || !e.changedTouches.length) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - edgeStartX;
+        const dy = Math.abs(t.clientY - edgeStartY);
+        const side = edgeSide;
+        edgeSide = null;
+        if (dy > 50) return;
+        if (side === 'left' && dx > 70) window.history.back();
+        else if (side === 'right' && dx < -70) window.history.forward();
+      }, { passive: true });
+    })();
 
     function renderHeaderDday() {
       const dt = parseISO(TODAY);
@@ -7509,17 +7610,17 @@ ${CTA_WAKKU_GUIDE}`;
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '누적 오답만 풀기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnPracticeAllWrong')?.click(), 120); } },
+          { label: '누적 오답만 풀기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
           { label: '5분 암기카드', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } }
         ]
       },
       quiz: {
         col1Label: '문제풀이 살펴보기',
         col1: [
-          { label: '오늘자 새 시험지 출제', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnGenerateQuiz')?.click(), 120); } },
-          { label: '누적 오답만 풀기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnPracticeAllWrong')?.click(), 120); } },
-          { label: '8시 문제지 · PDF 파싱', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnUpload8amPdf')?.click(), 120); } },
-          { label: '시험지 아카이브', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnOpenQuizArchive')?.click(), 120); } }
+          { label: '오늘자 새 시험지 출제', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizAutoGenerate')?.click(), 120); } },
+          { label: '누적 오답만 풀기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
+          { label: '8시 문제지 · PDF 파싱', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizTogglePaste')?.click(), 120); } },
+          { label: '시험지 아카이브', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnOpenQuizArchiveModal')?.click(), 120); } }
         ],
         col2Label: '집중 필터',
         col2: [
@@ -7714,6 +7815,10 @@ ${CTA_WAKKU_GUIDE}`;
     });
 
     renderAll();
+    try {
+      const initMode = (typeof quizViewMode !== 'undefined') ? quizViewMode : 'test';
+      window.history.replaceState({ view: state.activeView, quizMode: initMode, date: state.selectedDate }, '');
+    } catch (_) {}
     updateSyncStatusUI();
     setTimeout(() => syncWithGist(false), 120);
     document.addEventListener('visibilitychange', () => {
