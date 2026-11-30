@@ -2460,10 +2460,28 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
               ${q.choices.map((ch, ci) => {
                 const checkedAttr = q.chosenIndex === ci ? 'checked' : '';
                 const disabledAttr = isArch ? 'disabled' : '';
+                const isAns = ci === Number(q.answerIndex);
+                const isMineWrong = isArch && q.chosenIndex === ci && !isAns;
+                const isMineRight = isArch && q.chosenIndex === ci && isAns;
+                const lblCls = isArch
+                  ? (isAns
+                      ? 'bg-emerald-300/45 border border-emerald-500/50 text-emerald-950 font-bold'
+                      : (isMineWrong
+                          ? 'bg-rose-500/15 border border-rose-500/45 text-rose-700 font-bold'
+                          : 'bg-[#f5f5f7] text-[#6e6e73]'))
+                  : 'bg-[#f5f5f7] hover:bg-black/[0.06] cursor-pointer text-[#1d1d1f]';
+                const badgeHtml = isArch
+                  ? (isMineRight
+                      ? '<span class="ml-auto shrink-0 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">✓ 내 답 · 정답</span>'
+                      : (isAns
+                          ? '<span class="ml-auto shrink-0 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">✓ 정답</span>'
+                          : (isMineWrong ? '<span class="ml-auto shrink-0 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">✗ 내 답</span>' : '')))
+                  : '';
                 return `
-                  <label class="flex items-start gap-2.5 px-3 py-2 rounded-xl bg-[#f5f5f7] hover:bg-black/[0.06] cursor-pointer text-xs text-[#1d1d1f] transition">
+                  <label data-wq-choice="${ci}" class="flex items-start gap-2.5 px-3 py-2 rounded-xl ${lblCls} text-xs transition">
                     <input type="radio" name="${paperId}-q${qi}" value="${ci}" ${checkedAttr} ${disabledAttr} class="mt-0.5 shrink-0" />
                     <span class="leading-relaxed">${escapeHtml(ch)}</span>
+                    ${badgeHtml}
                   </label>
                 `;
               }).join('')}
@@ -3060,8 +3078,8 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
               const isAns = w.answerNum && (ci + 1) === Number(w.answerNum);
               const isMine = w.chosenNum && (ci + 1) === Number(w.chosenNum);
               const cls = isAns
-                ? 'bg-emerald-50 border border-emerald-300/70 text-emerald-900 font-semibold'
-                : (isMine ? 'bg-rose-100/70 border border-rose-300/70 text-rose-900' : 'bg-white/80 text-[#1d1d1f]');
+                ? 'bg-emerald-300/45 border border-emerald-500/50 text-emerald-950 font-bold'
+                : (isMine ? 'bg-rose-500/15 border border-rose-500/45 text-rose-700 font-bold' : 'bg-white/80 text-[#1d1d1f]');
               return `<div class="px-2.5 py-1.5 rounded-lg text-[11.5px] leading-snug ${cls}">${escapeHtml(ch)}${isAns ? ' <span class="text-emerald-600 font-bold">(정답)</span>' : (isMine ? ' <span class="text-rose-600 font-bold">(내 답)</span>' : '')}</div>`;
             }).join('') : '';
             return `
@@ -4525,23 +4543,23 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         }
         const reader = new FileReader();
         reader.onload = async ev => {
-          showToast('PDF·이미지에서 모든 문제와 해설을 추출하고 있습니다...');
+          showToast('1단계: PDF·이미지에서 1번~끝번 모든 문제를 추출하고 있습니다...');
           try {
             const [meta, b64] = ev.target.result.split(',');
             const mime = (meta.match(/data:(.*?);/) || [])[1] || file.type || 'application/pdf';
-            const prompt = `첨부된 세무사 1차 시험지(PDF 또는 이미지)에서 모든 객관식 문제(1번~끝번)를 빠짐없이 추출하여 JSON 배열로 변환하세요.
+            const pass1Prompt = `첨부된 세무사 1차 시험지(PDF 또는 이미지)에서 1번부터 마지막 번호까지 **단 한 문제도 빠짐없이 전부** 추출하여 JSON 배열로 변환하세요.
+- 10문제, 15문제에서 절대 끊지 말고 파일 끝 문제(예: 25번, 40번)까지 모두 추출하세요.
+- 이번 1단계에서는 빠른 전체 추출을 위해 wakku와 choiceNotes는 비워두고 문제·선지·정답번호만 정확히 담으세요.
 - subjectId는 fin(재무회계), cost(원가관리회계), tax(세법), pub(재정학), law(상법) 중 1개.
-- 정답 번호가 파일에 있으면 answerIndex(0~4)에 정확히 넣고, 없으면 문제를 직접 풀어 0~4 중 옳은 정답 번호를 넣으세요.
-- wakku와 choiceNotes는 아래 가이드에 맞춰 줄바꿈(\n)을 살려 심층 정리하세요.
-${CTA_WAKKU_GUIDE}
-JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source":"8시 문제지","question":"문제 내용","choices":["① ...","② ...","③ ...","④ ...","⑤ ..."],"answerIndex":0,"wakku":"[실전 풀이 와꾸] 위 가이드에 따른 고정폭 줄바꿈(\n) 실전 도식","choiceNotes":"① 출제 의도·함정 ② 기준서·법령 근거 포함 구체적 풀이 서술 ③ ①~⑤ 선지별 정오 이유"}]`;
-            const res = await callGeminiModel(apiKey, {
-              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
-              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 16384, temperature: 0.1 }
+- 정답 번호가 파일에 있으면 answerIndex(0~4)에 넣고, 없으면 문제를 풀어 0~4 중 옳은 번호를 넣으세요.
+JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source":"8시 문제지","question":"문제 본문 전체","choices":["① ...","② ...","③ ...","④ ...","⑤ ..."],"answerIndex":0}]`;
+            const res1 = await callGeminiModel(apiKey, {
+              contents: [{ parts: [{ text: pass1Prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 65536, temperature: 0.1 }
             });
-            if (!res || !res.ok) throw new Error(`API ${res ? res.status : 'error'}`);
-            const data = await res.json();
-            let rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]';
+            if (!res1 || !res1.ok) throw new Error(`API ${res1 ? res1.status : 'error'}`);
+            const data1 = await res1.json();
+            let rawText = data1.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '[]';
             rawText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
             let parsed = [];
             try {
@@ -4550,15 +4568,81 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
               const objs = rawText.match(/\{[\s\S]*?\}(?=\s*,|\s*\])/g) || [];
               parsed = objs.map(o => { try { return JSON.parse(o); } catch (er) { return null; } }).filter(Boolean);
             }
-            if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('문항을 찾지 못했습니다');
+            if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('문제를 인식하지 못했습니다.');
+
+            const cleanItems = parsed.map(q => ({
+              subjectId: q.subjectId || 'tax',
+              subjectName: q.subjectName || getSubject(q.subjectId || 'tax').name,
+              source: q.source || file.name.replace(/\.[^.]+$/, ''),
+              question: q.question || '',
+              choices: Array.isArray(q.choices) && q.choices.length ? q.choices : ['①', '②', '③', '④', '⑤'],
+              answerIndex: Math.max(0, Math.min(4, Number(q.answerIndex) || 0)),
+              wakku: '⏳ 실전 와꾸와 상세 해설을 생성하고 있습니다...',
+              choiceNotes: ''
+            }));
+
             const info = getMiniTestScheduleInfo(state.miniTestDay || 5, state.miniTestRound || 1);
-            currentWideQuiz = { title: `${file.name.replace(/\.[^.]+$/, '')}`, ...info, isArchive: false, items: parsed };
+            currentWideQuiz = {
+              title: `${file.name.replace(/\.[^.]+$/, '')} (${cleanItems.length}문제)`,
+              ...info,
+              isArchive: false,
+              items: cleanItems
+            };
             state.activeQuiz = currentWideQuiz;
             saveState();
-            document.getElementById('quizPasteDrawer').classList.add('hidden');
+            document.getElementById('quizPasteDrawer')?.classList.add('hidden');
             renderQuizView();
             renderInlineIcons();
-            showToast(`${parsed.length}문항을 시험지로 변환했습니다!`);
+            showToast(`총 ${cleanItems.length}문제 추출 완료! 이제 6문제씩 나누어 실전 와꾸·해설을 채우는 중...`);
+
+            // Pass 2: Parallel chunks of 6 questions for full CTA_WAKKU_GUIDE + ultra-detailed choiceNotes
+            const chunkSize = 6;
+            const chunks = [];
+            for (let i = 0; i < cleanItems.length; i += chunkSize) {
+              chunks.push({ start: i, slice: cleanItems.slice(i, i + chunkSize) });
+            }
+            await Promise.all(chunks.map(async ch => {
+              try {
+                const miniPayload = ch.slice.map((it, idx) => ({
+                  idx: ch.start + idx,
+                  subjectId: it.subjectId,
+                  question: it.question,
+                  choices: it.choices,
+                  answerIndex: it.answerIndex
+                }));
+                const pass2Prompt = `다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 재검증하고, 아래 가이드에 맞춰 실전 와꾸(wakku)와 고등학생도 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
+${CTA_WAKKU_GUIDE}
+입력 문제:
+${JSON.stringify(miniPayload)}
+JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸] ...","choiceNotes":"① 출제 의도·함정 ② 단계별 쉬운 풀이(최신 법령·기준서 근거) ③ ①~⑤ 모든 선지 1:1 정오 해설"}]`;
+                const res2 = await callGeminiModel(apiKey, {
+                  contents: [{ parts: [{ text: pass2Prompt }] }],
+                  generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 32768, temperature: 0.1 }
+                });
+                if (!res2 || !res2.ok) return;
+                const data2 = await res2.json();
+                let r2 = data2.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '[]';
+                r2 = r2.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+                const arr2 = JSON.parse(r2);
+                if (Array.isArray(arr2)) {
+                  arr2.forEach(item => {
+                    const target = currentWideQuiz?.items?.[item.idx];
+                    if (target) {
+                      if (typeof item.answerIndex === 'number') target.answerIndex = Math.max(0, Math.min(4, item.answerIndex));
+                      if (item.wakku) target.wakku = item.wakku;
+                      if (item.choiceNotes) target.choiceNotes = item.choiceNotes;
+                    }
+                  });
+                }
+              } catch (e2) {}
+            }));
+
+            if (currentWideQuiz && state.activeQuiz === currentWideQuiz) {
+              saveState();
+              renderQuizView();
+              renderInlineIcons();
+              showToast(`${cleanItems.length}문제 실전 와꾸·해설 생성이 모두 완료되었습니다!`);
+            }
           } catch (err) {
             showToast(`파일 변환 중 오류가 발생했습니다 (${err.message || '오류'}).`);
           }
@@ -4622,7 +4706,29 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           const card = container.querySelector(`[data-wq-idx="${qi}"]`);
           const checked = card.querySelector('input[type="radio"]:checked');
           const chosen = checked ? Number(checked.value) : -1;
-          const isOk = chosen === Number(q.answerIndex);
+          const ansIdx = Number(q.answerIndex);
+          const isOk = chosen === ansIdx;
+          card.querySelectorAll('[data-wq-choice]').forEach(lbl => {
+            const ci = Number(lbl.dataset.wqChoice);
+            const inp = lbl.querySelector('input[type="radio"]');
+            if (inp) inp.disabled = true;
+            lbl.querySelectorAll('.grade-pill').forEach(p => p.remove());
+            if (ci === ansIdx) {
+              lbl.className = 'flex items-start gap-2.5 px-3 py-2 rounded-xl bg-emerald-300/45 border border-emerald-500/50 text-emerald-950 font-bold text-xs transition';
+              const sp = document.createElement('span');
+              sp.className = 'grade-pill ml-auto shrink-0 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold';
+              sp.textContent = isOk ? '✓ 내 답 · 정답' : '✓ 정답';
+              lbl.appendChild(sp);
+            } else if (ci === chosen && !isOk) {
+              lbl.className = 'flex items-start gap-2.5 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/45 text-rose-700 font-bold text-xs transition';
+              const sp = document.createElement('span');
+              sp.className = 'grade-pill ml-auto shrink-0 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold';
+              sp.textContent = '✗ 내 답';
+              lbl.appendChild(sp);
+            } else {
+              lbl.className = 'flex items-start gap-2.5 px-3 py-2 rounded-xl bg-[#f5f5f7] text-[#6e6e73] text-xs transition';
+            }
+          });
           if (isOk) correct++;
           else {
             wrongAdded++;
