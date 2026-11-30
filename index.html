@@ -627,6 +627,7 @@
           <p id="quizScopeSub" class="text-xs text-[#86868b] mt-1">슬라이딩 누적복습 범위 · 틀린 문제는 에빙하우스 복습 큐에 자동 등록됩니다</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnOpenQuizArchiveModal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/[0.05] hover:bg-black/[0.09] text-[#1d1d1f] text-xs font-semibold transition">📚 아카이브 · 설정</button>
           <button type="button" id="btnQuizWrongOnly" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 transition">
             <span>❌ 누적 오답만 풀기</span>
           </button>
@@ -658,15 +659,25 @@
         </div>
       </div>
 
-      <!-- 2-Column Wide Workspace -->
-      <div id="quizMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        <!-- Main Paper (8 cols) -->
-        <div class="lg:col-span-8 space-y-4">
-          <div id="quizPaperContainer" class="space-y-4"></div>
-        </div>
+      <!-- Full-Width Focused Exam Booklet -->
+      <div id="quizMainGrid" class="max-w-4xl mx-auto">
+        <div id="quizPaperContainer" class="space-y-5"></div>
+      </div>
 
-        <!-- Right Archive & Progress Sidebar (4 cols) -->
-        <aside class="lg:col-span-4 space-y-5 lg:border-l lg:border-black/[0.06] lg:pl-6">
+      <!-- Archive & Progress Settings Modal -->
+      <div id="quizArchiveModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-5 space-y-5 max-h-[88vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-black/[0.06]">
+            <div>
+              <h3 class="text-base font-bold text-[#1d1d1f]">시험지 아카이브 · 진도 설정</h3>
+              <p class="text-xs text-[#86868b]">저장된 시험지, 과목별 누적 오답, 회독·Day 설정</p>
+            </div>
+            <button type="button" id="btnCloseQuizArchiveModal" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.09] flex items-center justify-center text-[#6e6e73]" aria-label="닫기">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="space-y-5">
+            
           <div class="rounded-2xl bg-[#f5f5f7] p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#1d1d1f]">1달 1회독 진도 설정</span>
@@ -701,7 +712,9 @@
           <h3 class="text-xs font-semibold uppercase tracking-wider text-[#86868b]">저장된 시험지 · 해설 아카이브</h3>
             <div id="quizArchiveList" class="space-y-2"></div>
           </div>
-        </aside>
+        
+          </div>
+        </div>
       </div>
       <!-- 5-Minute Tap-to-Reveal Flashcards Panel (Zero Typing) -->
       <div id="quizFlashcardsPanel" class="hidden space-y-5">
@@ -2496,7 +2509,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
               <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold" style="background:${state.darkMode ? (sub.darkTintBg || sub.tintBg) : sub.tintBg}; color:${state.darkMode ? (sub.darkText || sub.text) : sub.text}">${qi + 1}. ${escapeHtml(q.subjectName || sub.name)}</span>
               <span class="text-[11px] text-[#86868b]">${escapeHtml(q.source || '')}</span>
             </div>
-            <p class="text-sm font-semibold text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
+            <p class="text-[15.5px] sm:text-base font-semibold text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
             <div class="space-y-1.5">
               ${q.choices.map((ch, ci) => {
                 const checkedAttr = q.chosenIndex === ci ? 'checked' : '';
@@ -2519,7 +2532,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
                           : (isMineWrong ? '<span class="ml-auto shrink-0 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">✗ 내 답</span>' : '')))
                   : '';
                 return `
-                  <label data-wq-choice="${ci}" class="flex items-start gap-2.5 px-3 py-2 rounded-xl ${lblCls} text-xs transition">
+                  <label data-wq-choice="${ci}" class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl ${lblCls} text-[13.5px] sm:text-sm transition">
                     <input type="radio" name="${paperId}-q${qi}" value="${ci}" ${checkedAttr} ${disabledAttr} class="mt-0.5 shrink-0" />
                     <span class="leading-relaxed">${escapeHtml(ch)}</span>
                     ${badgeHtml}
@@ -2530,8 +2543,8 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             <div class="wq-res ${isArch ? '' : 'hidden'} pt-3 border-t border-black/[0.06] space-y-1.5 text-xs">
               ${isArch ? `
                 <p class="font-bold ${q.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${q.isCorrect ? '✓ 정답' : `✗ 오답 (내 답: ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답: ${q.answerIndex + 1}번)`}</p>
-                <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
-                <p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
+                <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
+                <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
               ` : ''}
             </div>
           </article>
@@ -2549,6 +2562,43 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             <span class="text-xs font-medium text-[#86868b]">${currentWideQuiz.items.length}문항</span>
           </div>
         </div>
+        ${isArch ? (() => {
+          const totalQ = currentWideQuiz.items.length;
+          const rightQ = currentWideQuiz.items.filter(it => it.isCorrect).length;
+          const wrongQ = totalQ - rightQ;
+          const pct = totalQ > 0 ? Math.round((rightQ / totalQ) * 100) : 0;
+          let cumWrong = 0;
+          (state.savedMiniTests || []).forEach(t => {
+            cumWrong += (t.items || []).filter(it => !it.isCorrect).length;
+          });
+          const subMap = {};
+          currentWideQuiz.items.forEach(it => {
+            const sid = it.subjectId || 'tax';
+            if (!subMap[sid]) subMap[sid] = { ok: 0, tot: 0 };
+            subMap[sid].tot++;
+            if (it.isCorrect) subMap[sid].ok++;
+          });
+          const subPills = Object.entries(subMap).map(([sid, st]) => {
+            const sub = getSubject(sid);
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[11.5px] font-semibold text-[#1d1d1f] shadow-2xs">
+              <span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color}"></span>${escapeHtml(sub.name)} <strong class="${st.ok === st.tot ? 'text-emerald-600' : 'text-rose-600'} tabular-nums">${st.ok}/${st.tot}</strong>
+            </span>`;
+          }).join('');
+          return `
+            <div class="rounded-2xl bg-[#f5f5f7] border border-black/[0.06] p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="text-base sm:text-lg font-bold text-[#1d1d1f] tabular-nums">이번 시험 <span class="text-[#007aff]">${rightQ}/${totalQ}</span> (${pct}점)</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-500/12 text-rose-600 text-xs font-bold tabular-nums">이번 오답 ${wrongQ}개</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-white text-xs font-bold text-[#1d1d1f] shadow-2xs tabular-nums">지금까지 누적 오답 총 <span class="text-rose-600">${cumWrong}개</span></span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">${subPills}</div>
+            </div>
+          `;
+        })() : ''}
         ${qCards}
         ${!currentWideQuiz.isArchive ? `
           <button type="button" id="btnGradeWideQuiz" class="w-full py-3 rounded-2xl bg-[#007aff] hover:bg-[#0066d6] text-white text-sm font-bold shadow-sm transition">
@@ -3150,11 +3200,11 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                     </summary>
                     <div class="mt-2 space-y-1.5">
                       ${choicesHtml ? `<div class="space-y-1">${choicesHtml}</div>` : ''}
-                      ${w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : ''}
+                      ${w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : ''}
                       ${choiceNotes ? `<p class="whitespace-pre-wrap text-[11.5px] text-[#6e6e73] leading-relaxed">${escapeHtml(choiceNotes)}</p>` : ''}
                     </div>
                   </details>
-                ` : (w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : '')}
+                ` : (w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : '')}
               </div>
             `;
           }).join('');
@@ -4548,6 +4598,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       function openWrongOnlyQuiz(filterSubId = null) {
+        document.getElementById('quizArchiveModal')?.classList.add('hidden');
         const wrongItems = [];
         (state.savedMiniTests || []).forEach(t => {
           (t.items || []).forEach(q => {
@@ -4760,6 +4811,19 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         saveState();
         renderQuizView();
       });
+
+      const qArchModal = document.getElementById('quizArchiveModal');
+      document.getElementById('btnOpenQuizArchiveModal')?.addEventListener('click', () => {
+        qArchModal?.classList.remove('hidden');
+        renderInlineIcons();
+      });
+      document.getElementById('btnCloseQuizArchiveModal')?.addEventListener('click', () => {
+        qArchModal?.classList.add('hidden');
+      });
+      qArchModal?.addEventListener('click', e => {
+        if (e.target === qArchModal) qArchModal.classList.add('hidden');
+      });
+
       document.getElementById('quizArchiveList').addEventListener('click', e => {
         const editBtn = e.target.closest('[data-edit-archive-day]');
         if (editBtn) {
@@ -4799,6 +4863,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         const t = (state.savedMiniTests || []).find(x => x.id === btn.dataset.openWideArchive);
         if (t) {
           currentWideQuiz = { archiveId: t.id, title: `저장된 시험지 · Day ${t.day} (${t.date})`, day: t.day, round: state.miniTestRound || 1, scope: `${t.score}/${t.total}점`, isArchive: true, items: t.items };
+          document.getElementById('quizArchiveModal')?.classList.add('hidden');
           renderQuizView();
         }
       });
@@ -4860,19 +4925,19 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             if (inp) inp.disabled = true;
             lbl.querySelectorAll('.grade-pill').forEach(p => p.remove());
             if (ci === ansIdx) {
-              lbl.className = 'flex items-start gap-2.5 px-3 py-2 rounded-xl bg-emerald-300/45 border border-emerald-500/50 text-emerald-950 font-bold text-xs transition';
+              lbl.className = 'flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-300/45 border border-emerald-500/50 text-emerald-950 font-bold text-[13.5px] sm:text-sm transition';
               const sp = document.createElement('span');
               sp.className = 'grade-pill ml-auto shrink-0 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold';
               sp.textContent = isOk ? '✓ 내 답 · 정답' : '✓ 정답';
               lbl.appendChild(sp);
             } else if (ci === chosen && !isOk) {
-              lbl.className = 'flex items-start gap-2.5 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/45 text-rose-700 font-bold text-xs transition';
+              lbl.className = 'flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/45 text-rose-700 font-bold text-[13.5px] sm:text-sm transition';
               const sp = document.createElement('span');
               sp.className = 'grade-pill ml-auto shrink-0 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold';
               sp.textContent = '✗ 내 답';
               lbl.appendChild(sp);
             } else {
-              lbl.className = 'flex items-start gap-2.5 px-3 py-2 rounded-xl bg-[#f5f5f7] text-[#6e6e73] text-xs transition';
+              lbl.className = 'flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] text-[13.5px] sm:text-sm transition';
             }
           });
           if (isOk) correct++;
@@ -4997,7 +5062,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             <div class="rounded-xl bg-[#f5f5f7] p-3 space-y-1.5 text-[11px]">
               <p class="font-bold text-[#1d1d1f]">${qi + 1}. [${escapeHtml(q.subjectName || getSubject(q.subjectId).name)}] ${q.isCorrect ? '<span class="text-emerald-600">✓ 정답</span>' : `<span class="text-rose-600">✗ 오답 (내 답 ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답 ${q.answerIndex + 1})</span>`}</p>
               <p class="text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
-              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(q.wakku))}</pre>
+              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(q.wakku))}</pre>
               ${q.choiceNotes ? `<p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes)}</p>` : ''}
             </div>
           `).join('');
@@ -5042,8 +5107,8 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             resBox.classList.remove('hidden');
             resBox.innerHTML = `
               <p class="font-bold ${isOk ? 'text-emerald-600' : 'text-rose-600'}">${isOk ? '✓ 정답!' : `✗ 오답 (정답: ${q.answerIndex + 1}번)`}</p>
-              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
-              <p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
+              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
+              <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
             `;
           });
           const savedResults = activeMiniTestSet.map((q, qi) => {
