@@ -312,7 +312,39 @@
       <div id="homeSplitGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- LEFT RAIL (4 cols): Mini Calendar + Weekly Rhythm + Reminders + 합격관리 -->
         <aside class="order-2 lg:order-1 lg:col-span-4 space-y-4">
+          <!-- 오늘 진도 메모 (열품타 시간 자동 매칭 대기열) -->
+          <section id="studyQueueCard" class="rounded-2xl bg-white border border-black/[0.06] p-3.5 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-bold tracking-tight text-[#1d1d1f]">진도 🐕</span>
+                <span id="studyQueueCountBadge" class="px-1.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[10px] font-bold tabular-nums">0건 대기</span>
+              </div>
+              <button type="button" id="btnQueueManualApply" class="text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] transition whitespace-nowrap">⏱️ 직접 입력</button>
+            </div>
+
+            <div id="studyQueueSubPills" class="flex flex-wrap items-center gap-1">
+              <button type="button" data-qsub="auto" class="qsub-pill px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#1d1d1f] text-white transition">✨ 자동</button>
+              <button type="button" data-qsub="fin" class="qsub-pill px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] transition">재무</button>
+              <button type="button" data-qsub="cost" class="qsub-pill px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] transition">원가</button>
+              <button type="button" data-qsub="tax" class="qsub-pill px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] transition">세법</button>
+              <button type="button" data-qsub="pub" class="qsub-pill px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] transition">재정</button>
+              <button type="button" data-qsub="law" class="qsub-pill px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] transition">상법</button>
+            </div>
+
+            <form id="studyQueueForm" class="flex items-center gap-1.5">
+              <input id="studyQueueInput" type="text" placeholder="오늘 공부한 단원 적기..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#f5f5f7] focus:bg-white border border-transparent focus:border-[#007aff]/40 text-xs font-medium text-[#1d1d1f] focus:outline-none transition" />
+              <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-[11px] font-semibold shrink-0 transition">담기</button>
+            </form>
+
+            <div id="studyQueueList" class="flex flex-wrap gap-1.5"></div>
+
+            <button type="button" id="btnQueueYptMatch" class="w-full py-2 rounded-xl bg-[#1d1d1f] hover:bg-black text-white text-[11.5px] font-semibold shadow-2xs transition flex items-center justify-center gap-1.5">
+              <span>📸 열품타 시간 자동 매칭</span>
+            </button>
+          </section>
+
           <div id="homeMiniCalBox" class="rounded-2xl border border-black/[0.06] bg-white p-3.5 space-y-2.5 shadow-2xs"></div>
+
 
           <!-- Weekly Mini Bars -->
           <div class="rounded-2xl border border-black/[0.06] bg-white p-4 space-y-3 shadow-2xs">
@@ -338,7 +370,7 @@
 
         </aside>
 
-        <!-- MAIN STREAM (8 cols): Subject Pill Bar + Study Logs / 오답노트 -->
+        <!-- MAIN STREAM (8 cols): #오늘의공부 Queue + Subject Pill Bar + Study Logs / 오답노트 -->
         <div class="order-1 lg:order-2 lg:col-span-8 space-y-3.5">
           <!-- Horizontal Subject & Quick Filter Pill Strip -->
           <div class="rounded-2xl bg-white border border-black/[0.06] p-3 space-y-2.5 shadow-2xs">
@@ -2487,10 +2519,11 @@ ${CTA_WAKKU_GUIDE}
     }
 
     function handleSamYeolpumtaImage(previewHtml, targetDate, items) {
-      samPendingBatch = { targetDate, items };
+      const mergedItems = (typeof applyStudyQueueToYptDrafts === 'function') ? applyStudyQueueToYptDrafts(items, targetDate) : items;
+      samPendingBatch = { targetDate, items: mergedItems };
       appendSamMessage('user', `${previewHtml}<p class="mt-1 text-[11px] opacity-90">이 열품타 기록 달력에 넣어줘!</p>`);
 
-      const listHtml = items.map((it, idx) => {
+      const listHtml = mergedItems.map((it, idx) => {
         const sub = getSubject(it.subjectId);
         return `
           <div class="flex items-center justify-between gap-2 bg-[#f5f5f7] rounded-xl px-2.5 py-1.5">
@@ -3149,7 +3182,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       renderAiBrief();
       const av = state.activeView || 'home';
       renderHeaderFlashBadge();
-      if (av === 'home') { renderHome(); renderHomeMiniFlash(); }
+      if (av === 'home') { renderHome(); renderHomeMiniFlash(); if (typeof renderStudyQueueCard === 'function') renderStudyQueueCard(); }
       else if (av === 'day') renderDayView();
       else if (av === 'week') renderWeekView();
       else if (av === 'month') renderMonthView();
@@ -4777,7 +4810,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const delayMs = state.geminiApiKey ? 0 : 450;
       window.__scanTimer = setTimeout(() => {
         scanOverlay.classList.add('hidden');
-        parsedDraftItems = extractedItems;
+        parsedDraftItems = (typeof applyStudyQueueToYptDrafts === 'function') ? applyStudyQueueToYptDrafts(extractedItems, document.getElementById('captureTargetDate').value || TODAY) : extractedItems;
         renderParsedCards();
         showToast(`${document.getElementById('captureTargetDate').value} 날짜로 과목·시간을 추출했습니다`);
       }, delayMs);
@@ -4798,7 +4831,10 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         return `
           <div class="rounded-xl bg-[#f5f5f7] p-3 space-y-2" data-draft-idx="${idx}">
             <div class="flex items-center justify-between gap-2">
-              <select class="draft-subject px-2.5 py-1 rounded-lg bg-white text-xs font-semibold">${subOpts}</select>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <select class="draft-subject px-2.5 py-1 rounded-lg bg-white text-xs font-semibold">${subOpts}</select>
+                ${item._queueMatched ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 text-[10px] font-bold">✨ 진도 🐕 자동 매칭</span>' : ''}
+              </div>
               <div class="flex items-center gap-1">
                 <input type="number" min="5" max="720" value="${item.durationMinutes}" class="draft-minutes w-16 px-2 py-1 rounded-lg bg-white text-xs font-bold text-right tabular-nums" />
                 <span class="text-xs text-[#6e6e73]">분</span>
@@ -5683,6 +5719,9 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         commitBtn.textContent = '✓ 달력에 반영 완료!';
         commitBtn.className = 'mt-2 w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold';
         appendSamMessage('sam', `<p><strong>${samPendingBatch.targetDate}</strong> 날짜의 주간·일간·월간 달력에 ${samPendingBatch.items.length}개 과목과 시간을 모두 추가했습니다!</p>`);
+        if (typeof consumeStudyQueueForSubjects === 'function' && samPendingBatch) {
+          consumeStudyQueueForSubjects(samPendingBatch.items.map(it => it.subjectId), samPendingBatch.targetDate);
+        }
         samPendingBatch = null;
         showToast('SAM이 열품타 기록을 달력에 반영했습니다!');
       });
@@ -6588,6 +6627,10 @@ ${CTA_WAKKU_GUIDE}`;
           }
           count++;
         });
+        if (typeof consumeStudyQueueForSubjects === 'function') {
+          const savedSubIds = [...cards].map(c => c.querySelector('.draft-subject').value);
+          consumeStudyQueueForSubjects(savedSubIds, targetDate);
+        }
         state.weekStart = getMondayOfWeek(targetDate);
         saveState();
         document.getElementById('logModal').classList.add('hidden');
@@ -7848,6 +7891,130 @@ ${CTA_WAKKU_GUIDE}`;
     });
     document.getElementById('btnHeroDue')?.addEventListener('click', () => {
       switchView('review');
+    });
+
+
+    // === #오늘의공부 (열품타 시간 자동 매칭 대기열) ===
+    let selectedQueueSub = 'auto';
+
+    function detectCtaSubjectId(text) {
+      const t = String(text || '').toLowerCase();
+      if (/법인세|소득세|부가세|부가가치세|국기법|국징법|국제조세|근로소득|퇴직소득|양도|손금|익금|간주공급|원천징수|세액공제|세무조정/.test(t)) return 'tax';
+      if (/현금흐름|재무제표|사채|리스|금융자산|유형자산|무형자산|충당부채|지분법|자본변동|수익인식|ifrs|회계변경|재고자산|대손/.test(t)) return 'fin';
+      if (/원가|cvp|표준원가|종합원가|공손|결합원가|abc|활동기준|보조부문|대체가격|의사결정|개별원가|손익분기|조업도/.test(t)) return 'cost';
+      if (/조세|소득분배|재분배|부의\s*소득세|공공재|외부성|초과부담|라프시|후생경제|지방세|연금|재정|조세귀착|무임승차/.test(t)) return 'pub';
+      if (/주식|주주총회|이사회|대표이사|감사|신주|합병|분할|정관|유한회사|합명|합자|상법|발기인|배당|사외이사|독립이사/.test(t)) return 'law';
+      return 'fin';
+    }
+
+    function applyStudyQueueToYptDrafts(items, targetDate) {
+      const q = Array.isArray(state.studyQueue) ? state.studyQueue : [];
+      if (!q.length || !Array.isArray(items)) return items;
+      const d = targetDate || TODAY;
+      return items.map(it => {
+        const matched = q.filter(m => m.subjectId === it.subjectId && (!m.date || m.date === d || m.date === TODAY));
+        if (!matched.length) return it;
+        const joined = matched.map(m => m.text).filter(Boolean).join(' · ');
+        return { ...it, content: joined || it.content, _queueMatched: true };
+      });
+    }
+
+    function consumeStudyQueueForSubjects(subjectIds, targetDate) {
+      if (!Array.isArray(state.studyQueue) || !state.studyQueue.length) return;
+      const set = new Set(subjectIds || []);
+      const d = targetDate || TODAY;
+      state.studyQueue = state.studyQueue.filter(m => !(set.has(m.subjectId) && (!m.date || m.date === d || m.date === TODAY)));
+      saveState();
+      renderStudyQueueCard();
+    }
+
+    function renderStudyQueueCard() {
+      if (!Array.isArray(state.studyQueue)) state.studyQueue = [];
+      const badge = document.getElementById('studyQueueCountBadge');
+      const listEl = document.getElementById('studyQueueList');
+      if (!listEl) return;
+      const items = state.studyQueue;
+      if (badge) badge.textContent = `${items.length}건 대기`;
+
+      document.querySelectorAll('.qsub-pill').forEach(btn => {
+        const active = btn.dataset.qsub === selectedQueueSub;
+        btn.classList.toggle('bg-[#1d1d1f]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('bg-[#f5f5f7]', !active);
+        btn.classList.toggle('text-[#6e6e73]', !active);
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `<p class="text-[11px] text-[#86868b] py-0.5">오늘 공부한 내용을 담고 나중에 <strong class="text-[#1d1d1f]">📸 열품타 시간 자동 매칭</strong>을 누르면 과목별 시간과 내용이 한 번에 결합됩니다.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const sub = getSubject(item.subjectId);
+        return `
+          <div class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-[#f5f5f7] border border-black/[0.05] text-xs">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${sub.color}"></span>
+            <span class="font-bold text-[#6e6e73] text-[10.5px]">${escapeHtml(sub.name)}</span>
+            <span class="font-semibold text-[#1d1d1f]">${escapeHtml(item.text)}</span>
+            <button type="button" data-q-del="${escapeHtml(item.id)}" class="w-4 h-4 rounded-full hover:bg-black/10 text-[#86868b] hover:text-[#1d1d1f] flex items-center justify-center text-[11px] leading-none" title="삭제">×</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('studyQueueSubPills')?.addEventListener('click', e => {
+      const btn = e.target.closest('.qsub-pill');
+      if (!btn) return;
+      selectedQueueSub = btn.dataset.qsub || 'auto';
+      renderStudyQueueCard();
+    });
+
+    document.getElementById('studyQueueForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('studyQueueInput');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      if (!Array.isArray(state.studyQueue)) state.studyQueue = [];
+      const subId = selectedQueueSub === 'auto' ? detectCtaSubjectId(txt) : selectedQueueSub;
+      state.studyQueue.push({
+        id: 'sq-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        date: TODAY,
+        subjectId: subId,
+        text: txt,
+        createdAt: Date.now()
+      });
+      inp.value = '';
+      saveState();
+      renderStudyQueueCard();
+      showToast(`${getSubject(subId).name} 대기열에 담았습니다!`);
+    });
+
+    document.getElementById('studyQueueList')?.addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-q-del]');
+      if (!delBtn) return;
+      const id = delBtn.dataset.qDel;
+      state.studyQueue = (state.studyQueue || []).filter(m => m.id !== id);
+      saveState();
+      renderStudyQueueCard();
+    });
+
+    document.getElementById('btnQueueYptMatch')?.addEventListener('click', () => {
+      openLogModal({ date: TODAY, tab: 'capture' });
+      setTimeout(() => {
+        const capTab = document.querySelector('[data-add-mode="capture"]');
+        if (capTab) capTab.click();
+      }, 40);
+    });
+
+    document.getElementById('btnQueueManualApply')?.addEventListener('click', () => {
+      const first = (state.studyQueue || [])[0];
+      if (first) {
+        const sameSub = (state.studyQueue || []).filter(m => m.subjectId === first.subjectId).map(m => m.text).join(' · ');
+        openLogModal({ date: TODAY, subjectId: first.subjectId, content: sameSub });
+      } else {
+        openLogModal({ date: TODAY });
+      }
     });
 
     document.getElementById('btnHeaderAdd')?.addEventListener('click', () => {
