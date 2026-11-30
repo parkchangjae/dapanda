@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Da Panda 7F 독서실" />
+  <title>Da Panda 7F · 3D GTA 독서실</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #07090f; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    #glCanvas { display: block; width: 100%; height: 100%; }
+    .gta-grain {
+      background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <div class="fixed inset-0 gta-grain pointer-events-none z-10"></div>
+
+  <!-- Top GTA HUD -->
+  <div class="fixed top-0 inset-x-0 z-30 flex items-start justify-between gap-2 p-3 sm:p-5 pointer-events-none">
+    <!-- Top-Left: Profile + Korean Dict Nickname + Level/XP -->
+    <div class="pointer-events-auto flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-black/55 backdrop-blur-xl border border-white/15 shadow-xl">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 border border-white/25 flex items-center justify-center text-lg shrink-0">🎧</div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnEditNick" class="text-xs sm:text-[13px] font-bold text-white truncate hover:text-sky-300 transition">
+            <span id="hudNick">고요한 여우</span> ✏️
+          </button>
+          <button type="button" id="btnRandomNick" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[9.5px] font-bold" title="국어사전 랜덤 닉네임">🎲</button>
+        </div>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span id="hudLevel" class="text-[10px] font-bold text-sky-300 shrink-0">Lv.8 · 수험생</span>
+          <div class="w-20 h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div id="hudXpBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 20%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right: KST Wall Clock + Background Timer + Back to Planner -->
+    <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/15 text-[11px] font-semibold">
+        <span id="hudLocation" class="text-emerald-300">🏙️ 1F 로비</span>
+        <span class="text-white/30">|</span>
+        <span id="hudKstClock" class="tabular-nums text-white/90">PM 10:12 (KST)</span>
+        <span id="hudDnd" class="hidden px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[9.5px] font-bold">🔕 DND</span>
+        <a href="index.html" id="btnBackPlanner" class="ml-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10.5px] font-bold transition">← 플래너</a>
+      </div>
+
+      <div class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/15 shadow-xl">
+        <select id="selSubject" class="bg-transparent text-[11px] font-bold text-sky-300 focus:outline-none cursor-pointer">
+          <option value="재무회계" class="text-black">재무회계</option>
+          <option value="원가관리회계" class="text-black">원가관리회계</option>
+          <option value="세법" class="text-black">세법</option>
+          <option value="재정학" class="text-black">재정학</option>
+          <option value="상법" class="text-black">상법</option>
+        </select>
+        <span id="hudTimer" class="text-lg sm:text-xl font-black tabular-nums tracking-tight text-white">00:00:00</span>
+        <button type="button" id="btnToggleRun" class="w-7 h-7 rounded-full bg-white text-[#1d1d1f] hover:bg-white/90 text-xs font-black flex items-center justify-center transition">▶</button>
+        <button type="button" id="btnSaveSession" class="px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-bold transition">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Action Prompt (1F Lobby / Elevator / 7F Card Gate) -->
+  <div id="stagePrompt" class="fixed inset-x-0 bottom-24 z-30 flex justify-center px-4 pointer-events-none">
+    <div id="stagePromptCard" class="pointer-events-auto w-full max-w-md rounded-3xl bg-black/65 backdrop-blur-2xl border border-white/18 p-5 text-center shadow-2xl space-y-3"></div>
+  </div>
+
+  <!-- 7F Lounge Overlay (Snacks + Chat) -->
+  <div id="loungeOverlay" class="hidden fixed inset-x-0 bottom-20 z-30 px-3 sm:px-6 flex flex-col lg:flex-row items-end justify-center gap-3 pointer-events-none">
+    <div class="pointer-events-auto w-full max-w-sm rounded-3xl bg-black/75 backdrop-blur-2xl border border-amber-300/25 p-4 shadow-2xl space-y-2.5">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-bold text-amber-300">🧺 7F 휴게실 간식 바구니</p>
+        <span id="snackFeedback" class="text-[10.5px] font-semibold text-emerald-300">하나 집어 드세요!</span>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" data-snack="초코파이 🍫" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center transition active:scale-95"><span class="text-lg block">🍫</span><span class="text-[10px]">초코파이</span></button>
+        <button type="button" data-snack="감자칩 🥔" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center transition active:scale-95"><span class="text-lg block">🥔</span><span class="text-[10px]">감자칩</span></button>
+        <button type="button" data-snack="캔커피 ☕" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center transition active:scale-95"><span class="text-lg block">☕</span><span class="text-[10px]">캔커피</span></button>
+        <button type="button" data-snack="에너지음료 ⚡" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-center transition active:scale-95"><span class="text-lg block">⚡</span><span class="text-[10px]">몬스터</span></button>
+      </div>
+    </div>
+    <div class="pointer-events-auto w-full max-w-sm rounded-3xl bg-black/75 backdrop-blur-2xl border border-white/15 p-4 shadow-2xl space-y-2">
+      <p class="text-xs font-bold text-sky-300">💬 휴게실 쉼터 대화</p>
+      <div id="loungeChatLog" class="h-24 overflow-y-auto space-y-1.5 text-[11px] text-white/90 pr-1">
+        <p><span class="text-amber-300 font-bold">705호 수험생:</span> 다들 오늘도 화이팅입니다!</p>
+        <p><span class="text-emerald-300 font-bold">독서실 총무:</span> 휴게실 간식 새로 채워뒀습니다 :)</p>
+      </div>
+      <form id="loungeChatForm" class="flex gap-1.5">
+        <input id="loungeChatInput" type="text" placeholder="한마디 남기기..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white/10 text-xs text-white placeholder-white/45 focus:outline-none" />
+        <button type="submit" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold shrink-0">전송</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom GTA HUD: Minimap + 4-Button Dock + Companion -->
+  <div class="fixed inset-x-0 bottom-0 z-30 p-3 sm:p-5 flex items-end justify-between gap-2 pointer-events-none">
+    <!-- Minimap -->
+    <button type="button" id="btnOpenMap" class="pointer-events-auto hidden sm:flex flex-col w-36 h-24 rounded-2xl bg-black/65 hover:bg-black/80 backdrop-blur-xl border border-white/20 p-2 shadow-xl transition text-left">
+      <span class="text-[9px] font-bold text-white/60">7F MINIMAP</span>
+      <div class="flex-1 grid grid-cols-3 gap-1 mt-1 w-full">
+        <div class="rounded bg-emerald-500/35 border border-emerald-400/60 flex items-center justify-center text-[8px] font-bold">703</div>
+        <div class="rounded bg-white/10 border border-white/20 flex items-center justify-center text-[8px]">복도</div>
+        <div class="rounded bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-[8px]">휴게실</div>
+      </div>
+      <span id="minimapPos" class="text-[9px] text-sky-300 font-bold mt-0.5">📍 1F 로비</span>
+    </button>
+
+    <!-- Center Panels + Dock -->
+    <div class="pointer-events-auto mx-auto flex flex-col items-center gap-2">
+      <!-- ASMR & PiP & Sky Time Override Panel -->
+      <div id="asmrPanel" class="hidden w-76 sm:w-84 rounded-2xl bg-black/85 backdrop-blur-2xl border border-white/20 p-3.5 shadow-2xl space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-sky-300">🎧 7F ASMR · PiP</span>
+          <button type="button" id="btnPip" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-[10.5px] font-bold">📺 PiP 미니시계</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-asmr="hum" class="asmr-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-left text-[11px] font-semibold">💡 형광등 웅웅</button>
+          <button type="button" data-asmr="ac" class="asmr-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-left text-[11px] font-semibold">❄️ 에어컨 바람</button>
+          <button type="button" data-asmr="step" class="asmr-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-left text-[11px] font-semibold">👣 복도 발소리</button>
+          <button type="button" data-asmr="pen" class="asmr-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-left text-[11px] font-semibold">✏️ 펜 사각사각</button>
+        </div>
+        <div class="pt-1 border-t border-white/10 flex items-center justify-between gap-1 text-[10px]">
+          <span class="text-white/60">창밖 하늘:</span>
+          <div class="flex gap-1">
+            <button type="button" data-sky="auto" class="sky-btn px-2 py-0.5 rounded bg-sky-500/40 font-bold">실시간 KST</button>
+            <button type="button" data-sky="dawn" class="sky-btn px-2 py-0.5 rounded bg-white/10">새벽</button>
+            <button type="button" data-sky="day" class="sky-btn px-2 py-0.5 rounded bg-white/10">낮</button>
+            <button type="button" data-sky="night" class="sky-btn px-2 py-0.5 rounded bg-white/10">밤</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dock -->
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/65 backdrop-blur-2xl border border-white/15 shadow-2xl">
+        <button type="button" id="btnDockMap" class="flex flex-col items-center px-3 py-1 rounded-full hover:bg-white/12 transition"><span class="text-sm">🗺️</span><span class="text-[9.5px] font-semibold">지도</span></button>
+        <button type="button" id="btnDockLounge" class="flex flex-col items-center px-3 py-1 rounded-full hover:bg-white/12 transition"><span class="text-sm">🛋️</span><span class="text-[9.5px] font-semibold">휴게실</span></button>
+        <button type="button" id="btnDockAsmr" class="flex flex-col items-center px-3 py-1 rounded-full hover:bg-white/12 transition"><span class="text-sm">🎧</span><span class="text-[9.5px] font-semibold">소리·하늘</span></button>
+        <button type="button" id="btnDockPose" class="flex flex-col items-center px-3 py-1 rounded-full hover:bg-white/12 transition"><span class="text-sm">✍️</span><span class="text-[9.5px] font-semibold" id="poseLbl">필기·기지개</span></button>
+      </div>
+    </div>
+
+    <!-- Companion -->
+    <button type="button" id="btnCompanion" class="pointer-events-auto hidden md:flex items-center gap-2 px-3 py-2 rounded-2xl bg-black/65 hover:bg-black/80 backdrop-blur-xl border border-white/15 shadow-xl text-left transition max-w-[215px]">
+      <div class="min-w-0">
+        <p class="text-[10px] font-bold text-amber-300">💡 집중하고 있어요!</p>
+        <p id="companionMsg" class="text-[10px] text-white/80 truncate">지금도 충분히 잘하고 있어요 :)</p>
+      </div>
+      <span class="text-xl shrink-0">🐺</span>
+    </button>
+  </div>
+
+  <!-- Full Map Modal -->
+  <div id="mapModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#14161d] border border-white/20 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">🗺️ Da Panda 3D 건물 안내도</h3>
+        <button type="button" id="btnCloseMap" class="px-2.5 py-1 rounded-full bg-white/10 text-xs">닫기</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" onclick="goScene('booth'); closeMap();" class="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-left hover:bg-emerald-500/35"><b>⭐ 7F 703호 (내 자리)</b><br/><span class="text-[10px] text-white/70">3D 책상 착석 · DND</span></button>
+        <button type="button" onclick="goScene('lounge'); closeMap();" class="p-3 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-left hover:bg-amber-500/35"><b>🛋️ 7F 휴게실</b><br/><span class="text-[10px] text-white/70">간식 바구니 · 대화</span></button>
+        <button type="button" onclick="goScene('corridor'); closeMap();" class="p-3 rounded-2xl bg-white/10 border border-white/20 text-left hover:bg-white/20"><b>🚪 7F 복도</b><br/><span class="text-[10px] text-white/70">카드 게이트 · 총무</span></button>
+        <button type="button" onclick="goScene('lobby'); closeMap();" class="p-3 rounded-2xl bg-white/10 border border-white/20 text-left hover:bg-white/20"><b>🏙️ 1F 빌딩 로비</b><br/><span class="text-[10px] text-white/70">바깥 출입구</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. SHARED STORAGE, KST TIME, DICTIONARY NICKNAME & TIMER
+    // =========================================================
+    const PROD_KEY = 'dapanda_prod_v1';
+    const TIMER_KEY = 'dapanda_meta_timer_v1';
+    const KR_ADJ = ['고요한','성실한','졸린','단단한','차분한','날카로운','느긋한','야무진','집요한','따뜻한','명석한','끈질긴','담백한','산뜻한','묵직한','기특한','총명한','부지런한','영리한','꾸준한'];
+    const KR_NOUN = ['여우','판다','고양이','수달','올빼미','만년필','에스프레소','수험생','노트북','형광펜','백과사전','시계','고래','호랑이','참새','책갈피','스탠드','청설모','다람쥐','보온병'];
+
+    function getKstNow() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Seoul', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false
+      }).formatToParts(now);
+      const get = t => Number(parts.find(p => p.type === t)?.value || 0);
+      return { h: get('hour') % 24, m: get('minute'), s: get('second') };
+    }
+
+    function loadTimer() {
+      try { return JSON.parse(localStorage.getItem(TIMER_KEY) || 'null'); } catch (e) { return null; }
+    }
+    const savedT = loadTimer();
+    const app = {
+      scene: 'lobby', // lobby | elevator | gate | corridor | booth | lounge
+      seatId: (savedT && savedT.seatId) || 703,
+      running: !!(savedT && savedT.running),
+      startTs: (savedT && savedT.startTs) || 0,
+      accumMs: (savedT && savedT.accumMs) || 0,
+      nick: localStorage.getItem('dapanda_meta_nick') || '고요한 여우',
+      xp: Number(localStorage.getItem('dapanda_meta_xp') || '720'),
+      skyOverride: 'auto', // auto | dawn | day | night
+      pose: 'study', // study | stretch
+      audioCtx: null,
+      asmr: { hum: false, ac: false, step: false, pen: false },
+      asmrNodes: {},
+      pipCanvas: null, pipVideo: null, pipTimer: null
+    };
+
+    function persistTimer() {
+      try {
+        localStorage.setItem(TIMER_KEY, JSON.stringify({
+          running: app.running, startTs: app.startTs, accumMs: app.accumMs, seatId: app.seatId
+        }));
+      } catch (e) {}
+    }
+
+    function getElapsedMs() {
+      return app.accumMs + (app.running ? Math.max(0, Date.now() - app.startTs) : 0);
+    }
+
+    function fmtHMS(ms) {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(n => String(n).padStart(2, '0')).join(':');
+    }
+
+    function updateXp(delta = 0) {
+      app.xp += delta;
+      localStorage.setItem('dapanda_meta_xp', String(app.xp));
+      document.getElementById('hudLevel').textContent = `Lv.${Math.floor(app.xp / 100) + 1} · 수험생`;
+      document.getElementById('hudXpBar').style.width = `${app.xp % 100}%`;
+    }
+
+    function updateHud() {
+      document.getElementById('hudTimer').textContent = fmtHMS(getElapsedMs());
+      const kst = getKstNow();
+      const ampm = kst.h >= 12 ? 'PM' : 'AM';
+      const h12 = String(kst.h % 12 || 12).padStart(2, '0');
+      const mm = String(kst.m).padStart(2, '0');
+      document.getElementById('hudKstClock').textContent = `${ampm} ${h12}:${mm} (KST)`;
+      document.getElementById('btnToggleRun').textContent = app.running ? '⏸' : '▶';
+      document.getElementById('hudNick').textContent = app.nick;
+      updateXp(0);
+    }
+    setInterval(updateHud, 1000);
+
+    // =========================================================
+    // 2. THREE.JS 3D WORLD (1F Lobby -> Glass Elevator -> 7F Gate & Corridor -> 703 Booth -> Lounge)
+    // =========================================================
+    let renderer, scene, camera, skyLight, sunLight, lampLight, managerNpc, studentRig, elevGroup, doorL, doorR;
+    let clock = new THREE.Clock();
+    let elevFloor = 1, elevProgress = 0, elevRiding = false;
+    const camTarget = new THREE.Vector3(0, 1.5, 0);
+    const camGoal = new THREE.Vector3(0, 1.7, 5.5);
+
+    function getSkyPalette() {
+      const kst = getKstNow();
+      let mode = app.skyOverride;
+      if (mode === 'auto') {
+        if (kst.h >= 5 && kst.h < 7) mode = 'dawn';
+        else if (kst.h >= 7 && kst.h < 18) mode = 'day';
+        else mode = 'night';
+      }
+      if (mode === 'dawn') return { bg: 0x252440, fog: 0x3a2d4c, ambient: 0x7a6890, ambientInt: 0.7, sunInt: 0.55, sunCol: 0xffa07a, lampInt: 2.2 };
+      if (mode === 'day')  return { bg: 0x6cb4ee, fog: 0x9bd0f7, ambient: 0xdbeafe, ambientInt: 1.25, sunInt: 1.35, sunCol: 0xfff8e7, lampInt: 0.8 };
+      return { bg: 0x060913, fog: 0x0b1020, ambient: 0x3b4c73, ambientInt: 0.55, sunInt: 0.25, sunCol: 0x60a5fa, lampInt: 2.8 };
+    }
+
+    function init3D() {
+      const canvas = document.getElementById('glCanvas');
+      if (typeof THREE === 'undefined') {
+        document.getElementById('stagePromptCard').innerHTML = '<p class="text-sm font-bold">3D 엔진(Three.js)을 불러오는 중이거나 오프라인입니다. 인터넷 연결 후 GitHub Pages에서 열어주세요.</p>';
+        return;
+      }
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
+      camera.position.set(0, 1.8, 6);
+
+      skyLight = new THREE.AmbientLight(0x405070, 0.7);
+      scene.add(skyLight);
+      sunLight = new THREE.DirectionalLight(0x93c5fd, 0.5);
+      sunLight.position.set(8, 12, -10);
+      scene.add(sunLight);
+
+      // Floor & Ceiling (7F)
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x272930, roughness: 0.85 });
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // City Skyline outside window (Buildings + Namsan-style spire)
+      const cityGroup = new THREE.Group();
+      for (let i = -14; i <= 14; i += 2.6) {
+        const h = 4 + ((Math.abs(i * 7) % 9));
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(2.1, h, 2.1),
+          new THREE.MeshStandardMaterial({ color: 0x111827, emissive: 0x1e293b, emissiveIntensity: 0.45 })
+        );
+        b.position.set(i, h / 2 - 2, -14 - (Math.abs(i) % 3));
+        cityGroup.add(b);
+      }
+      const tower = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.25, 11, 8),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x38bdf8, emissiveIntensity: 0.7 })
+      );
+      tower.position.set(-2.5, 4.5, -18);
+      cityGroup.add(tower);
+      scene.add(cityGroup);
+
+      // Study Hall Back Window Frame
+      const winWall = new THREE.Mesh(
+        new THREE.BoxGeometry(24, 0.8, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x1e2028 })
+      );
+      winWall.position.set(0, 0.4, -4.2);
+      scene.add(winWall);
+
+      // 703 Study Desk + Acoustic Felt Partition + Props (Monster can, Digital Clock, Open Book)
+      const deskGroup = new THREE.Group();
+      const oakMat = new THREE.MeshStandardMaterial({ color: 0x9c744c, roughness: 0.65 });
+      const feltMat = new THREE.MeshStandardMaterial({ color: 0x3b3f4a, roughness: 0.95 });
+
+      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.85), oakMat);
+      deskTop.position.set(0, 0.74, -1.2);
+      deskGroup.add(deskTop);
+
+      const partBack = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.85, 0.05), feltMat);
+      partBack.position.set(0, 1.15, -1.62);
+      deskGroup.add(partBack);
+
+      const partL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.85, 0.9), feltMat);
+      partL.position.set(-0.8, 1.15, -1.2);
+      deskGroup.add(partL);
+
+      const partR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.85, 0.9), feltMat);
+      partR.position.set(0.8, 1.15, -1.2);
+      deskGroup.add(partR);
+
+      // Warm Desk Lamp Light
+      const lampBar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.06), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffd28a, emissiveIntensity: 2 }));
+      lampBar.position.set(0, 1.38, -1.45);
+      deskGroup.add(lampBar);
+
+      lampLight = new THREE.PointLight(0xffcb80, 2.8, 4.5);
+      lampLight.position.set(0, 1.28, -1.25);
+      deskGroup.add(lampLight);
+
+      // Open Textbook + Monster Can + Digital Clock
+      const book = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.03, 0.32), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      book.position.set(-0.05, 0.785, -1.15);
+      deskGroup.add(book);
+
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.14, 12), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x22c55e, emissiveIntensity: 0.35 }));
+      can.position.set(-0.58, 0.84, -1.35);
+      deskGroup.add(can);
+
+      const clockBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.04), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38bdf8, emissiveIntensity: 0.25 }));
+      clockBox.position.set(-0.28, 0.805, -1.46);
+      deskGroup.add(clockBox);
+
+      scene.add(deskGroup);
+
+      // Articulated 3D K-Student Character (Sony Headphones + White Tee + Fox Emblem)
+      studentRig = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf3d2b3, roughness: 0.7 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.8 });
+      const teeMat  = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+      const phoneMat= new THREE.MeshStandardMaterial({ color: 0xc2b8ab, roughness: 0.45 });
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.24), teeMat);
+      torso.position.set(0, 1.02, 0);
+      studentRig.add(torso);
+
+      // Tiny Fox emblem on back of white tee
+      const foxDot = new THREE.Mesh(new THREE.CircleGeometry(0.035, 6), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      foxDot.position.set(0, 1.14, 0.122);
+      studentRig.add(foxDot);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.42, -0.02);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.155, 20, 18), skinMat);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.162, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hair.rotation.x = -0.2;
+      const cupL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 14), phoneMat);
+      cupL.rotation.z = Math.PI / 2; cupL.position.set(-0.165, 0, 0);
+      const cupR = cupL.clone(); cupR.position.set(0.165, 0, 0);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 8, 20, Math.PI), phoneMat);
+      headGroup.add(head, hair, cupL, cupR, band);
+      headGroup.rotation.x = 0.28; // Looking down reading book
+      studentRig.add(headGroup);
+      studentRig.userData.headGroup = headGroup;
+      studentRig.userData.torso = torso;
+
+      // Chair
+      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.54, 0.05), new THREE.MeshStandardMaterial({ color: 0x111318 }));
+      chairBack.position.set(0, 0.98, 0.2);
+      studentRig.add(chairBack);
+
+      studentRig.position.set(0, 0, -0.58);
+      scene.add(studentRig);
+
+      // 7F Corridor & Study Hall Manager NPC
+      const corrWall = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.8, 14), new THREE.MeshStandardMaterial({ color: 0x1f2430 }));
+      corrWall.position.set(4.5, 1.4, -2);
+      scene.add(corrWall);
+
+      managerNpc = new THREE.Group();
+      const npcBody = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.9, 0.22), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      npcBody.position.y = 0.95;
+      const npcHead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), skinMat);
+      npcHead.position.y = 1.55;
+      managerNpc.add(npcBody, npcHead);
+      managerNpc.position.set(3.2, 0, -5);
+      scene.add(managerNpc);
+
+      // 7F Glass Elevator Doors (visible in elevator/gate scenes)
+      elevGroup = new THREE.Group();
+      const doorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.25 });
+      doorL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.5, 0.08), doorMat);
+      doorL.position.set(-0.56, 1.25, 3.2);
+      doorR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.5, 0.08), doorMat);
+      doorR.position.set(0.56, 1.25, 3.2);
+      elevGroup.add(doorL, doorR);
+      elevGroup.visible = false;
+      scene.add(elevGroup);
+
+      applySkyLighting();
+      setInterval(applySkyLighting, 30000);
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+      animate3D();
+    }
+
+    function applySkyLighting() {
+      if (!scene) return;
+      const pal = getSkyPalette();
+      scene.background = new THREE.Color(pal.bg);
+      scene.fog = new THREE.FogExp2(pal.fog, 0.032);
+      skyLight.color.setHex(pal.ambient);
+      skyLight.intensity = pal.ambientInt;
+      sunLight.color.setHex(pal.sunCol);
+      sunLight.intensity = pal.sunInt;
+      if (lampLight) lampLight.intensity = pal.lampInt;
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      const t = clock.getElapsedTime();
+      camera.position.lerp(camGoal, 0.06);
+      camera.lookAt(camTarget);
+
+      if (managerNpc) {
+        managerNpc.position.z = -5 + Math.sin(t * 0.45) * 4.2;
+      }
+      if (studentRig && studentRig.userData.headGroup) {
+        const basePitch = app.pose === 'stretch' ? -0.15 : 0.28;
+        studentRig.userData.headGroup.rotation.x += (basePitch - studentRig.userData.headGroup.rotation.x) * 0.08;
+        studentRig.userData.torso.position.y = 1.02 + Math.sin(t * 1.8) * 0.008;
+      }
+      if (app.scene === 'elevator' && elevRiding) {
+        elevProgress += 0.004;
+        camera.position.y = 1.7 + Math.sin(t * 18) * 0.004;
+      }
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================
+    // 3. SCENE TRANSITIONS (1F Lobby -> Glass Elevator -> 7F Card Gate -> Corridor -> 703 Booth -> Lounge)
+    // =========================================================
+    function goScene(next) {
+      app.scene = next;
+      const prompt = document.getElementById('stagePrompt');
+      const card = document.getElementById('stagePromptCard');
+      const lounge = document.getElementById('loungeOverlay');
+      const dnd = document.getElementById('hudDnd');
+      const loc = document.getElementById('hudLocation');
+      const mini = document.getElementById('minimapPos');
+
+      prompt.classList.add('hidden');
+      lounge.classList.add('hidden');
+      dnd.classList.toggle('hidden', next !== 'booth');
+      if (elevGroup) elevGroup.visible = (next === 'elevator' || next === 'gate');
+
+      if (next === 'lobby') {
+        loc.textContent = '🏙️ 1F 빌딩 로비';
+        mini.textContent = '📍 1F 로비';
+        camGoal.set(0, 1.8, 7.2); camTarget.set(0, 1.4, 2);
+        prompt.classList.remove('hidden');
+        card.innerHTML = `
+          <p class="text-xs font-bold text-amber-300">🏙️ 1F 빌딩 로비</p>
+          <p class="text-sm sm:text-base font-bold">1층 로비에 들어왔습니다. 7층 독서실로 올라갈까요?</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="goScene('elevator')" class="flex-1 py-2.5 rounded-2xl bg-white text-[#1d1d1f] text-xs font-bold">🛗 7층 엘리베이터 타기</button>
+            <button type="button" onclick="goScene('booth')" class="py-2.5 px-3.5 rounded-2xl bg-white/15 text-white text-xs font-semibold">바로 703호 →</button>
+          </div>`;
+      } else if (next === 'elevator') {
+        loc.textContent = '🛗 유리 엘리베이터';
+        mini.textContent = '📍 이동 중';
+        camGoal.set(0, 1.6, 4.9); camTarget.set(0, 1.5, 2.5);
+        if (doorL && doorR) { doorL.position.x = -0.56; doorR.position.x = 0.56; }
+        elevFloor = 1; elevRiding = true;
+        prompt.classList.remove('hidden');
+        card.innerHTML = `
+          <p class="text-xs font-bold text-sky-300">🛗 유리 엘리베이터 · 디지털 광고판</p>
+          <p id="elevFloorTxt" class="text-3xl font-black tabular-nums">1F ▲</p>
+          <p class="text-[11px] text-white/80">[광고] 7F 청연 스터디 — 밤 11시, 남들 잘 때 1단원만 더!</p>
+          <button type="button" onclick="goScene('gate')" class="px-4 py-1.5 rounded-full bg-white/15 text-xs font-bold">바로 7F 내리기 →</button>`;
+        const iv = setInterval(() => {
+          if (app.scene !== 'elevator') { clearInterval(iv); return; }
+          elevFloor++;
+          const el = document.getElementById('elevFloorTxt');
+          if (el) el.textContent = `${elevFloor}F ▲`;
+          if (elevFloor >= 7) {
+            clearInterval(iv);
+            elevRiding = false;
+            if (doorL && doorR) { doorL.position.x = -1.6; doorR.position.x = 1.6; }
+            playBeep();
+            setTimeout(() => { if (app.scene === 'elevator') goScene('gate'); }, 600);
+          }
+        }, 650);
+      } else if (next === 'gate') {
+        loc.textContent = '💳 7F 출입 게이트';
+        mini.textContent = '📍 7F 입구';
+        camGoal.set(2.4, 1.65, 2.2); camTarget.set(3.4, 1.3, -1);
+        prompt.classList.remove('hidden');
+        card.innerHTML = `
+          <p class="text-xs font-bold text-sky-300">💳 7F 독서실 출입 게이트</p>
+          <p class="text-sm font-bold">7층에 도착했습니다. 출입카드를 태그하고 들어가세요.</p>
+          <button type="button" onclick="playBeep(); goScene('corridor');" class="w-full py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold">📲 출입카드 태그하기 (삐빅!)</button>`;
+      } else if (next === 'corridor') {
+        loc.textContent = '🚪 7F 복도';
+        mini.textContent = '📍 7F 복도';
+        camGoal.set(3.0, 1.65, 1.5); camTarget.set(2.4, 1.3, -4);
+        prompt.classList.remove('hidden');
+        card.innerHTML = `
+          <p class="text-xs font-bold text-emerald-300">🚪 7F 복도 (총무 순찰 중)</p>
+          <p class="text-xs text-white/85">원하는 1인실에 들어가 공부하거나 휴게실로 이동하세요.</p>
+          <div class="flex gap-2 justify-center">
+            <button type="button" onclick="goScene('booth')" class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">⭐ 703호 입실</button>
+            <button type="button" onclick="goScene('lounge')" class="px-4 py-2 rounded-xl bg-amber-500/30 text-amber-200 text-xs font-bold">🛋️ 휴게실</button>
+          </div>`;
+      } else if (next === 'booth') {
+        loc.textContent = '🪑 7F 703호';
+        mini.textContent = '📍 703호 착석';
+        camGoal.set(0.35, 1.55, 0.28); camTarget.set(0, 1.05, -1.25);
+        if (!app.running) startTimer();
+      } else if (next === 'lounge') {
+        loc.textContent = '🛋️ 7F 휴게실';
+        mini.textContent = '📍 휴게실';
+        camGoal.set(-2.2, 1.75, 1.2); camTarget.set(-1, 1.2, -5);
+        lounge.classList.remove('hidden');
+      }
+    }
+    window.goScene = goScene;
+
+    // =========================================================
+    // 4. TIMER, AUDIO (4-LAYER ASMR), PIP, & YPT URL HOOK
+    // =========================================================
+    function startTimer() {
+      if (app.running) return;
+      app.startTs = Date.now(); app.running = true;
+      persistTimer(); updateHud();
+    }
+    function pauseTimer() {
+      if (!app.running) return;
+      app.accumMs += Math.max(0, Date.now() - app.startTs);
+      app.running = false; app.startTs = 0;
+      persistTimer(); updateHud();
+    }
+    function playBeep() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!app.audioCtx) app.audioCtx = new AC();
+        if (app.audioCtx.state === 'suspended') app.audioCtx.resume();
+        const c = app.audioCtx, o = c.createOscillator(), g = c.createGain();
+        o.frequency.setValueAtTime(1046, c.currentTime);
+        o.frequency.setValueAtTime(1318, c.currentTime + 0.08);
+        g.gain.setValueAtTime(0.18, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25);
+        o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.26);
+      } catch (e) {}
+    }
+
+    function toggleAsmr(layer) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!app.audioCtx) app.audioCtx = new AC();
+      if (app.audioCtx.state === 'suspended') app.audioCtx.resume();
+      const ctx = app.audioCtx;
+      app.asmr[layer] = !app.asmr[layer];
+      const on = app.asmr[layer];
+      document.querySelectorAll(`.asmr-btn[data-asmr="${layer}"]`).forEach(b => b.classList.toggle('bg-sky-500/40', on));
+      if (app.asmrNodes[layer]) {
+        try {
+          if (app.asmrNodes[layer].timer) clearInterval(app.asmrNodes[layer].timer);
+          if (app.asmrNodes[layer].src) app.asmrNodes[layer].src.stop();
+          if (app.asmrNodes[layer].gain) app.asmrNodes[layer].gain.disconnect();
+        } catch (e) {}
+        delete app.asmrNodes[layer];
+      }
+      if (!on) return;
+      if (layer === 'hum') {
+        const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = 120; lp.type = 'lowpass'; lp.frequency.value = 190; g.gain.value = 0.05;
+        o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start();
+        app.asmrNodes.hum = { src: o, gain: g };
+      } else if (layer === 'ac') {
+        const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+        const s = ctx.createBufferSource(); s.buffer = b; s.loop = true;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420;
+        const g = ctx.createGain(); g.gain.value = 0.16;
+        s.connect(bp); bp.connect(g); g.connect(ctx.destination); s.start();
+        app.asmrNodes.ac = { src: s, gain: g };
+      } else if (layer === 'step') {
+        const t = setInterval(() => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(95, ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.09);
+          g.gain.setValueAtTime(0.14, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.12);
+        }, 950);
+        app.asmrNodes.step = { timer: t };
+      } else if (layer === 'pen') {
+        const t = setInterval(() => {
+          const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.07), ctx.sampleRate), d = b.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.4;
+          const s = ctx.createBufferSource(); s.buffer = b;
+          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
+          const g = ctx.createGain(); g.gain.value = 0.12;
+          s.connect(hp); hp.connect(g); g.connect(ctx.destination); s.start();
+        }, 520);
+        app.asmrNodes.pen = { timer: t };
+      }
+    }
+
+    async function launchPip() {
+      try {
+        if (!app.pipCanvas) { const c = document.createElement('canvas'); c.width = 360; c.height = 160; app.pipCanvas = c; }
+        if (!app.pipVideo) { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = app.pipCanvas.captureStream(2); app.pipVideo = v; }
+        const draw = () => {
+          const cx = app.pipCanvas.getContext('2d');
+          cx.fillStyle = '#0f1218'; cx.fillRect(0, 0, 360, 160);
+          cx.fillStyle = '#38bdf8'; cx.font = 'bold 16px sans-serif';
+          cx.fillText(`🐼 ${document.getElementById('selSubject').value} · 703호`, 24, 44);
+          cx.fillStyle = '#ffffff'; cx.font = 'bold 54px monospace';
+          cx.fillText(fmtHMS(getElapsedMs()), 24, 118);
+        };
+        draw(); clearInterval(app.pipTimer); app.pipTimer = setInterval(draw, 1000);
+        await app.pipVideo.play();
+        if (document.pictureInPictureEnabled && app.pipVideo.requestPictureInPicture) await app.pipVideo.requestPictureInPicture();
+      } catch (e) {
+        alert('PiP 창은 타이머 실행 후 다시 눌러 주세요. (Split View에서도 백그라운드 계측은 계속 작동합니다)');
+      }
+    }
+
+    function saveToPlanner() {
+      const mins = Math.max(1, Math.round(getElapsedMs() / 60000));
+      if (getElapsedMs() < 15000 && !confirm('15초 미만입니다. 1분으로 플래너에 저장할까요?')) return;
+      const subj = document.getElementById('selSubject').value;
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      try {
+        const raw = localStorage.getItem(PROD_KEY);
+        if (raw) {
+          const st = JSON.parse(raw);
+          st.logs = st.logs || [];
+          st.logs.unshift({
+            id: 'meta3d_' + Date.now(), date: todayStr, subject: subj,
+            topic: `${subj} 7F 703호 집중`, durationMinutes: mins,
+            source: '3D GTA 독서실', understanding: 'good', memo: '🏛️ 7F 703호 세션'
+          });
+          st.updatedAt = Date.now();
+          localStorage.setItem(PROD_KEY, JSON.stringify(st));
+        }
+      } catch (e) {}
+      updateXp(mins * 2);
+      app.running = false; app.accumMs = 0; app.startTs = 0; persistTimer(); updateHud();
+      alert(`✅ ${subj} ${mins}분이 Da Panda 플래너에 저장되었습니다!`);
+    }
+
+    function closeMap() { document.getElementById('mapModal').classList.add('hidden'); }
+    window.closeMap = closeMap;
+
+    // Bind Controls
+    document.getElementById('btnToggleRun').onclick = () => app.running ? pauseTimer() : startTimer();
+    document.getElementById('btnSaveSession').onclick = saveToPlanner;
+    document.getElementById('btnRandomNick').onclick = () => {
+      app.nick = KR_ADJ[Math.floor(Math.random() * KR_ADJ.length)] + ' ' + KR_NOUN[Math.floor(Math.random() * KR_NOUN.length)];
+      localStorage.setItem('dapanda_meta_nick', app.nick); updateHud();
+    };
+    document.getElementById('btnEditNick').onclick = () => {
+      const v = prompt('독서실 닉네임 입력:', app.nick);
+      if (v && v.trim()) { app.nick = v.trim().slice(0, 18); localStorage.setItem('dapanda_meta_nick', app.nick); updateHud(); }
+    };
+    document.getElementById('btnOpenMap').onclick = () => document.getElementById('mapModal').classList.remove('hidden');
+    document.getElementById('btnDockMap').onclick = () => document.getElementById('mapModal').classList.remove('hidden');
+    document.getElementById('btnCloseMap').onclick = closeMap;
+    document.getElementById('btnDockLounge').onclick = () => goScene(app.scene === 'lounge' ? 'booth' : 'lounge');
+    document.getElementById('btnDockAsmr').onclick = () => document.getElementById('asmrPanel').classList.toggle('hidden');
+    document.getElementById('btnPip').onclick = launchPip;
+    document.getElementById('btnDockPose').onclick = () => {
+      app.pose = app.pose === 'study' ? 'stretch' : 'study';
+      document.getElementById('poseLbl').textContent = app.pose === 'stretch' ? '공부 자세' : '필기·기지개';
+    };
+    document.querySelectorAll('.asmr-btn').forEach(b => b.onclick = () => toggleAsmr(b.getAttribute('data-asmr')));
+    document.querySelectorAll('.sky-btn').forEach(b => b.onclick = () => {
+      app.skyOverride = b.getAttribute('data-sky');
+      document.querySelectorAll('.sky-btn').forEach(x => x.classList.toggle('bg-sky-500/40', x === b));
+      applySkyLighting();
+    });
+    document.querySelectorAll('[data-snack]').forEach(b => b.onclick = () => {
+      updateXp(10);
+      document.getElementById('snackFeedback').textContent = `${b.getAttribute('data-snack')} 냠! (+10 XP)`;
+    });
+    document.getElementById('loungeChatForm').onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('loungeChatInput'), txt = inp.value.trim();
+      if (!txt) return;
+      const log = document.getElementById('loungeChatLog');
+      const p = document.createElement('p');
+      p.innerHTML = `<span class="text-sky-300 font-bold">${app.nick}:</span> ${txt.replace(/</g,'&lt;')}`;
+      log.appendChild(p); log.scrollTop = log.scrollHeight;
+      inp.value = '';
+    };
+
+    init3D();
+    updateHud();
+    if ((location.search + location.hash).includes('ypt=start') || app.running) {
+      if (!app.running) startTimer();
+      goScene('booth');
+    } else {
+      goScene('lobby');
+    }
+  </script>
+</body>
+</html>
