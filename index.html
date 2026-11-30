@@ -2032,8 +2032,35 @@
       }
     ];
 
+    function formatWakkuText(raw) {
+      if (!raw) return '';
+      const lines = String(raw).split('\n');
+      const hasOuterBox = lines.some(l => /^\s*[┌╭└╰├]/.test(l));
+      return lines
+        .map(line => {
+          const trimmed = line.trim();
+          // Remove pure top/bottom box border lines
+          if (/^[┌╭][─━═┬]+[┐╮]?$/.test(trimmed) || /^[└╰][─━═┴]+[┘╯]?$/.test(trimmed)) return null;
+          if (/^[├╞][─━═┼]+[┤╡]?$/.test(trimmed)) return '────────────────────────';
+          let out = line;
+          if (hasOuterBox) {
+            out = out.replace(/^\s*[│┃]\s?/, '');
+            out = out.replace(/\s*[│┃]\s*$/, '');
+          } else {
+            // Even without ┌/└, strip stray trailing box-closing │ when line starts with │
+            if (/^\s*[│┃]/.test(out) && /[│┃]\s*$/.test(out)) {
+              out = out.replace(/^\s*[│┃]\s?/, '').replace(/\s*[│┃]\s*$/, '');
+            }
+          }
+          return out.replace(/\s+$/, '');
+        })
+        .filter(l => l !== null)
+        .join('\n')
+        .trim();
+    }
+
     const CTA_WAKKU_GUIDE = `[한국 세무사(CTA) 1차 전 과목 최신 법령·기준서 실전 와꾸 가이드]
-반드시 최신 개정 세법·K-IFRS·상법·판례를 적용하고, 고정폭 줄바꿈으로 수험가 1타 강사 실전 풀이 도식을 작성한다.
+반드시 최신 개정 세법·K-IFRS·상법·판례를 적용하고, 고정폭 줄바꿈으로 수험가 1타 강사 실전 풀이 도식을 작성한다. 단, 바깥 테두리 네모 박스(┌─┐, └─┘, 줄 끝 닫는 │)는 한글 폭 차이로 줄이 어긋나므로 절대 그리지 말고, 깔끔한 들여쓰기·구분선(───)·화살표(→)만 사용한다.
 - 재무회계(정윤돈 회계사 실전 해설 스타일 · K-IFRS 제1118호/제1016호 문단20A 등 최신 기준서 반영):
   1) 재고자산(감모·평가): [운송·위탁·시용 창고/재고 가산차감 표] + [기말재고 분석(취득원가 vs NRV, 실지재고 vs 계속기록)] + [재고자산 T계정]
   2) 정부보조금·감가상각·오류수정·확정급여·주식보상·법인세: [연도별 정산표(기초/증감/기말 또는 ×1년/×2년/×3년)] + [차) ... | 대) ... 분개박스] + *1·*2 주석 + ⇒ 최종 답
@@ -2493,7 +2520,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             <div class="wq-res ${isArch ? '' : 'hidden'} pt-3 border-t border-black/[0.06] space-y-1.5 text-xs">
               ${isArch ? `
                 <p class="font-bold ${q.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${q.isCorrect ? '✓ 정답' : `✗ 오답 (내 답: ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답: ${q.answerIndex + 1}번)`}</p>
-                <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(q.wakku || '')}</pre>
+                <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
                 <p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
               ` : ''}
             </div>
@@ -3113,11 +3140,11 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                     </summary>
                     <div class="mt-2 space-y-1.5">
                       ${choicesHtml ? `<div class="space-y-1">${choicesHtml}</div>` : ''}
-                      ${w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(w.memo)}</pre>` : ''}
+                      ${w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : ''}
                       ${choiceNotes ? `<p class="whitespace-pre-wrap text-[11.5px] text-[#6e6e73] leading-relaxed">${escapeHtml(choiceNotes)}</p>` : ''}
                     </div>
                   </details>
-                ` : (w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(w.memo)}</pre>` : '')}
+                ` : (w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : '')}
               </div>
             `;
           }).join('');
@@ -4957,7 +4984,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             <div class="rounded-xl bg-[#f5f5f7] p-3 space-y-1.5 text-[11px]">
               <p class="font-bold text-[#1d1d1f]">${qi + 1}. [${escapeHtml(q.subjectName || getSubject(q.subjectId).name)}] ${q.isCorrect ? '<span class="text-emerald-600">✓ 정답</span>' : `<span class="text-rose-600">✗ 오답 (내 답 ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답 ${q.answerIndex + 1})</span>`}</p>
               <p class="text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
-              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(q.wakku)}</pre>
+              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(q.wakku))}</pre>
               ${q.choiceNotes ? `<p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes)}</p>` : ''}
             </div>
           `).join('');
@@ -5002,7 +5029,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             resBox.classList.remove('hidden');
             resBox.innerHTML = `
               <p class="font-bold ${isOk ? 'text-emerald-600' : 'text-rose-600'}">${isOk ? '✓ 정답!' : `✗ 오답 (정답: ${q.answerIndex + 1}번)`}</p>
-              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(q.wakku || '')}</pre>
+              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3 py-2.5 text-[11px] font-medium text-[#007aff] leading-[1.45]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
               <p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
             `;
           });
