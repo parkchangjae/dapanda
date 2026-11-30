@@ -2428,13 +2428,17 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
       archList.innerHTML = saved.length === 0
         ? '<p class="text-xs text-[#86868b]">아직 저장된 시험지가 없습니다.</p>'
         : saved.map(t => `
-            <button type="button" data-open-wide-archive="${escapeHtml(t.id)}" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#f5f5f7] hover:bg-black/[0.07] transition">
-              <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#f5f5f7] hover:bg-black/[0.06] transition">
+              <button type="button" data-open-wide-archive="${escapeHtml(t.id)}" class="min-w-0 flex-1 text-left">
                 <p class="text-xs font-bold text-[#1d1d1f] truncate">Day ${t.day} · ${t.date}</p>
-                <p class="text-[11px] text-[#6e6e73] tabular-nums">${t.score}/${t.total}점 · 오답 ${t.wrongCount}건</p>
+                <p class="text-[11px] text-[#6e6e73] tabular-nums">${t.score}/${t.total}점 · 오답 ${t.wrongCount ?? (t.items || []).filter(x => !x.isCorrect).length}건</p>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-archive-day="${escapeHtml(t.id)}" class="px-1.5 py-1 rounded-lg bg-white hover:bg-black/[0.06] text-[10.5px] font-semibold text-[#6e6e73]" title="Day 번호 수정">✏️</button>
+                <button type="button" data-del-archive="${escapeHtml(t.id)}" class="px-1.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-[10.5px] font-semibold text-rose-500" title="시험지 삭제">🗑️</button>
+                <button type="button" data-open-wide-archive="${escapeHtml(t.id)}" class="px-2 py-1 rounded-lg bg-white text-[11px] font-semibold text-[#007aff]">열기</button>
               </div>
-              <span class="text-[11px] font-semibold text-[#007aff] shrink-0">열기</span>
-            </button>
+            </div>
           `).join('');
 
       // Render Paper
@@ -2498,9 +2502,15 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
       }).join('');
 
       container.innerHTML = `
-        <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-bold text-[#1d1d1f]">${escapeHtml(currentWideQuiz.title)}</span>
-          <span class="text-xs font-medium text-[#86868b]">${currentWideQuiz.items.length}문항</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-[#1d1d1f]">${escapeHtml(currentWideQuiz.title)}</span>
+            ${currentWideQuiz.archiveId ? `<button type="button" data-edit-archive-day="${escapeHtml(currentWideQuiz.archiveId)}" class="px-2 py-0.5 rounded-md bg-black/[0.05] hover:bg-black/[0.09] text-[11px] font-semibold text-[#6e6e73]">Day 변경</button>` : ''}
+          </div>
+          <div class="flex items-center gap-2">
+            ${currentWideQuiz.items.some(it => !it.wakku || it.wakku.includes('⏳') || it.wakku.includes('실패')) ? `<button type="button" id="btnEnrichCurrentQuiz" class="px-2.5 py-1 rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white text-[11px] font-semibold transition">✨ 미생성 해설·와꾸 채우기</button>` : ''}
+            <span class="text-xs font-medium text-[#86868b]">${currentWideQuiz.items.length}문항</span>
+          </div>
         </div>
         ${qCards}
         ${!currentWideQuiz.isArchive ? `
@@ -4532,6 +4542,84 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       document.getElementById('btnQuizAutoGenerate').addEventListener('click', () => loadOrAutoGenerateTodayQuiz(true));
       document.getElementById('btnQuizTogglePaste').addEventListener('click', () => document.getElementById('quizPasteDrawer').classList.toggle('hidden'));
       document.getElementById('btnQuizClosePaste').addEventListener('click', () => document.getElementById('quizPasteDrawer').classList.add('hidden'));
+
+    async function enrichQuizExplanations(items) {
+      const apiKey = (state.geminiApiKey || '').trim();
+      if (!apiKey || !Array.isArray(items) || items.length === 0) return;
+
+      const pendingIndices = [];
+      items.forEach((it, idx) => {
+        if (!it.wakku || it.wakku.includes('⏳') || it.wakku.includes('실패')) {
+          pendingIndices.push(idx);
+        }
+      });
+      if (pendingIndices.length === 0) return;
+
+      const chunkSize = 5;
+      let doneCount = 0;
+      for (let i = 0; i < pendingIndices.length; i += chunkSize) {
+        const batchIdxs = pendingIndices.slice(i, i + chunkSize);
+        const miniPayload = batchIdxs.map(idx => ({
+          idx,
+          subjectId: items[idx].subjectId,
+          question: items[idx].question,
+          choices: items[idx].choices,
+          answerIndex: items[idx].answerIndex
+        }));
+        try {
+          const pass2Prompt = `다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 확인하고, 아래 가이드에 맞춰 실전 와꾸(wakku)와 고등학생도 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
+${CTA_WAKKU_GUIDE}
+입력 문제:
+${JSON.stringify(miniPayload)}
+JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸] ...","choiceNotes":"① 출제 의도·함정 ② 단계별 쉬운 풀이(최신 법령·기준서 근거) ③ ①~⑤ 모든 선지 1:1 정오 해설"}]`;
+          const res2 = await callGeminiModel(apiKey, {
+            contents: [{ parts: [{ text: pass2Prompt }] }],
+            generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 32768, temperature: 0.1 }
+          });
+          if (!res2 || !res2.ok) throw new Error('API error');
+          const data2 = await res2.json();
+          let r2 = data2.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
+          r2 = r2.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+          let arr2 = [];
+          try {
+            arr2 = JSON.parse(r2);
+          } catch (eParse) {
+            const m = r2.match(/\[\s*\{[\s\S]*\}\s*\]/);
+            if (m) arr2 = JSON.parse(m[0]);
+          }
+          if (Array.isArray(arr2)) {
+            arr2.forEach(item => {
+              const target = items[item.idx];
+              if (target) {
+                if (typeof item.answerIndex === 'number') target.answerIndex = Math.max(0, Math.min(4, item.answerIndex));
+                if (item.wakku) target.wakku = item.wakku;
+                if (item.choiceNotes) target.choiceNotes = item.choiceNotes;
+                (state.reviews || []).forEach(rev => {
+                  if (rev.fullQuestion && target.question && rev.fullQuestion.trim() === target.question.trim()) {
+                    if (item.wakku) rev.memo = item.wakku;
+                    if (item.choiceNotes) rev.choiceNotes = item.choiceNotes;
+                  }
+                });
+                doneCount++;
+              }
+            });
+          }
+        } catch (errBatch) {
+          batchIdxs.forEach(idx => {
+            if (items[idx] && (!items[idx].wakku || items[idx].wakku.includes('⏳'))) {
+              items[idx].wakku = '해설 생성에 일시적 오류가 발생했습니다. 상단 "✨ 미생성 해설·와꾸 채우기"를 눌러 재시도해 주세요.';
+            }
+          });
+        }
+        saveState();
+        if (state.activeView === 'quiz' && currentWideQuiz && currentWideQuiz.items === items) {
+          renderQuizView();
+          renderInlineIcons();
+        }
+      }
+      showToast(`실전 와꾸·해설 생성 완료 (${doneCount}문항)!`);
+    }
+
       document.getElementById('quizFileUploadInput').addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -4595,54 +4683,8 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             renderInlineIcons();
             showToast(`총 ${cleanItems.length}문제 추출 완료! 이제 6문제씩 나누어 실전 와꾸·해설을 채우는 중...`);
 
-            // Pass 2: Parallel chunks of 6 questions for full CTA_WAKKU_GUIDE + ultra-detailed choiceNotes
-            const chunkSize = 6;
-            const chunks = [];
-            for (let i = 0; i < cleanItems.length; i += chunkSize) {
-              chunks.push({ start: i, slice: cleanItems.slice(i, i + chunkSize) });
-            }
-            await Promise.all(chunks.map(async ch => {
-              try {
-                const miniPayload = ch.slice.map((it, idx) => ({
-                  idx: ch.start + idx,
-                  subjectId: it.subjectId,
-                  question: it.question,
-                  choices: it.choices,
-                  answerIndex: it.answerIndex
-                }));
-                const pass2Prompt = `다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 재검증하고, 아래 가이드에 맞춰 실전 와꾸(wakku)와 고등학생도 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
-${CTA_WAKKU_GUIDE}
-입력 문제:
-${JSON.stringify(miniPayload)}
-JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸] ...","choiceNotes":"① 출제 의도·함정 ② 단계별 쉬운 풀이(최신 법령·기준서 근거) ③ ①~⑤ 모든 선지 1:1 정오 해설"}]`;
-                const res2 = await callGeminiModel(apiKey, {
-                  contents: [{ parts: [{ text: pass2Prompt }] }],
-                  generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 32768, temperature: 0.1 }
-                });
-                if (!res2 || !res2.ok) return;
-                const data2 = await res2.json();
-                let r2 = data2.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '[]';
-                r2 = r2.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-                const arr2 = JSON.parse(r2);
-                if (Array.isArray(arr2)) {
-                  arr2.forEach(item => {
-                    const target = currentWideQuiz?.items?.[item.idx];
-                    if (target) {
-                      if (typeof item.answerIndex === 'number') target.answerIndex = Math.max(0, Math.min(4, item.answerIndex));
-                      if (item.wakku) target.wakku = item.wakku;
-                      if (item.choiceNotes) target.choiceNotes = item.choiceNotes;
-                    }
-                  });
-                }
-              } catch (e2) {}
-            }));
-
-            if (currentWideQuiz && state.activeQuiz === currentWideQuiz) {
-              saveState();
-              renderQuizView();
-              renderInlineIcons();
-              showToast(`${cleanItems.length}문제 실전 와꾸·해설 생성이 모두 완료되었습니다!`);
-            }
+            // Pass 2: Sequential 5-question batches with incremental UI + 오답노트 sync
+            await enrichQuizExplanations(cleanItems);
           } catch (err) {
             showToast(`파일 변환 중 오류가 발생했습니다 (${err.message || '오류'}).`);
           }
@@ -4675,12 +4717,72 @@ JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸]
         renderQuizView();
       });
       document.getElementById('quizArchiveList').addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-edit-archive-day]');
+        if (editBtn) {
+          const t = (state.savedMiniTests || []).find(x => x.id === editBtn.dataset.editArchiveDay);
+          if (t) {
+            const val = prompt(`시험지 Day 번호를 입력하세요 (현재: Day ${t.day})`, String(t.day));
+            if (val !== null && val.trim()) {
+              const num = Number(val.trim());
+              if (!isNaN(num) && num >= 1) {
+                t.day = num;
+                if (currentWideQuiz && currentWideQuiz.archiveId === t.id) {
+                  currentWideQuiz.day = num;
+                  currentWideQuiz.title = `저장된 시험지 · Day ${t.day} (${t.date})`;
+                }
+                saveState();
+                renderQuizView();
+                showToast(`Day ${t.day} 시험지로 변경했습니다.`);
+              }
+            }
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-archive]');
+        if (delBtn) {
+          const tid = delBtn.dataset.delArchive;
+          if (confirm('이 저장된 시험지를 삭제할까요?')) {
+            state.savedMiniTests = (state.savedMiniTests || []).filter(x => x.id !== tid);
+            if (currentWideQuiz && currentWideQuiz.archiveId === tid) currentWideQuiz = null;
+            saveState();
+            renderQuizView();
+            showToast('저장된 시험지를 삭제했습니다.');
+          }
+          return;
+        }
         const btn = e.target.closest('[data-open-wide-archive]');
         if (!btn) return;
         const t = (state.savedMiniTests || []).find(x => x.id === btn.dataset.openWideArchive);
         if (t) {
-          currentWideQuiz = { title: `저장된 시험지 · Day ${t.day} (${t.date})`, day: t.day, round: state.miniTestRound || 1, scope: `${t.score}/${t.total}점`, isArchive: true, items: t.items };
+          currentWideQuiz = { archiveId: t.id, title: `저장된 시험지 · Day ${t.day} (${t.date})`, day: t.day, round: state.miniTestRound || 1, scope: `${t.score}/${t.total}점`, isArchive: true, items: t.items };
           renderQuizView();
+        }
+      });
+      document.getElementById('quizPaperContainer').addEventListener('click', e => {
+        if (e.target.closest('#btnEnrichCurrentQuiz') && currentWideQuiz) {
+          showToast('미생성 문항의 실전 와꾸와 상세 해설을 생성하고 있습니다...');
+          enrichQuizExplanations(currentWideQuiz.items);
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-archive-day]');
+        if (editBtn) {
+          const t = (state.savedMiniTests || []).find(x => x.id === editBtn.dataset.editArchiveDay);
+          if (t) {
+            const val = prompt(`시험지 Day 번호를 입력하세요 (현재: Day ${t.day})`, String(t.day));
+            if (val !== null && val.trim()) {
+              const num = Number(val.trim());
+              if (!isNaN(num) && num >= 1) {
+                t.day = num;
+                if (currentWideQuiz && currentWideQuiz.archiveId === t.id) {
+                  currentWideQuiz.day = num;
+                  currentWideQuiz.title = `저장된 시험지 · Day ${t.day} (${t.date})`;
+                }
+                saveState();
+                renderQuizView();
+                showToast(`Day ${t.day} 시험지로 변경했습니다.`);
+              }
+            }
+          }
         }
       });
       document.getElementById('quizPaperContainer').addEventListener('change', e => {
