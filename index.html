@@ -160,7 +160,8 @@
         <button type="button" id="btnHeaderSearch" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="기록 검색" aria-label="검색">
           <i data-lucide="search" class="w-4 h-4"></i>
         </button>
-        <button type="button" id="btnHeaderSettings" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="마이페이지 및 설정" aria-label="마이페이지 및 설정">
+        <button type="button" id="btnHeaderSettings" class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="마이페이지 · 동기화 설정" aria-label="마이페이지 및 설정">
+          <span id="headerSyncDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-white bg-emerald-500"></span>
           <i data-lucide="user-circle" class="w-[18px] h-[18px]"></i>
         </button>
       </div>
@@ -687,6 +688,7 @@
         </div>
 
         <form id="flashAddForm" class="hidden rounded-2xl bg-white border border-black/[0.08] p-4 space-y-3 shadow-2xs">
+          <input type="hidden" id="flashEditId" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select id="flashInputSub" class="rounded-xl border border-black/10 px-3 py-2 text-base sm:text-xs font-medium bg-white">
               <option value="tax">세법</option>
@@ -776,6 +778,7 @@
         </div>
 
         <div>
+          <div id="logRecentTemplates" class="mb-2 flex flex-wrap items-center gap-1.5"></div>
           <label class="block text-[11px] font-semibold text-[#86868b] mb-1">공부 내용</label>
           <input id="fContent" type="text" required placeholder="예: 대손금과 대손충당금 ~ 부당행위계산부인" class="w-full px-3 py-2.5 rounded-xl bg-[#f5f5f7] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#007aff]" />
         </div>
@@ -1337,6 +1340,17 @@
       if (tokInp && document.activeElement !== tokInp) tokInp.value = cfg.token || '';
       if (actEl) actEl.classList.toggle('hidden', !cfg.token);
       if (idEl) idEl.textContent = cfg.gistId ? `Gist: ${cfg.gistId.slice(0, 8)}...` : 'Gist 자동 연결 대기';
+      const hDot = document.getElementById('headerSyncDot');
+      if (hDot) {
+        if (!cfg.token) {
+          hDot.classList.add('hidden');
+        } else {
+          hDot.classList.remove('hidden');
+          const syncing = customText && (customText.includes('중') || customText.includes('확인'));
+          hDot.className = `absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-white ${isErr ? 'bg-rose-500' : (syncing ? 'bg-amber-400 animate-pulse' : 'bg-emerald-500')}`;
+          hDot.title = customText || 'GitHub Gist 동기화 연결됨';
+        }
+      }
       if (!stEl) return;
       if (customText) {
         stEl.textContent = customText;
@@ -2073,19 +2087,97 @@
         .trim();
     }
 
+
+    function renderWakkuHtml(raw) {
+      const cleaned = formatWakkuText(raw || '');
+      if (!cleaned) return '';
+      const lines = cleaned.split('\n');
+      const blocks = [];
+      let curText = [];
+      let curTable = [];
+
+      const flushText = () => {
+        if (curText.length > 0) {
+          const txt = curText.join('\n').trim();
+          if (txt) {
+            blocks.push(`<pre class="font-mono whitespace-pre-wrap break-words text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(txt)}</pre>`);
+          }
+          curText = [];
+        }
+      };
+
+      const flushTable = () => {
+        if (curTable.length > 0) {
+          // Filter out markdown separator lines like |---|---|
+          const rows = curTable
+            .filter(r => !/^[\s|:\-─━]+$/.test(r))
+            .map(r => {
+              let s = r.trim();
+              if (s.startsWith('|')) s = s.slice(1);
+              if (s.endsWith('|')) s = s.slice(0, -1);
+              return s.split('|').map(c => c.trim());
+            })
+            .filter(cells => cells.length >= 2);
+
+          if (rows.length >= 2) {
+            const maxCols = Math.max(...rows.map(r => r.length));
+            const norm = r => {
+              const copy = [...r];
+              while (copy.length < maxCols) copy.push('');
+              return copy;
+            };
+            const head = norm(rows[0]);
+            const body = rows.slice(1).map(norm);
+            const isNumLike = val => /^[\s₩\-+(]*[0-9,.]+[%원단위시간배점]?[\s)]*$/.test(val || '');
+            const thHtml = head.map(h => `<th class="px-2.5 py-1.5 text-left font-bold text-[#1d1d1f] whitespace-nowrap">${escapeHtml(h)}</th>`).join('');
+            const trHtml = body.map(r => {
+              const tds = r.map((c, ci) => {
+                const align = (ci > 0 && isNumLike(c)) ? 'text-right tabular-nums' : 'text-left';
+                return `<td class="px-2.5 py-1.5 text-[#1d1d1f] ${align} whitespace-nowrap">${escapeHtml(c)}</td>`;
+              }).join('');
+              return `<tr class="divide-x divide-black/[0.05]">${tds}</tr>`;
+            }).join('');
+            blocks.push(`<div class="overflow-x-auto my-1.5 rounded-xl border border-[#007aff]/20 bg-white"><table class="w-full text-[11.5px] sm:text-xs border-collapse"><thead class="bg-[#007aff]/[0.08] border-b border-[#007aff]/15"><tr class="divide-x divide-black/[0.05]">${thHtml}</tr></thead><tbody class="divide-y divide-black/[0.06]">${trHtml}</tbody></table></div>`);
+          } else {
+            curText.push(...curTable);
+            flushText();
+          }
+          curTable = [];
+        }
+      };
+
+      for (const line of lines) {
+        const pipeCount = (line.match(/\|/g) || []).length;
+        const isSep = /^[\s|:\-─━]+$/.test(line) && pipeCount >= 1;
+        if (pipeCount >= 1 && (pipeCount >= 2 || isSep || curTable.length > 0)) {
+          flushText();
+          curTable.push(line);
+        } else {
+          flushTable();
+          curText.push(line);
+        }
+      }
+      flushTable();
+      flushText();
+
+      return `<div class="rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 space-y-2">${blocks.join('')}</div>`;
+    }
+
     const CTA_WAKKU_GUIDE = `[한국 세무사(CTA) 1차 전 과목 최신 법령·기준서 실전 와꾸 가이드]
-반드시 최신 개정 세법·K-IFRS·상법·판례를 적용하고, 고정폭 줄바꿈으로 수험가 1타 강사 실전 풀이 도식을 작성한다. 단, 바깥 테두리 네모 박스(┌─┐, └─┘, 줄 끝 닫는 │)는 한글 폭 차이로 줄이 어긋나므로 절대 그리지 말고, 깔끔한 들여쓰기·구분선(───)·화살표(→)만 사용한다.
+반드시 최신 개정 세법·K-IFRS·상법·판례를 적용하고 수험가 1타 강사 실전 풀이 도식을 작성한다. [서식 규칙] ① 바깥 테두리 네모 박스(┌─┐, └─┘, 줄 끝 │)는 절대 그리지 마세요. ② 모든 표·정산표·T계정(차변|대변)은 공백 띄어쓰기로 줄을 맞추지 말고 반드시 '열1 | 열2 | 열3' 파이프(|) 구분 표로 작성하세요(화면에서 실제 HTML 표로 자동 변환됩니다).
 - 재무회계(정윤돈 회계사 실전 해설 스타일 · K-IFRS 제1118호/제1016호 문단20A 등 최신 기준서 반영):
   1) 재고자산(감모·평가): [운송·위탁·시용 창고/재고 가산차감 표] + [기말재고 분석(취득원가 vs NRV, 실지재고 vs 계속기록)] + [재고자산 T계정]
   2) 정부보조금·감가상각·오류수정·확정급여·주식보상·법인세: [연도별 정산표(기초/증감/기말 또는 ×1년/×2년/×3년)] + [차) ... | 대) ... 분개박스] + *1·*2 주석 + ⇒ 최종 답
   3) 금융자산/사채/리스/전환사채: 핵심 현가계산(*1·*2) + [차) ... | 대) ... 순액법 분개박스] + ⇒ 당기손익/자본 영향
   4) 현금흐름표·주당이익(EPS)·지분법·연결(기타 주제 유추 적용): [간접법 가감표/T계정], [기본·희석EPS 분자/분모 정산표], [투자·내부거래 제거 분개표]
-- 원가관리회계(강경태 스타일):
-  1) 종합원가: [1]물량흐름 ── [2]당기완성품환산량 ── [3]당기투입원가 ── [4]당기단가 ── [5]원가배분 5단 표
-  2) 결합원가: [흐름도](──┬──▶ 제품A / ├──▶ 제품B / └──▶ 부산물) + [NRV·배분비율·개별원가·총원가·단위당원가] 표
-  3) 표준원가: 기본 3열(AQ×AP | AQ×SP | SQ×SP) 와꾸 (구입·사용 차이 시 AQp 분리)
-  4) 의사결정(자가제조·외부구입·특별주문·폐쇄·대체가격): 공정 [흐름도] + [증분이익] 표(관련항목 | 금액 | 계산내역)
-  5) CVP·전부/변동원가·보조부문배분·ABC(유추 적용): [BEP/안전한계 표], [전부-변동 영업이익 조정표], [직접·단계·상호배분 표], [활동원가동인 배부표]
+- 원가관리회계 (반드시 강경태 세무사 기출해설 PDF 실전 와꾸를 그대로 따를 것 — 모든 표·T계정은 파이프(|) 구분 표로 작성):
+  1) 원가흐름·개별원가: [재고자산/선급·미지급비용] T계정 파이프 표(차변 항목 | 금액 | 대변 항목 | 금액)로 역산하고, 제조간접원가 배부차이는 [실제OH | 예정배부액 | 과대/과소배부] 비교 + [구분 | 예정배부액 | 비율 | 조정액] 비례배분 표 작성
+  2) 보조부문·ABC: 보조부문은 [구분 | 제조 P1 | 제조 P2 | 보조 S1 | 보조 S2] 표 + X·Y 연립방정식, ABC는 [비용항목 | 활동1 | 활동2 | 합계] → 원가동인수 → 배부율(@) 표 작성
+  3) 종합원가·공손: 반드시 '[1] 물량흐름(차변: 기초/당기착수 | 대변: 완성/기말/정상·비정상공손) & [2] 당기완성품환산량(재료원가|전환원가)' T계정 파이프 표를 먼저 쓰고, 아래에 '[3] 당기투입원가 | [4] 당기단가 | [5] 원가배분(기말재공품·정상공손 안분·비정상공손)' 표 작성 (투입량 역산 시 0%──검사시점──100% 선분 도식 포함)
+  4) 결합원가·부산물: [흐름도](분리점 → A/B/부산물) + [구분 | NRV | 배분비율 | 결합원가배분액 | 개별원가 | 총원가 | 단위당 원가] 표 + *1·*2 각주
+  5) 표준원가: 기본 3열 파이프 표(AQ×AP | AQ×SP | SQ×SP), 재료 구입·사용 분리 시 상단에 (AQp×AP | AQp×SP) 구입가격차이 별도 표기
+  6) CVP·초변동·불확실성(EVPI): 공손 포함 CVP는 [흐름도] + 매출액=변동원가+고정원가 등식, 불확실성은 [대안 | S1:정상 | S2:비정상 | 기대비용] 표 + EVPI 계산
+  7) 의사결정·제한된 자원·대체가격: 제한된 자원은 [구분 | A | B | C] 공헌이익/제약자원단위당 공헌이익/생산순위 표, 특별주문·외부구입·폐쇄는 [흐름도] + [관련항목 | 금액 | 계산내역] 증분이익 표, 대체가격은 [흐름도] + '@증분지출원가 + (총기회원가÷총대체수량)' 공식 적용
 - 세법(최신 개정세법 반영 · 법인/부가/소득/기타세법 전 범위):
   1) 법인세: [2단 세무조정표](익금산입·손금불산입 과목|금액|처분 / 손금산입·익금불산입 과목|금액|처분) + 가·나·다 단계별 계산식(상각범위액·기업업무추진비(접대비)·기부금·대손충당금·가지급금 인정이자·부당행위 3억/5% 판정표)
   2) 부가가치세: [구분 | 금액 | 비고(계산근거)] 표 (공통재화·면세전용·일괄공급 1/2차 안분·겸용주택 면적안분·간이과세 1억 400만 원·세금계산서 4,800만 원 기준·재고매입세액 정산)
@@ -2434,7 +2526,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
       const allWrongItems = [];
       (state.savedMiniTests || []).forEach(t => {
         (t.items || []).forEach(q => {
-          if (!q.isCorrect) allWrongItems.push({ ...q, testDay: t.day, testDate: t.date });
+          if (!q.isCorrect && !q.graduated) allWrongItems.push({ ...q, testDay: t.day, testDate: t.date });
         });
       });
       const wrongBadge = document.getElementById('quizWrongTotalBadge');
@@ -2512,14 +2604,18 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
       const qCards = currentWideQuiz.items.map((q, qi) => {
         if (isArch && widePaperSubFilter !== 'all') {
           if (widePaperSubFilter === 'wrong' && q.isCorrect) return '';
-          if (widePaperSubFilter !== 'wrong' && (q.subjectId || 'tax') !== widePaperSubFilter) return '';
+          if (widePaperSubFilter === 'starred' && !q.isStarred) return '';
+          if (widePaperSubFilter !== 'wrong' && widePaperSubFilter !== 'starred' && (q.subjectId || 'tax') !== widePaperSubFilter) return '';
         }
         const sub = getSubject(q.subjectId);
         return `
           <article class="rounded-2xl border border-black/[0.07] bg-white p-5 space-y-3" data-wq-idx="${qi}">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold" style="background:${state.darkMode ? (sub.darkBg || sub.tintBg) : sub.tintBg}; color:${state.darkMode ? (sub.darkText || sub.text) : sub.text}">${qi + 1}. ${escapeHtml(sub.name)}</span>
-              <span class="text-[11px] text-[#86868b]">${escapeHtml(q.source || '')}</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-toggle-q-star="${qi}" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${q.isStarred ? 'bg-amber-400/20 text-amber-700' : 'bg-black/[0.04] text-[#86868b] hover:text-amber-600'}" title="찍었거나 헷갈린 문제 별표">${q.isStarred ? '★ 별표됨' : '☆ 별표'}</button>
+                <span class="text-[11px] text-[#86868b]">${escapeHtml(q.source || '')}</span>
+              </div>
             </div>
             <p class="text-[15.5px] sm:text-base font-semibold text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
             <div class="space-y-1.5">
@@ -2555,7 +2651,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             <div class="wq-res ${isArch ? '' : 'hidden'} pt-3 border-t border-black/[0.06] space-y-1.5 text-xs">
               ${isArch ? `
                 <p class="font-bold ${q.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${q.isCorrect ? '✓ 정답' : `✗ 오답 (내 답: ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답: ${q.answerIndex + 1}번)`}</p>
-                <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
+                ${renderWakkuHtml(q.wakku || '')}
                 <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
               ` : ''}
             </div>
@@ -2609,16 +2705,32 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-wide-sub-filter="all" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${allActive ? 'bg-[#1d1d1f] text-white shadow-xs' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs'}">전체 ${totalQ}</button>
                 ${wrongQ > 0 ? `<button type="button" data-wide-sub-filter="wrong" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${wrongActive ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-500/10 text-rose-600 hover:bg-rose-500/15'}">오답만 ${wrongQ}</button>` : ''}
+                ${(() => { const starQ = currentWideQuiz.items.filter(it => it.isStarred).length; return starQ > 0 ? `<button type="button" data-wide-sub-filter="starred" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${widePaperSubFilter === 'starred' ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-400/15 text-amber-700 hover:bg-amber-400/25'}">★ 별표만 ${starQ}</button>` : ''; })()}
                 ${subPills}
               </div>
             </div>
           `;
         })() : ''}
+        ${(() => {
+          const pills = currentWideQuiz.items.map((it, idx) => {
+            let cls = 'bg-[#f5f5f7] text-[#6e6e73] hover:bg-black/[0.08]';
+            if (isArch) {
+              cls = it.isCorrect ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-700 border border-rose-500/30';
+            } else if (typeof it.chosenIndex === 'number' && it.chosenIndex >= 0) {
+              cls = 'bg-[#007aff] text-white';
+            }
+            const starRing = it.isStarred ? ' ring-2 ring-amber-400' : '';
+            return `<button type="button" data-jump-q="${idx}" class="w-7 h-7 rounded-lg text-[11px] font-bold tabular-nums transition ${cls}${starRing}">${idx + 1}${it.isStarred ? '★' : ''}</button>`;
+          }).join('');
+          return `<div id="quizNavStrip" class="rounded-2xl bg-white border border-black/[0.06] p-3 flex flex-wrap items-center gap-1.5 shadow-2xs">
+            <span class="text-[11px] font-bold text-[#86868b] mr-1">번호 이동</span>${pills}
+          </div>`;
+        })()}
         ${qCards}
         ${isArch ? (() => {
           let cumWrong = 0;
           (state.savedMiniTests || []).forEach(t => {
-            cumWrong += (t.items || []).filter(it => !it.isCorrect).length;
+            cumWrong += (t.items || []).filter(it => !it.isCorrect && !it.graduated).length;
           });
           return `
             <div class="rounded-2xl bg-[#f5f5f7] border border-black/[0.06] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
@@ -4050,6 +4162,25 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
     }
 
     function openLogModal(opts = {}) {
+      const tplBox = document.getElementById('logRecentTemplates');
+      if (tplBox) {
+        const seen = new Set();
+        const recents = [];
+        for (const l of (state.logs || [])) {
+          const key = `${l.subjectId}|${(l.content || '').trim()}`;
+          if (l.content && !seen.has(key)) {
+            seen.add(key);
+            recents.push(l);
+            if (recents.length >= 4) break;
+          }
+        }
+        tplBox.innerHTML = recents.length === 0 ? '' :
+          `<span class="text-[10.5px] font-semibold text-[#86868b]">최근 불러오기:</span>` +
+          recents.map(l => {
+            const s = getSubject(l.subjectId);
+            return `<button type="button" data-fill-log-sub="${escapeHtml(l.subjectId)}" data-fill-log-txt="${escapeHtml(l.content)}" class="px-2 py-0.5 rounded-full bg-black/[0.04] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[10.5px] font-semibold text-[#1d1d1f] transition truncate max-w-[160px]">${escapeHtml(s.name)} · ${escapeHtml(l.content)}</button>`;
+          }).join('');
+      }
       const modal = document.getElementById('logModal');
       const deleteLogBtn = document.getElementById('btnDeleteLogModal');
       const deleteRemBtn = document.getElementById('btnDeleteReminderModal');
@@ -4632,7 +4763,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         const wrongItems = [];
         (state.savedMiniTests || []).forEach(t => {
           (t.items || []).forEach(q => {
-            if (!q.isCorrect && (!filterSubId || q.subjectId === filterSubId)) {
+            if (!q.isCorrect && !q.graduated && (!filterSubId || q.subjectId === filterSubId)) {
               wrongItems.push({ ...q });
             }
           });
@@ -4902,6 +5033,30 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         }
       });
       document.getElementById('quizPaperContainer').addEventListener('click', e => {
+        const jumpBtn = e.target.closest('[data-jump-q]');
+        if (jumpBtn) {
+          const targetEl = document.querySelector(`#quizPaperContainer [data-wq-idx="${jumpBtn.dataset.jumpQ}"]`);
+          if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const starBtn = e.target.closest('[data-toggle-q-star]');
+        if (starBtn && currentWideQuiz) {
+          const qi = Number(starBtn.dataset.toggleQStar);
+          const item = currentWideQuiz.items?.[qi];
+          if (item) {
+            item.isStarred = !item.isStarred;
+            starBtn.textContent = item.isStarred ? '★ 별표됨' : '☆ 별표';
+            starBtn.className = `px-2 py-0.5 rounded-md text-[11px] font-bold transition ${item.isStarred ? 'bg-amber-400/20 text-amber-700' : 'bg-black/[0.04] text-[#86868b] hover:text-amber-600'}`;
+            const pill = document.querySelector(`#quizNavStrip [data-jump-q="${qi}"]`);
+            if (pill) {
+              pill.classList.toggle('ring-2', item.isStarred);
+              pill.classList.toggle('ring-amber-400', item.isStarred);
+              pill.textContent = `${qi + 1}${item.isStarred ? '★' : ''}`;
+            }
+            saveState();
+          }
+          return;
+        }
         const subFilterBtn = e.target.closest('[data-wide-sub-filter]');
         if (subFilterBtn) {
           const val = subFilterBtn.dataset.wideSubFilter;
@@ -4950,6 +5105,11 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           currentWideQuiz.items[qi].chosenIndex = Number(radio.value);
           state.activeQuiz = currentWideQuiz;
           saveState();
+          const pill = document.querySelector(`#quizNavStrip [data-jump-q="${qi}"]`);
+          if (pill && !currentWideQuiz?.isArchive) {
+            const starred = currentWideQuiz?.items?.[qi]?.isStarred;
+            pill.className = `w-7 h-7 rounded-lg text-[11px] font-bold tabular-nums transition bg-[#007aff] text-white${starred ? ' ring-2 ring-amber-400' : ''}`;
+          }
         }
       });
 
@@ -4986,8 +5146,45 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
               lbl.className = 'flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] text-[13.5px] sm:text-sm transition';
             }
           });
-          if (isOk) correct++;
-          else {
+          if (isOk) {
+            correct++;
+            if (q.isStarred) {
+              state.reviews.unshift({
+                id: `r-star-${Date.now()}-${qi}`,
+                logId: null,
+                subjectId: q.subjectId || 'tax',
+                title: `[★별표 복습 Day ${currentWideQuiz.day || state.miniTestDay || 5}] ${q.question.slice(0, 36)}...`,
+                fullQuestion: q.question,
+                choices: Array.isArray(q.choices) ? q.choices : [],
+                choiceNotes: q.choiceNotes || '',
+                chosenNum: chosen >= 0 ? chosen + 1 : null,
+                answerNum: Number(q.answerIndex) + 1,
+                memo: q.wakku,
+                isQuizWrong: true,
+                isStarred: true,
+                nextReviewDate: addDays(TODAY, 1),
+                status: 'pending',
+                reviewCount: 0,
+                isSpaced: true,
+                stepIndex: 0
+              });
+            }
+            if (currentWideQuiz.isWrongRetry) {
+              (state.savedMiniTests || []).forEach(t => {
+                (t.items || []).forEach(it => {
+                  if (!it.isCorrect && !it.graduated && it.question && q.question && it.question.trim() === q.question.trim()) {
+                    it.graduated = true;
+                  }
+                });
+              });
+              (state.reviews || []).forEach(rev => {
+                if (rev.isQuizWrong && rev.fullQuestion && q.question && rev.fullQuestion.trim() === q.question.trim()) {
+                  rev.status = 'done';
+                  rev.lastReviewedDate = TODAY;
+                }
+              });
+            }
+          } else {
             wrongAdded++;
             state.reviews.unshift({
               id: `r-wq-${Date.now()}-${qi}`,
@@ -5153,7 +5350,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             resBox.classList.remove('hidden');
             resBox.innerHTML = `
               <p class="font-bold ${isOk ? 'text-emerald-600' : 'text-rose-600'}">${isOk ? '✓ 정답!' : `✗ 오답 (정답: ${q.answerIndex + 1}번)`}</p>
-              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(q.wakku || ''))}</pre>
+              ${renderWakkuHtml(q.wakku || '')}
               <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
             `;
           });
@@ -5662,6 +5859,15 @@ ${CTA_WAKKU_GUIDE}`;
                 item.reviewCount = (item.reviewCount || 0) + 1;
                 item.lastReviewedDate = TODAY;
                 item.nextReviewDate = addDays(TODAY, days);
+                if (item.isQuizWrong && item.fullQuestion) {
+                  (state.savedMiniTests || []).forEach(t => {
+                    (t.items || []).forEach(it => {
+                      if (!it.isCorrect && !it.graduated && it.question && it.question.trim() === item.fullQuestion.trim()) {
+                        it.graduated = true;
+                      }
+                    });
+                  });
+                }
                 saveState();
                 renderAll();
                 showToast(`${curIdx + 1}차 복습 완료! 다음 복습이 ${item.nextReviewDate} (+${days}일)에 예약됐어요.`);
@@ -5767,6 +5973,12 @@ ${CTA_WAKKU_GUIDE}`;
         }
       });
 
+      document.getElementById('logRecentTemplates')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-fill-log-sub]');
+        if (!btn) return;
+        document.getElementById('fSubject').value = btn.dataset.fillLogSub;
+        document.getElementById('fContent').value = btn.dataset.fillLogTxt;
+      });
       document.getElementById('logForm').addEventListener('submit', e => {
         e.preventDefault();
         const id = document.getElementById('fLogId').value;
@@ -6728,6 +6940,7 @@ ${CTA_WAKKU_GUIDE}`;
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-xs font-bold tabular-nums text-[#86868b]">${flashCardIdx + 1} / ${pool.length}</span>
+              <button type="button" id="btnFlashEditCard" data-flash-id="${escapeHtml(card.id)}" class="text-[11px] text-[#86868b] hover:text-[#007aff] px-1.5 py-0.5 rounded-md">✏️ 수정</button>
               <button type="button" id="btnFlashDeleteCard" data-flash-id="${escapeHtml(card.id)}" class="text-[11px] text-[#86868b] hover:text-rose-600 px-1.5 py-0.5 rounded-md">삭제</button>
             </div>
           </div>
@@ -6817,6 +7030,8 @@ ${CTA_WAKKU_GUIDE}`;
     });
 
     document.getElementById('btnFlashToggleAdd')?.addEventListener('click', () => {
+      const eid = document.getElementById('flashEditId'); if (eid) eid.value = '';
+      document.getElementById('flashAddForm')?.reset();
       document.getElementById('flashAddForm')?.classList.toggle('hidden');
     });
     document.getElementById('btnFlashCancelAdd')?.addEventListener('click', () => {
@@ -6831,16 +7046,29 @@ ${CTA_WAKKU_GUIDE}`;
       const front = document.getElementById('flashInputFront').value.trim();
       const back = document.getElementById('flashInputBack').value.trim();
       if (!front) return;
-      ensureFlashcards().unshift({
-        id: `fc-${Date.now()}`,
-        sub,
-        unitId,
-        tag,
-        front,
-        back,
-        dueDate: TODAY,
-        mastered: 0
-      });
+      const editId = document.getElementById('flashEditId')?.value || '';
+      if (editId) {
+        const existing = ensureFlashcards().find(c => c.id === editId);
+        if (existing) {
+          existing.sub = sub;
+          existing.unitId = unitId;
+          existing.tag = tag;
+          existing.front = front;
+          existing.back = back;
+        }
+        document.getElementById('flashEditId').value = '';
+      } else {
+        ensureFlashcards().unshift({
+          id: `fc-${Date.now()}`,
+          sub,
+          unitId,
+          tag,
+          front,
+          back,
+          dueDate: TODAY,
+          mastered: 0
+        });
+      }
       document.getElementById('flashAddForm').reset();
       document.getElementById('flashAddForm').classList.add('hidden');
       flashCardIdx = 0;
@@ -6907,6 +7135,23 @@ ${CTA_WAKKU_GUIDE}`;
         }
         flashRevealed = false;
         renderFlashcards();
+        return;
+      }
+      const editBtn = e.target.closest('#btnFlashEditCard');
+      if (editBtn) {
+        const card = ensureFlashcards().find(c => c.id === editBtn.dataset.flashId);
+        if (card) {
+          document.getElementById('flashEditId').value = card.id;
+          document.getElementById('flashInputSub').value = card.sub || 'tax';
+          syncFlashUnitOptions();
+          if (card.unitId) document.getElementById('flashInputUnit').value = card.unitId;
+          document.getElementById('flashInputTag').value = card.tag || '';
+          document.getElementById('flashInputFront').value = card.front || '';
+          document.getElementById('flashInputBack').value = card.back || '';
+          const form = document.getElementById('flashAddForm');
+          form?.classList.remove('hidden');
+          form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
         return;
       }
       const delBtn = e.target.closest('#btnFlashDeleteCard');
