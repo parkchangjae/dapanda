@@ -2131,7 +2131,7 @@
             const head = norm(rows[0]);
             const body = rows.slice(1).map(norm);
             const isNumLike = val => /^[\s₩\-+(]*[0-9,.]+[%원단위시간배점회]?[\s)]*$/.test(val || '');
-            const thHtml = head.map(h => `<th class="px-2.5 py-1.5 text-left font-bold text-[#1d1d1f] whitespace-nowrap">${escapeHtml(h)}</th>`).join('');
+            const thHtml = head.map(h => `<th class="px-2.5 py-1.5 text-left font-bold text-white whitespace-nowrap">${escapeHtml(h)}</th>`).join('');
             const trHtml = body.map(r => {
               const tds = r.map((c, ci) => {
                 const align = (ci > 0 && isNumLike(c)) ? 'text-right tabular-nums' : 'text-left';
@@ -2139,7 +2139,7 @@
               }).join('');
               return `<tr class="divide-x divide-black/[0.05]">${tds}</tr>`;
             }).join('');
-            blocks.push(`<div class="overflow-x-auto my-1.5 rounded-xl border border-[#007aff]/20 bg-white"><table class="w-full text-[11.5px] sm:text-xs border-collapse"><thead class="bg-[#007aff]/[0.08] border-b border-[#007aff]/15"><tr class="divide-x divide-black/[0.05]">${thHtml}</tr></thead><tbody class="divide-y divide-black/[0.06]">${trHtml}</tbody></table></div>`);
+            blocks.push(`<div class="overflow-x-auto my-1.5 rounded-xl border border-black/[0.12] bg-white shadow-2xs"><table class="w-full text-[11.5px] sm:text-xs border-collapse"><thead class="bg-[#1d1d1f] text-white"><tr class="divide-x divide-white/15">${thHtml}</tr></thead><tbody class="divide-y divide-black/[0.06]">${trHtml}</tbody></table></div>`);
           } else {
             curText.push(...curTable.filter(r => !isHorizSep(r)));
             flushText();
