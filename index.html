@@ -2814,10 +2814,36 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
 
     function isCalcQuestion(q) {
       if (!q) return false;
-      const txt = `${q.question || ''} ${(q.choices || []).join(' ')}`;
-      const hasNumericChoice = Array.isArray(q.choices) && q.choices.filter(c => /[₩0-9,]+(원|단위|시간|%|배|주)/.test(String(c))).length >= 2;
-      if (hasNumericChoice) return true;
-      if (/얼마인가|금액은|원가는|세액은|한도는|손익분기|배부액|차이는|계산/.test(q.question || '') && /[0-9]{2,}/.test(txt)) return true;
+      const qText = String(q.question || '').trim();
+      const rawChoices = Array.isArray(q.choices) ? q.choices.map(c => String(c || '').trim()) : [];
+      const cleanChoices = rawChoices.map(c => c.replace(/^(?:[①②③④⑤]|\(?[1-5][.)])\s*/, '').trim()).filter(Boolean);
+
+      // 1. 말문제 우선 판정: '~설명으로 옳은/옳지 않은 것은?' 또는 서술형 문장 선지
+      if (/(?:설명으로|내용으로|것으로|사항으로|견해로|판례의\s*입장으로)\s*옳(?:은|지\s*않은)\s*것은\??\s*$/.test(qText) || /설명으로\s*옳(?:은|지\s*않은)\s*것은/.test(qText)) {
+        return false;
+      }
+      const proseChoices = cleanChoices.filter(c =>
+        c.length >= 20 && /(?:다|요|함|됨|음|임|있다|없다|한다|된다|않는다|아니다|경우|때|것)\.?$/.test(c)
+      );
+      if (proseChoices.length >= 2) {
+        return false;
+      }
+
+      // 2. 계산문제 판정: 계산형 질문 또는 짧은 수치·금액·수식형 선지
+      if (/(?:얼마인가|계산하면|짝지은\s*것은|계산한\s*(?:값|금액|세액|원가|차이|배부액|손익)은)\??\s*$/.test(qText) || /얼마인가|계산하면|짝지은\s*것은/.test(qText)) {
+        return true;
+      }
+      const shortNumericChoices = cleanChoices.filter(c => {
+        if (c.length > 30) return false;
+        return /^(?:[가-힣A-Za-z*\s]{0,10}[:=]\s*)?[₩￦$]?\s*[-+]?[0-9,]+(?:\.[0-9]+)?(?:\s*(?:만\s*원|억\s*원|천\s*원|원|단위|시간|%|배|주|개|점|회|일|년|개월))?(?:\s*[,\/]\s*(?:[가-힣A-Za-z*\s]{0,10}[:=]\s*)?[₩￦$]?[-+]?[0-9,.]+.*)?$/.test(c)
+          || /^[A-Za-z*]+\s*=\s*[-+]?[0-9,.]+/.test(c);
+      });
+      if (cleanChoices.length >= 2 && shortNumericChoices.length >= Math.min(3, cleanChoices.length)) {
+        return true;
+      }
+      if (/금액은|원가는|세액은|한도는|손익분기|배부액|차이는/.test(qText) && /[0-9]{2,}/.test(`${qText} ${cleanChoices.join(' ')}`)) {
+        return true;
+      }
       return false;
     }
 
@@ -8126,7 +8152,7 @@ ${CTA_WAKKU_GUIDE}`;
     document.getElementById('btnOpenMetaRoom')?.addEventListener('click', () => {
       window.location.href = 'study-room.html';
     });
-    if ((location.search + location.hash).includes('ypt=start')) {
+    if (/ypt=(start|stop|pause)/.test(location.search + location.hash)) {
       window.location.href = 'study-room.html' + location.search + location.hash;
     }
 
