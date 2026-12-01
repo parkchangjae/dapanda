@@ -125,6 +125,19 @@
     body.dark .bg-\[\#1d1d1f\] {
       background-color: #007aff !important;
     }
+    body.dark .bg-gradient-to-br,
+    body.dark .bg-gradient-to-r {
+      background-image: none !important;
+      background-color: #161618 !important;
+    }
+    body.dark .bg-rose-50\/40 {
+      background-color: rgba(244, 63, 94, 0.14) !important;
+      border-color: rgba(244, 63, 94, 0.30) !important;
+    }
+    body.dark .bg-emerald-50\/40 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(16, 185, 129, 0.30) !important;
+    }
     body.dark input,
     body.dark select,
     body.dark textarea {
@@ -197,7 +210,7 @@
         <button type="button" data-top-nav="quiz" class="top-nav-btn px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">문제풀이</button>
         <button type="button" data-top-nav="flashcards" class="top-nav-btn inline-flex items-center gap-1 px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">
           <span>암기카드</span>
-          <span id="headerFlashDueBadge" class="px-1.5 py-0.2 rounded-full bg-[#007aff]/12 text-[#007aff] text-[10px] font-bold tabular-nums"></span>
+          <span id="headerFlashDueBadge" class="px-1.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[10px] font-bold tabular-nums"></span>
         </button>
         <button type="button" data-top-nav="stats" class="top-nav-btn px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">합격관리</button>
       </nav>
@@ -212,11 +225,11 @@
           <span>🃏</span>
           <span>암기카드</span>
         </button>
-        <button type="button" id="btnOpenMetaRoom" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition whitespace-nowrap" title="메타 1인 독서실 입실">
+        <button type="button" id="btnOpenMetaRoom" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition whitespace-nowrap" title="메타 1인 독서실 입실">
           <span>🏛️</span>
           <span class="hidden sm:inline">독서실</span>
         </button>
-        <button type="button" id="btnOpenSam" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#1d1d1f] hover:bg-black active:scale-95 text-white text-[11px] sm:text-xs font-semibold shadow-2xs transition whitespace-nowrap" title="세무사 AI 수행 비서 SAM">
+        <button type="button" id="btnOpenSam" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#1d1d1f] hover:bg-black active:scale-95 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap" title="세무사 AI 수행 비서 SAM">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#60a5fa]"></i>
           <span>SAM</span>
         </button>
@@ -234,14 +247,21 @@
     </div>
 
     <!-- Apple.com Style Full-Width Mega Menu Curtain -->
-    <div id="appleMegaMenu" class="hidden absolute left-0 right-0 top-full z-40 bg-white/98 dark:bg-[#161617]/98 backdrop-blur-2xl border-b border-black/[0.08] dark:border-white/[0.08] shadow-[0_24px_48px_rgba(0,0,0,0.08)] transition-all duration-200">
+    <div id="appleMegaMenu" class="hidden absolute left-0 right-0 top-full z-40 bg-white/95 dark:bg-[#161617]/95 backdrop-blur-2xl border-b border-black/[0.08] dark:border-white/[0.08] shadow-[0_24px_48px_rgba(0,0,0,0.08)] transition-all duration-200">
       <div id="appleMegaMenuInner" class="max-w-[980px] mx-auto px-6 sm:px-10 py-7 sm:py-9 grid grid-cols-12 gap-6 sm:gap-10"></div>
     </div>
 
+    <div id="desktopCalSegment" class="hidden px-4 pb-2 justify-center">
+      <div class="inline-grid grid-cols-3 bg-black/[0.05] p-0.5 rounded-lg w-56">
+        <button type="button" data-main-tab="day" class="main-tab-btn py-1 rounded-md text-xs font-medium text-[#6e6e73]">일</button>
+        <button type="button" data-main-tab="week" class="main-tab-btn py-1 rounded-md text-xs font-semibold bg-white text-[#1d1d1f] shadow-sm">주</button>
+        <button type="button" data-main-tab="month" class="main-tab-btn py-1 rounded-md text-xs font-medium text-[#6e6e73]">월</button>
+      </div>
+    </div>
     <div id="mobileCalSegment" class="md:hidden px-4 pb-2">
       <div class="max-w-xs mx-auto grid grid-cols-3 bg-black/[0.05] p-0.5 rounded-lg">
         <button type="button" data-main-tab="day" class="main-tab-btn py-1 rounded-md text-xs font-medium text-[#6e6e73]">일</button>
-        <button type="button" data-main-tab="week" class="main-tab-btn py-1 rounded-md text-xs font-semibold bg-white text-[#1d1d1f] shadow-2xs">주</button>
+        <button type="button" data-main-tab="week" class="main-tab-btn py-1 rounded-md text-xs font-semibold bg-white text-[#1d1d1f] shadow-sm">주</button>
         <button type="button" data-main-tab="month" class="main-tab-btn py-1 rounded-md text-xs font-medium text-[#6e6e73]">월</button>
       </div>
     </div>
@@ -279,24 +299,24 @@
             </div>
             <div id="homeAiBriefCard" class="space-y-1"></div>
           </div>
-          <button type="button" id="btnHomeOpenStats" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-white hover:bg-emerald-50/50 border border-black/[0.06] text-xs font-bold text-[#1d1d1f] flex items-center justify-between shadow-2xs transition">
+          <button type="button" id="btnHomeOpenStats" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-white hover:bg-emerald-50/50 border border-black/[0.06] text-xs font-bold text-[#1d1d1f] flex items-center justify-between shadow-sm transition">
             <span>📊 합격관리 · 52단원 히트맵</span>
             <span class="text-emerald-600 text-[11px] font-bold">열기 →</span>
           </button>
         </div>
         <!-- Right (8 cols on desktop, 1st on mobile): Light Silicon Glass Telemetry Card -->
-        <div class="order-1 lg:order-2 lg:col-span-8 rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs">
+        <div class="order-1 lg:order-2 lg:col-span-8 rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm">
           <!-- Top Bar -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-xl bg-emerald-500/12 border border-emerald-500/20 flex items-center justify-center text-sm">🐼</span>
+              <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-sm">🐼</span>
               <div class="flex items-center gap-2">
                 <span class="text-xs sm:text-[13px] font-bold text-[#1d1d1f]">SAM 오늘의 브리핑</span>
                 <button type="button" id="btnHomeAskSam" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10.5px] font-semibold text-[#007aff] transition">대화하기 →</button>
               </div>
             </div>
             <!-- Weather Pill -->
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-black/[0.06] text-[#1d1d1f] shadow-2xs shrink-0">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-black/[0.06] text-[#1d1d1f] shadow-sm shrink-0">
               <span id="weatherEmoji" class="text-sm leading-none">🌤️</span>
               <span id="weatherTemp" class="text-xs font-bold tabular-nums">--°</span>
               <span id="weatherDesc" class="text-[11px] font-medium text-[#6e6e73]">확인 중</span>
@@ -310,28 +330,28 @@
           <!-- 4-Core Parallel Telemetry Grid (Jensen Huang + Elon Musk) -->
           <div class="space-y-2.5">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <button type="button" id="btnHeroToday" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+              <button type="button" id="btnHeroToday" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
                 <div class="flex items-center justify-between">
                   <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 공부</p>
                   <span class="text-[10px] text-[#86868b] opacity-0 group-hover:opacity-100 transition">일간 ›</span>
                 </div>
                 <p id="heroTodayTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#1d1d1f] mt-0.5">0m</p>
               </button>
-              <button type="button" id="btnHeroWeek" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+              <button type="button" id="btnHeroWeek" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
                 <div class="flex items-center justify-between">
                   <p class="text-[10.5px] font-semibold text-[#86868b]">이번 주 페이스</p>
                   <span class="text-[10px] text-[#007aff] opacity-0 group-hover:opacity-100 transition">주간 ›</span>
                 </div>
                 <p id="heroWeekTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#007aff] mt-0.5">0m</p>
               </button>
-              <button type="button" id="btnHeroWrong" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-rose-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+              <button type="button" id="btnHeroWrong" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-rose-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
                 <div class="flex items-center justify-between">
                   <p class="text-[10.5px] font-semibold text-[#86868b]">남은 오답</p>
                   <span class="text-[10px] text-rose-500 opacity-0 group-hover:opacity-100 transition">오답 풀기 ›</span>
                 </div>
                 <p id="heroWrongCount" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-rose-600 mt-0.5">0개</p>
               </button>
-              <button type="button" id="btnHeroDue" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-emerald-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-2xs transition cursor-pointer group">
+              <button type="button" id="btnHeroDue" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-emerald-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
                 <div class="flex items-center justify-between">
                   <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 알림·강의</p>
                   <span class="text-[10px] text-emerald-600 opacity-0 group-hover:opacity-100 transition">알림 ›</span>
@@ -360,7 +380,7 @@
         <!-- LEFT RAIL (4 cols): Mini Calendar + Weekly Rhythm + Reminders + 합격관리 -->
         <aside class="order-2 lg:order-1 lg:col-span-4 space-y-4">
           <!-- 오늘 진도 메모 (열품타 시간 자동 매칭 대기열) -->
-          <section id="studyQueueCard" class="rounded-2xl bg-white border border-black/[0.06] p-3.5 shadow-2xs space-y-2.5">
+          <section id="studyQueueCard" class="rounded-2xl bg-white border border-black/[0.06] p-3.5 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="text-xs font-bold tracking-tight text-[#1d1d1f]">진도 🐕</span>
@@ -385,16 +405,16 @@
 
             <div id="studyQueueList" class="flex flex-wrap gap-1.5"></div>
 
-            <button type="button" id="btnQueueYptMatch" class="w-full py-2 rounded-xl bg-[#1d1d1f] hover:bg-black text-white text-[11.5px] font-semibold shadow-2xs transition flex items-center justify-center gap-1.5">
+            <button type="button" id="btnQueueYptMatch" class="w-full py-2 rounded-xl bg-[#1d1d1f] hover:bg-black text-white text-[11.5px] font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
               <span>📸 열품타 시간 자동 매칭</span>
             </button>
           </section>
 
-          <div id="homeMiniCalBox" class="rounded-2xl border border-black/[0.06] bg-white p-3.5 space-y-2.5 shadow-2xs"></div>
+          <div id="homeMiniCalBox" class="rounded-2xl border border-black/[0.06] bg-white p-3.5 space-y-2.5 shadow-sm"></div>
 
 
           <!-- Weekly Mini Bars -->
-          <div class="rounded-2xl border border-black/[0.06] bg-white p-4 space-y-3 shadow-2xs">
+          <div class="rounded-2xl border border-black/[0.06] bg-white p-4 space-y-3 shadow-sm">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-[#1d1d1f]">이번 주 리듬</h3>
               <button type="button" id="btnHomeGoWeek" class="text-xs font-semibold text-[#007aff] hover:underline tabular-nums flex items-center gap-0.5">
@@ -406,7 +426,7 @@
           </div>
 
           <!-- Reminders Widget -->
-          <div class="rounded-2xl border border-black/[0.06] bg-white p-4 space-y-2.5 shadow-2xs">
+          <div class="rounded-2xl border border-black/[0.06] bg-white p-4 space-y-2.5 shadow-sm">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-[#1d1d1f]">미리 알림 · 강의</h3>
               <button type="button" id="btnHomeGoReview" class="text-[11px] font-medium text-[#86868b] hover:text-[#1d1d1f]">전체</button>
@@ -414,13 +434,14 @@
             <div id="homeReviewPreview" class="space-y-1"></div>
           </div>
 
+          <div id="homeMiniFlashBox" class="rounded-2xl border border-black/[0.06] bg-white p-3.5 space-y-2.5 shadow-sm"></div>
 
         </aside>
 
         <!-- MAIN STREAM (8 cols): #오늘의공부 Queue + Subject Pill Bar + Study Logs / 오답노트 -->
         <div class="order-1 lg:order-2 lg:col-span-8 space-y-3.5">
           <!-- Horizontal Subject & Quick Filter Pill Strip -->
-          <div class="rounded-2xl bg-white border border-black/[0.06] p-3 space-y-2.5 shadow-2xs">
+          <div class="rounded-2xl bg-white border border-black/[0.06] p-3 space-y-2.5 shadow-sm">
             <div id="homeTopicList" class="flex flex-wrap items-center gap-1.5"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/[0.05]">
               <div class="flex flex-wrap items-center gap-1.5">
@@ -442,7 +463,7 @@
           </div>
 
           <input id="wrongPhotoFileInput" type="file" accept="image/*" class="hidden" />
-          <div id="homeSubjectHub" class="hidden rounded-2xl border border-black/[0.07] bg-white p-4 space-y-3 shadow-2xs"></div>
+          <div id="homeSubjectHub" class="hidden rounded-2xl border border-black/[0.07] bg-white p-4 space-y-3 shadow-sm"></div>
 
           <!-- Study Stream / 오답노트 -->
           <div id="homeRedditFeed" class="space-y-3"></div>
@@ -453,7 +474,7 @@
     <!-- ==================== VIEW: DAY (Rich, Compact Daily Archive) ==================== -->
     <section id="viewDay" class="hidden space-y-5">
       <!-- Day Header + Subject Ratio Strip -->
-      <div class="rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] p-4 sm:p-5 shadow-2xs space-y-3">
+      <div class="rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <button type="button" id="btnDayPrev" class="w-8 h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#1d1d1f] transition" aria-label="이전 날">
@@ -517,7 +538,7 @@
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-semibold uppercase tracking-wider text-[#86868b]">전체 복습 · 강의 큐</h3>
               <div class="inline-flex bg-black/[0.05] p-0.5 rounded-lg text-[11px]">
-                <button type="button" data-review-filter="pending" class="review-filter-btn px-2.5 py-0.5 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-2xs">대기</button>
+                <button type="button" data-review-filter="pending" class="review-filter-btn px-2.5 py-0.5 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-sm">대기</button>
                 <button type="button" data-review-filter="done" class="review-filter-btn px-2.5 py-0.5 rounded-md font-medium text-[#6e6e73]">완료</button>
               </div>
             </div>
@@ -529,7 +550,7 @@
 
     <!-- ==================== VIEW: WEEK (macOS Calendar + Reminders) ==================== -->
     <section id="viewWeek">
-      <div class="rounded-3xl bg-white border border-black/[0.07] p-4 sm:p-5 shadow-2xs">
+      <div class="rounded-3xl bg-white border border-black/[0.07] p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/[0.06]">
           <div class="flex items-center gap-2.5">
             <div class="flex items-center gap-1">
@@ -568,7 +589,7 @@
 
     <!-- ==================== VIEW: MONTH ==================== -->
     <section id="viewMonth" class="hidden space-y-4">
-      <div class="rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] p-4 sm:p-5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <div class="rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <button type="button" id="btnMonthPrev" class="w-7 h-7 rounded-md hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] transition" aria-label="이전 달">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -588,7 +609,7 @@
       </div>
 
       <!-- Monthly Subject Breakdown & Pace Strip -->
-      <div id="monthSummaryStrip" class="rounded-2xl bg-white border border-black/[0.06] p-3.5 sm:p-4 shadow-2xs space-y-2.5"></div>
+      <div id="monthSummaryStrip" class="rounded-2xl bg-white border border-black/[0.06] p-3.5 sm:p-4 shadow-sm space-y-2.5"></div>
 
       <!-- 8-col Grid on lg+ (Mon-Sun + Weekly Total), 7-col on mobile -->
       <div class="grid grid-cols-7 lg:grid-cols-8 text-center text-[11px] font-semibold text-[#86868b] pb-2 border-b border-black/[0.06]">
@@ -599,7 +620,7 @@
 
     <!-- ==================== VIEW: REVIEW QUEUE ==================== -->
     <section id="viewReview" class="hidden space-y-5">
-      <div class="rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] p-4 sm:p-5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <div class="rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold tracking-tight text-[#1d1d1f]">미리 알림 · 학원 강의 일정</h2>
           <p class="text-xs text-[#86868b] mt-0.5">주간 캘린더에서 제목을 누르면 날짜나 내용을 언제든 수정·삭제할 수 있습니다.</p>
@@ -607,7 +628,7 @@
         <div class="flex items-center gap-2">
           <button type="button" id="btnOpenReminderAdd" class="px-3 py-1.5 rounded-lg bg-[#007aff] text-white text-xs font-semibold">+ 일정/시간표 추가</button>
           <div class="inline-flex bg-black/[0.05] p-0.5 rounded-lg text-xs">
-            <button type="button" data-review-filter="due" class="review-filter-btn px-3 py-1 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-2xs">오늘·밀림</button>
+            <button type="button" data-review-filter="due" class="review-filter-btn px-3 py-1 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-sm">오늘·밀림</button>
             <button type="button" data-review-filter="upcoming" class="review-filter-btn px-3 py-1 rounded-md font-medium text-[#6e6e73]">예정</button>
             <button type="button" data-review-filter="done" class="review-filter-btn px-3 py-1 rounded-md font-medium text-[#6e6e73]">완료</button>
           </div>
@@ -621,7 +642,7 @@
     <!-- ==================== VIEW: CTA PASS MANAGEMENT (합격관리) ==================== -->
     <section id="viewStats" class="hidden space-y-8">
       <!-- 0. Unit-level Round Heatmap (단원별 회독 히트맵) -->
-      <div class="rounded-2xl bg-white border border-black/[0.06] p-4 sm:p-5 shadow-2xs space-y-4">
+      <div class="rounded-2xl bg-white border border-black/[0.06] p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/[0.06]">
           <div>
             <div class="flex items-center gap-2">
@@ -749,12 +770,12 @@
     <!-- ==================== VIEW: DEDICATED MINI-TEST QUIZ PAGE (문제풀이) ==================== -->
     <section id="viewQuiz" class="hidden space-y-6">
       <!-- Top Bar: Day Progress & Actions (Balanced 2-Zone Layout) -->
-      <div class="max-w-4xl mx-auto rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] px-4 py-3.5 sm:px-5 sm:py-4 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-5">
+      <div class="max-w-4xl mx-auto rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] px-4 py-3.5 sm:px-5 sm:py-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-5">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#1d1d1f]">세무사 1차 전 과목 문제풀이</h2>
             <div class="inline-flex items-center p-0.5 rounded-xl bg-black/[0.05] text-xs font-semibold">
-              <button type="button" id="btnQuizModeTest" class="px-2.5 py-1 rounded-[10px] bg-white text-[#1d1d1f] shadow-2xs transition">문제풀이</button>
+              <button type="button" id="btnQuizModeTest" class="px-2.5 py-1 rounded-[10px] bg-white text-[#1d1d1f] shadow-sm transition">문제풀이</button>
               <button type="button" id="btnQuizModeFlash" class="px-2.5 py-1 rounded-[10px] text-[#6e6e73] hover:text-[#1d1d1f] transition">🃏 5분 암기카드</button>
             </div>
             <span id="quizDayBadge" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-xs font-bold tabular-nums">Day 5 · 1회독 1.3배</span>
@@ -770,7 +791,7 @@
             <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
             <span>8시 문제지 · PDF</span>
           </button>
-          <button type="button" id="btnQuizAutoGenerate" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-2xs transition whitespace-nowrap">
+          <button type="button" id="btnQuizAutoGenerate" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-sm transition whitespace-nowrap">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span>오늘자 새 시험지 출제</span>
           </button>
@@ -821,7 +842,7 @@
           </div>
         </div>
 
-        <form id="flashAddForm" class="hidden rounded-2xl bg-white border border-black/[0.08] p-4 space-y-3 shadow-2xs">
+        <form id="flashAddForm" class="hidden rounded-2xl bg-white border border-black/[0.08] p-4 space-y-3 shadow-sm">
           <input type="hidden" id="flashEditId" value="" />
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select id="flashInputSub" class="rounded-xl border border-black/10 px-3 py-2 text-base sm:text-xs font-medium bg-white">
@@ -875,7 +896,7 @@
   </div>
 
   <!-- Unified "공부 추가 +" Modal (직접 입력 | 열품타 캡처 | 미리 알림·시간표) -->
-  <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 max-h-[84vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="logModalTitle" class="text-base font-bold tracking-tight text-[#1d1d1f]">공부 추가</h3>
@@ -886,7 +907,7 @@
 
       <!-- 3-Way Apple Segmented Control -->
       <div id="addModeSegmented" class="grid grid-cols-3 bg-black/[0.05] p-1 rounded-xl gap-1">
-        <button type="button" data-add-mode="manual" class="add-mode-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1d1d1f] shadow-2xs transition">직접 입력</button>
+        <button type="button" data-add-mode="manual" class="add-mode-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1d1d1f] shadow-sm transition">직접 입력</button>
         <button type="button" data-add-mode="capture" class="add-mode-btn py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] transition flex items-center justify-center gap-1">
           <i data-lucide="camera" class="w-3.5 h-3.5"></i>
           <span>열품타 캡처</span>
@@ -924,12 +945,12 @@
           </div>
 
           <div class="flex items-center justify-between gap-3">
-            <div class="flex-1 flex items-center justify-between bg-white rounded-xl px-2.5 py-1.5 shadow-2xs">
+            <div class="flex-1 flex items-center justify-between bg-white rounded-xl px-2.5 py-1.5 shadow-sm">
               <button type="button" id="btnHourMinus" class="w-7 h-7 rounded-lg hover:bg-black/[0.05] text-sm font-bold text-[#6e6e73]">−</button>
               <span class="text-xs font-bold tabular-nums text-[#1d1d1f]"><span id="fHourLabel">2</span>시간</span>
               <button type="button" id="btnHourPlus" class="w-7 h-7 rounded-lg hover:bg-black/[0.05] text-sm font-bold text-[#007aff]">+</button>
             </div>
-            <div class="flex-1 flex items-center justify-between bg-white rounded-xl px-2.5 py-1.5 shadow-2xs">
+            <div class="flex-1 flex items-center justify-between bg-white rounded-xl px-2.5 py-1.5 shadow-sm">
               <button type="button" id="btnMinMinus" class="w-7 h-7 rounded-lg hover:bg-black/[0.05] text-sm font-bold text-[#6e6e73]">−</button>
               <span class="text-xs font-bold tabular-nums text-[#1d1d1f]"><span id="fMinLabel">30</span>분</span>
               <button type="button" id="btnMinPlus" class="w-7 h-7 rounded-lg hover:bg-black/[0.05] text-sm font-bold text-[#007aff]">+</button>
@@ -937,11 +958,11 @@
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-preset-min="60" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs">1h</button>
-            <button type="button" data-preset-min="120" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs">2h</button>
-            <button type="button" data-preset-min="180" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs">3h</button>
-            <button type="button" data-preset-min="210" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs">3h 30m</button>
-            <button type="button" data-preset-min="240" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs">4h</button>
+            <button type="button" data-preset-min="60" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm">1h</button>
+            <button type="button" data-preset-min="120" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm">2h</button>
+            <button type="button" data-preset-min="180" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm">3h</button>
+            <button type="button" data-preset-min="210" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm">3h 30m</button>
+            <button type="button" data-preset-min="240" class="time-preset-btn px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm">4h</button>
           </div>
           <input id="fDurationTotal" type="hidden" value="150" />
         </div>
@@ -989,7 +1010,7 @@
 
         <label for="captureFileInput" class="block rounded-2xl bg-[#f5f5f7] hover:bg-[#ebebef] p-5 text-center cursor-pointer transition">
           <input id="captureFileInput" type="file" accept="image/*" class="hidden" />
-          <div class="w-10 h-10 mx-auto rounded-xl bg-white shadow-2xs text-[#ff6b00] flex items-center justify-center mb-2">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-white shadow-sm text-[#ff6b00] flex items-center justify-center mb-2">
             <i data-lucide="upload-cloud" class="w-5 h-5"></i>
           </div>
           <p class="text-xs font-semibold text-[#1d1d1f]">열품타 타이머 캡처 업로드</p>
@@ -1008,7 +1029,7 @@
         </div>
 
         <div id="capturePreviewBox" class="hidden relative rounded-xl overflow-hidden bg-[#f5f5f7]">
-          <div id="captureScanOverlay" class="hidden absolute inset-0 z-10 bg-black/65 backdrop-blur-xs flex flex-col items-center justify-center text-white p-3">
+          <div id="captureScanOverlay" class="hidden absolute inset-0 z-10 bg-black/65 backdrop-blur-sm flex flex-col items-center justify-center text-white p-3">
             <div class="w-full h-0.5 bg-[#ff6b00] animate-scan mb-2"></div>
             <p class="text-xs font-semibold">날짜와 과목별 시간을 인식하고 있어요...</p>
           </div>
@@ -1091,7 +1112,7 @@
   </div>
 
       <!-- Archive & Progress Settings Modal -->
-      <div id="quizArchiveModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+      <div id="quizArchiveModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-5 space-y-5 max-h-[88vh] overflow-y-auto">
           <div class="flex items-center justify-between pb-3 border-b border-black/[0.06]">
             <div>
@@ -1144,7 +1165,7 @@
       </div>
 
   <!-- Weekly Calendar Capture Modal -->
-  <div id="captureModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="captureModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl p-5 space-y-4 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between">
         <div>
@@ -1166,7 +1187,7 @@
   </div>
 
   <!-- My Page / Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 space-y-5 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1233,7 +1254,7 @@
             <span class="text-[11px] font-semibold text-[#6e6e73] shrink-0">알림 시간</span>
             <input id="sSamReminderTime" type="time" value="23:00" class="px-2.5 py-1.5 rounded-xl bg-white text-xs font-bold tabular-nums text-[#1d1d1f]" />
           </div>
-          <button type="button" id="btnTestSamPush" class="px-3 py-1.5 rounded-xl bg-white hover:bg-black/[0.04] text-[11px] font-semibold text-[#007aff] shadow-2xs shrink-0 transition">
+          <button type="button" id="btnTestSamPush" class="px-3 py-1.5 rounded-xl bg-white hover:bg-black/[0.04] text-[11px] font-semibold text-[#007aff] shadow-sm shrink-0 transition">
             테스트 알림
           </button>
         </div>
@@ -1263,7 +1284,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnGenSyncQr" class="px-3.5 py-2 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-2xs transition">QR 코드 만들기</button>
+          <button type="button" id="btnGenSyncQr" class="px-3.5 py-2 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-sm transition">QR 코드 만들기</button>
           <button type="button" id="btnCopySyncLink" class="px-3 py-2 rounded-xl bg-white hover:bg-black/[0.04] text-[#1d1d1f] border border-black/[0.08] text-xs font-semibold transition">동기화 링크 복사</button>
         </div>
         <div id="qrSyncBox" class="hidden pt-2 flex flex-col items-center gap-2.5 bg-white rounded-2xl p-4 border border-black/[0.06]">
@@ -1286,8 +1307,8 @@
         <div id="githubSyncActions" class="hidden flex items-center justify-between gap-2 pt-0.5">
           <span id="githubGistIdLabel" class="text-[10px] font-mono text-[#86868b] truncate"></span>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btnSyncNow" class="px-2.5 py-1 rounded-lg bg-white hover:bg-black/[0.05] text-[11px] font-semibold text-[#007aff] shadow-2xs transition">지금 동기화</button>
-            <button type="button" id="btnDisconnectSync" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-[11px] font-semibold text-rose-600 shadow-2xs transition">해제</button>
+            <button type="button" id="btnSyncNow" class="px-2.5 py-1 rounded-lg bg-white hover:bg-black/[0.05] text-[11px] font-semibold text-[#007aff] shadow-sm transition">지금 동기화</button>
+            <button type="button" id="btnDisconnectSync" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-[11px] font-semibold text-rose-600 shadow-sm transition">해제</button>
           </div>
         </div>
       </div>
@@ -1311,7 +1332,7 @@
   </div>
 
   <!-- SAM (세무사 AI 수행 비서) Right Slide-Over Panel -->
-  <div id="samDrawer" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-xs flex justify-end">
+  <div id="samDrawer" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-sm flex justify-end">
     <div class="bg-white w-full sm:max-w-md h-full shadow-2xl flex flex-col border-l border-black/[0.06]">
       <!-- SAM Header -->
       <div class="px-5 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#fbfbfd]">
@@ -1427,7 +1448,7 @@
     }
 
     const EBBINGHAUS_STEPS = [1, 3, 7, 14, 30];
-    const TODAY = formatDateISO(new Date());
+    let TODAY = formatDateISO(new Date());
     const THIS_MONDAY = getMondayOfWeek(TODAY);
     const PREV_TWO_MONDAY = addDays(THIS_MONDAY, -14);
 
@@ -1489,6 +1510,13 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.logs) && Array.isArray(parsed.reviews)) {
+            const subNameMap = { '재무회계': 'fin', '원가관리회계': 'cost', '세법': 'tax', '재정학': 'pub', '상법': 'law' };
+            parsed.logs = parsed.logs.map(l => ({
+              ...l,
+              subjectId: l.subjectId || subNameMap[l.subject] || 'tax',
+              content: l.content || l.topic || l.memo || '공부 기록',
+              level: l.level || 3
+            }));
             return { ...getDefaultState(), ...parsed };
           }
         }
@@ -1688,10 +1716,12 @@
       } else if (e.key === 'ArrowLeft') {
         flashCardIdx--;
         flashRevealed = false;
+        flashOxPick = null;
         renderFlashcards();
       } else if (e.key === 'ArrowRight') {
         flashCardIdx++;
         flashRevealed = false;
+        flashOxPick = null;
         renderFlashcards();
       } else if (flashRevealed && ['1', '2', '3'].includes(e.key)) {
         const mapDays = { '1': 0, '2': 1, '3': 3 };
@@ -2234,7 +2264,7 @@
         if (msg.role === 'user') {
           return `<div class="flex justify-end"><div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-md bg-[#007aff] text-white text-xs font-medium leading-relaxed">${msg.htmlBody}</div></div>`;
         }
-        return `<div class="flex justify-start"><div class="max-w-[90%] px-4 py-3 rounded-2xl rounded-bl-md bg-white border border-black/[0.06] shadow-2xs text-xs text-[#1d1d1f] leading-relaxed space-y-1.5">${msg.htmlBody}</div></div>`;
+        return `<div class="flex justify-start"><div class="max-w-[90%] px-4 py-3 rounded-2xl rounded-bl-md bg-white border border-black/[0.06] shadow-sm text-xs text-[#1d1d1f] leading-relaxed space-y-1.5">${msg.htmlBody}</div></div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -2423,7 +2453,7 @@
               }).join('');
               return `<tr class="divide-x divide-black/[0.05]">${tds}</tr>`;
             }).join('');
-            blocks.push(`<div class="overflow-x-auto my-1.5 rounded-xl border border-black/[0.12] bg-white shadow-2xs"><table class="w-full text-[11.5px] sm:text-xs border-collapse"><thead class="bg-[#1d1d1f] text-white"><tr class="divide-x divide-white/15">${thHtml}</tr></thead><tbody class="divide-y divide-black/[0.06]">${trHtml}</tbody></table></div>`);
+            blocks.push(`<div class="overflow-x-auto my-1.5 rounded-xl border border-black/[0.12] bg-white shadow-sm"><table class="w-full text-[11.5px] sm:text-xs border-collapse"><thead class="bg-[#1d1d1f] text-white"><tr class="divide-x divide-white/15">${thHtml}</tr></thead><tbody class="divide-y divide-black/[0.06]">${trHtml}</tbody></table></div>`);
           } else {
             curText.push(...curTable.filter(r => !isHorizSep(r)));
             flushText();
@@ -2501,6 +2531,65 @@
 
     let activeMiniTestSet = null;
 
+
+    function parsePastedMiniTestText(raw) {
+      const txt = String(raw || '').trim();
+      if (!txt) return [];
+      try {
+        const j = JSON.parse(txt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim());
+        if (Array.isArray(j) && j.length > 0 && j[0].question) {
+          return j.map(q => ({
+            subjectId: q.subjectId || detectCtaSubjectId(q.question),
+            subjectName: q.subjectName || getSubject(q.subjectId || detectCtaSubjectId(q.question)).name,
+            source: q.source || '붙여넣은 문제지',
+            question: String(q.question || '').trim(),
+            choices: Array.isArray(q.choices) ? q.choices : ['①', '②', '③', '④', '⑤'],
+            answerIndex: Math.max(0, Math.min(4, Number(q.answerIndex) || 0)),
+            wakku: String(q.wakku || ''),
+            choiceNotes: String(q.choiceNotes || '')
+          }));
+        }
+      } catch (_) {}
+
+      const normalizedTxt = txt.replace(/[ \t]+(?=[①②③④⑤]\s*)/g, '\n');
+      const blocks = normalizedTxt.split(/(?=^\s*(?:문제\s*)?\d{1,2}\s*[.)]\s+)/m).map(b => b.trim()).filter(Boolean);
+      const circleMap = { '①': 0, '②': 1, '③': 2, '④': 3, '⑤': 4 };
+      const results = [];
+      for (const blk of blocks) {
+        const lines = blk.split('\n').map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) continue;
+        const firstChoiceIdx = lines.findIndex((l, li) => li > 0 && (/^[①②③④⑤]/.test(l) || /^\(?[1-5][.)]\s+/.test(l)));
+        if (firstChoiceIdx <= 0) continue;
+        const qText = lines.slice(0, firstChoiceIdx).join(' ').replace(/^(?:문제\s*)?\d{1,2}\s*[.)]\s*/, '').trim();
+        const choiceLines = [];
+        let ansIdx = 0;
+        const extraNotes = [];
+        for (let i = firstChoiceIdx; i < lines.length; i++) {
+          const ln = lines[i];
+          if (/^(?:정답|답)\s*[:：]?\s*([①②③④⑤]|[1-5])/.test(ln)) {
+            const m = ln.match(/([①②③④⑤]|[1-5])/);
+            if (m) ansIdx = m[1] in circleMap ? circleMap[m[1]] : Math.max(0, Math.min(4, Number(m[1]) - 1));
+          } else if (/^[①②③④⑤]|^\(?[1-5][.)]\s+/.test(ln) && choiceLines.length < 5) {
+            choiceLines.push(ln);
+          } else if (choiceLines.length > 0) {
+            extraNotes.push(ln);
+          }
+        }
+        if (!qText || choiceLines.length < 2) continue;
+        const subId = typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(qText) : 'tax';
+        results.push({
+          subjectId: subId,
+          subjectName: getSubject(subId).name,
+          source: '붙여넣은 문제지',
+          question: qText,
+          choices: choiceLines,
+          answerIndex: ansIdx,
+          wakku: extraNotes.join('\n'),
+          choiceNotes: ''
+        });
+      }
+      return results;
+    }
 
     function openPasteMiniTestBox() {
       const boxId = `paste-${Date.now()}`;
@@ -2852,6 +2941,66 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
     let homeWrongTypeFilter = 'all'; // 'all' | 'theory' | 'calc'
     let widePaperSubFilter = 'all'; widePaperTypeFilter = 'all'; widePaperUnansweredOnly = false; // 'all' | 'wrong' | subjectId
 
+    function convertQuizTheoryToOxFlashcards(items, wrongOnly = false) {
+      if (!Array.isArray(items) || !items.length) return;
+      const deck = ensureFlashcards();
+      const existingFronts = new Set(deck.map(c => String(c.front || '').trim()));
+      let added = 0;
+
+      const targetItems = items.filter(q => {
+        if (isCalcQuestion(q)) return false;
+        if (wrongOnly) return !q.isCorrect || q.isStarred;
+        return true;
+      });
+
+      if (targetItems.length === 0) {
+        showToast(wrongOnly ? '변환할 틀린 말문제가 없습니다.' : '변환할 말문제가 없습니다.');
+        return;
+      }
+
+      targetItems.slice().reverse().forEach((q, qi) => {
+        const sub = getSubject(q.subjectId || 'tax');
+        const qText = String(q.question || '').trim();
+        const asksFalse = /(?:옳지\s*않은|틀린|적절하지\s*않은|부적절한|아닌\s*것은|거리가\s*먼)/.test(qText);
+        const ansIdx = Number(q.answerIndex);
+        const choices = Array.isArray(q.choices) ? q.choices : [];
+        const wakkuTxt = q.wakku ? formatWakkuText(q.wakku) : '';
+        const notesTxt = String(q.choiceNotes || '').trim();
+        const backBody = [wakkuTxt, notesTxt, `[원문 문제] ${qText}`].filter(Boolean).join('\n\n');
+
+        choices.slice().reverse().forEach((ch, rci) => {
+          const ci = choices.length - 1 - rci;
+          const cleanCh = String(ch || '').replace(/^(?:[①②③④⑤]|\(?[1-5][.)])\s*/, '').trim();
+          if (!cleanCh) return;
+          const isTrue = asksFalse ? (ci !== ansIdx) : (ci === ansIdx);
+          const ox = isTrue ? 'O' : 'X';
+          const front = `[O/X · ${sub.name}] ${cleanCh}\n\n판정: {{${ox}}}`;
+          if (existingFronts.has(front)) return;
+          existingFronts.add(front);
+          deck.unshift({
+            id: `fc-ox-${Date.now()}-${qi}-${ci}`,
+            sub: sub.id,
+            unitId: (CTA_UNITS.find(u => u.sub === sub.id && u.kw.some(k => qText.includes(k))) || {}).id || '',
+            tag: `${sub.name} O/X · ${q.source || '문제풀이'}`,
+            front,
+            back: backBody,
+            dueDate: TODAY,
+            mastered: 0
+          });
+          added++;
+        });
+      });
+
+      if (added === 0) {
+        showToast('이미 동일한 O/X 암기카드가 모두 등록되어 있습니다.');
+        return;
+      }
+      saveState();
+      renderHeaderFlashBadge();
+      if (typeof renderFlashcards === 'function') renderFlashcards();
+      showToast(`말문제 선지 ${added}개를 O/X 암기카드에 추가했습니다!`);
+    }
+
     function renderQuizView() {
       const info = getMiniTestScheduleInfo(state.miniTestDay || 5, state.miniTestRound || 1);
       document.getElementById('quizDayBadge').textContent = `Day ${info.day} · ${info.round}회독 ${info.mult}`;
@@ -2951,7 +3100,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
         }
         const sub = getSubject(q.subjectId);
         return `
-          <article class="rounded-3xl border border-black/[0.07] bg-white p-5 sm:p-6 space-y-3.5 shadow-2xs" data-wq-idx="${qi}">
+          <article class="rounded-3xl border border-black/[0.07] bg-white p-5 sm:p-6 space-y-3.5 shadow-sm" data-wq-idx="${qi}">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold" style="background:${state.darkMode ? (sub.darkBg || sub.tintBg) : sub.tintBg}; color:${state.darkMode ? (sub.darkText || sub.text) : sub.text}">${qi + 1}. ${escapeHtml(sub.name)}</span><span class="ml-1.5 px-2 py-0.5 rounded-md bg-black/[0.04] text-[10.5px] font-semibold text-[#6e6e73]">${isCalc ? "🧮 계산" : "💬 말문제"}</span>
               <div class="flex items-center gap-2">
@@ -3029,7 +3178,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
           const subPills = Object.entries(subMap).map(([sid, st]) => {
             const sub = getSubject(sid);
             const active = widePaperSubFilter === sid;
-            return `<button type="button" data-wide-sub-filter="${escapeHtml(sid)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${active ? 'bg-[#1d1d1f] text-white shadow-xs' : 'bg-white text-[#1d1d1f] hover:bg-black/[0.04] shadow-2xs'}">
+            return `<button type="button" data-wide-sub-filter="${escapeHtml(sid)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${active ? 'bg-[#1d1d1f] text-white shadow-xs' : 'bg-white text-[#1d1d1f] hover:bg-black/[0.04] shadow-sm'}">
               <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${sub.color}"></span>
               <span>${escapeHtml(sub.name)}</span>
               <strong class="${active ? 'text-white' : (st.ok === st.tot ? 'text-emerald-600' : 'text-rose-600')} tabular-nums">${st.ok}/${st.tot}</strong>
@@ -3040,18 +3189,21 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2.5">
                   <span class="text-base sm:text-lg font-bold text-[#1d1d1f] tabular-nums">이번 시험 <span class="text-[#007aff]">${rightQ}/${totalQ}</span> (${pct}점)</span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-rose-500/12 text-rose-600 text-xs font-bold tabular-nums">이번 오답 ${wrongQ}개</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 text-xs font-bold tabular-nums">이번 오답 ${wrongQ}개</span>
                 </div>
-                <span class="text-[11px] text-[#86868b]">과목을 누르면 해당 파트만 모아 봅니다</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" id="btnQuizOxAll" class="px-2.5 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[#007aff] text-[11px] font-bold transition">🃏 말문제 전체 O/X 카드</button>
+                  ${wrongQ > 0 ? `<button type="button" id="btnQuizOxWrong" class="px-2.5 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-[11px] font-bold transition">🃏 틀린 말문제 O/X 카드</button>` : ''}
+                </div>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-wide-sub-filter="all" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${allActive ? 'bg-[#1d1d1f] text-white shadow-xs' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs'}">전체 ${totalQ}</button>
+                <button type="button" data-wide-sub-filter="all" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${allActive ? 'bg-[#1d1d1f] text-white shadow-xs' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm'}">전체 ${totalQ}</button>
                 ${wrongQ > 0 ? `<button type="button" data-wide-sub-filter="wrong" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${wrongActive ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-500/10 text-rose-600 hover:bg-rose-500/15'}">오답만 ${wrongQ}</button>` : ''}
                 ${(() => { const starQ = currentWideQuiz.items.filter(it => it.isStarred).length; return starQ > 0 ? `<button type="button" data-wide-sub-filter="starred" class="px-3 py-1.5 rounded-full text-[12px] font-semibold transition cursor-pointer ${widePaperSubFilter === 'starred' ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-400/15 text-amber-700 hover:bg-amber-400/25'}">★ 별표만 ${starQ}</button>` : ''; })()}
                 ${subPills}
                 <span class="mx-1 text-black/15">|</span>
-                <button type="button" data-wide-type-filter="theory" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold transition cursor-pointer ${widePaperTypeFilter === 'theory' ? 'bg-[#1d1d1f] text-white' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs'}">💬 말문제</button>
-                <button type="button" data-wide-type-filter="calc" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold transition cursor-pointer ${widePaperTypeFilter === 'calc' ? 'bg-[#1d1d1f] text-white' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-2xs'}">🧮 계산</button>
+                <button type="button" data-wide-type-filter="theory" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold transition cursor-pointer ${widePaperTypeFilter === 'theory' ? 'bg-[#1d1d1f] text-white' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm'}">💬 말문제</button>
+                <button type="button" data-wide-type-filter="calc" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold transition cursor-pointer ${widePaperTypeFilter === 'calc' ? 'bg-[#1d1d1f] text-white' : 'bg-white text-[#6e6e73] hover:text-[#1d1d1f] shadow-sm'}">🧮 계산</button>
               </div>
             </div>
           `;
@@ -3069,7 +3221,7 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
           }).join('');
           const unansCnt = currentWideQuiz.items.filter(it => typeof it.chosenIndex !== 'number' || it.chosenIndex < 0).length;
           const unansBtn = !isArch ? `<button type="button" id="btnToggleUnansweredOnly" class="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${widePaperUnansweredOnly ? 'bg-[#007aff] text-white' : 'bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f]'}">미응시만 (${unansCnt})</button>` : '';
-          return `<div id="quizNavStrip" class="rounded-2xl bg-white border border-black/[0.06] px-3 py-2.5 flex flex-wrap items-center gap-1 shadow-2xs">
+          return `<div id="quizNavStrip" class="rounded-2xl bg-white border border-black/[0.06] px-3 py-2.5 flex flex-wrap items-center gap-1 shadow-sm">
             <span class="text-[11px] font-bold text-[#86868b] mr-1">번호 이동</span>${pills}${unansBtn}
           </div>`;
         })()}
@@ -3302,7 +3454,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       else if (av === 'month') renderMonthView();
       else if (av === 'review') renderReviewView();
       else if (av === 'stats') renderStatsView();
-      else if (av === 'quiz') renderQuizView();
+      else if (av === 'quiz') { renderQuizView(); if (typeof quizViewMode !== 'undefined' && quizViewMode === 'flashcards') renderFlashcards(); }
       renderInlineIcons();
     }
 
@@ -3318,7 +3470,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         btn.classList.toggle('bg-white', active);
         btn.classList.toggle('text-[#1d1d1f]', active);
         btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('shadow-2xs', active);
+        btn.classList.toggle('shadow-sm', active);
         btn.classList.toggle('text-[#6e6e73]', !active);
       });
 
@@ -3362,7 +3514,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
 
       const qBtn = document.getElementById('btnOpenQuizView');
       const isFlashActive = state.activeView === 'quiz' && typeof quizViewMode !== 'undefined' && quizViewMode === 'flashcards';
-      if (qBtn) qBtn.className = isFlashActive ? 'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#007aff] text-white text-[11px] sm:text-xs font-semibold transition whitespace-nowrap' : 'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 active:scale-95 text-[#007aff] text-[11px] sm:text-xs font-semibold transition whitespace-nowrap';
+      if (qBtn) qBtn.className = isFlashActive ? 'md:hidden inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#007aff] text-white text-[11px] sm:text-xs font-semibold transition whitespace-nowrap' : 'md:hidden inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 active:scale-95 text-[#007aff] text-[11px] sm:text-xs font-semibold transition whitespace-nowrap';
       const pendingCount = state.reviews.filter(r => r.status === 'pending').length;
       document.getElementById('dockReviewDot').classList.toggle('hidden', pendingCount === 0);
     }
@@ -3384,7 +3536,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
     function getStepBadgeHtml(item) {
       if (!item.isSpaced || item.status === 'done') return '';
       const stepDays = EBBINGHAUS_STEPS[item.stepIndex || 0] || 1;
-      return `<span class="inline-block ml-1 px-1 py-0.2 rounded bg-[#007aff]/10 text-[#007aff] text-[9.5px] font-bold tabular-nums">${stepDays}일차</span>`;
+      return `<span class="inline-block ml-1 px-1 py-0.5 rounded bg-[#007aff]/10 text-[#007aff] text-[9.5px] font-bold tabular-nums">${stepDays}일차</span>`;
     }
 
     // Separate circle click (complete/advance Ebbinghaus) vs text click (edit date/title/delete)
@@ -3538,8 +3690,9 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       }
       const dueBox = document.getElementById('homeDueChecklist');
       if (dueBox) {
+        dueBox.classList.toggle('hidden', dueItems.length === 0);
         dueBox.innerHTML = dueItems.length === 0
-          ? '<p class="text-[11px] text-[#86868b] py-1">오늘 밀린 복습이 없습니다. 바로 새 공부를 시작해도 좋아요!</p>'
+          ? ''
           : dueItems.slice(0, 4).map(r => renderInlineReminder(r)).join('');
       }
 
@@ -3561,7 +3714,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${sub.color}"></span>
               <span>${escapeHtml(sub.name)}</span>
             </span>
-            ${subPendingCnt > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-[#ff3b30]/10 text-[#ff3b30]'}">${subPendingCnt}</span>` : ''}
+            ${subPendingCnt > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-[#ff3b30]/10 text-[#ff3b30]'}">${subPendingCnt}</span>` : ''}
           </button>
         `);
       });
@@ -3683,7 +3836,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
               <p class="text-xs text-[#86868b]">미복습 오답이 없습니다. 완벽해요!</p>
               <div class="flex items-center justify-center gap-3 pt-1">
                 <label for="wrongPhotoFileInput" class="px-3 py-1.5 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold cursor-pointer transition">📸 문제 사진으로 오답 추가</label>
-                <button type="button" id="btnGoQuizFromHome" class="text-xs font-semibold text-[#007aff] hover:underline">문제풀이로 가기</button>
+                <button type="button" data-go-quiz-home="1" class="text-xs font-semibold text-[#007aff] hover:underline">문제풀이로 가기</button>
               </div>
             </div>
             ${doneListEmpty}
@@ -3732,9 +3885,10 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                     ${ansInfo ? `<span class="text-[11px] font-bold text-rose-600">${ansInfo}</span>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-add-flashcard="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#007aff]/10 hover:text-[#007aff] text-[10.5px] font-semibold text-[#6e6e73] shadow-2xs transition" title="5분 암기카드로 보내기">🃏 카드</button>
-                    <button type="button" data-copy-wrong="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#007aff]/10 hover:text-[#007aff] text-[10.5px] font-semibold text-[#6e6e73] shadow-2xs transition" title="블로그용 글자 복사">📋 복사</button>
-                    <button type="button" data-toggle-reminder="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#1d1d1f] hover:text-white text-[10.5px] font-semibold text-[#1d1d1f] shadow-2xs transition">복습 완료 ✓</button>
+                    <button type="button" data-add-flashcard="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#007aff]/10 hover:text-[#007aff] text-[10.5px] font-semibold text-[#6e6e73] shadow-sm transition" title="5분 암기카드로 보내기">🃏 카드</button>
+                    <button type="button" data-copy-wrong="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#007aff]/10 hover:text-[#007aff] text-[10.5px] font-semibold text-[#6e6e73] shadow-sm transition" title="블로그용 글자 복사">📋 복사</button>
+                    <button type="button" data-toggle-reminder="${escapeHtml(w.id)}" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#1d1d1f] hover:text-white text-[10.5px] font-semibold text-[#1d1d1f] shadow-sm transition">복습 완료 ✓</button>
+                    <button type="button" data-delete-review="${escapeHtml(w.id)}" class="w-6 h-6 rounded-full bg-white hover:bg-rose-100 text-[10.5px] font-bold text-[#86868b] hover:text-rose-600 shadow-sm flex items-center justify-center transition" title="오답 삭제" aria-label="오답 삭제">✕</button>
                   </div>
                 </div>
                 <p class="text-xs font-semibold text-[#1d1d1f] leading-relaxed">${escapeHtml(qText)}</p>
@@ -3745,11 +3899,11 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                     </summary>
                     <div class="mt-2 space-y-1.5">
                       ${choicesHtml ? `<div class="space-y-1">${choicesHtml}</div>` : ''}
-                      ${w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : ''}
+                      ${w.memo ? renderWakkuHtml(w.memo) : ''}
                       ${choiceNotes ? `<p class="whitespace-pre-wrap text-[11.5px] text-[#6e6e73] leading-relaxed">${escapeHtml(choiceNotes)}</p>` : ''}
                     </div>
                   </details>
-                ` : (w.memo ? `<pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(w.memo))}</pre>` : '')}
+                ` : (w.memo ? renderWakkuHtml(w.memo) : '')}
               </div>
             `;
           }).join('');
@@ -3782,9 +3936,10 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
               <span class="text-xs font-bold text-rose-600">❌ 미복습 오답 노트</span>
               <div class="flex items-center gap-2.5">
                 <label for="wrongPhotoFileInput" class="px-2.5 py-1 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-[11px] font-semibold cursor-pointer transition">📸 문제 사진 추가</label>
-                <button type="button" id="btnGoQuizFromHome" class="text-[11px] font-semibold text-[#007aff] hover:underline">문제풀이로 가기</button>
+                <button type="button" data-go-quiz-home="1" class="text-[11px] font-semibold text-[#007aff] hover:underline">문제풀이로 가기</button>
               </div>
             </div>
+            ${wrongTypeBar}
             ${cards}
             ${doneTodayHtml}
           `;
@@ -3819,7 +3974,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                   <span class="font-bold text-[#1d1d1f]">${escapeHtml(sub.name)}</span>
                   <span>·</span>
                   <span class="tabular-nums">${log.date}</span>
-                  ${log.source === 'capture' ? '<span>· 열품타</span>' : ''}
+                  ${log.source === 'capture' ? '<span>· 열품타</span>' : (log.source === 'study-room' ? '<span>· 3D 독서실</span>' : '')}
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums" style="background:${sub.tintBg}; color:${sub.text}">
                   ${formatShortTime(log.durationMinutes)} · ${lvlMap[log.level] || '완료'}
@@ -3933,7 +4088,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       document.querySelectorAll('.review-filter-btn').forEach(btn => {
         const active = btn.dataset.reviewFilter === state.reviewFilter;
         btn.className = active
-          ? 'review-filter-btn px-2.5 py-0.5 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-2xs'
+          ? 'review-filter-btn px-2.5 py-0.5 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-sm'
           : 'review-filter-btn px-2.5 py-0.5 rounded-md font-medium text-[#6e6e73]';
       });
       rList.innerHTML = filtered.length === 0
@@ -4160,8 +4315,8 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
             const revCnt = dayRems.length - lecCnt;
             if (lecCnt > 0 || revCnt > 0) {
               remBadges = `<div class="flex items-center gap-1 mt-1 flex-wrap">
-                ${lecCnt > 0 ? `<span class="px-1 py-0.2 rounded bg-indigo-500/10 text-indigo-700 text-[9px] font-bold">🏫${lecCnt}</span>` : ''}
-                ${revCnt > 0 ? `<span class="px-1 py-0.2 rounded bg-amber-500/15 text-amber-800 text-[9px] font-bold">🔁${revCnt}</span>` : ''}
+                ${lecCnt > 0 ? `<span class="px-1 py-0.5 rounded bg-indigo-500/10 text-indigo-700 text-[9px] font-bold">🏫${lecCnt}</span>` : ''}
+                ${revCnt > 0 ? `<span class="px-1 py-0.5 rounded bg-amber-500/15 text-amber-800 text-[9px] font-bold">🔁${revCnt}</span>` : ''}
               </div>`;
             }
           }
@@ -4219,7 +4374,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       document.querySelectorAll('.review-filter-btn').forEach(btn => {
         const active = btn.dataset.reviewFilter === state.reviewFilter;
         btn.className = active
-          ? 'review-filter-btn px-3 py-1 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-2xs'
+          ? 'review-filter-btn px-3 py-1 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-sm'
           : 'review-filter-btn px-3 py-1 rounded-md font-medium text-[#6e6e73]';
       });
 
@@ -4570,7 +4725,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       document.querySelectorAll('.add-mode-btn').forEach(btn => {
         const active = btn.dataset.addMode === mode;
         btn.className = active
-          ? 'add-mode-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1d1d1f] shadow-2xs transition flex items-center justify-center gap-1'
+          ? 'add-mode-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1d1d1f] shadow-sm transition flex items-center justify-center gap-1'
           : 'add-mode-btn py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] transition flex items-center justify-center gap-1';
       });
     }
@@ -4632,8 +4787,8 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         deleteRemBtn.classList.add('hidden');
 
         document.getElementById('captureTargetDate').value = targetDate;
-        document.getElementById('fSubject').value = isEditLog ? opts.log.subjectId : 'tax';
-        document.getElementById('fContent').value = isEditLog ? opts.log.content : '';
+        document.getElementById('fSubject').value = isEditLog ? opts.log.subjectId : (opts.subjectId || 'tax');
+        document.getElementById('fContent').value = isEditLog ? opts.log.content : (opts.content || '');
         setModalMinutes(isEditLog ? Number(opts.log.durationMinutes) : 150);
 
         const lvl = isEditLog ? String(opts.log.level) : '3';
@@ -4947,7 +5102,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <select class="draft-subject px-2.5 py-1 rounded-lg bg-white text-xs font-semibold">${subOpts}</select>
-                ${item._queueMatched ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 text-[10px] font-bold">✨ 진도 🐕 자동 매칭</span>' : ''}
+                ${item._queueMatched ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-bold">✨ 진도 🐕 자동 매칭</span>' : ''}
               </div>
               <div class="flex items-center gap-1">
                 <input type="number" min="5" max="720" value="${item.durationMinutes}" class="draft-minutes w-16 px-2 py-1 rounded-lg bg-white text-xs font-bold text-right tabular-nums" />
@@ -5023,14 +5178,14 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         btn.addEventListener('click', () => switchView(btn.dataset.mainTab));
       });
       document.querySelectorAll('.dock-btn').forEach(btn => {
-        btn.addEventListener('click', () => { switchView(btn.dataset.dock); if (btn.dataset.dock === 'quiz' && !currentWideQuiz) loadOrAutoGenerateTodayQuiz(false); });
+        btn.addEventListener('click', () => { if (btn.dataset.dock === 'quiz' && typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView(btn.dataset.dock); if (btn.dataset.dock === 'quiz' && !currentWideQuiz) loadOrAutoGenerateTodayQuiz(false); });
       });
       document.querySelectorAll('.add-mode-btn').forEach(btn => {
         btn.addEventListener('click', () => setAddModalMode(btn.dataset.addMode));
       });
 
       document.getElementById('btnHomeAskSam').addEventListener('click', openSamDrawer);
-      document.getElementById('homeRedditFeed').addEventListener('click', e => { if (e.target.closest('#btnGoQuizFromHome')) { switchView('quiz'); if (!currentWideQuiz) loadOrAutoGenerateTodayQuiz(false); } });
+      document.getElementById('homeRedditFeed').addEventListener('click', e => { if (e.target.closest('[data-go-quiz-home]')) { switchView('quiz'); if (!currentWideQuiz) loadOrAutoGenerateTodayQuiz(false); } });
       document.getElementById('homeSubjectHub').addEventListener('input', e => {
         const pinInp = e.target.closest('[data-pin-subject]');
         if (pinInp) {
@@ -5498,6 +5653,14 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
+        if (e.target.closest('#btnQuizOxAll') && currentWideQuiz) {
+          convertQuizTheoryToOxFlashcards(currentWideQuiz.items, false);
+          return;
+        }
+        if (e.target.closest('#btnQuizOxWrong') && currentWideQuiz) {
+          convertQuizTheoryToOxFlashcards(currentWideQuiz.items, true);
+          return;
+        }
         if (e.target.closest('#btnEnrichCurrentQuiz') && currentWideQuiz) {
           showToast('미생성 문항의 실전 와꾸와 상세 해설을 생성하고 있습니다...');
           enrichQuizExplanations(currentWideQuiz.items);
@@ -5734,7 +5897,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             <div class="rounded-xl bg-[#f5f5f7] p-3 space-y-1.5 text-[11px]">
               <p class="font-bold text-[#1d1d1f]">${qi + 1}. [${escapeHtml(q.subjectName || getSubject(q.subjectId).name)}] ${q.isCorrect ? '<span class="text-emerald-600">✓ 정답</span>' : `<span class="text-rose-600">✗ 오답 (내 답 ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답 ${q.answerIndex + 1})</span>`}</p>
               <p class="text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
-              <pre class="font-mono whitespace-pre overflow-x-auto rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 text-[12px] sm:text-[12.5px] font-medium text-[#007aff] leading-[1.55]">${escapeHtml(formatWakkuText(q.wakku))}</pre>
+              ${renderWakkuHtml(q.wakku || '')}
               ${q.choiceNotes ? `<p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes)}</p>` : ''}
             </div>
           `).join('');
@@ -6910,7 +7073,7 @@ ${CTA_WAKKU_GUIDE}`;
         if (weakTop.length > 0) {
           radar.classList.remove('hidden');
           radar.innerHTML = `<span class="font-bold">⚠️ 취약 단원 레이더:</span>` +
-            weakTop.map(w => `<span class="px-2 py-0.5 rounded-full bg-white text-rose-700 font-semibold shadow-2xs">${escapeHtml(w.name)} (오답 ${w.wrongCnt} · ${w.round === 0 ? '미독' : w.round + '회독'})</span>`).join('');
+            weakTop.map(w => `<span class="px-2 py-0.5 rounded-full bg-white text-rose-700 font-semibold shadow-sm">${escapeHtml(w.name)} (오답 ${w.wrongCnt} · ${w.round === 0 ? '미독' : w.round + '회독'})</span>`).join('');
         } else {
           radar.classList.add('hidden');
         }
@@ -7088,6 +7251,7 @@ ${CTA_WAKKU_GUIDE}`;
     let flashWeakOnly = Boolean(state.flashWeakOnly);
     let flashCardIdx = Number(state.flashCardIdx || 0);
     let flashRevealed = false;
+    let flashOxPick = null;
 
     function saveFlashNavState() {
       state.flashSubFilter = flashSubFilter;
@@ -7147,8 +7311,8 @@ ${CTA_WAKKU_GUIDE}`;
       const btnFlash = document.getElementById('btnQuizModeFlash');
       if (mainGrid) mainGrid.classList.toggle('hidden', quizViewMode !== 'test');
       if (flashPanel) flashPanel.classList.toggle('hidden', quizViewMode !== 'flashcards');
-      if (btnTest) btnTest.className = `px-2.5 py-1 rounded-[10px] transition ${quizViewMode === 'test' ? 'bg-white text-[#1d1d1f] shadow-2xs' : 'text-[#6e6e73] hover:text-[#1d1d1f]'}`;
-      if (btnFlash) btnFlash.className = `px-2.5 py-1 rounded-[10px] transition ${quizViewMode === 'flashcards' ? 'bg-white text-[#1d1d1f] shadow-2xs' : 'text-[#6e6e73] hover:text-[#1d1d1f]'}`;
+      if (btnTest) btnTest.className = `px-2.5 py-1 rounded-[10px] transition ${quizViewMode === 'test' ? 'bg-white text-[#1d1d1f] shadow-sm' : 'text-[#6e6e73] hover:text-[#1d1d1f]'}`;
+      if (btnFlash) btnFlash.className = `px-2.5 py-1 rounded-[10px] transition ${quizViewMode === 'flashcards' ? 'bg-white text-[#1d1d1f] shadow-sm' : 'text-[#6e6e73] hover:text-[#1d1d1f]'}`;
       if (quizViewMode === 'flashcards') {
         syncFlashUnitOptions();
         renderFlashcards();
@@ -7161,7 +7325,7 @@ ${CTA_WAKKU_GUIDE}`;
         if (revealed) {
           return `<span class="inline-block px-2 py-0.5 mx-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 font-bold border border-emerald-500/30">${ans}</span>`;
         }
-        return `<span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-lg bg-[#007aff]/12 text-[#007aff] font-bold border border-dashed border-[#007aff]/40 select-none">[ 빈칸 ]</span>`;
+        return `<span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-lg bg-[#007aff]/10 text-[#007aff] font-bold border border-dashed border-[#007aff]/40 select-none">[ 빈칸 ]</span>`;
       });
     }
 
@@ -7245,7 +7409,7 @@ ${CTA_WAKKU_GUIDE}`;
       }).join('');
 
       box.innerHTML = `
-        <div class="rounded-2xl bg-white border border-black/[0.06] p-4 shadow-2xs space-y-3">
+        <div class="rounded-2xl bg-white border border-black/[0.06] p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold text-[#1d1d1f]">📅 일별 암기카드 학습 기록 · 범위</h3>
             ${todayRec ? `<span class="text-[11px] font-semibold text-[#007aff] tabular-nums">오늘 ${todayRec.count}장 완료</span>` : ''}
@@ -7351,7 +7515,7 @@ ${CTA_WAKKU_GUIDE}`;
       renderFlashHistory();
       if (pool.length === 0) {
         stage.innerHTML = `
-          <div class="rounded-2xl bg-white border border-black/[0.06] p-8 text-center space-y-3 shadow-2xs">
+          <div class="rounded-2xl bg-white border border-black/[0.06] p-8 text-center space-y-3 shadow-sm">
             <p class="text-sm font-bold text-[#1d1d1f]">오늘 복습할 카드를 모두 끝냈습니다 🎉</p>
             <p class="text-xs text-[#86868b]">평가 완료한 카드는 다음 복습일(내일·3일 뒤)에 자동으로 다시 나타납니다.</p>
             ${flashDueOnly ? `<button type="button" id="btnFlashShowAll" class="px-4 py-2 rounded-xl bg-[#007aff] text-white text-xs font-semibold hover:bg-[#0066d6] transition">전체 카드 자유 복습하기</button>` : ''}
@@ -7388,15 +7552,23 @@ ${CTA_WAKKU_GUIDE}`;
             </div>
           </div>
 
+          ${(() => {
+            const oxMatch = String(card.front || '').match(/\{\{(O|X)\}\}/);
+            const oxAns = oxMatch ? oxMatch[1] : null;
+            const oxStatusHtml = (oxAns && flashRevealed && flashOxPick)
+              ? `<p class="text-xs font-bold ${flashOxPick === oxAns ? 'text-emerald-600' : 'text-rose-600'}">${flashOxPick === oxAns ? `✓ 정답 (${oxAns})` : `✗ 오답 (내 선택: ${flashOxPick} / 정답: ${oxAns})`}</p>`
+              : '';
+            return `
           <div id="flashCardTapArea" class="cursor-pointer select-none rounded-2xl bg-[#fbfbfd] border border-black/[0.06] p-5 sm:p-6 space-y-4 transition hover:border-[#007aff]/30">
             <p class="text-[15px] sm:text-base font-semibold text-[#1d1d1f] leading-relaxed whitespace-pre-wrap">${formatFlashFront(card.front, flashRevealed)}</p>
             ${flashRevealed ? `
               <div class="pt-3 border-t border-black/[0.07] space-y-1.5">
-                <p class="text-[11px] font-bold text-[#007aff]">💡 핵심 근거 · 개정 포인트</p>
+                ${oxStatusHtml}
+                <p class="text-[11px] font-bold text-[#007aff]">💡 핵심 근거 · 상세 해설</p>
                 <p class="whitespace-pre-wrap text-[13px] text-[#3a3a3c] leading-relaxed">${escapeHtml(card.back || '')}</p>
               </div>
             ` : `
-              <p class="text-center text-xs font-semibold text-[#007aff] pt-2">👆 카드를 탭해서 빈칸 · 조문 해설 확인하기</p>
+              <p class="text-center text-xs font-semibold text-[#007aff] pt-2">${oxAns ? '아래 O / X 버튼 또는 카드를 탭해서 정답·상세해설 확인하기' : '👆 카드를 탭해서 빈칸 · 조문 해설 확인하기'}</p>
             `}
           </div>
 
@@ -7411,10 +7583,16 @@ ${CTA_WAKKU_GUIDE}`;
                 <button type="button" data-flash-rate="1" class="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-xs font-bold text-amber-700 transition">헷갈림 (내일)</button>
                 <button type="button" data-flash-rate="3" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-bold text-emerald-700 transition">완벽 (3일 뒤)</button>
               </div>
+            ` : (oxAns ? `
+              <div class="flex items-center gap-2">
+                <button type="button" data-flash-ox="O" class="px-5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-bold text-emerald-700 transition">⭕ O</button>
+                <button type="button" data-flash-ox="X" class="px-5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-bold text-rose-600 transition">❌ X</button>
+              </div>
             ` : `
               <button type="button" id="btnFlashReveal" class="px-4 py-2 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-xs font-bold text-white transition">정답 보기</button>
-            `}
-          </div>
+            `)}
+          </div>`;
+          })()}
         </div>
       `;
     }
@@ -7522,8 +7700,16 @@ ${CTA_WAKKU_GUIDE}`;
     });
 
     document.getElementById('flashCardStage')?.addEventListener('click', e => {
+      const oxBtn = e.target.closest('[data-flash-ox]');
+      if (oxBtn) {
+        flashOxPick = oxBtn.dataset.flashOx;
+        flashRevealed = true;
+        renderFlashcards();
+        return;
+      }
       if (e.target.closest('#flashCardTapArea') || e.target.closest('#btnFlashReveal')) {
         flashRevealed = !flashRevealed;
+        if (!flashRevealed) flashOxPick = null;
         renderFlashcards();
         return;
       }
@@ -7538,6 +7724,7 @@ ${CTA_WAKKU_GUIDE}`;
       if (e.target.closest('#btnFlashPrev')) {
         flashCardIdx--;
         flashRevealed = false;
+        flashOxPick = null;
         saveFlashNavState();
         renderFlashcards();
         return;
@@ -7545,6 +7732,7 @@ ${CTA_WAKKU_GUIDE}`;
       if (e.target.closest('#btnFlashNext')) {
         flashCardIdx++;
         flashRevealed = false;
+        flashOxPick = null;
         saveFlashNavState();
         renderFlashcards();
         return;
@@ -7556,7 +7744,8 @@ ${CTA_WAKKU_GUIDE}`;
         const pool = all.filter(c => {
           if (flashSubFilter !== 'all' && c.sub !== flashSubFilter) return false;
           if (flashUnitFilter !== 'all' && c.unitId !== flashUnitFilter) return false;
-          if (flashDueOnly && c.dueDate && c.dueDate > TODAY) return false;
+          if (flashWeakOnly && !c.isWeak) return false;
+          if (flashDueOnly && !flashWeakOnly && c.dueDate && c.dueDate > TODAY) return false;
           return true;
         });
         const card = pool[flashCardIdx];
@@ -7577,6 +7766,7 @@ ${CTA_WAKKU_GUIDE}`;
           renderHeaderFlashBadge();
         }
         flashRevealed = false;
+        flashOxPick = null;
         renderFlashcards();
         return;
       }
@@ -7678,7 +7868,7 @@ ${CTA_WAKKU_GUIDE}`;
         front: `${qText.slice(0, 180)}${qText.length > 180 ? '...' : ''}
 
 핵심: ${ansLine}`,
-        back: `${w.memo || ''}${w.choiceNotes ? '\\n\\n' + w.choiceNotes : ''}`.trim(),
+        back: `${w.memo || ''}${w.choiceNotes ? '\n\n' + w.choiceNotes : ''}`.trim(),
         dueDate: TODAY,
         mastered: 0
       });
@@ -7731,26 +7921,30 @@ ${CTA_WAKKU_GUIDE}`;
 
 
     // Apple.com Style Mega-Menu Flyout Controller
+    const MEGA_SUB_ITEMS = [
+      { id: 'fin', label: '재무회계' },
+      { id: 'cost', label: '원가관리회계' },
+      { id: 'tax', label: '세법' },
+      { id: 'pub', label: '재정학' },
+      { id: 'law', label: '상법(회사법)' }
+    ];
     const APPLE_MEGA_MENUS = {
       home: {
         col1Label: '홈 살펴보기',
         col1: [
-          { label: '오늘의 대시보드', action: () => { if (typeof feedFilter !== 'undefined') feedFilter = 'all'; switchView('home'); } },
-          { label: '공부 기록 추가 +', action: () => { if (typeof openLogModal === 'function') openLogModal({ date: state.selectedDate || TODAY }); } },
-          { label: '오늘 오답노트', action: () => { switchView('home'); setTimeout(() => document.querySelector('[data-feed-filter="wrong"]')?.click(), 60); } },
+          { label: '오늘의 대시보드', action: () => { homeFeedSort = 'recent'; homeFeedFilter = 'all'; homeTopicFilter = 'all'; switchView('home'); } },
+          { label: '공부 기록 추가 +', action: () => { openLogModal({ date: state.selectedDate || TODAY }); } },
+          { label: '오늘 오답노트', action: () => { homeFeedSort = 'wrong'; switchView('home'); } },
           { label: 'SAM AI 코칭', action: () => { document.getElementById('btnOpenSam')?.click(); } }
         ],
         col2Label: '과목별 피드',
-        col2: ['재무회계', '원가관리회계', '세법', '재정학', '상법'].map(sub => ({
-          label: sub === '상법' ? '상법(회사법)' : sub,
-          action: () => {
-            switchView('home');
-            setTimeout(() => document.querySelector(`[data-feed-sub="${sub}"]`)?.click(), 60);
-          }
+        col2: MEGA_SUB_ITEMS.map(sub => ({
+          label: sub.label,
+          action: () => { homeTopicFilter = sub.id; switchView('home'); }
         })),
         col3Label: '관련 기능',
         col3: [
-          { label: '5분 암기카드 바로가기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } },
+          { label: '5분 암기카드 바로가기', action: () => { setQuizViewMode('flashcards'); switchView('quiz'); } },
           { label: '52단원 회독 히트맵', action: () => { switchView('stats'); } }
         ]
       },
@@ -7760,14 +7954,14 @@ ${CTA_WAKKU_GUIDE}`;
           { label: '일간 타임라인', action: () => switchView('day') },
           { label: '주간 플래너', action: () => switchView('week') },
           { label: '월간 히트맵', action: () => switchView('month') },
-          { label: '주간 이미지 저장', action: () => { switchView('week'); setTimeout(() => document.getElementById('btnCaptureWeek')?.click(), 120); } },
-          { label: '공부 기록 추가 +', action: () => { if (typeof openLogModal === 'function') openLogModal({ date: state.selectedDate || TODAY }); } }
+          { label: '주간 이미지 저장', action: () => { switchView('week'); setTimeout(() => document.getElementById('btnCaptureWeeklyPng')?.click(), 120); } },
+          { label: '공부 기록 추가 +', action: () => { openLogModal({ date: state.selectedDate || TODAY }); } }
         ],
         col2Label: '일정 관리',
         col2: [
-          { label: '오늘 날짜로 이동', action: () => { state.selectedDate = TODAY; switchView((state.activeView === 'day' || state.activeView === 'month') ? state.activeView : 'week'); } },
-          { label: '고정 시간표 설정', action: () => { document.getElementById('btnOpenFixedModal')?.click(); } },
-          { label: '인강 · 스케줄 일괄 등록', action: () => { switchView('review'); setTimeout(() => document.getElementById('btnOpenBulkReminder')?.click(), 100); } }
+          { label: '오늘 날짜로 이동', action: () => { state.selectedDate = TODAY; state.weekStart = getMondayOfWeek(TODAY); switchView((state.activeView === 'day' || state.activeView === 'month') ? state.activeView : 'week'); } },
+          { label: '시간표 사진 일괄 등록', action: () => { openLogModal({ date: TODAY, mode: 'reminder' }); } },
+          { label: '열품타 캡처 반영', action: () => { openLogModal({ date: TODAY, mode: 'capture' }); } }
         ],
         col3Label: '연계 학습',
         col3: [
@@ -7781,61 +7975,63 @@ ${CTA_WAKKU_GUIDE}`;
         col1: [
           { label: '에빙하우스 복습 큐', action: () => switchView('review') },
           { label: '예정된 강의 · 알림', action: () => switchView('review') },
-          { label: '오답노트 모아보기', action: () => { switchView('home'); setTimeout(() => document.querySelector('[data-feed-filter="wrong"]')?.click(), 80); } }
+          { label: '오답노트 모아보기', action: () => { homeFeedSort = 'wrong'; switchView('home'); } }
         ],
         col2Label: '빠른 실행',
         col2: [
-          { label: '새 알림 · 강의 추가', action: () => { switchView('review'); setTimeout(() => document.getElementById('btnAddReminder')?.click(), 100); } },
+          { label: '새 알림 · 강의 추가', action: () => { openLogModal({ date: TODAY, mode: 'reminder' }); } },
           { label: '주간 일정 확인', action: () => switchView('week') }
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '누적 오답만 풀기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
-          { label: '5분 암기카드', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } }
+          { label: '누적 오답만 풀기', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
+          { label: '5분 암기카드', action: () => { setQuizViewMode('flashcards'); switchView('quiz'); } }
         ]
       },
       quiz: {
         col1Label: '문제풀이 살펴보기',
         col1: [
-          { label: '오늘자 새 시험지 출제', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizAutoGenerate')?.click(), 120); } },
-          { label: '누적 오답만 풀기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
-          { label: '8시 문제지 · PDF 파싱', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizTogglePaste')?.click(), 120); } },
-          { label: '시험지 아카이브', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnOpenQuizArchiveModal')?.click(), 120); } }
+          { label: '오늘자 새 시험지 출제', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizAutoGenerate')?.click(), 120); } },
+          { label: '누적 오답만 풀기', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
+          { label: '8시 문제지 · PDF 파싱', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizTogglePaste')?.click(), 120); } },
+          { label: '시험지 아카이브', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnOpenQuizArchiveModal')?.click(), 120); } }
         ],
         col2Label: '집중 필터',
         col2: [
-          { label: '문제풀이 홈 열기', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); } },
+          { label: '문제풀이 홈 열기', action: () => { setQuizViewMode('test'); switchView('quiz'); } },
           { label: '모의고사 합격선 분석', action: () => switchView('stats') }
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '5분 암기카드', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } },
+          { label: '5분 암기카드', action: () => { setQuizViewMode('flashcards'); switchView('quiz'); } },
           { label: '에빙하우스 복습 큐', action: () => switchView('review') }
         ]
       },
       flashcards: {
         col1Label: '5분 암기카드 살펴보기',
         col1: [
-          { label: '오늘 복습 카드 시작', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } },
-          { label: '헷갈림 · 다시 카드만', action: () => { if (typeof flashWeakOnly !== 'undefined') flashWeakOnly = true; if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } },
-          { label: '원문 조문 5장 생성 ✨', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); setTimeout(() => document.getElementById('btnGenFlashcardsAI')?.click(), 150); } },
-          { label: '새 암기카드 직접 추가 +', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); setTimeout(() => document.getElementById('btnAddFlashcard')?.click(), 150); } }
+          { label: '오늘 복습 카드 시작', action: () => { flashWeakOnly = false; setQuizViewMode('flashcards'); switchView('quiz'); } },
+          { label: '헷갈림 · 다시 카드만', action: () => { flashWeakOnly = true; flashCardIdx = 0; setQuizViewMode('flashcards'); switchView('quiz'); } },
+          { label: '원문 조문 5장 생성 ✨', action: () => { setQuizViewMode('flashcards'); switchView('quiz'); setTimeout(() => document.getElementById('btnFlashAiGen')?.click(), 150); } },
+          { label: '새 암기카드 직접 추가 +', action: () => { setQuizViewMode('flashcards'); switchView('quiz'); setTimeout(() => document.getElementById('btnFlashToggleAdd')?.click(), 150); } }
         ],
         col2Label: '과목별 카드',
-        col2: ['재무회계', '원가관리회계', '세법', '재정학', '상법'].map(sub => ({
-          label: (sub === '상법' ? '상법(회사법)' : sub) + ' 카드',
+        col2: MEGA_SUB_ITEMS.map(sub => ({
+          label: sub.label + ' 카드',
           action: () => {
-            if (typeof flashSubFilter !== 'undefined') flashSubFilter = sub;
-            if (typeof flashUnitFilter !== 'undefined') flashUnitFilter = 'all';
-            if (typeof flashCardIdx !== 'undefined') flashCardIdx = 0;
-            if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards');
+            flashSubFilter = sub.id;
+            flashUnitFilter = 'all';
+            flashCardIdx = 0;
+            flashRevealed = false;
+            saveFlashNavState();
+            setQuizViewMode('flashcards');
             switchView('quiz');
           }
         })),
         col3Label: '관련 기능',
         col3: [
           { label: '52단원 회독 히트맵', action: () => switchView('stats') },
-          { label: '문제풀이로 이동', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); } }
+          { label: '문제풀이로 이동', action: () => { setQuizViewMode('test'); switchView('quiz'); } }
         ]
       },
       stats: {
@@ -7844,7 +8040,7 @@ ${CTA_WAKKU_GUIDE}`;
           { label: '과목별 밸런스 · 통계', action: () => switchView('stats') },
           { label: '52단원 회독 히트맵', action: () => switchView('stats') },
           { label: '모의고사 40/60점 합격선', action: () => switchView('stats') },
-          { label: '목표 공부시간 설정', action: () => { switchView('stats'); setTimeout(() => document.getElementById('btnEditGoals')?.click(), 120); } }
+          { label: 'D-Day · 목표 설정', action: () => { document.getElementById('btnHeaderSettings')?.click(); } }
         ],
         col2Label: '리포트 · 백업',
         col2: [
@@ -7853,8 +8049,8 @@ ${CTA_WAKKU_GUIDE}`;
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '문제풀이', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); } },
-          { label: '5분 암기카드', action: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } }
+          { label: '문제풀이', action: () => { setQuizViewMode('test'); switchView('quiz'); } },
+          { label: '5분 암기카드', action: () => { setQuizViewMode('flashcards'); switchView('quiz'); } }
         ]
       }
     };
@@ -8143,7 +8339,11 @@ ${CTA_WAKKU_GUIDE}`;
     updateSyncStatusUI();
     setTimeout(() => syncWithGist(false), 120);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') syncWithGist(false);
+      if (document.visibilityState === 'visible') {
+        const nowToday = formatDateISO(new Date());
+        if (nowToday !== TODAY) { TODAY = nowToday; renderAll(); }
+        syncWithGist(false);
+      }
     });
   
     // =========================================================
@@ -8326,7 +8526,7 @@ ${CTA_WAKKU_GUIDE}`;
       const compact = {
         v: 1,
         ts: Date.now(),
-        dday: state.dday,
+        ddayTitle: state.ddayTitle, ddayDate: state.ddayDate,
         logs,
         reviews: (state.reviews || []).slice(0, 80),
         studyQueue: state.studyQueue || [],
@@ -8439,7 +8639,8 @@ ${CTA_WAKKU_GUIDE}`;
           state.studyQueue = [...(state.studyQueue || []), ...(incoming.studyQueue || []).filter(q => !existQIds.has(q.id))];
           const existRIds = new Set((state.reviews || []).map(x => x.id));
           (incoming.reviews || []).forEach(r => { if (!existRIds.has(r.id)) state.reviews.push(r); });
-          if (incoming.dday) state.dday = incoming.dday;
+          if (incoming.ddayTitle) state.ddayTitle = incoming.ddayTitle;
+          if (incoming.ddayDate) state.ddayDate = incoming.ddayDate;
           saveState();
           modal.classList.add('hidden');
           cleanupHash();
@@ -8452,7 +8653,8 @@ ${CTA_WAKKU_GUIDE}`;
           if (Array.isArray(incoming.reviews)) state.reviews = incoming.reviews;
           if (Array.isArray(incoming.studyQueue)) state.studyQueue = incoming.studyQueue;
           if (Array.isArray(incoming.quickMemos)) state.quickMemos = incoming.quickMemos;
-          if (incoming.dday) state.dday = incoming.dday;
+          if (incoming.ddayTitle) state.ddayTitle = incoming.ddayTitle;
+          if (incoming.ddayDate) state.ddayDate = incoming.ddayDate;
           saveState();
           modal.classList.add('hidden');
           cleanupHash();
