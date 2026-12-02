@@ -1156,7 +1156,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.shadowMap.autoUpdate = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 1.06;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.useLegacyLights = false;
 
@@ -1164,14 +1164,17 @@
       try {
         const pmremGen = new THREE.PMREMGenerator(renderer);
         scene.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+        if ('environmentIntensity' in scene) scene.environmentIntensity = 0.68;
       } catch (envErr) {
         console.warn('RoomEnvironment fallback', envErr);
         scene.background = new THREE.Color(0x07090f);
       }
       camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
 
-      skyLight = new THREE.AmbientLight(0x455a85, 0.65);
+      skyLight = new THREE.AmbientLight(0x455a85, 0.52);
       scene.add(skyLight);
+      const bounceHemi = new THREE.HemisphereLight(0xdbeafe, 0x2b231c, 0.42);
+      scene.add(bounceHemi);
       sunLight = new THREE.DirectionalLight(0x9bb9df, 0.62);
       sunLight.position.set(8, 14, -12);
       sunLight.castShadow = true;
@@ -2237,6 +2240,257 @@
       const sign1F = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCv1) }));
       sign1F.position.set(0, 2.35, -2.48);
       floor1Group.add(sign1F);
+
+
+      // 7. 7F & 1F Rich Daechi-dong Academy Wall Art, Boards, Clocks & Architectural Signage
+      (function decorateAcademyWalls() {
+        const frameWalnut = new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.45, metalness: 0.08 });
+        const frameBrass = new THREE.MeshStandardMaterial({ color: 0xc5a059, roughness: 0.32, metalness: 0.78 });
+        const ledGlowMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffd599, emissiveIntensity: 0.9 });
+
+        function makeFramedBoard(w, h, drawFn, frameMat = frameWalnut) {
+          const g = new THREE.Group();
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(w * 240);
+          cv.height = Math.round(h * 240);
+          const cx = cv.getContext('2d');
+          drawFn(cx, cv.width, cv.height);
+          const tex = new THREE.CanvasTexture(cv);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          const art = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.52, roughness: 0.38, metalness: 0.04 })
+          );
+          art.position.z = 0.025;
+          const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.09, h + 0.09, 0.035), frameMat);
+          const lightBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, 0.025, 0.05), ledGlowMat);
+          lightBar.position.set(0, h / 2 + 0.06, 0.05);
+          g.add(back, art, lightBar);
+          return g;
+        }
+
+
+        // Hanging Daechi-dong Zone Banners visible immediately upon entering 7F
+        [
+          { x: -3.2, z: -1.8, title: 'ZONE A · 재무회계 / 원가관리', sub: 'IFRS · 계산 연습 집중 구역' },
+          { x: 2.2, z: -1.8, title: 'ZONE B · 세법학 / 세법개론', sub: '조문 회독 · 세무조정 구역' }
+        ].forEach(zInfo => {
+          const zSign = makeFramedBoard(2.3, 0.48, (cx, W, H) => {
+            cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, W, H);
+            cx.strokeStyle = '#38bdf8'; cx.lineWidth = 4; cx.strokeRect(8, 8, W - 16, H - 16);
+            cx.fillStyle = '#f8fafc'; cx.font = 'bold 28px sans-serif'; cx.textAlign = 'center';
+            cx.fillText(zInfo.title, W / 2, H * 0.46);
+            cx.fillStyle = '#93c5fd'; cx.font = '20px sans-serif';
+            cx.fillText(zInfo.sub, W / 2, H * 0.80);
+          }, frameBrass);
+          zSign.position.set(zInfo.x, 2.72, zInfo.z);
+          floor7Group.add(zSign);
+        });
+
+        // Subtle warm wash light on 7F Hero Board
+        const heroWash = new THREE.PointLight(0xffe7ba, 2.4, 9);
+        heroWash.position.set(0, 2.45, -10.5);
+        floor7Group.add(heroWash);
+
+
+        // 7F Architectural Wood Wainscot Molding along Back & Left Walls (Daechi Russel / Shidae Injae look)
+        const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x5a402c, roughness: 0.52, metalness: 0.05 });
+        const wainscotBack = new THREE.Mesh(new THREE.BoxGeometry(28.6, 0.92, 0.06), wainscotMat);
+        wainscotBack.position.set(0, 0.46, -11.86);
+        const wainscotLeft = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.92, 26), wainscotMat);
+        wainscotLeft.position.set(-14.37, 0.46, -2);
+        const wainscotRight = wainscotLeft.clone();
+        wainscotRight.position.set(14.37, 0.46, -2);
+        floor7Group.add(wainscotBack, wainscotLeft, wainscotRight);
+
+        // Front Entrance Wall Boards (visible when facing +Z toward the glass gate)
+        const frontRuleBoard = makeFramedBoard(2.2, 1.15, (cx, W, H) => {
+          cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, W, H);
+          cx.strokeStyle = '#d4af37'; cx.lineWidth = 4; cx.strokeRect(10, 10, W - 20, H - 20);
+          cx.fillStyle = '#fbbf24'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'center';
+          cx.fillText('입실 안내 · CHECK-IN', W / 2, H * 0.34);
+          cx.fillStyle = '#f8fafc'; cx.font = '23px sans-serif';
+          cx.fillText('1. 지문·QR 출석 후 휴대폰 무음 보관', W / 2, H * 0.58);
+          cx.fillText('2. 2027 세무사 합격관 정숙 유지', W / 2, H * 0.78);
+        }, frameBrass);
+        frontRuleBoard.rotation.y = Math.PI;
+        frontRuleBoard.position.set(-4.6, 1.85, 4.38);
+        floor7Group.add(frontRuleBoard);
+
+        const frontClockBoard = makeFramedBoard(2.2, 1.15, (cx, W, H) => {
+          cx.fillStyle = '#111827'; cx.fillRect(0, 0, W, H);
+          cx.strokeStyle = '#38bdf8'; cx.lineWidth = 4; cx.strokeRect(10, 10, W - 20, H - 20);
+          cx.fillStyle = '#38bdf8'; cx.font = 'bold 32px sans-serif'; cx.textAlign = 'center';
+          cx.fillText(`2027.04.24 D-${_ctaDays}`, W / 2, H * 0.40);
+          cx.fillStyle = '#e2e8f0'; cx.font = '23px sans-serif';
+          cx.fillText('퇴실 시 좌석 정리 · 스탠드 소등', W / 2, H * 0.72);
+        });
+        frontClockBoard.rotation.y = Math.PI;
+        frontClockBoard.position.set(4.2, 1.85, 4.38);
+        floor7Group.add(frontClockBoard);
+
+        // --- 7F Back Wall (z = -11.82, facing +Z) ---
+        const heroBoard7F = makeFramedBoard(3.8, 1.15, (cx, W, H) => {
+          cx.fillStyle = '#0d1321'; cx.fillRect(0, 0, W, H);
+          cx.strokeStyle = '#d4af37'; cx.lineWidth = 6; cx.strokeRect(14, 14, W - 28, H - 28);
+          cx.fillStyle = '#fbbf24'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center';
+          cx.fillText('2027 제64회 세무사(CTA) 합격관 · 대치 본원 7F', W / 2, H * 0.36);
+          cx.fillStyle = '#f8fafc'; cx.font = 'bold 50px sans-serif';
+          cx.fillText(`1차 시험 2027.04.24  |  D-${_ctaDays}`, W / 2, H * 0.66);
+          cx.fillStyle = '#94a3b8'; cx.font = '24px sans-serif';
+          cx.fillText('성인 전문자격시험 전용 · 프리미엄 관리형 집중 자습실', W / 2, H * 0.86);
+        }, frameBrass);
+        heroBoard7F.position.set(0, 2.08, -11.82);
+        floor7Group.add(heroBoard7F);
+
+        // Vertical Walnut Acoustic Slats flanking 7F Hero Board (photorealistic Daechi Russel feel)
+        for (let sx = -2.65; sx <= 2.65; sx += 0.14) {
+          if (Math.abs(sx) < 2.0) continue;
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.055, 2.15, 0.045), frameWalnut);
+          slat.position.set(sx, 2.02, -11.84);
+          floor7Group.add(slat);
+        }
+
+
+        const scheduleBoard7F = makeFramedBoard(2.7, 1.35, (cx, W, H) => {
+          cx.fillStyle = '#141b29'; cx.fillRect(0, 0, W, H);
+          cx.strokeStyle = '#38bdf8'; cx.lineWidth = 4; cx.strokeRect(12, 12, W - 24, H - 24);
+          cx.fillStyle = '#38bdf8'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'left';
+          cx.fillText('관리형 표준 교시표 & 수칙', 36, 56);
+          const rows = [
+            '1교시  08:00 - 09:40  재무회계 집중',
+            '2교시  10:00 - 12:00  세법학 · 세법개론',
+            '3교시  13:00 - 15:20  원가관리 · 재정학',
+            '4교시  15:40 - 18:00  기출 · 모의고사',
+            '야간   19:00 - 22:30  오답 회수 · 백지인출'
+          ];
+          cx.fillStyle = '#e2e8f0'; cx.font = '24px sans-serif';
+          rows.forEach((r, idx) => cx.fillText(r, 36, 108 + idx * 40));
+        });
+        scheduleBoard7F.position.set(-5.6, 1.88, -11.82);
+        floor7Group.add(scheduleBoard7F);
+
+        const subjectBoard7F = makeFramedBoard(2.7, 1.35, (cx, W, H) => {
+          cx.fillStyle = '#141b29'; cx.fillRect(0, 0, W, H);
+          cx.strokeStyle = '#34d399'; cx.lineWidth = 4; cx.strokeRect(12, 12, W - 24, H - 24);
+          cx.fillStyle = '#34d399'; cx.font = 'bold 30px sans-serif'; cx.textAlign = 'left';
+          cx.fillText('2027 세무사 과목별 전략 보드', 36, 56);
+          const rows = [
+            '• 재무회계 : IFRS 기준서 분개 매일 30분',
+            '• 원가관리 : CVP · 표준원가 계산 루틴화',
+            '• 세법개론 : 법인세 세무조정 다회독',
+            '• 재정학/상법 : 기출 지문 OX 정밀 회수',
+            '• 목표 : 매일 순공 10h · 주간 오답 0건'
+          ];
+          cx.fillStyle = '#e2e8f0'; cx.font = '23px sans-serif';
+          rows.forEach((r, idx) => cx.fillText(r, 36, 108 + idx * 40));
+        });
+        subjectBoard7F.position.set(5.6, 1.88, -11.82);
+        floor7Group.add(subjectBoard7F);
+
+        // Digital Wall Clocks & Air Quality Monitors on 7F Back Wall
+        [-10.4, 10.4].forEach((cxPos, idx) => {
+          const mon = makeFramedBoard(1.3, 0.72, (cx, W, H) => {
+            cx.fillStyle = '#090d16'; cx.fillRect(0, 0, W, H);
+            cx.strokeStyle = '#475569'; cx.lineWidth = 4; cx.strokeRect(8, 8, W - 16, H - 16);
+            cx.fillStyle = '#38bdf8'; cx.font = 'bold 46px monospace'; cx.textAlign = 'center';
+            cx.fillText(idx === 0 ? '22.4°C  45%' : 'QUIET ZONE', W / 2, H * 0.48);
+            cx.fillStyle = '#94a3b8'; cx.font = '22px sans-serif';
+            cx.fillText(idx === 0 ? 'PM2.5 좋음 · 무소음 공조 가동' : '입실 시 무음 모드 · 통화 금지', W / 2, H * 0.80);
+          });
+          mon.position.set(cxPos, 2.15, -11.82);
+          floor7Group.add(mon);
+        });
+
+        // Emergency Exit Green LED Sign
+        const exitSign = makeFramedBoard(0.65, 0.26, (cx, W, H) => {
+          cx.fillStyle = '#065f46'; cx.fillRect(0, 0, W, H);
+          cx.fillStyle = '#ecfdf5'; cx.font = 'bold 28px sans-serif'; cx.textAlign = 'center';
+          cx.fillText('EXIT 비상구', W / 2, H * 0.65);
+        });
+        exitSign.position.set(-13.2, 2.75, -11.82);
+        floor7Group.add(exitSign);
+
+        // --- 7F Left Acoustic Wall (x = -14.34, facing +X) ---
+        const leftWallQuotes = [
+          ['2027.04.24', '1차 합격의 기준은', '매일의 백지인출과 오답 회수'],
+          ['100H CLUB', '주간 70시간 이상 몰입', '대치 본원 7F 우수 좌석'],
+          ['CTA FOCUS', '흔들리지 않는 루틴이', '최종 합격을 만든다']
+        ];
+        leftWallQuotes.forEach((lines, idx) => {
+          const b = makeFramedBoard(1.8, 1.15, (cx, W, H) => {
+            cx.fillStyle = '#111827'; cx.fillRect(0, 0, W, H);
+            cx.strokeStyle = '#d4af37'; cx.lineWidth = 4; cx.strokeRect(12, 12, W - 24, H - 24);
+            cx.fillStyle = '#fbbf24'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center';
+            cx.fillText(lines[0], W / 2, H * 0.34);
+            cx.fillStyle = '#f8fafc'; cx.font = 'bold 26px sans-serif';
+            cx.fillText(lines[1], W / 2, H * 0.58);
+            cx.fillStyle = '#94a3b8'; cx.font = '22px sans-serif';
+            cx.fillText(lines[2], W / 2, H * 0.78);
+          }, frameBrass);
+          b.rotation.y = Math.PI / 2;
+          b.position.set(-14.34, 1.85, -7.2 + idx * 4.5);
+          floor7Group.add(b);
+        });
+
+        // --- 7F Lounge Right Wall (x = 14.34, facing -X) ---
+        const loungeBoards = [
+          ['청연 명예의 전당', '2026 주간 순공 70h+ 달성', '꾸준함이 실력을 압도한다'],
+          ['CTA LOUNGE', '스트레칭 · 수분 보충 후', '즉시 자습실 복귀 권장']
+        ];
+        loungeBoards.forEach((lines, idx) => {
+          const b = makeFramedBoard(2.1, 1.25, (cx, W, H) => {
+            cx.fillStyle = '#1e293b'; cx.fillRect(0, 0, W, H);
+            cx.strokeStyle = '#e2e8f0'; cx.lineWidth = 4; cx.strokeRect(12, 12, W - 24, H - 24);
+            cx.fillStyle = '#fde68a'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'center';
+            cx.fillText(lines[0], W / 2, H * 0.35);
+            cx.fillStyle = '#f8fafc'; cx.font = 'bold 26px sans-serif';
+            cx.fillText(lines[1], W / 2, H * 0.58);
+            cx.fillStyle = '#cbd5e1'; cx.font = '22px sans-serif';
+            cx.fillText(lines[2], W / 2, H * 0.78);
+          });
+          b.rotation.y = -Math.PI / 2;
+          b.position.set(14.34, 1.85, -5.0 + idx * 4.2);
+          floor7Group.add(b);
+        });
+
+        // --- 1F Lobby Side Walls (wallL x = -8.32, wallR x = +8.32) ---
+        const dirBoard1F = makeFramedBoard(2.4, 1.45, (cx, W, H) => {
+          cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, W, H);
+          cx.strokeStyle = '#d4af37'; cx.lineWidth = 5; cx.strokeRect(12, 12, W - 24, H - 24);
+          cx.fillStyle = '#fbbf24'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'left';
+          cx.fillText('청연 스터디 타워 · FLOOR GUIDE', 36, 58);
+          const floors = [
+            '10F  SKY LOUNGE · 휴게 & 스터디 카페',
+            ' 7F  PREMIUM 자습실 · 2027 세무사 전용',
+            '2-6F 세무사 단과 · 모의고사 강의실',
+            ' 1F  LOBBY · 출입 인증 및 상담 데스크'
+          ];
+          cx.fillStyle = '#f1f5f9'; cx.font = '25px sans-serif';
+          floors.forEach((f, idx) => cx.fillText(f, 36, 118 + idx * 48));
+        }, frameBrass);
+        dirBoard1F.rotation.y = Math.PI / 2;
+        dirBoard1F.position.set(-8.32, 1.85, 0.8);
+        floor1Group.add(dirBoard1F);
+
+        const roadmapBoard1F = makeFramedBoard(2.4, 1.45, (cx, W, H) => {
+          cx.fillStyle = '#18181b'; cx.fillRect(0, 0, W, H);
+          cx.strokeStyle = '#38bdf8'; cx.lineWidth = 5; cx.strokeRect(12, 12, W - 24, H - 24);
+          cx.fillStyle = '#38bdf8'; cx.font = 'bold 34px sans-serif'; cx.textAlign = 'left';
+          cx.fillText('2027 세무사 합격 로드맵', 36, 58);
+          const steps = [
+            'STEP 1  기본이론 1회독 + 조문 구조화',
+            'STEP 2  객관식 연습서 · 오답 100% 회수',
+            'STEP 3  2027.04.24 1차 합격 돌파',
+            'STEP 4  동차 · 유예 2차 세법학 완성'
+          ];
+          cx.fillStyle = '#f8fafc'; cx.font = '24px sans-serif';
+          steps.forEach((s, idx) => cx.fillText(s, 36, 118 + idx * 48));
+        });
+        roadmapBoard1F.rotation.y = -Math.PI / 2;
+        roadmapBoard1F.position.set(8.32, 1.85, 0.8);
+        floor1Group.add(roadmapBoard1F);
+      })();
 
       // 6. 7F Daechi Premium Glass Sliding Entrance Gate (Sides at x = ±1.45, clear center aisle)
       const gateFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.25 });
@@ -3758,7 +4012,7 @@
           source: 'study-room'
         });
         st.updatedAt = Date.now();
-        localStorage.setItem(PROD_KEY, JSON.stringify(st));
+        try { localStorage.setItem(PROD_KEY, JSON.stringify(st)); } catch (_) {}
         const verify = JSON.parse(localStorage.getItem(PROD_KEY) || 'null');
         if (!verify || !Array.isArray(verify.logs) || !verify.logs.some(x => x && x.id === recordId)) {
           throw new Error('저장 결과를 확인하지 못했습니다. 공부 기록은 초기화하지 않았습니다.');
@@ -3785,7 +4039,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
 
     document.getElementById('btnEditNick').onclick = () => {
       const v = prompt('독서실 닉네임 입력:', app.nick);
-      if (v && v.trim()) { app.nick = v.trim().slice(0, 18); localStorage.setItem('dapanda_meta_nick', app.nick); updateHud(); }
+      try { if (v && v.trim()) { app.nick = v.trim().slice(0, 18); localStorage.setItem('dapanda_meta_nick', app.nick); updateHud(); } } catch (_) {}
     };
     function renderSeatGrid() { const g = document.getElementById('seatPickerGrid'); if (!g || !window.SEATS_7F) return; g.innerHTML = window.SEATS_7F.map(s => `<button type="button" ${s.occupied ? 'disabled' : `onclick="warpTo('booth', ${s.id});closeMap();"`} class="py-1.5 rounded-lg font-bold ${s.occupied ? 'bg-white/5 text-white/30 cursor-not-allowed' : (s.id===app.seatId ? 'bg-emerald-500 text-white' : 'bg-white/15 hover:bg-emerald-500/60 text-white')}">${s.id}</button>`).join(''); }
     const pBdgBtn = document.getElementById('hudPeriodBadge'); if (pBdgBtn) pBdgBtn.onclick = () => showToast('⚖️ 1세션 08:40 재무회계 · 2세션 10:30 세법 · 3세션 13:10 원가/재무 · 4세션 14:50 상법/감사 · 야간 18:30 다회독');
@@ -3809,14 +4063,14 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     const _goalInput = document.getElementById('inpSessionGoal');
     if (_goalInput) {
       _goalInput.value = localStorage.getItem('dapanda_sr_goal') || '';
-      _goalInput.addEventListener('input', e => localStorage.setItem('dapanda_sr_goal', e.target.value));
+      _goalInput.addEventListener('input', e => { try { localStorage.setItem('dapanda_sr_goal', e.target.value); } catch (_) {} });
     }
     const _volSlider = document.getElementById('asmrVol');
     if (_volSlider) {
       _volSlider.value = String(Math.round(app.asmrVol * 100));
       _volSlider.oninput = e => {
         app.asmrVol = Math.max(0, Math.min(1, Number(e.target.value) / 100));
-        localStorage.setItem('dapanda_asmr_vol', String(app.asmrVol));
+        try { localStorage.setItem('dapanda_asmr_vol', String(app.asmrVol)); } catch (_) {}
         if (app.asmrMasterGain && app.audioCtx) app.asmrMasterGain.gain.setTargetAtTime(app.asmrVol, app.audioCtx.currentTime, 0.05);
       };
     }
@@ -3834,7 +4088,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     }
     document.getElementById('btnDockNuptse').onclick = () => {
       app.nuptse = !app.nuptse;
-      localStorage.setItem('dapanda_meta_nuptse', app.nuptse ? '1' : '0');
+      try { localStorage.setItem('dapanda_meta_nuptse', app.nuptse ? '1' : '0'); } catch (_) {}
       applyNuptse();
     };
     document.getElementById('btnDockPose').onclick = () => {
@@ -4045,7 +4299,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     function rotateGlb(role = 'player') {
       const target = role === 'manager' ? managerAvatar : player;
       target.glbRotOffset = (target.glbRotOffset + Math.PI / 2) % (Math.PI * 2);
-      localStorage.setItem(role === 'manager' ? 'dapanda_mgr_glb_rot' : 'dapanda_glb_rot', String(target.glbRotOffset));
+      try { localStorage.setItem(role === 'manager' ? 'dapanda_mgr_glb_rot' : 'dapanda_glb_rot', String(target.glbRotOffset)); } catch (_) {}
       if (target.glbRoot) target.glbRoot.rotation.y = target.glbRotOffset;
     }
     window.rotateGlb = rotateGlb;

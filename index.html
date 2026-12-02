@@ -235,7 +235,56 @@
     body.dapanda-focus-mode nav[aria-label="하단 독"],
     body.dapanda-focus-mode #btnScrollTop { display: none !important; }
     body.dapanda-focus-mode main { max-width: 920px !important; padding-top: 2.25rem !important; }
-</style>
+
+    /* iPad Magic Keyboard & MacBook Trackpad Precision Pointer Polish */
+    @media (hover: hover) and (pointer: fine) {
+      button, [role="button"], .qsub-pill, .feed-sort-btn {
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+      }
+      #viewHome button:hover:not(:disabled) {
+        transform: translateY(-1px);
+      }
+      #viewHome button:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+    }
+
+  
+    /* 2027 Classic Luxury: Crisp Porcelain White + Hairline Titanium + Obsidian Gold Accent */
+    body:not(.dark) {
+      background: radial-gradient(1200px 600px at 15% -5%, #f3f6fc 0%, #fbfbfd 50%, #f5f6f8 100%);
+    }
+    .bento-card-2027 {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03), 0 14px 34px -14px rgba(15, 23, 42, 0.08);
+    }
+    
+    html.dark .bento-card-2027,
+    body.dark .bento-card-2027 {
+      background: rgba(28, 28, 30, 0.92) !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55) !important;
+    }
+    html.dark #homeFocusCockpit button.bg-\[\#f6f7f9\],
+    body.dark #homeFocusCockpit button.bg-\[\#f6f7f9\],
+    html.dark #homeFocusCockpit .bg-\[\#f5f5f7\],
+    body.dark #studyQueueCard .bg-\[\#f5f5f7\] {
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      color: #f5f5f7 !important;
+    }
+    html.dark #homeFocusCockpit .text-\[\#1d1d1f\],
+    html.dark #studyQueueCard .text-\[\#1d1d1f\] {
+      color: #f5f5f7 !important;
+    }
+
+    #focusRingArc {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+  </style>
 
 <style id="dapanda-premium-home-v3">
   /* Intentional information architecture: remove redundant widgets instead of hiding them. */
@@ -353,151 +402,180 @@
   <main class="flex-1 max-w-[1360px] 2xl:max-w-[1520px] w-full mx-auto px-4 sm:px-7 pt-5 pb-28">
 
     <!-- ==================== VIEW: HOME (Modern Apple Bento Dashboard) ==================== -->
-    <section id="viewHome" class="hidden space-y-5 lg:pb-16">
-      <!-- PROACTIVE BULLETIN — system posts tasks for the user -->
-      <div id="dapandaBulletin" class="rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white p-4 sm:p-5 shadow-lg">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-[10px] font-black tracking-[0.2em] text-amber-300">2027년 세무사 되기 · 합격 프로젝트</p>
-            <h2 class="mt-1 text-base sm:text-lg font-bold">오늘의 최우선 행동 <span id="bulletinLiveTag" class="ml-1 text-[10px] font-bold text-emerald-300 align-middle">LIVE</span></h2>
-            <p class="mt-0.5 text-[10px] text-white/45">공부 기록과 복습·오답 데이터를 분석해 지금 해야 할 한 가지를 제시합니다</p>
+    <section id="viewHome" class="hidden lg:pb-16 max-w-6xl mx-auto">
+      <!-- 2027 ADAPTIVE BENTO: 2-Column on iPad Magic Keyboard / MacBook, 1-Column on Mobile -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- LEFT COLUMN (5 cols, sticky on desktop/iPad): AI Spotlight + Focus Cockpit -->
+        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+          <div id="dapandaBulletin" class="rounded-3xl bg-gradient-to-br from-[#171513] via-[#221f1b] to-[#161412] text-white px-5 py-4 shadow-[0_12px_28px_-10px_rgba(24,18,10,0.35)] border border-[#d4af37]/25">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[10px] font-bold tracking-wider shrink-0">2027 세무사</span>
+                <h2 class="text-xs font-bold tracking-tight whitespace-nowrap">오늘의 AI 지시 <span id="bulletinLiveTag" class="ml-1 text-[10px] font-medium text-emerald-300 tabular-nums">LIVE</span></h2>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="btnBulletinReplan" title="밀린 복습 오늘로 재배치" class="hidden px-2 h-7 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-[10px] font-bold text-amber-200 transition">🔄 재배치</button>
+                <button type="button" id="btnBulletinPrev" aria-label="이전 AI 지시" class="rounded-full bg-white/[0.08] hover:bg-white/[0.16] w-7 h-7 flex items-center justify-center text-xs transition">‹</button>
+                <button type="button" id="btnBulletinNext" aria-label="다음 AI 지시" class="rounded-full bg-white/[0.08] hover:bg-white/[0.16] w-7 h-7 flex items-center justify-center text-xs transition">›</button>
+                <button type="button" id="btnRefreshBulletin" aria-label="AI 재분석" class="rounded-full bg-white/[0.08] hover:bg-white/[0.16] w-7 h-7 flex items-center justify-center text-xs transition">↻</button>
+              </div>
+            </div>
+            <ul id="bulletinList" class="mt-2.5 space-y-1"></ul>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btnRefreshBulletin" aria-label="학습 기록 다시 분석" title="학습 기록 다시 분석" class="rounded-full bg-white/10 hover:bg-white/20 w-8 h-8 flex items-center justify-center text-sm font-bold">↻</button>
-          </div>
+
+          <section id="homeFocusCockpit" class="bento-card-2027 rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <!-- 2027 Apple Fitness / Tiimo SVG Focus Ring -->
+                <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+                  <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="#e8edf5" stroke-width="4.5" />
+                    <circle id="focusRingArc" cx="24" cy="24" r="20" fill="none" stroke="url(#focusRingGrad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66" />
+                    <defs>
+                      <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8" />
+                        <stop offset="100%" stop-color="#007aff" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <span id="focusGoalProgressText" class="absolute text-[11px] font-black tabular-nums text-[#1d1d1f]">0%</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-base font-bold tracking-tight text-[#1d1d1f] whitespace-nowrap">오늘의 집중</span>
+                    <span id="globalPaceTierBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 text-[10px] font-bold whitespace-nowrap">🌱 시동</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-[11px] text-[#86868b] mt-0.5">
+                    <span>2027.04.24 목표</span>
+                    <span>·</span>
+                    <span id="focusGoalRemaining" class="tabular-nums font-medium text-[#007aff]">10시간 남음</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btnRefreshWeather" title="날씨 새로고침" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f3f4f6] hover:bg-black/[0.08] text-[11px] font-medium text-[#1d1d1f] shrink-0 transition">
+                <span id="weatherEmoji">🌤️</span>
+                <span id="weatherTemp" class="font-bold tabular-nums">--°</span>
+                <span id="weatherDesc" class="text-[#6e6e73]">날씨</span>
+                <span id="weatherLoc" class="hidden"></span>
+              </button>
+            </div>
+
+            <div class="hidden"><div id="focusGoalProgressBar" style="width:0%"></div></div>
+            <button type="button" id="btnCockpitYptCapture" class="w-full flex items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-[#1b1917] to-[#2b2620] hover:from-[#26221e] hover:to-[#383129] text-white px-4 py-2.5 shadow-sm transition group">
+              <span class="flex items-center gap-2 text-xs font-semibold">
+                <span>📸</span>
+                <span>열품타 캡처 불러오기 · 진도 자동 결합</span>
+              </span>
+              <span class="text-[10.5px] font-bold text-[#e5c98b] group-hover:translate-x-0.5 transition">즉시 매칭 →</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="btnHeroToday" class="text-left rounded-2xl bg-[#f6f7f9] hover:bg-[#eef2f8] px-3.5 py-3 transition cursor-pointer">
+                <p class="text-[11px] font-medium text-[#86868b]">오늘 공부</p>
+                <p id="heroTodayTime" class="text-xl font-bold tabular-nums tracking-tight text-[#1d1d1f] mt-0.5">0m</p>
+              </button>
+              <button type="button" id="btnHeroWeek" class="text-left rounded-2xl bg-[#f6f7f9] hover:bg-[#eef2f8] px-3.5 py-3 transition cursor-pointer">
+                <p class="text-[11px] font-medium text-[#86868b]">이번 주</p>
+                <p id="heroWeekTime" class="text-xl font-bold tabular-nums tracking-tight text-[#007aff] mt-0.5">0m</p>
+              </button>
+              <button type="button" id="btnHeroWrong" class="text-left rounded-2xl bg-[#f6f7f9] hover:bg-rose-50/70 px-3.5 py-3 transition cursor-pointer">
+                <p class="text-[11px] font-medium text-[#86868b]">남은 오답</p>
+                <p id="heroWrongCount" class="text-xl font-bold tabular-nums tracking-tight text-rose-600 mt-0.5">0개</p>
+              </button>
+              <button type="button" id="btnHeroDue" class="text-left rounded-2xl bg-[#f6f7f9] hover:bg-emerald-50/70 px-3.5 py-3 transition cursor-pointer">
+                <p class="text-[11px] font-medium text-[#86868b]">복습 · 강의</p>
+                <p id="heroDueCount" class="text-xl font-bold tabular-nums tracking-tight text-emerald-600 mt-0.5">0건</p>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-[11px] text-[#86868b] tabular-nums">
+              <span>7일 <strong id="focusWeekDays" class="text-[#1d1d1f]">0/7일</strong></span>
+              <span>연속 <strong id="focusStudyStreak" class="text-[#1d1d1f]">0일 🔥</strong></span>
+              <span>최다 <strong id="focusTopSubject" class="text-[#1d1d1f]">-</strong></span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-black/[0.05]">
+              <div class="flex items-center gap-1">
+                <button type="button" id="btnCockpitWeekly" class="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] text-[11px] font-semibold text-[#1d1d1f] transition">주간</button>
+                <button type="button" id="btnCockpitShutdown" class="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] text-[11px] font-semibold text-[#1d1d1f] transition">회고</button>
+                <button type="button" id="btnFocusGoalCycle" class="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] text-[11px] font-semibold text-[#007aff] transition">목표</button>
+                <button type="button" id="btnCockpitCopyReport" class="hidden" aria-hidden="true">인증</button>
+              </div>
+              <button type="button" id="btnHomeAskSam" class="px-3 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[11px] font-semibold text-[#007aff] transition">AI 코치 →</button>
+            </div>
+            <p id="homeSamOneLiner" class="text-[11px] text-[#6e6e73] leading-relaxed"></p>
+          </section>
         </div>
-        <ul id="bulletinList" class="mt-3 space-y-2"></ul>
-      </div>
 
-      <!-- Structured/Sunsama-style today blocks (AI suggested) -->
-      
-
-      
-
-      
-
-      <!-- 1. LIGHT SILICON PANORAMA HERO -->
-      <div class="grid grid-cols-1 gap-3 items-stretch">
-        <!-- Left: compact launch rail (declutter) -->
-        
-        <!-- Right (8 cols on desktop, 1st on mobile): Light Silicon Glass Telemetry Card -->
-        <div class="w-full rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm">
-          <!-- Top Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-sm">🐼</span>
+        <!-- RIGHT COLUMN (7 cols): 진도 미리적기 (필수) + Study Stream -->
+        <div class="lg:col-span-7 space-y-4">
+          <section id="studyQueueCard" class="bento-card-2027 rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="text-xs sm:text-[13px] font-bold text-[#1d1d1f]">2027 세무사 합격 현황</span>
-                <button type="button" id="btnHomeAskSam" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10.5px] font-semibold text-[#007aff] transition">대화하기 →</button>
+                <span class="text-sm">🐕</span>
+                <h3 class="text-xs font-bold text-[#1d1d1f]">진도 미리적기</h3>
+                <span class="hidden sm:inline text-[11px] text-[#86868b]">· 열품타 시간 자동 매칭</span>
               </div>
+              <span id="studyQueueCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[10.5px] font-bold tabular-nums">0건 대기</span>
             </div>
-            
-          </div>
 
-          <!-- 4-Core Parallel Telemetry Grid (Jensen Huang + Elon Musk) -->
-          <div class="space-y-2.5">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <button type="button" id="btnHeroToday" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 공부</p>
-                  <span class="text-[10px] text-[#86868b] opacity-0 group-hover:opacity-100 transition">일간 ›</span>
-                </div>
-                <p id="heroTodayTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#1d1d1f] mt-0.5">0m</p>
-              </button>
-              <button type="button" id="btnHeroWeek" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">이번 주 페이스</p>
-                  <span class="text-[10px] text-[#007aff] opacity-0 group-hover:opacity-100 transition">주간 ›</span>
-                </div>
-                <p id="heroWeekTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#007aff] mt-0.5">0m</p>
-              </button>
-              <button type="button" id="btnHeroWrong" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-rose-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">남은 오답</p>
-                  <span class="text-[10px] text-rose-500 opacity-0 group-hover:opacity-100 transition">오답 풀기 ›</span>
-                </div>
-                <p id="heroWrongCount" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-rose-600 mt-0.5">0개</p>
-              </button>
-              <button type="button" id="btnHeroDue" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-emerald-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 알림·강의</p>
-                  <span class="text-[10px] text-emerald-600 opacity-0 group-hover:opacity-100 transition">알림 ›</span>
-                </div>
-                <p id="heroDueCount" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-emerald-600 mt-0.5">0건</p>
-              </button>
+            <div id="studyQueueSubPills" class="flex flex-wrap items-center gap-1">
+              <button type="button" data-qsub="auto" class="qsub-pill px-2.5 py-1 rounded-full text-[11px] bg-[#1d1d1f] text-white font-semibold transition">자동</button>
+              <button type="button" data-qsub="fin" class="qsub-pill px-2.5 py-1 rounded-full text-[11px] bg-[#f5f5f7] text-[#6e6e73] transition">재무</button>
+              <button type="button" data-qsub="cost" class="qsub-pill px-2.5 py-1 rounded-full text-[11px] bg-[#f5f5f7] text-[#6e6e73] transition">원가</button>
+              <button type="button" data-qsub="tax" class="qsub-pill px-2.5 py-1 rounded-full text-[11px] bg-[#f5f5f7] text-[#6e6e73] transition">세법</button>
+              <button type="button" data-qsub="pub" class="qsub-pill px-2.5 py-1 rounded-full text-[11px] bg-[#f5f5f7] text-[#6e6e73] transition">재정</button>
+              <button type="button" data-qsub="law" class="qsub-pill px-2.5 py-1 rounded-full text-[11px] bg-[#f5f5f7] text-[#6e6e73] transition">상법</button>
             </div>
-            <p id="homeSamOneLiner" class="text-xs sm:text-[13px] text-[#6e6e73] leading-relaxed px-0.5"></p>
-            
-            <section id="homeFocusCockpit" class="rounded-2xl border border-[#007aff]/15 bg-gradient-to-br from-white via-[#f7fbff] to-[#edf5ff] p-3.5 shadow-sm space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 rounded-xl bg-[#007aff]/10 flex items-center justify-center">🎯</span><div><p class="text-xs font-bold text-[#1d1d1f]">오늘의 학습 성과</p><p class="text-[10px] text-[#86868b]">목표 달성률 · 누적 학습 리듬</p></div></div>
-                <div class="flex items-center gap-1 flex-wrap justify-end">
-                  <button type="button" id="btnCockpitWeekly" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-semibold text-[#1d1d1f] hover:bg-black/[0.04] transition">주간</button>
-                  <button type="button" id="btnCockpitShutdown" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-semibold text-[#1d1d1f] hover:bg-black/[0.04] transition">회고</button>
-                  <button type="button" id="btnFocusGoalCycle" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-bold text-[#007aff]">목표</button>
-                  <button type="button" id="btnCockpitCopyReport" class="hidden" aria-hidden="true">인증</button>
-                </div>
-              </div>
-              <div class="flex items-end justify-between gap-3"><div><p class="text-[10px] font-semibold text-[#86868b]">오늘 달성률</p><div class="flex items-center gap-2"><p id="focusGoalProgressText" class="text-xl font-black tracking-tight text-[#1d1d1f] tabular-nums">0%</p><span id="globalPaceTierBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🌱 시동</span></div></div><div class="text-right"><p class="text-[10px] text-[#86868b]">남은 집중 시간</p><p id="focusGoalRemaining" class="text-sm font-bold text-[#007aff] tabular-nums">10시간</p></div></div>
-              <div class="h-2.5 rounded-full bg-[#dbeafe] overflow-hidden"><div id="focusGoalProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#60a5fa] to-[#2563eb] transition-all duration-500" style="width:0%"></div></div>
-              <div class="grid grid-cols-3 gap-2">
-                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">최근 7일</p><p id="focusWeekDays" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0/7일</p></div>
-                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">연속 공부</p><p id="focusStudyStreak" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0일 🔥</p></div>
-                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">오늘 최다 과목</p><p id="focusTopSubject" class="text-sm font-bold text-[#1d1d1f] truncate">-</p></div>
-              </div>
-              
-              
-            </section>
-          </div>
 
-          <!-- Clean Light Command Memo Bar -->
-          <div class="space-y-1.5">
-            <form id="homeQuickMemoForm" class="flex items-center gap-2 p-1.5 rounded-2xl bg-[#f5f5f7] border border-black/[0.05] focus-within:bg-white focus-within:border-[#007aff]/40 transition">
-              <input id="homeQuickMemoInput" type="text" placeholder="예: 세법 90분 · 또는 메모 한 줄" enterkeyhint="done" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-transparent text-xs font-medium text-[#1d1d1f] focus:outline-none" />
-              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shrink-0 transition">기록</button>
+            <form id="studyQueueForm" class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <input id="studyQueueInput" type="text" placeholder="예: 법인세 손금불산입 p.142~168" enterkeyhint="done" class="flex-1 min-w-[180px] px-3.5 py-2 rounded-2xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#007aff]/40 outline-none text-xs font-medium text-[#1d1d1f] placeholder:text-[#86868b] transition" />
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="submit" class="px-3.5 py-2 rounded-2xl bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold transition">담기</button>
+                <button type="button" id="btnQueueYptMatch" class="px-3 py-2 rounded-2xl bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[#007aff] text-xs font-semibold transition">📸 매칭</button>
+                <button type="button" id="btnQueueManualApply" class="px-3 py-2 rounded-2xl bg-[#f5f5f7] hover:bg-black/[0.08] text-[#1d1d1f] text-xs font-semibold transition">기록</button>
+              </div>
             </form>
-            <div id="homeQuickMemoList" class="hidden space-y-1"></div>
-          </div>
-        </div>
 
-      </div>
+            <div id="studyQueueList" class="flex flex-wrap items-center gap-1.5"></div>
 
-      <!-- SINGLE STUDY STREAM: subject, filter, actual study records -->
-      <div class="w-full space-y-3.5">
-          <!-- Horizontal Subject & Quick Filter Pill Strip -->
-          <div class="rounded-2xl bg-white border border-black/[0.06] p-3 space-y-2.5 shadow-sm">
-            <div id="homeTopicList" class="flex flex-wrap items-center gap-1.5"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/[0.05]">
+            <div class="pt-2 border-t border-black/[0.05] space-y-1.5">
+              <form id="homeQuickMemoForm" class="flex items-center gap-2">
+                <span class="text-xs text-[#86868b] shrink-0">⚡</span>
+                <input id="homeQuickMemoInput" type="text" placeholder="빠른 기록: 예) 세법 90분 · 또는 한 줄 메모" enterkeyhint="done" class="flex-1 min-w-0 py-1 bg-transparent text-xs font-medium text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none" />
+                <button type="submit" class="px-3 py-1 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-[11px] font-semibold shrink-0 transition">바로 기록</button>
+              </form>
+              <div id="homeQuickMemoList" class="hidden space-y-1"></div>
+            </div>
+          </section>
+
+          <div class="w-full space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+              <div id="homeTopicList" class="flex flex-wrap items-center gap-1.5"></div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-feed-sort="recent" class="feed-sort-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#1d1d1f] text-white">최신순</button>
-                <button type="button" data-feed-sort="duration" class="feed-sort-btn px-3 py-1 rounded-full text-xs font-medium bg-black/[0.05] text-[#6e6e73]">공부시간순</button>
-                <button type="button" data-feed-sort="wrong" class="feed-sort-btn relative px-3 py-1 rounded-full text-xs font-medium bg-black/[0.05] text-[#6e6e73] inline-flex items-center gap-1.5">
+                <button type="button" data-feed-sort="recent" class="feed-sort-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1d1d1f] text-white">최신순</button>
+                <button type="button" data-feed-sort="duration" class="feed-sort-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.05] text-[#6e6e73]">시간순</button>
+                <button type="button" data-feed-sort="wrong" class="feed-sort-btn relative px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.05] text-[#6e6e73] inline-flex items-center gap-1">
                   <span>오답노트</span>
                   <span id="homeWrongCountBadge" class="hidden text-[10px] font-bold tabular-nums opacity-80"></span>
                   <span id="homeWrongRedDot" class="hidden inline-block shrink-0 w-2 h-2 rounded-full bg-[#ff3b30]"></span>
                 </button>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-feed-filter="all" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.05] text-[#1d1d1f]">전체</button>
-                <button type="button" data-feed-filter="weak" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">헷갈림</button>
-                <button type="button" data-feed-filter="reflection" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">회고메모</button>
-                <span id="homeFeedCount" class="ml-1 text-[11px] font-medium text-[#86868b] tabular-nums whitespace-nowrap shrink-0">0개의 기록</span>
+                <button type="button" data-feed-filter="all" class="feed-filter-btn hidden">전체</button>
+                <button type="button" data-feed-filter="weak" class="feed-filter-btn px-2 py-1 rounded-full text-[11px] font-medium text-[#86868b] hover:bg-black/[0.04]">헷갈림</button>
+                <button type="button" data-feed-filter="reflection" class="feed-filter-btn px-2 py-1 rounded-full text-[11px] font-medium text-[#86868b] hover:bg-black/[0.04]">회고</button>
+                <span id="homeFeedCount" class="ml-1 text-[11px] font-medium text-[#86868b] tabular-nums whitespace-nowrap">0개의 기록</span>
               </div>
             </div>
+
+            <input id="wrongPhotoFileInput" type="file" accept="image/*" class="hidden" />
+            <div id="homeSubjectHub" class="hidden rounded-2xl border border-black/[0.07] bg-white p-4 space-y-3 shadow-sm"></div>
+            <div id="homeRedditFeed" class="space-y-2.5"></div>
           </div>
-
-          <input id="wrongPhotoFileInput" type="file" accept="image/*" class="hidden" />
-          <div id="homeSubjectHub" class="hidden rounded-2xl border border-black/[0.07] bg-white p-4 space-y-3 shadow-sm"></div>
-
-          <!-- Study Stream / 오답노트 -->
-          <div id="homeRedditFeed" class="space-y-3"></div>
+        </div>
       </div>
-
-      <!-- Study stream ends here; all non-essential home widgets have been removed. -->
-      
     </section>
 
-    <!-- ==================== VIEW: DAY (Rich, Compact Daily Archive) ==================== -->
+<!-- ==================== VIEW: DAY (Rich, Compact Daily Archive) ==================== -->
     <section id="viewDay" class="hidden space-y-5">
       <!-- Day Header + Subject Ratio Strip -->
       <div class="rounded-3xl bg-gradient-to-r from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.07] p-4 sm:p-5 shadow-sm space-y-3">
@@ -1763,7 +1841,7 @@
     function saveState(skipSync = false) {
       try {
         state.updatedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
         if (!skipSync && loadSyncCfg().token) {
           clearTimeout(gistPushTimer);
           gistPushTimer = setTimeout(pushStateToGist, 1200);
@@ -3722,7 +3800,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         if (remain > 0) {
           directives.push({ tag: '🔥 긴급', text: `D-${dLeft} 목표까지 <b>${fmt(remain)}</b> 남았습니다. 지금 50분 블록 착수!`, act: 'quick50', btn: '⚡ 착수' });
         } else {
-          directives.push({ tag: '🏆 달성', text: `오늘 목표 100% 돌파! <b>MIT 파인만 백지인출 25분</b>으로 마무리하세요.`, act: 'feynman', btn: '🧠 인출' });
+          directives.push({ tag: '🏆 달성', text: `오늘 목표 100% 돌파! <b>핵심 백지인출 25분</b>으로 마무리하세요.`, act: 'feynman', btn: '🧠 인출' });
         }
         if (weakSubObj) {
           directives.push({ tag: '📌 보강', text: `최근 7일 최약 과목 <b>${escapeHtml(weakSubObj.name)}</b>(${Math.floor((weakPair[1]||0)/60)}h ${(weakPair[1]||0)%60}m) 연습서 집중 필요`, act: 'weak', subId: weakSubObj.id, btn: '기록' });
@@ -4016,6 +4094,12 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       if (posts.length < 2) {
         posts.push({ tag: 'PROTOCOL', text: '오늘의 학습 흐름을 유지하세요. 한 과목을 정해 짧은 실행 단위로 마무리합니다.', act: 'stats', btn: '과목 선택' });
       }
+      const replanBtn = document.getElementById('btnBulletinReplan');
+      if (replanBtn) {
+        const overdueCnt = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate < today).length;
+        replanBtn.classList.toggle('hidden', overdueCnt === 0);
+        if (overdueCnt > 0) replanBtn.textContent = `🔄 밀린 복습 ${overdueCnt}건 재배치`;
+      }
       const live = document.getElementById('bulletinLiveTag');
       if (live) {
         const now = new Date();
@@ -4072,7 +4156,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const due = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate <= today).length;
       const line = due > 0
         ? `오전 루틴: 복습 ${due}건 → 메인 과목 50분. 세무사 2027 페이스.`
-        : `오전 루틴: 워밍업 10분 → 메인 과목 50분 블록. SKY·MIT식 시작 시각 고정.`;
+        : `오전 루틴: 워밍업 10분 → 메인 과목 50분 블록. 2027 세무사 합격 페이스 · 시작 시각 고정.`;
       const txt = el.querySelector('[data-morning-text]');
       if (txt) txt.textContent = line;
     }
@@ -4103,6 +4187,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
     function renderHome() {
       renderBulletin();
       renderFocusCockpit();
+      if (typeof renderStudyQueueCard === 'function') renderStudyQueueCard();
       const heroTodayEl = document.getElementById('heroTodayTime');
       const heroWeekEl = document.getElementById('heroWeekTime');
       const heroWrongEl = document.getElementById('heroWrongCount');
@@ -5742,7 +5827,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
           try {
             const all = JSON.parse(localStorage.getItem('dapanda_mood_v1') || '{}');
             all[TODAY] = btn.dataset.mood;
-            localStorage.setItem('dapanda_mood_v1', JSON.stringify(all));
+            try { localStorage.setItem('dapanda_mood_v1', JSON.stringify(all)); } catch (_) {}
           } catch (_) {}
           syncMoodUI();
           if (typeof renderFocusCockpit === 'function') renderFocusCockpit();
@@ -5770,30 +5855,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
           showToast('클립보드 복사를 지원하지 않는 환경입니다.');
         }
       });
-      const protoWrap = document.getElementById('globalEliteProtocols');
-      if (protoWrap) protoWrap.addEventListener('click', e => {
-        const btn = e.target.closest('[data-protocol]');
-        if (!btn) return;
-        const mins = Number(btn.dataset.mins) || 50;
-        const label = btn.textContent.trim();
-        const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
-        const lastLog = (state.logs || []).slice().reverse().find(l => l && l.subjectId);
-        const sub = (lastLog && allSubs.find(s => s.id === lastLog.subjectId)) || allSubs[0] || { id: 'sub-1', name: '집중 공부' };
-        if (!Array.isArray(state.logs)) state.logs = [];
-        state.logs.push({
-          id: `l-proto-${Date.now()}`,
-          date: TODAY,
-          subjectId: sub.id,
-          durationMinutes: mins,
-          content: `${sub.name} · ${label}`,
-          level: 4,
-          reflection: '',
-          source: `protocol-${btn.dataset.protocol}`
-        });
-        saveState();
-        renderAll();
-        showToast(`${label} (${sub.name} ${mins}분) 세션을 기록했습니다.`);
-      });
+
       const weakBtn = document.getElementById('snuWeakSubjectBadge');
       if (weakBtn) weakBtn.addEventListener('click', () => {
         const sid = weakBtn.dataset.weakSubId;
@@ -5805,7 +5867,14 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         if (!btn) return;
         const act = btn.dataset.coachAct;
         if (act === 'quick50') document.getElementById('btnCockpitQuick50')?.click();
-        else if (act === 'feynman') document.querySelector('#globalEliteProtocols [data-protocol="feynman"]')?.click();
+        else if (act === 'feynman') {
+          const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+          const lastLog = (state.logs || []).slice().reverse().find(l => l && l.subjectId);
+          const sub = (lastLog && allSubs.find(s => s.id === lastLog.subjectId)) || allSubs[0] || { id: 'fin', name: '재무회계' };
+          if (!Array.isArray(state.logs)) state.logs = [];
+          state.logs.push({ id: `l-recall-${Date.now()}`, date: TODAY, subjectId: sub.id, durationMinutes: 25, content: `${sub.name} · 핵심 백지인출 25분`, level: 4, reflection: '', source: 'active-recall' });
+          saveState(); renderAll(); showToast(`핵심 백지인출 25분 (${sub.name}) 세션을 기록했습니다.`);
+        }
         else if (act === 'weak' && btn.dataset.coachSub && typeof openLogModal === 'function') openLogModal({ date: TODAY, subjectId: btn.dataset.coachSub });
         else if (act === 'room') window.open('study-room.html', '_blank', 'noopener');
         else if (act === 'quiz') { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); }
@@ -5913,8 +5982,8 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       document.querySelectorAll('.feed-sort-btn').forEach(btn => {
         btn.addEventListener('click', () => { homeFeedSort = btn.dataset.feedSort; renderHome(); renderInlineIcons(); });
       });
-      document.getElementById('btnHomeGoWeek').addEventListener('click', () => switchView('week'));
-      document.getElementById('btnHomeGoReview').addEventListener('click', () => switchView('review'));
+      document.getElementById('btnHomeGoWeek')?.addEventListener('click', () => switchView('week'));
+      document.getElementById('btnHomeGoReview')?.addEventListener('click', () => switchView('review'));
       document.getElementById('btnOpenReminderAdd').addEventListener('click', () => openLogModal({ date: TODAY, mode: 'reminder' }));
 
       document.getElementById('btnToggleRemindersInWeek').addEventListener('click', () => {
@@ -6434,8 +6503,8 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         showToast(`채점 완료 (${correct}/${savedResults.length}점)! 시험지 저장 및 오답 ${wrongAdded}건 복습 큐 등록 완료.`);
       });
       document.getElementById('btnOpenSam').addEventListener('click', openSamDrawer);
-      document.getElementById('btnRefreshAiBrief').addEventListener('click', fetchLiveAiBrief);
-      document.getElementById('btnRefreshWeather').addEventListener('click', () => requestUserWeather(true));
+      document.getElementById('btnRefreshAiBrief')?.addEventListener('click', fetchLiveAiBrief);
+      document.getElementById('btnRefreshWeather')?.addEventListener('click', () => requestUserWeather(true));
       requestUserWeather(false);
       if (state.geminiApiKey) fetchLiveAiBrief();
       clearInterval(window.__aiBriefTimer);
@@ -9096,7 +9165,7 @@ ${CTA_WAKKU_GUIDE}`;
     document.getElementById('btnMorningDismiss')?.addEventListener('click', () => {
       try {
         const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
-        localStorage.setItem('dapanda_morning_dismiss_' + today, '1');
+        try { localStorage.setItem('dapanda_morning_dismiss_' + today, '1'); } catch (_) {}
       } catch(_){}
       document.getElementById('morningProtocol')?.classList.add('hidden');
     });
@@ -9107,7 +9176,7 @@ ${CTA_WAKKU_GUIDE}`;
     document.getElementById('btnEveningDismiss')?.addEventListener('click', () => {
       try {
         const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
-        localStorage.setItem('dapanda_evening_dismiss_' + today, '1');
+        try { localStorage.setItem('dapanda_evening_dismiss_' + today, '1'); } catch (_) {}
       } catch(_){}
       document.getElementById('eveningShutdown')?.classList.add('hidden');
     });
@@ -9137,7 +9206,7 @@ ${CTA_WAKKU_GUIDE}`;
         try {
           const arr = JSON.parse(localStorage.getItem(key) || '[]');
           if (!arr.includes(tag)) arr.push(tag);
-          localStorage.setItem(key, JSON.stringify(arr));
+          try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
         } catch (_) {}
         if (typeof renderBulletin === 'function') renderBulletin();
         if (typeof showToast === 'function') showToast('오늘의 지시를 완료 처리했습니다.');
@@ -9151,7 +9220,7 @@ ${CTA_WAKKU_GUIDE}`;
           const dk = 'dapanda_bulletin_dismiss_' + (typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10));
           const arr = JSON.parse(localStorage.getItem(dk) || '[]');
           if (!arr.includes(tag)) arr.push(tag);
-          localStorage.setItem(dk, JSON.stringify(arr));
+          try { localStorage.setItem(dk, JSON.stringify(arr)); } catch (_) {}
         } catch (_) {}
         if (typeof renderBulletin === 'function') renderBulletin();
         if (typeof showToast === 'function') showToast('오늘 이 지시 숨김');
@@ -9606,7 +9675,32 @@ ${CTA_WAKKU_GUIDE}`;
         if (capTab) capTab.click();
       }, 40);
     });
-
+    document.getElementById('btnCockpitYptCapture')?.addEventListener('click', () => {
+      document.getElementById('btnQueueYptMatch')?.click();
+    });
+document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
+      window._bulletinRotate = (window._bulletinRotate || 0) - 1;
+      if (typeof renderBulletin === 'function') renderBulletin();
+    });
+    document.getElementById('btnBulletinNext')?.addEventListener('click', () => {
+      window._bulletinRotate = (window._bulletinRotate || 0) + 1;
+      if (typeof renderBulletin === 'function') renderBulletin();
+    });
+    document.getElementById('btnBulletinReplan')?.addEventListener('click', () => {
+      const todayStr = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0, 10);
+      let moved = 0;
+      (state.reviews || []).forEach(r => {
+        if (r.status === 'pending' && r.nextReviewDate < todayStr) {
+          r.nextReviewDate = todayStr;
+          moved++;
+        }
+      });
+      if (moved > 0) {
+        saveState();
+        renderAll();
+        showToast(`밀린 복습 ${moved}건을 오늘(${todayStr}) 일정으로 재배치했습니다!`);
+      }
+    });
     document.getElementById('btnQueueManualApply')?.addEventListener('click', () => {
       const first = (state.studyQueue || [])[0];
       if (first) {
@@ -9964,7 +10058,7 @@ ${CTA_WAKKU_GUIDE}`;
   </script>
 
 
-  <button id="dapandaFocusExit" type="button" class="fixed top-3 right-3 z-[95] items-center gap-2 rounded-full bg-[#1d1d1f]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl hover:bg-black" aria-label="집중 모드 종료">
+  <button id="dapandaFocusExit" type="button" class="fixed bottom-5 right-5 z-[95] items-center gap-2 rounded-full bg-[#1d1d1f]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl hover:bg-black" aria-label="집중 모드 종료">
     <span>🎯</span><span>집중 모드 종료</span><kbd class="ml-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px]">F · ESC</kbd>
   </button>
 
