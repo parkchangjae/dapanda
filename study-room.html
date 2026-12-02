@@ -48,6 +48,11 @@
       pointer-events: none !important;
       transform: translateY(-5px);
     }
+    @keyframes dapandaXpFloat {
+      0% { opacity: 0; transform: translate(-50%, -40%) scale(.85); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
+    }
 
   </style>
 </head>
@@ -103,6 +108,7 @@
           <button type="button" id="btnEditNick" class="text-xs sm:text-[13px] font-bold text-white truncate max-w-[96px] sm:max-w-none hover:text-sky-300 transition whitespace-nowrap">
             <span id="hudNick">고요한 여우</span> ✏️
           </button>
+          <span id="hudRankTitle" class="text-[9px] font-bold text-amber-200/90 px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-300/20">견습 회계</span>
         </div>
         <div class="flex items-center gap-1.5 mt-1">
           <span id="hudStateBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-semibold text-stone-200 whitespace-nowrap shrink-0">이동 중</span>
@@ -120,6 +126,7 @@
     <div class="pointer-events-auto flex flex-col items-end gap-1.5">
       <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/15 text-[11px] font-semibold">
         <span id="hudLocation" class="text-emerald-300">🏙️ 1F 로비</span>
+        <span id="hudContractStars" class="ml-1.5 text-amber-300 tracking-tight" title="집중 계약 성급">☆☆☆☆☆</span>
         <span class="text-white/30">|</span>
         <span id="hudPeriodBadge" title="클릭해 CPA·CTA 고시반 시간표 보기" class="cursor-pointer hidden md:inline-block px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold whitespace-nowrap">자습 교시</span><span id="hudKstClock" class="tabular-nums text-white/90 whitespace-nowrap">PM 10:15</span><span class="hidden sm:inline text-white/70"> (KST)</span>
         <span id="hudDnd" class="hidden px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[11px] font-bold">🔕 DND</span>
@@ -244,7 +251,7 @@
         <span class="text-xs font-bold text-sky-300">🛗 유리 엘리베이터 (1F~10F)</span>
         <span id="elevFloorTxt" class="text-2xl font-black tabular-nums text-amber-300">1F</span>
       </div>
-      <p id="elevAdTxt" class="text-[11px] text-white/85 bg-white/5 rounded-xl px-3 py-1.5">[광고] 2F 수험생 식당 오늘의 특식: 왕돈까스 · 1F 편의점 몬스터 1+1</p>
+      <p id="elevAdTxt" class="text-[11px] text-white/85 bg-white/5 rounded-xl px-3 py-1.5">[안내] 7F 프리미엄 독서실 · 세무사 2027 집중 구역 · 2F 라운지 식사 · 1F 24시 편의점</p>
       <div id="elevBtnGrid" class="grid grid-cols-5 gap-1.5 text-[11px]"></div>
       <button type="button" id="btnCloseElev" class="px-4 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold">내리기</button>
     </div>
@@ -345,7 +352,7 @@
         <button type="button" id="btnCloseMap" class="px-2.5 py-1 rounded-full bg-white/10 text-xs">닫기</button>
       </div>
       <div class="space-y-1.5">
-        <p class="text-[11px] font-bold text-white/75">7F 좌석 배치도 (빈 자리를 눌러 착석 · 회색은 다른 수험생)</p>
+        <p class="text-[11px] font-bold text-white/75">7F 좌석 배치도 (빈 자리 착석 · 회색은 이용 중)</p>
         <div id="seatPickerGrid" class="grid grid-cols-6 gap-1.5 text-[10px]"></div>
       </div>
       <div class="rounded-2xl bg-white/5 border border-white/15 p-3 space-y-2.5 text-xs">
@@ -389,7 +396,7 @@
         <button type="button" onclick="goFloor(5); closeMap();" class="p-2.5 rounded-xl bg-white/10 border border-white/15 text-left hover:bg-white/20"><b>🏋️ 5F 헬스·스트레칭</b><br/><span class="text-[11px] text-white/70">5분 환기 · 운동존</span></button>
         <button type="button" onclick="goFloor(4); closeMap();" class="p-2.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-left hover:bg-sky-500/35"><b>🎓 4F 단과 학원</b><br/><span class="text-[11px] text-white/70">대형 강의실 · 칠판</span></button>
         <button type="button" onclick="goFloor(3); closeMap();" class="p-2.5 rounded-xl bg-white/10 border border-white/15 text-left hover:bg-white/20"><b>🥐 3F 카공 카페</b><br/><span class="text-[11px] text-white/70">아메리카노 · 디저트</span></button>
-        <button type="button" onclick="goFloor(2); closeMap();" class="p-2.5 rounded-xl bg-orange-500/20 border border-orange-400/35 text-left hover:bg-orange-500/35"><b>🍛 2F 수험생 식당</b><br/><span class="text-[11px] text-white/70">돈까스 · 제육 · 찌개</span></button>
+        <button type="button" onclick="goFloor(2); closeMap();" class="p-2.5 rounded-xl bg-orange-500/20 border border-orange-400/35 text-left hover:bg-orange-500/35"><b>🍛 2F 라운지 식당</b><br/><span class="text-[11px] text-white/70">돈까스 · 제육 · 찌개</span></button>
         <button type="button" onclick="goFloor(1); closeMap();" class="p-2.5 rounded-xl bg-white/10 border border-white/15 text-left hover:bg-white/20"><b>🏪 1F 로비·편의점</b><br/><span class="text-[11px] text-white/70">관리소장님 · 24시 편의점</span></button>
       </div>
     </div>
@@ -541,6 +548,12 @@
       if (count) count.textContent = `${Math.min(minutes, target)}/${target}분`;
       if (bar) bar.style.width = `${pct}%`;
       if (lv) lv.textContent = `LV.${level} · ${levelXp}/500 XP`;
+      // Maple-style rank title by level (elite professional track, not high-school)
+      const rankEl = document.getElementById('hudRankTitle');
+      if (rankEl) {
+        const ranks = ['견습 회계', '원가 수련', '세법 전사', '재무 기사', '조세 마스터', '공인회계 후보', '세무사 후보', '합격 궤도'];
+        rankEl.textContent = ranks[Math.min(ranks.length - 1, Math.floor((level - 1) / 2))] || ranks[0];
+      }
       const streakEl = document.getElementById('missionStreak');
       if (streakEl) streakEl.textContent = `🔥 ${getStudyStreak()}일 연속`;
       // MapleStory-style level-up flash
@@ -557,18 +570,29 @@
         }
       }
       window._dapandaLastLevel = level;
-      // GTA focus stars on minimap (0–5 by session depth)
+      // GTA focus / contract stars (0–5 by session depth)
+      const emStars = Math.floor((getElapsedMs() || 0) / 60000);
+      const starN = Math.min(5, Math.floor(emStars / 20) + (app.running ? 1 : 0));
+      const starStr = '★'.repeat(starN) + '☆'.repeat(5 - starN);
       const starsEl = document.getElementById('miniFocusStars');
-      if (starsEl) {
-        const em = Math.floor((getElapsedMs() || 0) / 60000);
-        const n = Math.min(5, Math.floor(em / 20) + (app.running ? 1 : 0));
-        starsEl.textContent = '★'.repeat(n) + '☆'.repeat(5 - n);
-      }
+      if (starsEl) starsEl.textContent = starStr;
+      const hudStars = document.getElementById('hudContractStars');
+      if (hudStars) hudStars.textContent = starStr;
       if (app.running) {
         const em = Math.floor((app.elapsedSec || 0) / 60);
         if ([10, 25, 50, 80].includes(em) && window._lastMilestoneMin !== em) {
           window._lastMilestoneMin = em;
-          showRoomToast(`🎖️ [${em}분 몰입] +${em * 2} XP · 집중 성급 상승`);
+          const gain = em * 2;
+          showRoomToast(`🎖️ [${em}분 몰입] +${gain} XP · 집중 성급 상승`);
+          // MapleStory-style floating XP
+          try {
+            const fx = document.createElement('div');
+            fx.className = 'fixed left-1/2 top-1/2 z-[80] pointer-events-none text-2xl font-black text-amber-300';
+            fx.style.cssText = 'transform:translate(-50%,-50%); text-shadow:0 0 18px rgba(251,191,36,.8); animation:dapandaXpFloat 1.4s ease-out forwards';
+            fx.textContent = `+${gain} XP`;
+            document.body.appendChild(fx);
+            setTimeout(() => fx.remove(), 1500);
+          } catch (_) {}
         }
       }
       if (minutes >= target && !dailyMission.celebrated) {
@@ -1706,18 +1730,44 @@
 
       // ---- FLOOR 7: CARD GATE, CORRIDOR, 8 BOOTHS (701~708), LOUNGE ----
       floor7Group = new THREE.Group();
-      // Procedural Carpet Tile Texture
-      const cCv = document.createElement('canvas'); cCv.width = 128; cCv.height = 128;
+      // Daechi academy carpet tiles (soft charcoal + micro weave)
+      const cCv = document.createElement('canvas'); cCv.width = 256; cCv.height = 256;
       const cCx = cCv.getContext('2d');
-      cCx.fillStyle = '#23262f'; cCx.fillRect(0, 0, 128, 128);
-      cCx.strokeStyle = '#1b1d24'; cCx.lineWidth = 2; cCx.strokeRect(1, 1, 62, 62); cCx.strokeRect(65, 65, 62, 62);
-      cCx.fillStyle = 'rgba(255,255,255,0.03)';
-      for (let i = 0; i < 60; i++) cCx.fillRect(Math.random()*128, Math.random()*128, 2, 2);
+      cCx.fillStyle = '#1e222b'; cCx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 4) {
+        cCx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.05)';
+        cCx.fillRect(0, y, 256, 2);
+      }
+      cCx.strokeStyle = 'rgba(0,0,0,0.35)'; cCx.lineWidth = 3;
+      cCx.strokeRect(2, 2, 124, 124); cCx.strokeRect(130, 130, 124, 124);
+      cCx.strokeStyle = 'rgba(255,255,255,0.04)'; cCx.lineWidth = 1;
+      cCx.strokeRect(4, 4, 120, 120); cCx.strokeRect(132, 132, 120, 120);
+      for (let i = 0; i < 400; i++) {
+        cCx.fillStyle = 'rgba(180,190,210,0.04)';
+        cCx.fillRect((i * 61) % 256, (i * 97) % 256, 1, 1);
+      }
       const carpetTex = new THREE.CanvasTexture(cCv);
-      carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping; carpetTex.repeat.set(16, 16);
-      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.94 }));
+      carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping; carpetTex.repeat.set(14, 14);
+      carpetTex.anisotropy = 4;
+      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.96, metalness: 0.02 }));
       carpet.rotation.x = -Math.PI / 2;
       floor7Group.add(carpet);
+      // Acoustic wall panels + ceiling grid (premium study hall)
+      const wallPanelMat = new THREE.MeshStandardMaterial({ color: 0x2a303a, roughness: 0.88, metalness: 0.04 });
+      const wallL7 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 28), wallPanelMat); wallL7.position.set(-14.5, 1.6, -2);
+      const wallR7 = wallL7.clone(); wallR7.position.set(14.5, 1.6, -2);
+      const wallBack7 = new THREE.Mesh(new THREE.BoxGeometry(29, 3.2, 0.2), wallPanelMat); wallBack7.position.set(0, 1.6, -12);
+      const ceilMat = new THREE.MeshStandardMaterial({ color: 0x3a414d, roughness: 0.82 });
+      const ceil7 = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), ceilMat);
+      ceil7.rotation.x = Math.PI / 2; ceil7.position.y = 3.15;
+      floor7Group.add(wallL7, wallR7, wallBack7, ceil7);
+      // Linear LED ceiling strips along aisles
+      const ceilLedMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.55, roughness: 0.4 });
+      [-6, -2, 2, 6].forEach(z => {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(22, 0.04, 0.12), ceilLedMat);
+        strip.position.set(0, 3.05, z);
+        floor7Group.add(strip);
+      });
 
       // 7F Glass Card Gate Doors + Fixed Side Glass Partition Walls (at z = 4.5)
       const glassMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.35, roughness: 0.1 });
@@ -2364,7 +2414,7 @@
           6: ['🧹 청소 여사님 인사 & 휴게실 간식', () => { app.inLounge = true; updateHud(); showRoomToast('🧹 청소 여사님: "간식 바구니 채워뒀으니 챙겨 먹어요!"'); }],
           8: ['🧑‍⚖️ 시험 감독관 안내', () => { showRoomToast('🧑‍⚖️ 시험 감독관: "OMR 마킹 포함 80분 모의고사, 7층 자리에 앉아 타이머를 켜세요!"'); }],
           9: ['🖥️ 스터디카페 키오스크 안내', () => { showRoomToast('🖥️ 키오스크: "7층 개인 독서실 좌석에 착석하면 타이머를 시작할 수 있습니다."'); }],
-          10: ['🌃 10F 하늘정원 야경 보며 바람 쐬기', () => { showRoomToast('🧑‍🎓 옥상 수험생: "밤공기 시원하네요. 잠깐 숨 돌리고 다시 7층 내려가죠!"'); }]
+          10: ['🌃 10F 하늘정원 야경 보며 바람 쐬기', () => { showRoomToast('🧑‍💼 옥상 동료: "밤공기 좋습니다. 한 숨 돌리고 7F 다시 들어가죠."'); }]
         };
         const act = fActs[app.floor];
         if (act) currentAction = { label: act[0], fn: act[1] };
@@ -2863,11 +2913,11 @@
     // =========================================================
     const FLOOR_INFO = {
       1:  ['🏙️ 1F 로비 · 편의점', '1F 로비 & 24시 편의점'],
-      2:  ['🍛 2F 수험생 식당', '오늘의 특식: 왕돈까스 · 제육덮밥'],
+      2:  ['🍛 2F 라운지 식당', '오늘의 특식: 왕돈까스 · 제육덮밥'],
       3:  ['🥐 3F 카공 카페', '아이스 아메리카노 & 크로플'],
       4:  ['🎓 4F 세무사 학원', '세법·회계 단과 대강의실'],
       5:  ['🏋️ 5F 헬스·스트레칭', '5분 환기 러닝 & 스트레칭존'],
-      6:  ['🛋️ 6F 스터디 휴게실', '간식 바구니 & 수험생 대화방'],
+      6:  ['🛋️ 6F 스터디 휴게실', '간식 바구니 & 집중 회복 존'],
       7:  ['🚪 7F 1인 독서실', '701~724호 프리미엄 1인실'],
       8:  ['📝 8F 모의고사장', '80분 실전 타임어택 시험장'],
       9:  ['📚 9F 스터디카페', '오픈 통창 자유 열람실'],
@@ -3046,6 +3096,7 @@
       player.camPitch = 0.28;
       if (lampLight) lampLight.position.set(s.x, 1.25, s.z - 0.05);
       document.getElementById('hudLocation').textContent = `🪑 7F ${s.id}호`;
+      showRoomToast(`📍 CHECKPOINT · ${s.id}호 착석 · 타이머를 켜면 계약 시작`);
       // Sitting and studying are deliberately separate actions.
       applySkyLighting();
       updateHud();
