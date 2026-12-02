@@ -173,10 +173,11 @@
       </div>
       <div class="space-y-2.5 text-xs text-white/85">
         <div class="rounded-2xl bg-white/[0.06] p-3 space-y-1.5">
-          <p class="font-bold text-sky-300">🖱️ MacBook 트랙패드 & 이동</p>
+          <p class="font-bold text-sky-300">🖱️ MacBook · iPad Magic Keyboard 트랙패드</p>
           <p>• <b>WASD / 방향키</b> 또는 <b>바닥 클릭</b>: 걸어서 이동</p>
-          <p>• <b>두 손가락 스크롤</b>: 360° 카메라 회전 (상하좌우)</p>
-          <p>• <b>핀치 인/아웃</b>: 카메라 확대·축소 · <b>더블 클릭</b>: 시점 초기화 (<kbd class="px-1 rounded bg-white/15">R</kbd>)</p>
+          <p>• <b>두 손가락 스크롤</b>: 360° 카메라 회전 · <b>드래그</b>: 시점 회전</p>
+          <p>• <b>핀치</b>: 확대·축소 · <b>더블 클릭 / R</b>: 시점 초기화</p>
+          <p>• <b>O</b>: 감도 설정 · 멀티태스킹 후 포인터가 끊기면 화면을 한 번 클릭</p>
         </div>
         <div class="rounded-2xl bg-white/[0.06] p-3 grid grid-cols-2 gap-1.5 text-[11px]">
           <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">Tab</kbd> GTA 퀵 휠</div>
@@ -206,7 +207,7 @@
       <button type="button" id="btnTrackpadReset" class="flex-1 rounded-xl bg-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/15">기본값 복원</button>
       <button type="button" id="btnTrackpadDone" class="flex-1 rounded-xl bg-sky-500 px-3 py-2 text-[10px] font-bold text-white hover:bg-sky-400">완료</button>
     </div>
-    <p class="mt-3 text-[9px] leading-relaxed text-white/45">두 손가락 스크롤은 시점 회전, 핀치는 확대·축소, 두 손가락 회전은 좌우 회전에 사용합니다.</p>
+    <p class="mt-3 text-[9px] leading-relaxed text-white/45">MacBook·iPad Magic Keyboard 공통. 두 손가락 스크롤=회전, 핀치=줌. iPad에서 앱 전환 후 포인터가 안 되면 캔버스를 한 번 클릭하세요.</p>
   </section>
 
   
@@ -1163,9 +1164,9 @@
       // Warm Wood-Louver + Calm Warm White Architectural Lobby Walls & Ceiling
       const wCv = document.createElement('canvas'); wCv.width = 128; wCv.height = 128;
       const wCx = wCv.getContext('2d');
-      deskWoodCx.fillStyle = '#5c4634'; deskWoodCx.fillRect(0, 0, 128, 128);
-      deskWoodCx.fillStyle = '#7c5d43';
-      for (let x = 0; x < 128; x += 16) deskWoodCx.fillRect(x, 0, 10, 128);
+      wCx.fillStyle = '#5c4634'; wCx.fillRect(0, 0, 128, 128);
+      wCx.fillStyle = '#7c5d43';
+      for (let x = 0; x < 128; x += 16) wCx.fillRect(x, 0, 10, 128);
       const louverTex = new THREE.CanvasTexture(wCv);
       louverTex.colorSpace = THREE.SRGBColorSpace;
       louverTex.wrapS = louverTex.wrapT = THREE.RepeatWrapping; louverTex.repeat.set(8, 1);
@@ -1716,7 +1717,7 @@
 
       // 24-Seat Realistic 7F Study Hall (701 ~ 724호 across 4 rows x 6 columns)
       // Procedural Birch/Oak Wood Grain PBR Texture (Daechi-dong Premium Academy Desk)
-      const deskWoodCv = document.createElement('canvas'); woodCv.width = 256; woodCv.height = 256;
+      const deskWoodCv = document.createElement('canvas'); deskWoodCv.width = 256; deskWoodCv.height = 256;
       const deskWoodCx = deskWoodCv.getContext('2d');
       deskWoodCx.fillStyle = '#c29b70'; deskWoodCx.fillRect(0, 0, 256, 256);
       for (let y = 0; y < 256; y += 3) {
@@ -1728,7 +1729,7 @@
       const oakMat = new THREE.MeshStandardMaterial({ map: deskWoodTex, roughness: 0.44, metalness: 0.04 });
 
       // Procedural Acoustic Felt Partition Texture
-      const boothFeltCv = document.createElement('canvas'); feltCv.width = 128; feltCv.height = 128;
+      const boothFeltCv = document.createElement('canvas'); boothFeltCv.width = 128; boothFeltCv.height = 128;
       const boothFeltCx = boothFeltCv.getContext('2d');
       boothFeltCx.fillStyle = '#2d3340'; boothFeltCx.fillRect(0, 0, 128, 128);
       for (let i = 0; i < 420; i++) {
@@ -3247,7 +3248,43 @@
       if (activePointers.has(e.pointerId)) finishCanvasPointer(e, true);
     });
 
-    // MacBook trackpad: two-finger scroll orbits; native pinch (ctrlKey) zooms.
+    // iPad Magic Keyboard / WebKit: pointer events can drop after multitasking.
+    // Mouse events still fire — synthesize pointer orbit from them when needed.
+    let mouseFallbackActive = false;
+    const isTouchPrimary = () => matchMedia('(pointer: coarse)').matches && matchMedia('(hover: none)').matches;
+    glEl.addEventListener('mousedown', e => {
+      if (e.button !== 0 || app.elevRiding) return;
+      if (activePointers.size > 0) return; // real pointer path already active
+      mouseFallbackActive = true;
+      activePointerId = -1;
+      activePointers.set(-1, { x: e.clientX, y: e.clientY });
+      lastX = e.clientX; lastY = e.clientY; dragDist = 0; orbiting = false; wasPinching = false;
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', e => {
+      if (!mouseFallbackActive || activePointerId !== -1) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      dragDist += Math.hypot(dx, dy);
+      if (!orbiting && dragDist >= DRAG_THRESHOLD) orbiting = true;
+      if (orbiting) {
+        player.camYaw -= dx * 0.005 * (trackpadSensitivity || 1);
+        player.camPitch = Math.max(-0.08, Math.min(0.72, player.camPitch + dy * 0.0035 * (trackpadSensitivity || 1)));
+      }
+      lastX = e.clientX; lastY = e.clientY;
+      activePointers.set(-1, { x: e.clientX, y: e.clientY });
+    });
+    window.addEventListener('mouseup', e => {
+      if (!mouseFallbackActive) return;
+      mouseFallbackActive = false;
+      finishCanvasPointer({ pointerId: -1, clientX: e.clientX, clientY: e.clientY }, false);
+    });
+    // Re-arm pointer path when focus returns (fixes iPad 5-finger gesture dropout)
+    window.addEventListener('focus', () => { mouseFallbackActive = false; activePointers.clear(); activePointerId = null; });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { mouseFallbackActive = false; activePointers.clear(); activePointerId = null; }
+    });
+
+    // MacBook / iPad Magic Keyboard trackpad: two-finger scroll orbits; pinch zooms.
     // Mouse-wheel zoom is kept separate; deltaMode is normalized (pixels/lines/pages).
     const clampCamZoom = value => { player.camZoom = Math.max(0.55, Math.min(1.85, value)); };
 

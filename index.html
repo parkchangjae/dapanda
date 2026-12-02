@@ -339,22 +339,32 @@
 
       <!-- 1. LIGHT SILICON PANORAMA HERO -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <!-- Left (4 cols on desktop, 2nd on mobile): 1-Min Warmup + 합격관리 Shortcut -->
-        <div class="order-2 lg:order-1 lg:col-span-4 rounded-3xl bg-[#f5f5f7] border border-black/[0.06] p-5 flex flex-col justify-between gap-3">
+        <!-- Left: compact launch rail (declutter) -->
+        <div class="order-2 lg:order-1 lg:col-span-4 rounded-3xl bg-[#f5f5f7] border border-black/[0.06] p-4 flex flex-col gap-3">
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#1d1d1f] flex items-center gap-1.5">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#007aff]"></i>
-                <span>공부 전 1분 환기</span>
+                <span>1분 워밍업</span>
               </span>
               <button type="button" id="btnRefreshAiBrief" class="text-[11px] font-semibold text-[#007aff] hover:underline">다른 이슈</button>
             </div>
-            <div id="homeAiBriefCard" class="space-y-1"></div>
+            <div id="homeAiBriefCard" class="space-y-1 text-[12px] leading-relaxed text-[#3a3a3c]"></div>
           </div>
-          <button type="button" id="btnHomeOpenStats" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-white hover:bg-emerald-50/50 border border-black/[0.06] text-xs font-bold text-[#1d1d1f] flex items-center justify-between shadow-sm transition">
-            <span>📊 합격관리 · 52단원 히트맵</span>
-            <span class="text-emerald-600 text-[11px] font-bold">열기 →</span>
-          </button>
+          <div class="grid grid-cols-1 gap-2 mt-auto">
+            <button type="button" id="btnHomeOpenStats" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-[#1d1d1f] hover:bg-black text-white text-xs font-bold flex items-center justify-between shadow-sm transition">
+              <span>📊 합격관리 · 히트맵</span>
+              <span class="text-[11px] text-white/70">열기 →</span>
+            </button>
+            <button type="button" id="btnHomeOpenReview" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-white hover:bg-amber-50/50 border border-black/[0.06] text-xs font-bold text-[#1d1d1f] flex items-center justify-between shadow-sm transition">
+              <span>🔔 복습 · 알림</span>
+              <span class="text-amber-600 text-[11px] font-bold">열기 →</span>
+            </button>
+            <button type="button" id="btnHomeOpenQuiz" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-white hover:bg-sky-50/50 border border-black/[0.06] text-xs font-bold text-[#1d1d1f] flex items-center justify-between shadow-sm transition">
+              <span>⚡ 암기카드 · 문제</span>
+              <span class="text-sky-600 text-[11px] font-bold">열기 →</span>
+            </button>
+          </div>
         </div>
         <!-- Right (8 cols on desktop, 1st on mobile): Light Silicon Glass Telemetry Card -->
         <div class="order-1 lg:order-2 lg:col-span-8 rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm">
@@ -450,17 +460,23 @@
                   </div>
                 </div>
                 <div id="cockpitSubjectChips" class="flex flex-wrap items-center gap-1"></div>
-                <div id="globalEliteProtocols" class="flex flex-wrap items-center gap-1 pt-1">
-                  <button type="button" data-protocol="feynman" data-mins="25" class="px-2 py-0.5 rounded-md bg-violet-500/10 hover:bg-violet-500/20 text-[10px] font-bold text-violet-700 dark:text-violet-300 transition" title="MIT·프린스턴·UC·파인만 백지인출 25분 기록">🧠 MIT·파인만 25m</button>
-                  <button type="button" data-protocol="deepwork" data-mins="90" class="px-2 py-0.5 rounded-md bg-sky-500/10 hover:bg-sky-500/20 text-[10px] font-bold text-sky-700 dark:text-sky-300 transition" title="하버드·스탠포드·예일·유펜 90분 딥워크 기록">🏛️ 아이비·UC 딥워크 90m</button>
-                  <button type="button" data-protocol="errornote" data-mins="60" class="px-2 py-0.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 transition" title="도쿄·교토·칭화·북경·SKY 정밀 회독 60분 기록">📘 도쿄·칭화·SKY 60m</button>
-                  <button type="button" data-protocol="speeddrill" data-mins="40" class="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-bold text-amber-700 dark:text-amber-300 transition" title="인도 IIT·선전·중국과학원대·KAIST·POSTECH 문풀 40분 기록">⚡ IIT·KAIST·선전 40m</button>
-                </div>
+                <details class="group pt-1">
+                  <summary class="cursor-pointer list-none flex items-center justify-between gap-2 rounded-xl bg-black/[0.03] hover:bg-black/[0.05] px-2.5 py-1.5 text-[10px] font-bold text-[#1d1d1f]">
+                    <span>🌍 엘리트 프로토콜 (MIT · 아이비 · 도쿄 · 칭화 · IIT)</span>
+                    <span class="text-[#86868b] group-open:rotate-180 transition">▾</span>
+                  </summary>
+                  <div id="globalEliteProtocols" class="flex flex-wrap items-center gap-1 pt-1.5">
+                    <button type="button" data-protocol="feynman" data-mins="25" class="px-2 py-0.5 rounded-md bg-violet-500/10 hover:bg-violet-500/20 text-[10px] font-bold text-violet-700 dark:text-violet-300 transition" title="MIT·프린스턴 파인만 백지인출 25분">🧠 MIT·파인만 25m</button>
+                    <button type="button" data-protocol="deepwork" data-mins="90" class="px-2 py-0.5 rounded-md bg-sky-500/10 hover:bg-sky-500/20 text-[10px] font-bold text-sky-700 dark:text-sky-300 transition" title="하버드·예일 딥워크 90분">🏛️ 아이비 딥워크 90m</button>
+                    <button type="button" data-protocol="errornote" data-mins="60" class="px-2 py-0.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 transition" title="도쿄·칭화·SKY 회독 60분">📘 도쿄·칭화·SKY 60m</button>
+                    <button type="button" data-protocol="speeddrill" data-mins="40" class="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-bold text-amber-700 dark:text-amber-300 transition" title="IIT·KAIST·선전 문풀 40분">⚡ IIT·KAIST·선전 40m</button>
+                  </div>
+                </details>
               </div>
               <div id="snuMetaBar" class="rounded-xl bg-white/80 dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px]">
                 <span id="snuMetaSummary" class="font-semibold text-[#1d1d1f] dark:text-white/90 tabular-nums">🧠 메타인지 분석 대기 중</span>
                 <div class="flex items-center gap-1.5">
-                  <div id="tiimoMoodChips" class="flex items-center gap-0.5 rounded-full bg-black/[0.04] dark:bg-white/10 px-1 py-0.5" title="오늘 컨디션 체크인 (Tiimo 스타일)">
+                  <div id="tiimoMoodChips" class="flex items-center gap-0.5 rounded-full bg-black/[0.04] dark:bg-white/10 px-1 py-0.5" title="오늘 컨디션 체크인">
                     <button type="button" data-mood="peak" class="px-1.5 py-0.5 rounded-full text-[10px] transition opacity-60 hover:opacity-100" title="컨디션 최상">🔥</button>
                     <button type="button" data-mood="steady" class="px-1.5 py-0.5 rounded-full text-[10px] transition opacity-60 hover:opacity-100" title="집중 안정">🙂</button>
                     <button type="button" data-mood="tired" class="px-1.5 py-0.5 rounded-full text-[10px] transition opacity-60 hover:opacity-100" title="회복 필요">😮‍💨</button>
@@ -468,13 +484,13 @@
                   <span id="snuWeakSubjectBadge" class="px-2 py-0.5 rounded-full bg-indigo-500/10 dark:bg-indigo-400/20 text-indigo-700 dark:text-indigo-200 font-bold">균형 점검</span>
                 </div>
               </div>
-              <div id="coachNoticeBoard" class="rounded-xl bg-gradient-to-br from-[#0f172a]/[0.04] to-[#007aff]/[0.06] dark:from-white/[0.06] dark:to-sky-500/[0.08] border border-black/[0.06] dark:border-white/10 p-2.5 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-black tracking-tight text-[#1d1d1f] dark:text-white">📢 2027 세무사 합격 · AI 코치 지령 게시판</span>
-                  <span id="coachBoardTimeTag" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-bold">LIVE</span>
-                </div>
-                <div id="coachNoticeList" class="space-y-1 text-[10px]"></div>
-              </div>
+              <details id="coachNoticeBoard" class="rounded-xl bg-gradient-to-br from-[#0f172a]/[0.04] to-[#007aff]/[0.06] border border-black/[0.06] p-2.5 open">
+                <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+                  <span class="text-[10px] font-black tracking-tight text-[#1d1d1f]">📢 AI 코치 지령</span>
+                  <span id="coachBoardTimeTag" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 text-[9px] font-bold">LIVE</span>
+                </summary>
+                <div id="coachNoticeList" class="mt-1.5 space-y-1 text-[10px]"></div>
+              </details>
               <p id="focusCockpitInsight" class="text-[10px] leading-relaxed text-[#6e6e73]">기록이 쌓이면 오늘의 페이스와 주간 리듬을 분석합니다.</p>
             </section>
           </div>
@@ -3906,23 +3922,31 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       }
       const posts = [];
       if (todayMin < 60) {
-        posts.push({ tag: 'CONTRACT', text: `오늘의 집중 계약이 아직 부족합니다. 3D 독서실에서 최소 60분 세션을 시작하세요. (현재 ${todayMin}분)`, act: 'room', btn: '7F 입장' });
+        posts.push({ tag: 'START', text: `오늘 집중 ${todayMin}분. 세무사 2027 기준선은 60분 스타트 → 120분 안정. 타이머를 켜고 한 블록만 닫으세요.`, act: 'quiz', btn: '지금 시작' });
       } else if (todayMin < 120) {
-        posts.push({ tag: 'FOCUS', text: `오늘 ${todayMin}분 달성. 세무사 2027 루틴은 120분 이상일 때 페이스가 안정됩니다. 한 세션 더.`, act: 'room', btn: '이어서 공부' });
+        posts.push({ tag: 'FOCUS', text: `오늘 ${todayMin}분. 120분 구간까지 한 세션 더 가면 주간 페이스가 무너지지 않습니다.`, act: 'quiz', btn: '이어서' });
       } else {
-        posts.push({ tag: 'PASSED', text: `오늘 ${todayMin}분 · 계약 통과 구간입니다. 오답·복습으로 마감 품질을 올리세요.`, act: 'review', btn: '복습 열기' });
+        posts.push({ tag: 'PASSED', text: `오늘 ${todayMin}분 · 계약 통과. 마감 품질은 오답·복습에서 결정됩니다.`, act: 'review', btn: '복습' });
       }
       if (dueCnt > 0) {
-        posts.push({ tag: 'REVIEW', text: `대기 중인 복습·알림 ${dueCnt}건. 신규 진도 전에 처리하면 장기 기억 효율이 올라갑니다.`, act: 'review', btn: '지금 처리' });
+        posts.push({ tag: 'REVIEW', text: `복습·알림 ${dueCnt}건 대기. 신규 진도 전에 처리하면 회독 효율이 올라갑니다.`, act: 'review', btn: '처리' });
       }
       if (state.ddayDate && ddayTxt) {
-        posts.push({ tag: 'D-DAY', text: `목표일 ${state.ddayTitle || '세무사'} ${ddayTxt}. 매일 동일 시간대에 앉는 습관이 합격 변수입니다.`, act: 'stats', btn: '합격관리' });
+        posts.push({ tag: 'D-DAY', text: `${state.ddayTitle || '2027 세무사'} ${ddayTxt}. 동일 시간대 착석이 합격 변수입니다.`, act: 'stats', btn: '합격관리' });
       }
       if (streak > 0 && streak % 7 === 0) {
-        posts.push({ tag: 'STREAK', text: `연속 ${streak}일. 주간 리듬을 유지 중입니다. 내일 동일 슬롯을 비워 두세요.`, act: 'week', btn: '주간 보기' });
+        posts.push({ tag: 'STREAK', text: `연속 ${streak}일. 주간 리듬 유지 중 — 내일 같은 슬롯을 비워 두세요.`, act: 'week', btn: '주간' });
+      }
+      const wrongCnt = (() => {
+        let n = 0;
+        (state.savedMiniTests || []).forEach(t => { n += (t.items || []).filter(it => (!it.isCorrect || it.isStarred) && !it.graduated).length; });
+        return n;
+      })();
+      if (wrongCnt >= 3) {
+        posts.push({ tag: 'ERROR', text: `미졸업 오답 ${wrongCnt}개. 암기카드 5분이 신규 회독보다 우선입니다.`, act: 'quiz', btn: '암기카드' });
       }
       if (posts.length < 2) {
-        posts.push({ tag: 'ELITE', text: '하버드·서울대·도쿄대·칭화 수준의 하루는 “시작 시각”이 고정될 때 완성됩니다. 지금 좌석에 앉으세요.', act: 'room', btn: '독서실' });
+        posts.push({ tag: 'ELITE', text: '서울대·연고대·카이스트 · 하버드·MIT · 도쿄·칭화 루틴의 공통점: 시작 시각 고정. 지금 한 과목만 고르세요.', act: 'stats', btn: '과목 점검' });
       }
       list.innerHTML = posts.slice(0, 4).map((p, i) => `
         <li class="flex items-start gap-3 rounded-2xl bg-white/[0.06] border border-white/10 px-3 py-2.5">
@@ -8738,6 +8762,15 @@ ${CTA_WAKKU_GUIDE}`;
 
     document.getElementById('btnHomeOpenStats')?.addEventListener('click', () => {
       switchView('stats');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('btnHomeOpenReview')?.addEventListener('click', () => {
+      switchView('review');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('btnHomeOpenQuiz')?.addEventListener('click', () => {
+      if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards');
+      switchView('quiz');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
