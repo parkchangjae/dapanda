@@ -1156,7 +1156,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.shadowMap.autoUpdate = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.02;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.useLegacyLights = false;
 
@@ -1234,7 +1234,13 @@
       const marbleTex = new THREE.CanvasTexture(mCv);
       marbleTex.colorSpace = THREE.SRGBColorSpace;
       marbleTex.wrapS = marbleTex.wrapT = THREE.RepeatWrapping; marbleTex.repeat.set(8, 8);
-      const marble = new THREE.Mesh(new THREE.PlaneGeometry(18, 20), new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.36, metalness: 0.06 }));
+      // Subtle micro-variation keeps the porcelain from reading as a flat game texture.
+      const marbleBumpCv = document.createElement('canvas'); marbleBumpCv.width = 256; marbleBumpCv.height = 256;
+      const marbleBumpCtx = marbleBumpCv.getContext('2d');
+      marbleBumpCtx.fillStyle = '#808080'; marbleBumpCtx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2200; i++) { const v = 105 + ((i * 37) % 55); marbleBumpCtx.fillStyle = `rgba(${v},${v},${v},0.16)`; marbleBumpCtx.fillRect((i * 71) % 256, (i * 113) % 256, 1 + (i % 3), 1); }
+      const marbleBumpTex = new THREE.CanvasTexture(marbleBumpCv); marbleBumpTex.wrapS = marbleBumpTex.wrapT = THREE.RepeatWrapping; marbleBumpTex.repeat.set(8, 8);
+      const marble = new THREE.Mesh(new THREE.PlaneGeometry(18, 20), new THREE.MeshStandardMaterial({ map: marbleTex, bumpMap: marbleBumpTex, bumpScale: 0.018, roughness: 0.28, metalness: 0.04 }));
       marble.rotation.x = -Math.PI / 2; marble.receiveShadow = true;
       floor1Group.add(marble);
 
@@ -1762,18 +1768,29 @@
       const carpetTex = new THREE.CanvasTexture(cCv);
       carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping; carpetTex.repeat.set(14, 14);
       carpetTex.anisotropy = 4;
-      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.96, metalness: 0.02 }));
+      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: carpetTex, bumpMap: carpetTex, bumpScale: 0.028, roughness: 0.98, metalness: 0.0 }));
       carpet.rotation.x = -Math.PI / 2;
       floor7Group.add(carpet);
       // Acoustic wall panels + ceiling grid (premium study hall)
-      const wallPanelMat = new THREE.MeshStandardMaterial({ color: 0x2a303a, roughness: 0.88, metalness: 0.04 });
+      const wallNoiseCv = document.createElement('canvas'); wallNoiseCv.width = 128; wallNoiseCv.height = 128;
+      const wallNoiseCtx = wallNoiseCv.getContext('2d'); wallNoiseCtx.fillStyle = '#808080'; wallNoiseCtx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 1700; i++) { const v = 92 + ((i * 29) % 76); wallNoiseCtx.fillStyle = `rgba(${v},${v},${v},0.18)`; wallNoiseCtx.fillRect((i * 43) % 128, (i * 71) % 128, 1, 1); }
+      const wallNoiseTex = new THREE.CanvasTexture(wallNoiseCv); wallNoiseTex.wrapS = wallNoiseTex.wrapT = THREE.RepeatWrapping; wallNoiseTex.repeat.set(8, 2);
+      const wallPanelMat = new THREE.MeshStandardMaterial({ color: 0x2a303a, roughness: 0.94, metalness: 0.015, bumpMap: wallNoiseTex, bumpScale: 0.012 });
       const wallL7 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 28), wallPanelMat); wallL7.position.set(-14.5, 1.6, -2);
       const wallR7 = wallL7.clone(); wallR7.position.set(14.5, 1.6, -2);
       const wallBack7 = new THREE.Mesh(new THREE.BoxGeometry(29, 3.2, 0.2), wallPanelMat); wallBack7.position.set(0, 1.6, -12);
-      const ceilMat = new THREE.MeshStandardMaterial({ color: 0x3a414d, roughness: 0.82 });
+      // Fine vertical reveals make the rear acoustic wall read as fitted architectural panels.
+      const panelRevealMat = new THREE.MeshStandardMaterial({ color: 0x414956, roughness: 0.62, metalness: 0.22 });
+      const panelRevealGeo = new THREE.BoxGeometry(0.028, 2.78, 0.025);
+      const panelReveals = new THREE.InstancedMesh(panelRevealGeo, panelRevealMat, 57);
+      const revealDummy = new THREE.Object3D();
+      for (let i = 0; i < 57; i++) { revealDummy.position.set(-13.7 + i * 0.49, 1.62, -11.885); revealDummy.updateMatrix(); panelReveals.setMatrixAt(i, revealDummy.matrix); }
+      panelReveals.instanceMatrix.needsUpdate = true; panelReveals.castShadow = false; panelReveals.receiveShadow = true;
+      const ceilMat = new THREE.MeshStandardMaterial({ color: 0x3a414d, roughness: 0.88 });
       const ceil7 = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), ceilMat);
       ceil7.rotation.x = Math.PI / 2; ceil7.position.y = 3.15;
-      floor7Group.add(wallL7, wallR7, wallBack7, ceil7);
+      floor7Group.add(wallL7, wallR7, wallBack7, panelReveals, ceil7);
       // Linear LED ceiling strips along aisles
       const ceilLedMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.55, roughness: 0.4 });
       [-6, -2, 2, 6].forEach(z => {
