@@ -237,6 +237,31 @@
     body.dapanda-focus-mode #btnScrollTop { display: none !important; }
     body.dapanda-focus-mode main { max-width: 920px !important; padding-top: 2.25rem !important; }
 </style>
+
+<style id="dapanda-premium-home-v2">
+  /* Premium focus-first home: advanced modules remain available on demand. */
+  #viewHome { gap: 0.8rem !important; }
+  #viewHome #dapandaBulletin { padding: 0.9rem 1rem !important; border-radius: 1.35rem !important; box-shadow: 0 10px 28px rgba(15,23,42,.10) !important; }
+  #viewHome #bulletinList { margin-top: .65rem !important; }
+  #viewHome #bulletinList > li { border-radius: .95rem !important; }
+  #viewHome #todayBlocksCard { display: none !important; }
+  #viewHome #todayBlocksCard.home-blocks-open { display: block !important; }
+  #viewHome #homeSplitGrid { display: none !important; }
+  #viewHome #homeSplitGrid.home-tools-open { display: grid !important; }
+  #viewHome > .grid { gap: .8rem !important; }
+  #viewHome .order-1.lg\:order-2 { border-radius: 1.35rem !important; }
+  #viewHome .order-1.lg\:order-2 > div:first-child { margin-bottom: -.15rem; }
+  #viewHome #homeFocusCockpit { border-radius: 1rem !important; }
+  @media (max-width: 640px) {
+    #viewHome { gap: .65rem !important; }
+    #viewHome #dapandaBulletin { padding: .8rem !important; }
+    #viewHome #dapandaBulletin h2 { font-size: .95rem !important; }
+    #viewHome #bulletinList > li { padding: .6rem .7rem !important; }
+    #viewHome #bulletinList p { font-size: 11px !important; }
+    #viewHome .order-1.lg\:order-2 { padding: .9rem !important; }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col bg-white selection:bg-[#007aff]/15 selection:text-[#007aff]">
 
@@ -346,9 +371,14 @@
           <div>
             <p class="text-[10px] font-black tracking-[0.2em] text-amber-300">MISSION BOARD · 2027 세무사</p>
             <h2 class="mt-1 text-base sm:text-lg font-bold">오늘의 지시 <span id="bulletinLiveTag" class="ml-1 text-[10px] font-bold text-emerald-300 align-middle">LIVE</span></h2>
-            <p class="mt-0.5 text-[10px] text-white/45">SKY · 아이비 · 도쿄·칭화 · IIT · 선전 테크 루틴 · AI 자동 게시</p>
+            <p class="mt-0.5 text-[10px] text-white/45">실제 공부 기록 · 복습 예정 · 오답 데이터를 바탕으로 우선순위를 자동 제안</p>
           </div>
-          <button type="button" id="btnRefreshBulletin" class="shrink-0 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-[11px] font-bold">갱신</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnToggleHomeExtras" aria-expanded="false" aria-controls="todayBlocksCard homeSplitGrid" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-[11px] font-bold">더보기</button>
+            <button type="button" id="btnToggleTodayBlocks" aria-expanded="false" class="hidden rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-[11px] font-bold">집중 블록</button>
+            <button type="button" id="btnToggleHomeTools" aria-expanded="false" class="hidden rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-[11px] font-bold">도구</button>
+            <button type="button" id="btnRefreshBulletin" aria-label="학습 기록 다시 분석" title="학습 기록 다시 분석" class="rounded-full bg-white/10 hover:bg-white/20 w-8 h-8 flex items-center justify-center text-sm font-bold">↻</button>
+          </div>
         </div>
         <ul id="bulletinList" class="mt-3 space-y-2"></ul>
       </div>
@@ -4044,7 +4074,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       }
       // Block 2: review / error
       if (dueCnt > 0) {
-        blocks.push({ t: '회독 블록', d: `복습 ${dueCnt}건 · 신규 전 처리`, act: 'review', c: 'from-amber-500/10 to-orange-500/5 border-amber-500/20' });
+        blocks.push({ t: '회독 블록', d: `복습 ${dueCnt}건 · 신규 진도보다 먼저`, act: 'review', c: 'from-amber-500/10 to-orange-500/5 border-amber-500/20' });
       } else if (wrongCnt > 0) {
         blocks.push({ t: '오답 드릴', d: `미졸업 ${wrongCnt}개 · 5분 카드`, act: 'quiz', c: 'from-rose-500/10 to-pink-500/5 border-rose-500/20' });
       } else {
@@ -4052,10 +4082,10 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       }
       // Block 3: elite protocol
       const protos = [
-        { t: 'MIT 파인만', d: '백지 인출 25분', act: 'quiz' },
-        { t: '아이비 딥워크', d: '방해 금지 90분', act: 'quiz' },
-        { t: '도쿄·칭화 회독', d: '교재 1회독 60분', act: 'review' },
-        { t: 'IIT·KAIST 드릴', d: '문풀 40분', act: 'quiz' }
+        { t: '백지 인출', d: '핵심 개념을 보지 않고 25분 재현', act: 'quiz' },
+        { t: '딥워크', d: '방해 요소를 끄고 90분 몰입', act: 'quiz' },
+        { t: '정독 회독', d: '교재 핵심 단원 60분 점검', act: 'review' },
+        { t: '기출 드릴', d: '기출·유형 문제 40분 풀이', act: 'quiz' }
       ];
       const pr = protos[(seed + hour) % protos.length];
       blocks.push({ ...pr, c: 'from-violet-500/10 to-fuchsia-500/5 border-violet-500/20' });
@@ -4065,6 +4095,59 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
           <p class="mt-1 text-xs font-bold text-[#1d1d1f] dark:text-white leading-snug">${b.d}</p>
           <p class="mt-2 text-[10px] font-semibold text-[#007aff]">시작 →</p>
         </button>`).join('');
+    }
+
+    async function refreshAiMissionPost() {
+      const apiKey = String(state.geminiApiKey || '').trim();
+      if (!apiKey) {
+        showToast('생성형 AI 지시를 사용하려면 설정에서 Gemini API 키를 연결해 주세요. 기존 기록 기반 추천은 계속 작동합니다.');
+        window._bulletinRotate = (window._bulletinRotate || 0) + 1;
+        renderBulletin();
+        return false;
+      }
+      const today = typeof TODAY !== 'undefined' ? TODAY : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+      const todayLogs = (state.logs || []).filter(l => l.date === today);
+      const todayMinutes = todayLogs.reduce((n, l) => n + Number(l.durationMinutes || 0), 0);
+      const dueReviews = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate <= today);
+      const wrongItems = (state.savedMiniTests || []).flatMap(t => t.items || []).filter(it => (!it.isCorrect || it.isStarred) && !it.graduated);
+      const weekAgo = new Date(Date.now() - 6 * 86400000);
+      const recentLogs = (state.logs || []).filter(l => l.date && new Date(l.date + 'T00:00:00') >= new Date(weekAgo.toDateString())).slice(-40);
+      const subjectMinutes = {};
+      recentLogs.forEach(l => {
+        const subject = (typeof getSubject === 'function' ? getSubject(l.subjectId)?.name : '') || l.subject || '기타';
+        subjectMinutes[subject] = (subjectMinutes[subject] || 0) + Number(l.durationMinutes || 0);
+      });
+      const context = {
+        goal: '2027년 세무사 합격을 준비하는 성인 수험생',
+        today: { date: today, studyMinutes: todayMinutes, sessions: todayLogs.length },
+        recent7DaysBySubjectMinutes: subjectMinutes,
+        dueReviewCount: dueReviews.length,
+        unmasteredWrongAnswerCount: wrongItems.length,
+        examDate: state.ddayDate || null,
+        examTitle: state.ddayTitle || '2027 세무사 시험'
+      };
+      const prompt = `당신은 성인 전문자격시험 수험생의 학습 수행 비서 SAM입니다. 아래 실제 학습 기록을 분석해 지금 당장 실행할 단 하나의 구체적인 지시를 만드세요. 고등학생·수능·부모 관리 문구는 절대 사용하지 마세요. 기록에 없는 점수나 사실을 만들지 마세요. 우선순위는 기한이 지난 복습과 미졸업 오답, 과목별 학습 편중, 오늘의 실제 공부량 순으로 판단하세요. 20~90분 안에 실행 가능한 행동을 제안하고 과목/분량/시간을 구체화하세요. 반드시 JSON만 반환하세요: {"text":"한국어 1~2문장 지시","action":"quiz 또는 review 또는 stats 또는 week","button":"짧은 실행 버튼명"}.
+실제 데이터: ${JSON.stringify(context)}`;
+      const response = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
+      if (!response || !response.ok) throw new Error('SAM AI 응답을 받지 못했습니다. API 키와 사용량을 확인해 주세요.');
+      const payload = await response.json();
+      const raw = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+      const jsonText = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+      const parsed = JSON.parse(jsonText);
+      const allowed = ['quiz', 'review', 'stats', 'week'];
+      const text = String(parsed.text || '').trim().slice(0, 240);
+      if (!text) throw new Error('SAM AI가 빈 지시를 반환했습니다.');
+      window._aiMissionPost = {
+        date: today,
+        tag: 'SAM',
+        text,
+        act: allowed.includes(parsed.action) ? parsed.action : 'review',
+        btn: String(parsed.button || '지시 실행').trim().slice(0, 18)
+      };
+      try { localStorage.setItem('dapanda_sam_mission_' + today, JSON.stringify(window._aiMissionPost)); } catch (_) {}
+      renderBulletin();
+      showToast('SAM이 오늘의 학습 기록을 분석해 새 지시를 게시했습니다.');
+      return true;
     }
 
     function renderBulletin() {
@@ -4100,13 +4183,13 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         posts.push({ tag: 'ELITE', text: `오늘 ${todayMin}분. 장시간 구간 — 10분 리셋 후 약한 과목 40분만 추가로 균형.`, act: 'stats', btn: '과목 균형' });
       }
       if (dueCnt > 0) {
-        posts.push({ tag: 'REVIEW', text: `복습·알림 ${dueCnt}건. MIT·도쿄대 스타일: 신규 진도 전 회독 먼저.`, act: 'review', btn: `${dueCnt}건 처리` });
+        posts.push({ tag: 'REVIEW', text: `복습·알림 ${dueCnt}건. 관리형 루틴: 신규 진도 전에 복습부터 처리하세요.`, act: 'review', btn: `${dueCnt}건 처리` });
       }
       if (state.ddayDate && ddayTxt) {
         posts.push({ tag: 'D-DAY', text: `${state.ddayTitle || '2027 세무사'} ${ddayTxt}. 동일 슬롯 착석이 합격 변수.`, act: 'stats', btn: '합격관리' });
       }
       if (streak >= 3) {
-        posts.push({ tag: 'STREAK', text: `연속 ${streak}일. 카이스트·포항공대식 루틴 유지 — 내일 같은 시작 시각을 비워 두세요.`, act: 'week', btn: '주간 리듬' });
+        posts.push({ tag: 'STREAK', text: `연속 ${streak}일. 현재의 학습 리듬을 유지하세요. 내일도 같은 시작 시각을 확보하세요.`, act: 'week', btn: '주간 리듬' });
       }
       const wrongCnt = (() => {
         let n = 0;
@@ -4114,10 +4197,21 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         return n;
       })();
       if (wrongCnt >= 3) {
-        posts.push({ tag: 'ERROR', text: `미졸업 오답 ${wrongCnt}개. 5분 암기카드가 신규 회독보다 우선 (칭화·IIT 드릴).`, act: 'quiz', btn: '암기카드' });
+        posts.push({ tag: 'ERROR', text: `미졸업 오답 ${wrongCnt}개. 신규 회독보다 5분 암기카드로 먼저 회수하세요.`, act: 'quiz', btn: '암기카드' });
       }
+      if (!window._aiMissionPost || window._aiMissionPost.date !== today) {
+        try {
+          const cached = JSON.parse(localStorage.getItem('dapanda_sam_mission_' + today) || 'null');
+          if (cached && cached.date === today && cached.tag === 'SAM') window._aiMissionPost = cached;
+        } catch (_) {}
+      }
+      if (!window._aiMissionPost && String(state.geminiApiKey || '').trim() && !window._samMissionAutoRequested) {
+        window._samMissionAutoRequested = true;
+        window.setTimeout(() => refreshAiMissionPost().catch(err => console.warn('[SAM mission]', err)), 900);
+      }
+      if (window._aiMissionPost && window._aiMissionPost.date === today) posts.unshift(window._aiMissionPost);
       if (posts.length < 2) {
-        posts.push({ tag: 'PROTOCOL', text: '하버드·MIT · 도쿄·칭화 · SKY·카이스트 공통: 시작 시각 고정 → 한 과목 깊이. 지금 과목 하나.', act: 'stats', btn: '과목 선택' });
+        posts.push({ tag: 'PROTOCOL', text: '오늘의 학습 흐름을 유지하세요. 한 과목을 정해 짧은 실행 단위로 마무리합니다.', act: 'stats', btn: '과목 선택' });
       }
       const live = document.getElementById('bulletinLiveTag');
       if (live) {
@@ -4133,19 +4227,29 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
           if (filtered.length) posts.length = 0, posts.push(...filtered);
         }
       } catch (_) {}
-      const rot = (window._bulletinRotate || 0) % Math.max(1, posts.length);
-      const ordered = posts.slice(rot).concat(posts.slice(0, rot));
-      list.innerHTML = ordered.slice(0, 3).map(p => `
-        <li class="flex items-start gap-3 rounded-2xl bg-white/[0.07] border border-white/10 px-3 py-2.5 hover:bg-white/[0.1] transition">
+      const completionKey = 'dapanda_bulletin_done_' + today;
+      let completed = [];
+      try { completed = JSON.parse(localStorage.getItem(completionKey) || '[]'); } catch (_) {}
+      if (!Array.isArray(completed)) completed = [];
+      const pendingPosts = posts.filter(p => !completed.includes(p.tag));
+      if (!pendingPosts.length) {
+        list.innerHTML = `<li class="flex items-center justify-between gap-3 rounded-2xl bg-emerald-400/10 border border-emerald-300/20 px-3 py-3"><div><p class="text-xs font-bold text-emerald-200">오늘의 핵심 지시 완료</p><p class="mt-0.5 text-[10px] text-white/55">기록을 바탕으로 다음 우선순위를 기다리는 중입니다.</p></div><span class="text-lg">✓</span></li>`;
+        return;
+      }
+      const rot = (window._bulletinRotate || 0) % Math.max(1, pendingPosts.length);
+      const ordered = pendingPosts.slice(rot).concat(pendingPosts.slice(0, rot));
+      list.innerHTML = ordered.slice(0, 2).map((p, idx) => `
+        <li class="flex items-start gap-2.5 rounded-2xl bg-white/[0.07] border border-white/10 px-3 py-2.5 hover:bg-white/[0.1] transition">
           <span class="mt-0.5 shrink-0 rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-black tracking-wider text-amber-200">${p.tag}</span>
           <div class="min-w-0 flex-1">
-            <p class="text-[12px] leading-relaxed text-white/90">${p.text}</p>
+            <p class="text-[12px] leading-relaxed text-white/90">${escapeHtml(p.text)}</p>
             <div class="mt-1.5 flex items-center gap-3">
-              <button type="button" data-bulletin-act="${p.act}" class="text-[11px] font-bold text-sky-300 hover:text-sky-200">${p.btn} →</button>
+              <button type="button" data-bulletin-act="${p.act}" class="text-[11px] font-bold text-sky-300 hover:text-sky-200">${escapeHtml(p.btn)} →</button>
+              <button type="button" data-bulletin-complete="${p.tag}" class="text-[10px] font-semibold text-emerald-200/80 hover:text-emerald-100">완료 ✓</button>
               <button type="button" data-bulletin-dismiss="${p.tag}" class="text-[10px] font-semibold text-white/35 hover:text-white/70">나중에</button>
             </div>
           </div>
-        </li>`).join('');
+        </li>`).join('') + (pendingPosts.length > 2 ? `<li class="px-1 text-[10px] text-white/40">대기 중인 추가 지시 ${pendingPosts.length - 2}건 · 재분석으로 다음 지시 확인</li>` : '');
     }
 
     
@@ -8016,8 +8120,15 @@ ${CTA_WAKKU_GUIDE}`;
             e.preventDefault();
             window._blockRotate = (window._blockRotate || 0) + 1;
             if (typeof switchView === 'function') switchView('home');
-            if (typeof renderTodayBlocks === 'function') renderTodayBlocks();
-            document.getElementById('todayBlocksCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const card = document.getElementById('todayBlocksCard');
+            if (card) {
+              card.classList.add('home-blocks-open');
+              const toggle = document.getElementById('btnToggleTodayBlocks');
+              toggle?.setAttribute('aria-expanded', 'true');
+              if (toggle) toggle.textContent = '블록 접기';
+              if (typeof renderTodayBlocks === 'function') renderTodayBlocks();
+              card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
             return;
           }
           if (k === 'h') {
@@ -9254,12 +9365,67 @@ ${CTA_WAKKU_GUIDE}`;
       document.getElementById('eveningShutdown')?.classList.add('hidden');
     });
 
-    document.getElementById('btnRefreshBulletin')?.addEventListener('click', () => {
-      window._bulletinRotate = (window._bulletinRotate || 0) + 1;
-      if (typeof renderBulletin === 'function') renderBulletin();
-      if (typeof showToast === 'function') showToast('미션보드 재분석 완료');
+    document.getElementById('btnRefreshBulletin')?.addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = '분석 중…';
+      try {
+        await refreshAiMissionPost();
+      } catch (err) {
+        showToast(err?.message || 'SAM AI 분석에 실패했습니다. 기록 기반 추천은 유지됩니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    });
+    document.getElementById('btnToggleHomeExtras')?.addEventListener('click', e => {
+      const blocks = document.getElementById('todayBlocksCard');
+      const tools = document.getElementById('homeSplitGrid');
+      if (!blocks || !tools) return;
+      const open = !(blocks.classList.contains('home-blocks-open') || tools.classList.contains('home-tools-open'));
+      blocks.classList.toggle('home-blocks-open', open);
+      tools.classList.toggle('home-tools-open', open);
+      e.currentTarget.setAttribute('aria-expanded', String(open));
+      e.currentTarget.textContent = open ? '접기' : '더보기';
+      if (open && typeof renderTodayBlocks === 'function') renderTodayBlocks();
+      if (open) blocks.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('btnToggleHomeTools')?.addEventListener('click', e => {
+      const grid = document.getElementById('homeSplitGrid');
+      if (!grid) return;
+      const open = !grid.classList.contains('home-tools-open');
+      grid.classList.toggle('home-tools-open', open);
+      e.currentTarget.setAttribute('aria-expanded', String(open));
+      e.currentTarget.textContent = open ? '도구 접기' : '도구';
+    });
+    document.getElementById('btnToggleTodayBlocks')?.addEventListener('click', e => {
+      const card = document.getElementById('todayBlocksCard');
+      if (!card) return;
+      const open = !card.classList.contains('home-blocks-open');
+      card.classList.toggle('home-blocks-open', open);
+      e.currentTarget.setAttribute('aria-expanded', String(open));
+      e.currentTarget.textContent = open ? '블록 접기' : '집중 블록';
+      if (open) { if (typeof renderTodayBlocks === 'function') renderTodayBlocks(); card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
     document.getElementById('bulletinList')?.addEventListener('click', e => {
+      const done = e.target.closest('[data-bulletin-complete]');
+      if (done) {
+        e.preventDefault();
+        const tag = done.getAttribute('data-bulletin-complete');
+        const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
+        const key = 'dapanda_bulletin_done_' + today;
+        try {
+          const arr = JSON.parse(localStorage.getItem(key) || '[]');
+          if (!arr.includes(tag)) arr.push(tag);
+          localStorage.setItem(key, JSON.stringify(arr));
+        } catch (_) {}
+        if (typeof renderBulletin === 'function') renderBulletin();
+        if (typeof showToast === 'function') showToast('오늘의 지시를 완료 처리했습니다.');
+        return;
+      }
       const dis = e.target.closest('[data-bulletin-dismiss]');
       if (dis) {
         e.preventDefault();

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="DA PANDA" />
   <title>DA PANDA · 3D 청연 스터디 타워 (세무사 2027)</title>
   <meta name="dapanda-build" content="phase9-elite-room-2026-12-02" />
-  <meta name="description" content="대치동 프리미엄 학원 감성의 10층 스터디 타워. 서울대·연고대·카이스트·하버드·도쿄대·칭화 수준의 세무사 2027 루틴용 관리형 3D 독서실." />
+  <meta name="description" content="대치동 프리미엄 관리형 학습관의 공간 운영을 참고한 10층 3D 스터디 타워. 고등학생·재수생용이 아닌 성인 전문자격시험 준비자를 위한 2027 세무사 집중 학습 공간." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script type="importmap">
     {
@@ -108,7 +108,7 @@
           <button type="button" id="btnEditNick" class="text-xs sm:text-[13px] font-bold text-white truncate max-w-[96px] sm:max-w-none hover:text-sky-300 transition whitespace-nowrap">
             <span id="hudNick">고요한 여우</span> ✏️
           </button>
-          <span id="hudRankTitle" class="text-[9px] font-bold text-amber-200/90 px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-300/20">견습 회계</span>
+          <span id="hudRankTitle" class="text-[9px] font-bold text-amber-200/90 px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-300/20">세무사 수험생</span>
         </div>
         <div class="flex items-center gap-1.5 mt-1">
           <span id="hudStateBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-semibold text-stone-200 whitespace-nowrap shrink-0">이동 중</span>
@@ -193,7 +193,7 @@
           <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">E</kbd> 착석·상호작용</div>
           <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">Space</kbd> 타이머 시작/정지</div>
           <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">T</kbd> 50/80분/스톱워치</div>
-          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">M</kbd> 층수·좌석 지도</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">R</kbd> 시점 초기화</div>
           <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">V</kbd> 시네마틱 HUD 숨김</div>
           <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">O</kbd> 트랙패드 감도 설정</div>
           <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">?</kbd> 도움말 열기/닫기</div>
@@ -1154,9 +1154,11 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.08;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.useLegacyLights = false;
 
       scene = new THREE.Scene();
       try {
@@ -1170,8 +1172,19 @@
 
       skyLight = new THREE.AmbientLight(0x455a85, 0.65);
       scene.add(skyLight);
-      sunLight = new THREE.DirectionalLight(0x60a5fa, 0.4);
+      sunLight = new THREE.DirectionalLight(0x9bb9df, 0.62);
       sunLight.position.set(8, 14, -12);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.left = -28;
+      sunLight.shadow.camera.right = 28;
+      sunLight.shadow.camera.top = 28;
+      sunLight.shadow.camera.bottom = -28;
+      sunLight.shadow.camera.near = 0.5;
+      sunLight.shadow.camera.far = 90;
+      sunLight.shadow.bias = -0.00018;
+      sunLight.shadow.normalBias = 0.025;
+      sunLight.shadow.camera.updateProjectionMatrix();
       scene.add(sunLight);
 
       // City Skyline Backdrop (visible from 7F windows & 1F street)
@@ -2131,8 +2144,8 @@
 
       // ---- DAECHI-DONG PREMIUM ACADEMY 7F ARCHITECTURAL UPGRADE ----
       // 1. Acoustic Ceiling & Recessed Linear LED Light Strips above study rows
-      const ceilMat = new THREE.MeshStandardMaterial({ color: 0x1e232d, roughness: 0.9 });
-      const f7Ceiling = new THREE.Mesh(new THREE.PlaneGeometry(20, 17), ceilMat);
+      const f7CeilingMat = new THREE.MeshStandardMaterial({ color: 0x1e232d, roughness: 0.9 });
+      const f7Ceiling = new THREE.Mesh(new THREE.PlaneGeometry(20, 17), f7CeilingMat);
       f7Ceiling.rotation.x = Math.PI / 2; f7Ceiling.position.set(0.5, 3.22, -0.3);
       floor7Group.add(f7Ceiling);
       const ledStripMat = new THREE.MeshBasicMaterial({ color: 0xfff7e6 });
@@ -3166,6 +3179,7 @@
     cinematicButton?.addEventListener('click', () => setCinematicMode(!document.body.classList.contains('cinematic-mode')));
 
     window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
       const activeEl = document.activeElement;
       const tag = (activeEl?.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || activeEl?.isContentEditable) return;
@@ -3200,7 +3214,6 @@
         roomHelpModal.classList.add('hidden'); roomHelpModal.classList.remove('flex');
         return;
       }
-      const k = e.key.toLowerCase();
       // Prevent the page from scrolling while the player is being controlled.
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) || e.code === 'Space') e.preventDefault();
       // One-shot actions must not fire repeatedly when a key is held down.
