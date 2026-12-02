@@ -6,8 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DA PANDA" />
-  <title>DA PANDA · My Study Life</title>
-  <meta name="dapanda-build" content="phase8-daily-contract-2026-12-02" />
+  <title>DA PANDA · 3D 청연 스터디 타워 (세무사 2027)</title>
+  <meta name="dapanda-build" content="phase9-elite-room-2026-12-02" />
+  <meta name="description" content="대치동 프리미엄 학원 감성의 10층 스터디 타워. 서울대·연고대·카이스트·하버드·도쿄대·칭화 수준의 세무사 2027 루틴용 관리형 3D 독서실." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script type="importmap">
     {
@@ -66,8 +67,9 @@
 
   <!-- GTA Contract Completed Celebration Banner -->
   <div id="gtaMissionPassed" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[75] pointer-events-none text-center px-6 py-3 rounded-2xl bg-black/80 backdrop-blur-xl border border-amber-400/50 shadow-[0_0_40px_rgba(251,191,36,0.35)]">
-    <p class="text-[10px] font-black tracking-[0.28em] text-amber-300">CONTRACT PASSED</p>
+    <p class="text-[10px] font-black tracking-[0.28em] text-amber-300">MISSION PASSED</p>
     <p class="text-base sm:text-lg font-black text-white mt-0.5">오늘의 120분 집중 계약 완료 · +300 XP</p>
+    <p class="text-[10px] text-white/60 mt-0.5">세무사 2027 · 청연 타워 7F 루틴</p>
   </div>
 
   <!-- GTA V / RDR2 Style Quick Action Radial Wheel (Tab) -->
@@ -1049,15 +1051,40 @@
       return root;
     }
 
+    function showBootError(msg) {
+      let el = document.getElementById('roomBootError');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'roomBootError';
+        el.className = 'fixed inset-0 z-[200] flex items-center justify-center bg-[#07090f] p-6 text-center';
+        el.innerHTML = `<div class="max-w-sm space-y-3"><p class="text-3xl">🐼</p><p class="text-sm font-bold text-white">DA PANDA · 독서실 부팅</p><p data-boot-msg class="text-xs text-white/70 leading-relaxed"></p><button type="button" onclick="location.reload()" class="mt-2 px-4 py-2 rounded-full bg-sky-500 text-white text-xs font-bold">새로고침</button></div>`;
+        document.body.appendChild(el);
+      }
+      el.classList.remove('hidden');
+      const m = el.querySelector('[data-boot-msg]');
+      if (m) m.textContent = msg || '3D 엔진을 초기화하지 못했습니다.';
+      console.error('[DA PANDA Study Room]', msg);
+    }
+
     function init3D() {
       const canvas = document.getElementById('glCanvas');
-      if (typeof THREE === 'undefined') return;
+      if (typeof THREE === 'undefined') {
+        showBootError('Three.js 모듈 로드 실패. 네트워크·캐시를 확인한 뒤 새로고침 해주세요.');
+        return;
+      }
+      try {
       const isSmallScreen = window.matchMedia('(max-width: 767px)').matches;
       renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: !isSmallScreen || (window.devicePixelRatio || 1) <= 1.5,
-        powerPreference: 'high-performance'
+        powerPreference: 'high-performance',
+        alpha: false,
+        failIfMajorPerformanceCaveat: false
       });
+      if (!renderer.getContext()) {
+        showBootError('WebGL을 사용할 수 없습니다. 하드웨어 가속을 켜거나 Safari/Chrome을 다시 실행해 주세요.');
+        return;
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.25 : 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
@@ -1067,8 +1094,13 @@
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       scene = new THREE.Scene();
-      const pmremGen = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+      try {
+        const pmremGen = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+      } catch (envErr) {
+        console.warn('RoomEnvironment fallback', envErr);
+        scene.background = new THREE.Color(0x07090f);
+      }
       camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
 
       skyLight = new THREE.AmbientLight(0x455a85, 0.65);
@@ -2099,11 +2131,18 @@
       applySkyLighting();
       setInterval(applySkyLighting, 30000);
       window.addEventListener('resize', () => {
+        if (!camera || !renderer) return;
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
+      const bootErr = document.getElementById('roomBootError');
+      if (bootErr) bootErr.classList.add('hidden');
+      } catch (bootErr) {
+        console.error(bootErr);
+        showBootError('독서실 월드 생성 중 오류: ' + (bootErr && bootErr.message ? bootErr.message : '알 수 없는 오류') + ' · 새로고침 후 다시 시도해 주세요.');
+      }
     }
 
     function applySkyLighting() {
@@ -3918,16 +3957,21 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     });
 
     // Boot 3D World & Restore Active Study Session if running
-    init3D();
-    applyNuptse();
-    if (app.running) {
-      warpTo('booth', app.seatId);
-      setAvatarState('studying');
-      applySkyLighting();
+    try {
+      init3D();
+      applyNuptse();
+      if (app.running && typeof warpTo === 'function') {
+        warpTo('booth', app.seatId);
+        setAvatarState('studying');
+        applySkyLighting();
+      }
+      updateHud();
+      handleYptHash();
+      tryAutoLoadHostedGlbs();
+    } catch (e) {
+      console.error('Boot failed', e);
+      if (typeof showBootError === 'function') showBootError('부팅 실패: ' + (e.message || e));
     }
-    updateHud();
-    handleYptHash();
-    tryAutoLoadHostedGlbs();
 
     const roomHelpModalEl = document.getElementById('roomHelpModal');
     document.getElementById('btnRoomHelp')?.addEventListener('click', () => {
