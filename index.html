@@ -388,6 +388,20 @@
             </div>
             <p id="homeSamOneLiner" class="text-xs sm:text-[13px] text-[#6e6e73] leading-relaxed px-0.5"></p>
             <div id="homeDueChecklist" class="hidden space-y-1"></div>
+            <section id="homeFocusCockpit" class="rounded-2xl border border-[#007aff]/15 bg-gradient-to-br from-white via-[#f7fbff] to-[#edf5ff] p-3.5 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 rounded-xl bg-[#007aff]/10 flex items-center justify-center">🎯</span><div><p class="text-xs font-bold text-[#1d1d1f]">DA PANDA FOCUS COCKPIT</p><p class="text-[10px] text-[#86868b]">오늘의 집중 페이스 · 주간 리듬</p></div></div>
+                <button type="button" id="btnFocusGoalCycle" class="px-2.5 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-bold text-[#007aff] hover:bg-[#007aff]/5">목표 10시간</button>
+              </div>
+              <div class="flex items-end justify-between gap-3"><div><p class="text-[10px] font-semibold text-[#86868b]">오늘 달성률</p><p id="focusGoalProgressText" class="text-xl font-black tracking-tight text-[#1d1d1f] tabular-nums">0%</p></div><div class="text-right"><p class="text-[10px] text-[#86868b]">남은 집중 시간</p><p id="focusGoalRemaining" class="text-sm font-bold text-[#007aff] tabular-nums">10시간</p></div></div>
+              <div class="h-2.5 rounded-full bg-[#dbeafe] overflow-hidden"><div id="focusGoalProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#60a5fa] to-[#2563eb] transition-all duration-500" style="width:0%"></div></div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">최근 7일</p><p id="focusWeekDays" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0/7일</p></div>
+                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">연속 공부</p><p id="focusStudyStreak" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0일 🔥</p></div>
+                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">오늘 최다 과목</p><p id="focusTopSubject" class="text-sm font-bold text-[#1d1d1f] truncate">-</p></div>
+              </div>
+              <p id="focusCockpitInsight" class="text-[10px] leading-relaxed text-[#6e6e73]">기록이 쌓이면 오늘의 페이스와 주간 리듬을 분석합니다.</p>
+            </section>
           </div>
 
           <!-- Clean Light Command Memo Bar -->
@@ -1842,43 +1856,8 @@
       const isStandalonePWA = () => (window.navigator && window.navigator.standalone === true) ||
         (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
-      function hasHorizontalScrollAncestor(el) {
-        let cur = el;
-        while (cur && cur !== document.body) {
-          if (cur.scrollWidth > cur.clientWidth + 4) {
-            const ov = getComputedStyle(cur).overflowX;
-            if (ov === 'auto' || ov === 'scroll') return true;
-          }
-          cur = cur.parentElement;
-        }
-        return false;
-      }
-
-      let pwaWheelCooldown = 0;
-      let wheelAccumX = 0;
-      let wheelResetTimer = null;
-
-      window.addEventListener('wheel', e => {
-        if (!isStandalonePWA()) return;
-        if (typeof state !== 'undefined' && ['quiz', 'day', 'week', 'month'].includes(state.activeView)) return;
-        const now = Date.now();
-        if (now < pwaWheelCooldown) return;
-        if (hasHorizontalScrollAncestor(e.target)) return;
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.8 && Math.abs(e.deltaX) > 6) {
-          wheelAccumX += e.deltaX;
-          clearTimeout(wheelResetTimer);
-          wheelResetTimer = setTimeout(() => { wheelAccumX = 0; }, 160);
-          if (wheelAccumX < -55) {
-            pwaWheelCooldown = now + 550;
-            wheelAccumX = 0;
-            window.history.back();
-          } else if (wheelAccumX > 55) {
-            pwaWheelCooldown = now + 550;
-            wheelAccumX = 0;
-            window.history.forward();
-          }
-        }
-      }, { passive: true });
+      // Do not hijack macOS two-finger page navigation. Safari owns that
+      // system gesture; app-specific horizontal navigation is handled in views below.
 
       let edgeStartX = null;
       let edgeStartY = null;
@@ -3633,7 +3612,51 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       document.documentElement.style.setProperty('--home-pane-h', paneH + 'px');
     }
 
+    function renderFocusCockpit() {
+      const card = document.getElementById('homeFocusCockpit');
+      if (!card) return;
+      const goal = Math.max(60, Number(state.dailyFocusGoalMinutes) || 600);
+      const todayLogs = (state.logs || []).filter(l => l.date === TODAY);
+      const todayMins = todayLogs.reduce((sum, l) => sum + Math.max(0, Number(l.durationMinutes) || 0), 0);
+      const pct = Math.min(100, Math.round(todayMins / goal * 100));
+      const remain = Math.max(0, goal - todayMins);
+      const fmt = m => `${Math.floor(m / 60)}시간 ${m % 60}분`;
+      const days = Array.from({ length: 7 }, (_, i) => addDays(TODAY, -i));
+      const activeDays = new Set((state.logs || []).filter(l => days.includes(l.date) && Number(l.durationMinutes) > 0).map(l => l.date)).size;
+      let streak = 0;
+      for (let i = 0; i < 366; i++) {
+        const d = addDays(TODAY, -i);
+        if ((state.logs || []).some(l => l.date === d && Number(l.durationMinutes) > 0)) streak++;
+        else if (i > 0) break;
+      }
+      const bySubject = new Map();
+      todayLogs.forEach(l => bySubject.set(l.subjectId, (bySubject.get(l.subjectId) || 0) + Math.max(0, Number(l.durationMinutes) || 0)));
+      const top = [...bySubject.entries()].sort((a,b) => b[1]-a[1])[0];
+      const topName = top ? getSubject(top[0]).name : '-';
+      const goalLabel = goal % 60 === 0 ? `${goal / 60}시간` : `${goal}분` ;
+      document.getElementById('btnFocusGoalCycle').textContent = `목표 ${goalLabel}`;
+      document.getElementById('focusGoalProgressText').textContent = `${pct}%`;
+      document.getElementById('focusGoalRemaining').textContent = remain ? fmt(remain) : '목표 달성 🎉';
+      document.getElementById('focusGoalProgressBar').style.width = `${pct}%`;
+      document.getElementById('focusWeekDays').textContent = `${activeDays}/7일`;
+      document.getElementById('focusStudyStreak').textContent = `${streak}일 🔥`;
+      document.getElementById('focusTopSubject').textContent = topName;
+      const insight = document.getElementById('focusCockpitInsight');
+      if (insight) insight.textContent = todayMins <= 0 ? '첫 기록을 시작해 보세요. 작은 집중 블록도 오늘의 리듬이 됩니다.' : pct >= 100 ? `오늘 목표를 달성했습니다. ${fmt(todayMins)} 집중했고, 이제 복습과 회고로 마무리해 보세요.` : `${fmt(todayMins)} 집중했습니다. 목표까지 ${fmt(remain)} 남았어요. ${activeDays >= 5 ? '최근 7일 공부 리듬도 안정적입니다.' : '주간 공부일을 조금씩 늘려보세요.'}`;
+      if (!card.dataset.bound) {
+        card.dataset.bound = '1';
+        document.getElementById('btnFocusGoalCycle')?.addEventListener('click', () => {
+          const options = [360, 480, 600, 720];
+          const current = Math.max(60, Number(state.dailyFocusGoalMinutes) || 600);
+          state.dailyFocusGoalMinutes = options[(options.indexOf(current) + 1 + options.length) % options.length];
+          saveState();
+          renderFocusCockpit();
+        });
+      }
+    }
+
     function renderHome() {
+      renderFocusCockpit();
       const heroTodayEl = document.getElementById('heroTodayTime');
       const heroWeekEl = document.getElementById('heroWeekTime');
       const heroWrongEl = document.getElementById('heroWrongCount');
@@ -7036,6 +7059,59 @@ ${CTA_WAKKU_GUIDE}`;
     if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) document.body.classList.add('is-standalone');
     initEvents();
 
+    // DA PANDA Weekly Review — derived only from saved study logs.
+    window.DAPandaOpenWeeklyReview = () => {
+      const pad = n => String(n).padStart(2, '0');
+      const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const today = new Date(); today.setHours(0,0,0,0);
+      const day = offset => { const d=new Date(today); d.setDate(d.getDate()+offset); return d; };
+      const thisStart = keyOf(day(-6)), prevStart = keyOf(day(-13)), prevEnd = keyOf(day(-7)), thisEnd = keyOf(today);
+      const logs = Array.isArray(state.logs) ? state.logs : [];
+      const inRange = (l, a, b) => typeof l.date === 'string' && l.date >= a && l.date <= b;
+      const sum = arr => arr.reduce((n,l)=>n+Math.max(0,Number(l.durationMinutes)||0),0);
+      const current = logs.filter(l=>inRange(l,thisStart,thisEnd));
+      const previous = logs.filter(l=>inRange(l,prevStart,prevEnd));
+      const total = sum(current), prevTotal = sum(previous);
+      const activeDays = new Set(current.filter(l=>(Number(l.durationMinutes)||0)>0).map(l=>l.date)).size;
+      const subjectTotals = new Map();
+      current.forEach(l=>{
+        const id=String(l.subjectId||'unknown');
+        const old=subjectTotals.get(id)||{minutes:0,count:0};
+        old.minutes+=Math.max(0,Number(l.durationMinutes)||0); old.count++;
+        subjectTotals.set(id,old);
+      });
+      const subjects = [...subjectTotals.entries()].sort((a,b)=>b[1].minutes-a[1].minutes);
+      const max = Math.max(1,...subjects.map(x=>x[1].minutes));
+      const h = n => `${Math.floor(n/60)}시간 ${n%60}분`;
+      const delta = total-prevTotal;
+      const deltaText = prevTotal===0 ? (total>0?'지난주 기록 없음':'비교할 기록 없음') : `${delta>=0?'+':''}${h(Math.abs(delta))} (${delta>=0?'+':''}${Math.round(delta/prevTotal*100)}%)`;
+      const existing=document.getElementById('dapandaWeeklyReview');
+      if(existing) existing.remove();
+      const modal=document.createElement('div'); modal.id='dapandaWeeklyReview';
+      modal.className='fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm';
+      const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const subjectRows=subjects.length?subjects.map(([id,v])=>{
+        let name=id; try { name=getSubject(id)?.name||id; } catch(_) {}
+        const pct=Math.round(v.minutes/max*100);
+        return `<div class="space-y-1"><div class="flex justify-between gap-3 text-xs"><span class="font-semibold text-[#1d1d1f] dark:text-white">${esc(name)}</span><span class="tabular-nums text-[#6e6e73] dark:text-white/60">${h(v.minutes)} · ${v.count}건</span></div><div class="h-2 overflow-hidden rounded-full bg-black/[.06] dark:bg-white/10"><div class="h-full rounded-full bg-[#007aff]" style="width:${pct}%"></div></div></div>`;
+      }).join(''):'<p class="text-sm text-[#86868b]">최근 7일 공부 기록이 없습니다. 첫 기록을 남겨 보세요.</p>';
+      const summary=`DA PANDA 주간 학습 리뷰 (${thisStart} ~ ${thisEnd})\n총 공부: ${h(total)}\n공부한 날: ${activeDays}/7일\n전주 대비: ${deltaText}\n`+subjects.map(([id,v])=>{let n=id;try{n=getSubject(id)?.name||id}catch(_){}return `${n}: ${h(v.minutes)} (${v.count}건)`}).join('\n');
+      modal.innerHTML=`<section class="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1c1c1e] sm:p-6" role="dialog" aria-modal="true" aria-labelledby="dapandaWeeklyTitle">
+        <div class="flex items-start justify-between gap-4"><div><p class="text-[10px] font-black tracking-[.18em] text-[#007aff]">WEEKLY REVIEW</p><h2 id="dapandaWeeklyTitle" class="mt-1 text-xl font-bold text-[#1d1d1f] dark:text-white">이번 주 학습 리포트</h2><p class="mt-1 text-xs text-[#86868b]">${thisStart} — ${thisEnd}</p></div><button type="button" data-week-close class="rounded-full bg-black/[.05] px-3 py-2 text-sm dark:bg-white/10" aria-label="닫기">✕</button></div>
+        <div class="mt-5 grid grid-cols-3 gap-2"><div class="rounded-2xl bg-[#f5f7fa] p-3 dark:bg-white/[.06]"><p class="text-[10px] text-[#86868b]">총 공부 시간</p><p class="mt-1 text-sm font-bold tabular-nums">${h(total)}</p></div><div class="rounded-2xl bg-[#f5f7fa] p-3 dark:bg-white/[.06]"><p class="text-[10px] text-[#86868b]">공부한 날</p><p class="mt-1 text-sm font-bold tabular-nums">${activeDays}/7일</p></div><div class="rounded-2xl bg-[#f5f7fa] p-3 dark:bg-white/[.06]"><p class="text-[10px] text-[#86868b]">전주 대비</p><p class="mt-1 text-xs font-bold">${esc(deltaText)}</p></div></div>
+        <div class="mt-5"><h3 class="mb-3 text-sm font-bold">과목별 투자 시간</h3><div class="space-y-3">${subjectRows}</div></div>
+        <div class="mt-5 rounded-2xl border border-black/[.07] p-3 dark:border-white/10"><p class="text-xs font-semibold">이번 주 한 줄 회고</p><p class="mt-1 text-xs leading-relaxed text-[#6e6e73] dark:text-white/60">${total===0?'아직 기록이 없어요. 작은 공부라도 기록하면 다음 주부터 비교할 수 있습니다.':activeDays<3?'공부한 시간이 특정 날짜에 몰려 있습니다. 다음 주에는 공부 시간을 여러 날에 분산해 보세요.':subjects.length>0?`가장 많은 시간을 투자한 과목은 ${esc((()=>{try{return getSubject(subjects[0][0])?.name||subjects[0][0]}catch(_){return subjects[0][0]}})())}입니다. 다음 주 목표 과목과 균형을 비교해 보세요.`:'이번 주 기록을 바탕으로 다음 주 목표를 정해 보세요.'}</p></div>
+        <div class="mt-5 flex gap-2"><button type="button" data-week-copy class="flex-1 rounded-xl bg-[#007aff] px-4 py-3 text-xs font-bold text-white">리포트 복사</button><button type="button" data-week-stats class="flex-1 rounded-xl bg-black/[.05] px-4 py-3 text-xs font-bold dark:bg-white/10">통계 보기</button></div>
+      </section>`;
+      document.body.appendChild(modal);
+      const close=()=>modal.remove();
+      modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-week-close]'))close();});
+      modal.querySelector('[data-week-copy]')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary);showToast('주간 리포트를 복사했습니다.')}catch(_){showToast('클립보드 접근이 제한되어 복사하지 못했습니다.')}});
+      modal.querySelector('[data-week-stats]')?.addEventListener('click',()=>{close();switchView('stats');});
+      const onEsc=e=>{if(e.key==='Escape'){close();document.removeEventListener('keydown',onEsc,true);}};
+      document.addEventListener('keydown',onEsc,true);
+    };
+
     // MacBook Trackpad 2-finger horizontal swipe navigation (Flashcards & Calendar)
     let tpSwipeLockUntil = 0;
     let tpAccumX = 0;
@@ -7046,6 +7122,9 @@ ${CTA_WAKKU_GUIDE}`;
         const el = document.getElementById(mid);
         return el && !el.classList.contains('hidden');
       });
+      const wheelUnit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(600, window.innerHeight) : 1;
+      const dx = e.deltaX * wheelUnit;
+      const dy = e.deltaY * wheelUnit;
       if (e.ctrlKey) {
         if (anyModalOpen || typeof state === 'undefined') return;
         if (!['day', 'week', 'month'].includes(state.activeView)) return;
@@ -7053,10 +7132,10 @@ ${CTA_WAKKU_GUIDE}`;
         if (!inCal) return;
         e.preventDefault();
         const nowPinch = Date.now();
-        if (nowPinch < tpPinchLockUntil || Math.abs(e.deltaY) < 6) return;
+        if (nowPinch < tpPinchLockUntil || Math.abs(dy) < 6) return;
         const order = ['month', 'week', 'day'];
         const curIdx = order.indexOf(state.activeView);
-        const nextIdx = e.deltaY < 0 ? Math.min(2, curIdx + 1) : Math.max(0, curIdx - 1);
+        const nextIdx = dy < 0 ? Math.min(2, curIdx + 1) : Math.max(0, curIdx - 1);
         if (nextIdx !== curIdx) {
           tpPinchLockUntil = nowPinch + 750;
           switchView(order[nextIdx]);
@@ -7064,16 +7143,30 @@ ${CTA_WAKKU_GUIDE}`;
         }
         return;
       }
-      if (anyModalOpen) return;
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.5 || Math.abs(e.deltaX) < 10) return;
+      if (anyModalOpen) { tpAccumX = 0; return; }
+      const inSwipeView = state.activeView === 'week' || state.activeView === 'day' || state.activeView === 'month' ||
+        (state.activeView === 'quiz' && typeof quizViewMode !== 'undefined' && quizViewMode === 'flashcards');
+      if (!inSwipeView) { tpAccumX = 0; return; }
+      // Ignore vertical scrolling; preserve the native pixel precision of trackpads.
+      if (Math.abs(dx) <= Math.abs(dy) * 1.5 || Math.abs(dx) < 8) { tpAccumX = 0; return; }
       const now = Date.now();
       if (now < tpSwipeLockUntil) return;
-      const scroller = e.target && e.target.closest ? e.target.closest('.overflow-x-auto') : null;
-      if (scroller && scroller.scrollWidth > scroller.clientWidth + 4) return;
+      let scroller = e.target;
+      while (scroller && scroller !== document.body) {
+        if (scroller.scrollWidth > scroller.clientWidth + 4) {
+          const overflowX = getComputedStyle(scroller).overflowX;
+          if ((overflowX === 'auto' || overflowX === 'scroll') &&
+              ((dx > 0 && scroller.scrollLeft < scroller.scrollWidth - scroller.clientWidth - 1) ||
+               (dx < 0 && scroller.scrollLeft > 0))) return;
+        }
+        scroller = scroller.parentElement;
+      }
 
-      tpAccumX += e.deltaX;
+      // Consume the horizontal gesture so Safari's page-back swipe cannot steal in-app navigation.
+      e.preventDefault();
+      tpAccumX += dx;
       clearTimeout(tpResetTimer);
-      tpResetTimer = setTimeout(() => { tpAccumX = 0; }, 150);
+      tpResetTimer = setTimeout(() => { tpAccumX = 0; }, 180);
 
       if (Math.abs(tpAccumX) >= 58) {
         const dir = tpAccumX > 0 ? 1 : -1;
@@ -8973,6 +9066,210 @@ ${CTA_WAKKU_GUIDE}`;
     })();
 
   </script>
+
+
+  <button id="dapandaFocusExit" type="button" class="fixed top-3 right-3 z-[95] items-center gap-2 rounded-full bg-[#1d1d1f]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl hover:bg-black" aria-label="집중 모드 종료">
+    <span>◉</span><span>집중 모드 종료</span><kbd class="ml-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px]">⌘⇧F</kbd>
+  </button>
+
+  <!-- DA PANDA Command Palette: Cmd/Ctrl+K -->
+  <div id="dapandaCommandPalette" class="hidden fixed inset-0 z-[100] items-start justify-center bg-black/35 backdrop-blur-sm p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="빠른 실행">
+    <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xl dark:bg-[#202124] dark:border-white/10">
+      <div class="flex items-center gap-3 border-b border-black/[0.07] px-4 py-3 dark:border-white/10">
+        <span class="text-lg">⌘</span>
+        <input id="dapandaCommandInput" type="search" autocomplete="off" placeholder="페이지·기능 검색… (예: 통계, 주간, 복습)" class="min-w-0 flex-1 bg-transparent text-sm outline-none text-[#1d1d1f] dark:text-white" aria-label="명령 검색" />
+        <kbd class="rounded-md bg-black/[0.06] px-1.5 py-1 text-[10px] text-[#6e6e73] dark:bg-white/10 dark:text-white/60">ESC</kbd>
+      </div>
+      <div class="flex items-center justify-between px-4 pt-3 pb-1 text-[10px] font-bold tracking-wider text-[#86868b]"><span>QUICK ACTIONS</span><span>↑ ↓ 선택 · Enter 실행</span></div>
+      <div id="dapandaCommandResults" class="max-h-[min(55vh,440px)] overflow-y-auto p-2" role="listbox"></div>
+      <div class="border-t border-black/[0.06] px-4 py-2 text-[10px] text-[#86868b] dark:border-white/10">DA PANDA · 최근 실행한 기능이 먼저 표시됩니다</div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const root = document.getElementById('dapandaCommandPalette');
+    const input = document.getElementById('dapandaCommandInput');
+    const results = document.getElementById('dapandaCommandResults');
+    if (!root || !input || !results) return;
+    const commands = [
+      { label: '홈 대시보드', detail: '오늘의 계획과 집중 현황', keys: 'home dashboard 오늘', run: () => switchView('home') },
+      { label: '일간 일정', detail: '오늘 공부 기록과 시간표', keys: 'day daily 일간 일정', run: () => switchView('day') },
+      { label: '주간 캘린더', detail: '한 주의 공부 흐름 확인', keys: 'week weekly calendar 주간', run: () => switchView('week') },
+      { label: '월간 캘린더', detail: '월별 일정과 학습 계획', keys: 'month monthly calendar 월간', run: () => switchView('month') },
+      { label: '복습·알림', detail: '복습 예정과 학원 일정', keys: 'review reminder 복습 알림', run: () => switchView('review') },
+      { label: '합격 관리·통계', detail: '회독 히트맵과 공부 분석', keys: 'stats analytics 통계 합격', run: () => switchView('stats') },
+      { label: '문제 풀이', detail: '기출·모의 문제 학습', keys: 'quiz test 문제 시험', run: () => switchView('quiz') },
+      { label: '전체 기록 검색', detail: '과목·공부 내용·강의 검색', keys: 'search 찾기 검색', run: () => { const b=document.getElementById('btnHeaderSearch'); if(b) b.click(); else document.getElementById('searchInput')?.focus(); } },
+      { label: '새 공부 기록', detail: '공부 시간과 내용을 기록', keys: 'add log record 기록 추가', run: () => document.getElementById('btnHeaderAdd')?.click() },
+      { label: '집중 모드 전환', detail: '상단 내비게이션을 숨기고 현재 작업에 집중', keys: 'focus distraction free 집중 모드 몰입', run: () => window.DAPandaToggleFocusMode?.() },
+      { label: '주간 학습 리뷰', detail: '최근 7일 공부 시간·과목 비중·전주 비교', keys: 'weekly review 주간 회고 분석 리포트', run: () => window.DAPandaOpenWeeklyReview?.() },
+      { label: '오늘의 마감 회고', detail: '오늘의 성과·막힌 점·내일의 최우선 과제 기록', keys: 'daily reflection shutdown journal 회고 마감 일기', run: () => window.DAPandaOpenDailyReview?.() },
+      { label: '설정·백업', detail: '동기화와 데이터 백업', keys: 'settings backup 설정 백업', run: () => document.getElementById('btnHeaderSettings')?.click() }
+    ];
+    let visible = commands.slice(), active = 0, previousFocus = null;
+    const RECENT_KEY = 'dapanda_recent_commands_v1';
+    const getRecent = () => { try { const a=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]'); return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,5):[]; } catch (_) { return []; } };
+    const remember = item => { try { const a=[item.label,...getRecent().filter(x=>x!==item.label)].slice(0,5); localStorage.setItem(RECENT_KEY,JSON.stringify(a)); } catch (_) {} };
+    const close = () => { root.classList.add('hidden'); root.classList.remove('flex'); document.removeEventListener('keydown', onPaletteKey, true); if (previousFocus?.isConnected) previousFocus.focus(); };
+    const execute = index => { const item=visible[index]; if (!item) return; remember(item); close(); try { item.run(); } catch (err) { console.error('DA PANDA command failed:', err); } };
+    function draw() {
+      const q=input.value.trim().toLocaleLowerCase();
+      const recent=getRecent();
+      visible=commands.filter(c => (c.label+' '+c.detail+' '+c.keys).toLocaleLowerCase().includes(q));
+      if (!q) visible.sort((a,b) => { const ai=recent.indexOf(a.label), bi=recent.indexOf(b.label); return (ai<0?99:ai)-(bi<0?99:bi); });
+      active=Math.min(active, Math.max(0, visible.length-1));
+      results.innerHTML='';
+      if (!visible.length) { results.innerHTML='<p class="px-3 py-8 text-center text-xs text-[#86868b]">일치하는 기능이 없습니다.</p>'; return; }
+      visible.forEach((c,i) => {
+        const b=document.createElement('button'); b.type='button'; b.setAttribute('role','option'); b.setAttribute('aria-selected',String(i===active));
+        b.className='flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left transition '+(i===active?'bg-[#007aff]/10 text-[#007aff]':'text-[#1d1d1f] hover:bg-black/[0.04] dark:text-white dark:hover:bg-white/[0.06]');
+        const left=document.createElement('span'); left.className='min-w-0';
+        const title=document.createElement('span'); title.className='block text-sm font-semibold'; title.textContent=c.label;
+        const detail=document.createElement('span'); detail.className='mt-0.5 block truncate text-[11px] opacity-65'; detail.textContent=c.detail;
+        left.append(title,detail); const enter=document.createElement('span'); enter.className='text-xs opacity-50'; enter.textContent='↵'; b.append(left,enter);
+        b.addEventListener('click',()=>execute(i)); results.appendChild(b);
+      });
+    }
+    function onPaletteKey(e) {
+      if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key==='ArrowDown') { e.preventDefault(); active=Math.min(active+1,visible.length-1); draw(); }
+      else if (e.key==='ArrowUp') { e.preventDefault(); active=Math.max(active-1,0); draw(); }
+      else if (e.key==='Enter') { e.preventDefault(); execute(active); }
+    }
+    const open = () => { previousFocus=document.activeElement; root.classList.remove('hidden'); root.classList.add('flex'); input.value=''; active=0; draw(); document.addEventListener('keydown',onPaletteKey,true); requestAnimationFrame(()=>input.focus()); };
+    root.addEventListener('mousedown',e=>{if(e.target===root)close();});
+    input.addEventListener('input',()=>{active=0;draw();});
+    window.addEventListener('keydown',e=>{
+      if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k') { e.preventDefault(); e.stopImmediatePropagation(); if(root.classList.contains('hidden')) open(); else close(); return; }
+      if (e.key==='/' && root.classList.contains('hidden') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const t=e.target; const tag=(t?.tagName||'').toUpperCase();
+        if(tag!=='INPUT'&&tag!=='TEXTAREA'&&!t?.isContentEditable){e.preventDefault();open();}
+      }
+    }, true);
+    window.DAPandaOpenCommandPalette=open;
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const KEY = 'dapanda_focus_mode';
+    const exit = document.getElementById('dapandaFocusExit');
+    const isEditable = el => {
+      const tag = (el?.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el?.isContentEditable;
+    };
+    const set = enabled => {
+      document.body.classList.toggle('dapanda-focus-mode', !!enabled);
+      try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch (_) {}
+      if (exit) exit.setAttribute('aria-pressed', String(!!enabled));
+    };
+    const toggle = () => set(!document.body.classList.contains('dapanda-focus-mode'));
+    try { if (localStorage.getItem(KEY) === '1') set(true); } catch (_) {}
+    exit?.addEventListener('click', () => set(false));
+    window.DAPandaToggleFocusMode = toggle;
+    window.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'f' && !isEditable(e.target)) {
+        e.preventDefault(); e.stopPropagation(); toggle();
+      }
+    }, true);
+  })();
+  </script>
+
+
+  <script>
+  (() => {
+    const STORAGE_KEY = 'dapanda_daily_reflections_v1';
+    const dateKey = () => new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date());
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[ch]));
+    const readAll = () => {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+      } catch (_) { return {}; }
+    };
+    const open = () => {
+      document.getElementById('dapandaDailyReflection')?.remove();
+      const key = dateKey();
+      const all = readAll();
+      const saved = all[key] || {};
+      const modal = document.createElement('div');
+      modal.id = 'dapandaDailyReflection';
+      modal.className = 'fixed inset-0 z-[125] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm';
+      modal.innerHTML = `
+        <section class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl dark:bg-[#1c1c1e] sm:p-6" role="dialog" aria-modal="true" aria-labelledby="dapandaDailyReflectionTitle">
+          <div class="flex items-start justify-between gap-4">
+            <div><p class="text-[10px] font-black tracking-[.18em] text-[#007aff]">DAILY SHUTDOWN</p>
+            <h2 id="dapandaDailyReflectionTitle" class="mt-1 text-xl font-bold text-[#1d1d1f] dark:text-white">오늘의 마감 회고</h2>
+            <p class="mt-1 text-xs text-[#86868b]">${key} · 한국 시간</p></div>
+            <button type="button" data-reflection-close class="rounded-full bg-black/[.05] px-3 py-2 text-sm dark:bg-white/10" aria-label="닫기">✕</button>
+          </div>
+          <div class="mt-5 space-y-4">
+            <label class="block"><span class="mb-1.5 block text-xs font-bold text-[#1d1d1f] dark:text-white">① 오늘 잘한 것</span>
+              <textarea data-reflection-field="win" rows="3" maxlength="1200" placeholder="작은 성과라도 구체적으로 기록해 보세요." class="w-full resize-y rounded-2xl border border-black/10 bg-[#f7f8fa] p-3 text-sm outline-none focus:border-[#007aff] dark:border-white/10 dark:bg-white/[.06] dark:text-white">${escapeHtml(saved.win)}</textarea></label>
+            <label class="block"><span class="mb-1.5 block text-xs font-bold text-[#1d1d1f] dark:text-white">② 오늘 막혔던 것</span>
+              <textarea data-reflection-field="blocker" rows="3" maxlength="1200" placeholder="집중을 방해한 요인이나 이해가 부족했던 부분." class="w-full resize-y rounded-2xl border border-black/10 bg-[#f7f8fa] p-3 text-sm outline-none focus:border-[#007aff] dark:border-white/10 dark:bg-white/[.06] dark:text-white">${escapeHtml(saved.blocker)}</textarea></label>
+            <label class="block"><span class="mb-1.5 block text-xs font-bold text-[#1d1d1f] dark:text-white">③ 내일 가장 먼저 할 일</span>
+              <textarea data-reflection-field="priority" rows="2" maxlength="800" placeholder="내일 시작하자마자 실행할 한 가지." class="w-full resize-y rounded-2xl border border-black/10 bg-[#f7f8fa] p-3 text-sm outline-none focus:border-[#007aff] dark:border-white/10 dark:bg-white/[.06] dark:text-white">${escapeHtml(saved.priority)}</textarea></label>
+          </div>
+          <div class="mt-5 flex gap-2">
+            <button type="button" data-reflection-copy class="flex-1 rounded-xl bg-black/[.05] px-3 py-3 text-xs font-bold text-[#1d1d1f] dark:bg-white/10 dark:text-white">회고 복사</button>
+            <button type="button" data-reflection-save class="flex-1 rounded-xl bg-[#007aff] px-3 py-3 text-xs font-bold text-white">저장</button>
+          </div>
+          <p class="mt-3 text-[10px] text-[#86868b]">이 회고는 이 브라우저에 날짜별로 저장되며 기존 공부 기록은 변경하지 않습니다.</p>
+        </section>`;
+      document.body.appendChild(modal);
+      const fields = () => Object.fromEntries(
+        [...modal.querySelectorAll('[data-reflection-field]')].map(el => [el.dataset.reflectionField, el.value.trim()])
+      );
+      const buildText = data => `DA PANDA · 오늘의 마감 회고 (${key})\n\n오늘 잘한 것\n${data.win || '—'}\n\n오늘 막혔던 것\n${data.blocker || '—'}\n\n내일 가장 먼저 할 일\n${data.priority || '—'}`;
+      const close = () => {
+        modal.remove();
+        document.removeEventListener('keydown', onKey, true);
+      };
+      const onKey = event => { if (event.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey, true);
+      modal.addEventListener('click', event => {
+        if (event.target === modal || event.target.closest('[data-reflection-close]')) close();
+      });
+      modal.querySelector('[data-reflection-save]')?.addEventListener('click', () => {
+        const value = fields();
+        const next = readAll();
+        next[key] = { ...value, updatedAt: Date.now() };
+        const keep = Object.keys(next).sort().slice(-120);
+        const compact = Object.fromEntries(keep.map(k => [k, next[k]]));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+          if (typeof window.showToast === 'function') window.showToast('오늘의 회고를 저장했습니다.');
+          else modal.querySelector('[data-reflection-save]').textContent = '저장 완료 ✓';
+        } catch (_) {
+          modal.querySelector('[data-reflection-save]').textContent = '저장 공간 확인 필요';
+        }
+      });
+      modal.querySelector('[data-reflection-copy]')?.addEventListener('click', async () => {
+        const text = buildText(fields());
+        try {
+          await navigator.clipboard.writeText(text);
+          if (typeof window.showToast === 'function') window.showToast('회고를 복사했습니다.');
+          else modal.querySelector('[data-reflection-copy]').textContent = '복사 완료 ✓';
+        } catch (_) {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.appendChild(area); area.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          area.remove();
+          modal.querySelector('[data-reflection-copy]').textContent = '복사 시도 완료';
+        }
+      });
+    };
+    window.DAPandaOpenDailyReview = open;
+  })();
+  </script>
+
   <!-- Floating Scroll to Top Button -->
   <button type="button" id="btnScrollTop" class="hidden fixed bottom-20 md:bottom-6 right-4 sm:right-7 z-30 w-9 h-9 rounded-full bg-[#1d1d1f]/85 hover:bg-[#1d1d1f] text-white shadow-lg backdrop-blur-md flex items-center justify-center transition" aria-label="맨 위로" title="맨 위로">
     <i data-lucide="arrow-up" class="w-4 h-4"></i>

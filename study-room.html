@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DA PANDA" />
   <title>DA PANDA · My Study Life</title>
-  <meta name="dapanda-build" content="phase7-sync-toast-2026-12-01" />
+  <meta name="dapanda-build" content="phase8-daily-contract-2026-12-02" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script type="importmap">
     {
@@ -35,6 +35,18 @@
       background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
       background-size: 3px 3px;
     }
+    #roomTopHud, #interactPrompt, #btnCompanion, #desktopControlHint { transition: opacity .22s ease, transform .22s ease; }
+    body.cinematic-mode #roomTopHud, body.cinematic-mode #interactPrompt, body.cinematic-mode #btnCompanion, body.cinematic-mode #desktopControlHint { opacity: 0; pointer-events: none !important; transform: translateY(-5px); }
+    body.cinematic-mode #btnCinematicToggle { opacity: .28; }
+    body.cinematic-mode #btnCinematicToggle:hover, body.cinematic-mode #btnCinematicToggle:focus-visible { opacity: 1; }
+
+    body.study-dnd #interactPrompt,
+    body.study-dnd #desktopControlHint {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(-5px);
+    }
+
   </style>
 </head>
 <body>
@@ -42,12 +54,12 @@
   <div class="fixed inset-0 gta-grain pointer-events-none z-10"></div>
 
     <!-- Subtle Desktop Control Hint (MacBook / iMac lg+) -->
-  <div class="hidden lg:flex items-center gap-2 fixed bottom-6 right-6 z-20 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[10.5px] text-white/70 pointer-events-none select-none">
+  <div id="desktopControlHint" class="hidden lg:flex items-center gap-2 fixed bottom-6 right-6 z-20 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[10.5px] text-white/70 pointer-events-none select-none">
     <span>WASD 이동</span><span class="text-white/25">·</span><span>트랙패드 두손가락 회전</span><span class="text-white/25">·</span><span>핀치 줌</span><span class="text-white/25">·</span><span>E 상호작용</span>
   </div>
 
   <!-- Top GTA HUD -->
-  <div class="fixed top-0 inset-x-0 z-30 safe-top flex items-start justify-between gap-2 p-3 sm:p-5 pointer-events-none">
+  <div id="roomTopHud" class="fixed top-0 inset-x-0 z-30 safe-top flex items-start justify-between gap-2 p-3 sm:p-5 pointer-events-none">
     <!-- Top-Left: Profile + Korean Dict Nickname + Level/XP -->
     <div class="pointer-events-auto flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-black/55 backdrop-blur-xl border border-white/15 shadow-xl">
       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 border border-white/25 flex items-center justify-center text-lg shrink-0">🎧</div>
@@ -60,6 +72,11 @@
         <div class="flex items-center gap-1.5 mt-1">
           <span id="hudStateBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-semibold text-stone-200 whitespace-nowrap shrink-0">이동 중</span>
           <button type="button" id="btnLifecycle" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-semibold text-white transition whitespace-nowrap shrink-0">퇴실 준비</button>
+        </div>
+        <div class="mt-2.5 pt-2 border-t border-white/10 space-y-1.5 min-w-[150px]">
+          <div class="flex items-center justify-between gap-2"><span class="text-[9px] font-black tracking-[0.16em] text-amber-300">DAILY CONTRACT</span><span class="flex items-center gap-2"><span id="missionStreak" class="text-[9px] font-bold text-orange-200">🔥 0일</span><span id="missionLevel" class="text-[9px] font-bold text-sky-200">LV.1 · 0 XP</span><button type="button" id="btnRoomAchievements" class="ml-1 rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] text-amber-200 hover:bg-white/20" title="업적 보관함">🏆</button></span></div>
+          <div class="flex items-center justify-between gap-2"><span id="missionLabel" class="text-[10px] font-semibold text-white/90">오늘의 계약 · 120분 집중</span><span id="missionMinutes" class="text-[10px] font-bold tabular-nums text-emerald-300">0/120분</span></div>
+          <div class="h-1.5 rounded-full bg-white/15 overflow-hidden"><div id="missionBar" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-400 transition-all duration-500" style="width:0%"></div></div>
         </div>
       </div>
     </div>
@@ -91,6 +108,36 @@
       </div>
     </div>
   </div>
+
+
+
+
+  <div id="roomAchievementModal" class="hidden fixed inset-0 z-[90] items-center justify-center bg-black/65 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="roomAchievementTitle">
+    <section class="w-full max-w-lg max-h-[82vh] overflow-y-auto rounded-3xl border border-white/15 bg-[#111827]/95 p-5 text-white shadow-2xl">
+      <div class="flex items-start justify-between gap-3"><div><p class="text-[9px] font-black tracking-[.2em] text-amber-300">DA PANDA · CAREER PROFILE</p><h2 id="roomAchievementTitle" class="mt-1 text-xl font-black">업적 보관함</h2><p class="mt-1 text-[10px] text-white/50">실제 누적 공부 기록으로 해금됩니다.</p></div><button id="btnCloseRoomAchievements" type="button" class="rounded-xl bg-white/10 px-3 py-2 text-sm" aria-label="닫기">✕</button></div>
+      <div class="mt-4 grid grid-cols-2 gap-2"><div class="rounded-2xl bg-white/[.06] p-3"><p class="text-[9px] text-white/45">TOTAL STUDY</p><p id="achievementTotalTime" class="mt-1 text-lg font-black tabular-nums">0시간</p></div><div class="rounded-2xl bg-white/[.06] p-3"><p class="text-[9px] text-white/45">CURRENT STREAK</p><p id="achievementStreak" class="mt-1 text-lg font-black tabular-nums">0일</p></div></div>
+      <div id="roomAchievementList" class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+    </section>
+  </div>
+
+  <button type="button" id="btnTrackpadSettings" class="fixed bottom-4 right-4 z-[61] rounded-full border border-white/15 bg-black/60 px-3 py-2 text-[11px] font-semibold text-white/85 shadow-lg backdrop-blur-xl hover:bg-black/80" title="트랙패드 조작 설정 (O)">⚙️ 조작 설정</button>
+  <section id="trackpadSettingsPanel" class="hidden fixed bottom-16 right-4 z-[62] w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-[#10151f]/95 p-4 text-white shadow-2xl backdrop-blur-2xl" aria-label="트랙패드 조작 설정">
+    <div class="mb-3 flex items-center justify-between">
+      <div><p class="text-xs font-black tracking-wide text-sky-200">TRACKPAD CONTROL</p><p class="mt-0.5 text-[10px] text-white/55">MacBook 트랙패드 감도</p></div>
+      <button type="button" id="btnCloseTrackpadSettings" class="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10" aria-label="닫기">✕</button>
+    </div>
+    <label for="trackpadSensitivity" class="mb-1.5 flex items-center justify-between text-[11px] font-semibold"><span>회전 감도</span><output id="trackpadSensitivityValue">1.0×</output></label>
+    <input id="trackpadSensitivity" type="range" min="0.5" max="2" step="0.1" value="1" class="w-full accent-sky-400">
+    <div class="mt-1 flex justify-between text-[9px] text-white/40"><span>정밀</span><span>빠름</span></div>
+    <label class="mt-4 flex cursor-pointer items-center justify-between gap-3 text-[11px] font-semibold"><span>세로 스크롤 방향 반전</span><input id="trackpadInvertY" type="checkbox" class="h-4 w-4 accent-sky-400"></label>
+    <div class="mt-4 flex gap-2">
+      <button type="button" id="btnTrackpadReset" class="flex-1 rounded-xl bg-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/15">기본값 복원</button>
+      <button type="button" id="btnTrackpadDone" class="flex-1 rounded-xl bg-sky-500 px-3 py-2 text-[10px] font-bold text-white hover:bg-sky-400">완료</button>
+    </div>
+    <p class="mt-3 text-[9px] leading-relaxed text-white/45">두 손가락 스크롤은 시점 회전, 핀치는 확대·축소, 두 손가락 회전은 좌우 회전에 사용합니다.</p>
+  </section>
+
+  <button type="button" id="btnCinematicToggle" aria-pressed="false" title="시네마틱 모드 전환 (V)" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-xl border border-white/15 text-[10px] font-semibold text-white/80 shadow-lg transition">🎬 시네마틱 · V</button>
 
   <!-- GTA-Style Proximity Interaction Prompt (Top-Center / Above Dock) -->
   <div id="interactPrompt" class="hidden fixed top-36 sm:top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
@@ -303,6 +350,137 @@
       pipCanvas: null, pipVideo: null, pipTimer: null
     };
 
+    // Daily contract: persistent local XP, independent from the current timer session.
+    const MISSION_KEY = 'dapanda_room_daily_contract_v1';
+    function kstDateKey() {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const get = t => parts.find(p => p.type === t)?.value || '00';
+      return `${get('year')}-${get('month')}-${get('day')}`;
+    }
+    function loadMission() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(MISSION_KEY) || 'null');
+        if (saved && saved.date === kstDateKey()) return { date: saved.date, minutes: Math.max(0, Number(saved.minutes) || 0), startedAt: Number(saved.startedAt) || 0 };
+      } catch (_) {}
+      const today = kstDateKey();
+      const midnight = new Date(`${today}T00:00:00+09:00`).getTime();
+      return { date: today, minutes: 0, startedAt: app.running ? Math.max(app.startTs || Date.now(), midnight) : 0 };
+    }
+    const dailyMission = loadMission();
+    const LIFETIME_KEY = 'dapanda_room_lifetime_rank_v1';
+    function loadLifetimeStats() {
+      try {
+        const v = JSON.parse(localStorage.getItem(LIFETIME_KEY) || 'null');
+        if (v && typeof v === 'object') return { totalMs: Math.max(0, Number(v.totalMs) || 0), activeDates: Array.isArray(v.activeDates) ? [...new Set(v.activeDates.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-400) : [] };
+      } catch (_) {}
+      return { totalMs: 0, activeDates: [] };
+    }
+    const lifetimeStats = loadLifetimeStats();
+    function persistLifetimeStats() {
+      try { localStorage.setItem(LIFETIME_KEY, JSON.stringify(lifetimeStats)); } catch (_) {}
+    }
+    function markActiveStudyDay() {
+      const today = kstDateKey();
+      if (!lifetimeStats.activeDates.includes(today)) {
+        lifetimeStats.activeDates.push(today);
+        lifetimeStats.activeDates.sort();
+        lifetimeStats.activeDates = lifetimeStats.activeDates.slice(-400);
+      }
+      persistLifetimeStats();
+    }
+    function addLifetimeStudy(ms) {
+      lifetimeStats.totalMs += Math.max(0, Number(ms) || 0);
+      markActiveStudyDay();
+    }
+    function getStudyStreak() {
+      const dates = new Set(lifetimeStats.activeDates);
+      const today = kstDateKey();
+      const yesterdayDate = new Date(new Date(`${today}T00:00:00+09:00`).getTime() - 86400000);
+      const yesterday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(yesterdayDate);
+      let cursor = dates.has(today) ? today : yesterday;
+      if (!dates.has(cursor)) return 0;
+      let streak = 0;
+      while (dates.has(cursor)) {
+        streak++;
+        const d = new Date(`${cursor}T00:00:00+09:00`);
+        d.setUTCDate(d.getUTCDate() - 1);
+        cursor = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+      }
+      return streak;
+    }
+    function refreshMissionDay() {
+      const today = kstDateKey();
+      if (dailyMission.date !== today) {
+        dailyMission.date = today; dailyMission.minutes = 0;
+        dailyMission.startedAt = app.running ? Math.max(app.startTs || Date.now(), new Date(`${today}T00:00:00+09:00`).getTime()) : 0;
+        persistMission();
+      }
+      if (app.running && !dailyMission.startedAt) dailyMission.startedAt = app.startTs || Date.now();
+      if (app.running) markActiveStudyDay();
+    }
+    function getMissionMinutes() {
+      refreshMissionDay();
+      const liveMs = app.running && dailyMission.startedAt ? Math.max(0, Date.now() - dailyMission.startedAt) : 0;
+      return Math.floor((dailyMission.minutes * 60000 + liveMs) / 60000);
+    }
+    function persistMission() {
+      try { localStorage.setItem(MISSION_KEY, JSON.stringify(dailyMission)); } catch (_) {}
+    }
+    function updateMissionHud() {
+      const minutes = getMissionMinutes();
+      const target = 120;
+      const lifetimeMs = lifetimeStats.totalMs + (app.running ? Math.max(0, Date.now() - app.startTs) : 0);
+      const xp = Math.floor(lifetimeMs / 60000 / 25) * 100;
+      const level = Math.floor(xp / 500) + 1;
+      const levelXp = xp % 500;
+      const pct = Math.min(100, minutes / target * 100);
+      const label = document.getElementById('missionLabel');
+      const count = document.getElementById('missionMinutes');
+      const bar = document.getElementById('missionBar');
+      const lv = document.getElementById('missionLevel');
+      if (label) label.textContent = minutes >= target ? '계약 완료 · 오늘의 집중가' : '오늘의 계약 · 120분 집중';
+      if (count) count.textContent = `${Math.min(minutes, target)}/${target}분`;
+      if (bar) bar.style.width = `${pct}%`;
+      if (lv) lv.textContent = `LV.${level} · ${levelXp}/500 XP`;
+      const streakEl = document.getElementById('missionStreak');
+      if (streakEl) streakEl.textContent = `🔥 ${getStudyStreak()}일 연속`;
+      renderRoomAchievements();
+    }
+
+    const ROOM_ACHIEVEMENTS = [
+      { id:'first-focus', icon:'🎯', name:'첫 집중', desc:'25분 공부 달성', kind:'minutes', goal:25 },
+      { id:'five-hours', icon:'📘', name:'시동 걸기', desc:'누적 5시간 공부', kind:'minutes', goal:300 },
+      { id:'twenty-five-hours', icon:'🧭', name:'루틴 정착', desc:'누적 25시간 공부', kind:'minutes', goal:1500 },
+      { id:'hundred-hours', icon:'🏅', name:'백 시간의 기록', desc:'누적 100시간 공부', kind:'minutes', goal:6000 },
+      { id:'three-day-streak', icon:'🔥', name:'3일 연속 출석', desc:'3일 연속 공부 기록', kind:'streak', goal:3 },
+      { id:'seven-day-streak', icon:'⚡', name:'주간 생존자', desc:'7일 연속 공부 기록', kind:'streak', goal:7 },
+      { id:'thirty-day-streak', icon:'👑', name:'철의 의지', desc:'30일 연속 공부 기록', kind:'streak', goal:30 }
+    ];
+    function renderRoomAchievements() {
+      const list=document.getElementById('roomAchievementList');
+      if(!list) return;
+      const liveMs=lifetimeStats.totalMs+(app.running?Math.max(0,Date.now()-app.startTs):0);
+      const minutes=Math.floor(liveMs/60000);
+      const streak=getStudyStreak();
+      const total=document.getElementById('achievementTotalTime');
+      const streakEl=document.getElementById('achievementStreak');
+      if(total) total.textContent=`${Math.floor(minutes/60)}시간 ${minutes%60}분`;
+      if(streakEl) streakEl.textContent=`${streak}일`;
+      list.innerHTML=ROOM_ACHIEVEMENTS.map(a=>{
+        const value=a.kind==='minutes'?minutes:streak;
+        const unlocked=value>=a.goal;
+        const pct=Math.min(100,Math.round(value/a.goal*100));
+        const progress=a.kind==='minutes'?`${Math.min(value,a.goal)}/${a.goal}분`:`${Math.min(value,a.goal)}/${a.goal}일`;
+        return `<article class="rounded-2xl border ${unlocked?'border-amber-300/35 bg-amber-300/[.09]':'border-white/10 bg-white/[.035]'} p-3"><div class="flex items-center gap-2"><span class="flex h-9 w-9 items-center justify-center rounded-xl ${unlocked?'bg-amber-300/15':'bg-white/[.06]'} text-xl">${a.icon}</span><div class="min-w-0 flex-1"><p class="text-xs font-black ${unlocked?'text-amber-200':'text-white/85'}">${a.name}</p><p class="mt-0.5 text-[9px] text-white/45">${a.desc}</p></div><span class="text-[9px] font-black ${unlocked?'text-amber-200':'text-white/35'}">${unlocked?'UNLOCKED':'LOCKED'}</span></div><div class="mt-3 flex items-center justify-between text-[9px] text-white/45"><span>${progress}</span><span>${pct}%</span></div><div class="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full rounded-full ${unlocked?'bg-amber-300':'bg-sky-400'}" style="width:${pct}%"></div></div></article>`;
+      }).join('');
+    }
+    const achievementModal=document.getElementById('roomAchievementModal');
+    const openAchievements=()=>{renderRoomAchievements();achievementModal?.classList.remove('hidden');achievementModal?.classList.add('flex');};
+    const closeAchievements=()=>{achievementModal?.classList.add('hidden');achievementModal?.classList.remove('flex');};
+    document.getElementById('btnRoomAchievements')?.addEventListener('click',openAchievements);
+    document.getElementById('btnCloseRoomAchievements')?.addEventListener('click',closeAchievements);
+    achievementModal?.addEventListener('click',e=>{if(e.target===achievementModal)closeAchievements();});
+
     // Explicit 8-state avatar lifecycle machine, kept separate from the study timer.
     const AVATAR_STATES = new Set(['away', 'arriving', 'walking', 'seated_idle', 'studying', 'break', 'packing', 'leaving']);
     const AVATAR_STATE_LABELS = {
@@ -393,7 +571,12 @@
       document.getElementById('hudKstClock').textContent = `${ampm} ${String(kst.h % 12 || 12).padStart(2, '0')}:${String(kst.m).padStart(2, '0')}`;
       document.getElementById('btnToggleRun').textContent = app.running ? '⏸' : '▶';
       document.getElementById('hudNick').textContent = app.nick;
-      document.getElementById('hudDnd').classList.toggle('hidden', !app.seated);
+      const dndBadge = document.getElementById('hudDnd');
+      if (dndBadge) {
+        dndBadge.classList.toggle('hidden', !app.running);
+        dndBadge.textContent = app.running ? '🔕 집중 중' : '🔕';
+      }
+      document.body.classList.toggle('study-dnd', !!app.running);
       document.getElementById('loungeOverlay').classList.toggle('hidden', !app.inLounge);
       document.getElementById('standLbl').textContent = app.seated ? '일어나기' : (app.floor === 7 ? '가까운 빈자리' : '7F 빈자리');
       const standIconEl = document.getElementById('standIcon');
@@ -408,8 +591,13 @@
         cx.fillText(`${String(kst.h).padStart(2, '0')}:${String(kst.m).padStart(2, '0')}`, 80, 38);
         window.deskClockTex.needsUpdate = true;
       }
+      updateMissionHud();
     }
     setInterval(updateHud, 1000);
+    window.addEventListener('pagehide', () => {
+      refreshMissionDay();
+      if (app.running && dailyMission.startedAt) persistMission();
+    });
 
     // =========================================================
     // 2. THREE.JS PLAYABLE GTA 3RD-PERSON WORLD
@@ -2441,23 +2629,46 @@
     // =========================================================
     // 4. INPUT LISTENERS (KEYBOARD + TOUCH JOYSTICK + CAMERA ORBIT)
     // =========================================================
+    const cinematicButton = document.getElementById('btnCinematicToggle');
+    function setCinematicMode(enabled) {
+      document.body.classList.toggle('cinematic-mode', !!enabled);
+      try { localStorage.setItem('dapanda_sr_cinematic_mode', enabled ? '1' : '0'); } catch (_) {}
+      if (cinematicButton) {
+        cinematicButton.setAttribute('aria-pressed', String(!!enabled));
+        cinematicButton.textContent = enabled ? '🎬 HUD 표시 · V' : '🎬 시네마틱 · V';
+      }
+    }
+    try { if (localStorage.getItem('dapanda_sr_cinematic_mode') === '1') setCinematicMode(true); } catch (_) {}
+    cinematicButton?.addEventListener('click', () => setCinematicMode(!document.body.classList.contains('cinematic-mode')));
+
     window.addEventListener('keydown', e => {
-      const tag = (document.activeElement?.tagName || '').toUpperCase();
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const activeEl = document.activeElement;
+      const tag = (activeEl?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || activeEl?.isContentEditable) return;
+      if (e.key === 'Escape' && achievementModal && !achievementModal.classList.contains('hidden')) { closeAchievements(); return; }
       const k = e.key.toLowerCase();
+      // Prevent the page from scrolling while the player is being controlled.
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) || e.code === 'Space') e.preventDefault();
+      // One-shot actions must not fire repeatedly when a key is held down.
+      if (e.repeat && (['e', 'm', 'r', 't', 'v', 'o'].includes(k) || e.code === 'Space')) return;
       keys[k] = true;
       if (k === 'e' && currentAction) currentAction.fn();
       else if (k === 'm') {
         const mm = document.getElementById('mapModal');
         if (mm) { if (mm.classList.contains('hidden')) { renderSeatGrid(); mm.classList.remove('hidden'); } else closeMap(); }
       } else if (e.code === 'Space' && app.seated) {
-        e.preventDefault();
         if (app.running) pauseTimer(); else startTimer();
       } else if (k === 'r') {
         player.camYaw = player.yaw; player.camPitch = app.seated ? 0.28 : 0.22; player.camZoom = 1.0;
+        player.camYawVel = 0; player.camPitchVel = 0;
       } else if (k === 't') {
         cycleTimerMode();
+      } else if (k === 'v') {
+        setCinematicMode(!document.body.classList.contains('cinematic-mode'));
+      } else if (k === 'o') {
+        toggleTrackpadSettings();
       } else if (e.key === 'Escape') {
+        if (settingsPanel && !settingsPanel.classList.contains('hidden')) { toggleTrackpadSettings(false); return; }
         closeMap();
         document.getElementById('asmrPanel')?.classList.add('hidden');
         if (!app.elevRiding) document.getElementById('elevOverlay')?.classList.add('hidden');
@@ -2481,6 +2692,8 @@
 
     glEl.addEventListener('pointerdown', e => {
       if (app.elevRiding) return;
+      // A Mac trackpad secondary click is a system/context-menu action, not movement.
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { glEl.setPointerCapture(e.pointerId); } catch (_) {}
       if (activePointers.size === 1) {
@@ -2524,7 +2737,21 @@
       lastX = e.clientX; lastY = e.clientY;
     });
 
-    function finishCanvasPointer(e) {
+    function finishCanvasPointer(e, cancelled = false) {
+      // pointercancel/lostpointercapture means the browser or OS interrupted the gesture.
+      // Never reinterpret an interrupted drag as a tap-to-move command.
+      if (cancelled) {
+        activePointers.delete(e.pointerId);
+        activePointers.clear();
+        activePointerId = null;
+        pinchLastDist = 0;
+        dragDist = DRAG_THRESHOLD;
+        orbiting = false;
+        wasPinching = false;
+        player.camYawVel = 0;
+        player.camPitchVel = 0;
+        return;
+      }
       activePointers.delete(e.pointerId);
       if (activePointers.size < 2) pinchLastDist = 0;
       if (activePointerId !== e.pointerId) {
@@ -2568,22 +2795,84 @@
       orbiting = false;
     }
     glEl.addEventListener('pointerup', finishCanvasPointer);
-    glEl.addEventListener('pointercancel', finishCanvasPointer);
-    // MacBook Trackpad + Mouse Wheel: pinch (ctrlKey) or discrete mouse wheel zooms; 2-finger trackpad pan orbits camera
+    glEl.addEventListener('pointercancel', e => finishCanvasPointer(e, true));
+    glEl.addEventListener('lostpointercapture', e => {
+      if (activePointers.has(e.pointerId)) finishCanvasPointer(e, true);
+    });
+
+    // MacBook trackpad: two-finger scroll orbits; native pinch (ctrlKey) zooms.
+    // Mouse-wheel zoom is kept separate; deltaMode is normalized (pixels/lines/pages).
+    const clampCamZoom = value => { player.camZoom = Math.max(0.55, Math.min(1.85, value)); };
+
+    const TRACKPAD_PREF_KEY = 'dapanda_sr_trackpad_v1';
+    let trackpadSensitivity = 1;
+    let trackpadInvertY = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(TRACKPAD_PREF_KEY) || '{}');
+      trackpadSensitivity = Math.max(0.5, Math.min(2, Number(saved.sensitivity) || 1));
+      trackpadInvertY = !!saved.invertY;
+    } catch (_) {}
+    const saveTrackpadPrefs = () => {
+      try { localStorage.setItem(TRACKPAD_PREF_KEY, JSON.stringify({ sensitivity: trackpadSensitivity, invertY: trackpadInvertY })); } catch (_) {}
+    };
+    const settingsPanel = document.getElementById('trackpadSettingsPanel');
+    const sensitivityInput = document.getElementById('trackpadSensitivity');
+    const sensitivityOutput = document.getElementById('trackpadSensitivityValue');
+    const invertInput = document.getElementById('trackpadInvertY');
+    const syncTrackpadSettings = () => {
+      if (sensitivityInput) sensitivityInput.value = String(trackpadSensitivity);
+      if (sensitivityOutput) sensitivityOutput.textContent = `${trackpadSensitivity.toFixed(1)}×`;
+      if (invertInput) invertInput.checked = trackpadInvertY;
+    };
+    const toggleTrackpadSettings = force => {
+      if (!settingsPanel) return;
+      const open = typeof force === 'boolean' ? force : settingsPanel.classList.contains('hidden');
+      settingsPanel.classList.toggle('hidden', !open);
+      if (open) syncTrackpadSettings();
+    };
+    document.getElementById('btnTrackpadSettings')?.addEventListener('click', () => toggleTrackpadSettings());
+    document.addEventListener('pointerdown', e => { if (settingsPanel && !settingsPanel.classList.contains('hidden') && !settingsPanel.contains(e.target) && e.target?.id !== 'btnTrackpadSettings') toggleTrackpadSettings(false); });
+    document.getElementById('btnCloseTrackpadSettings')?.addEventListener('click', () => toggleTrackpadSettings(false));
+    document.getElementById('btnTrackpadDone')?.addEventListener('click', () => toggleTrackpadSettings(false));
+    sensitivityInput?.addEventListener('input', e => {
+      trackpadSensitivity = Math.max(0.5, Math.min(2, Number(e.target.value) || 1));
+      syncTrackpadSettings(); saveTrackpadPrefs();
+    });
+    invertInput?.addEventListener('change', e => { trackpadInvertY = !!e.target.checked; saveTrackpadPrefs(); });
+
+    window.addEventListener('blur', () => {
+      if (settingsPanel && !settingsPanel.classList.contains('hidden')) toggleTrackpadSettings(false);
+    });
+    document.getElementById('btnTrackpadReset')?.addEventListener('click', () => {
+      trackpadSensitivity = 1; trackpadInvertY = false; syncTrackpadSettings(); saveTrackpadPrefs();
+    });
+    syncTrackpadSettings();
+
+    document.addEventListener('pointerdown', e => {
+      if (!settingsPanel || settingsPanel.classList.contains('hidden')) return;
+      if (settingsPanel.contains(e.target) || e.target.closest?.('#btnTrackpadSettings')) return;
+      toggleTrackpadSettings(false);
+    }, true);
     glEl.addEventListener('wheel', e => {
       e.preventDefault();
-      const isDiscreteWheel = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 100 && Number.isInteger(e.deltaY));
-      if (e.ctrlKey || e.shiftKey || isDiscreteWheel) {
-        const mult = e.ctrlKey ? 0.006 : 0.0014;
-        const step = Math.max(-0.14, Math.min(0.14, e.deltaY * mult));
-        player.camZoom = Math.max(0.55, Math.min(1.85, (player.camZoom || 1.0) * (1 + step)));
-      } else if (Math.abs(e.deltaX) > 0.4 || Math.abs(e.deltaY) > 0.4) {
-        const dx = Math.max(-60, Math.min(60, e.deltaX));
-        const dy = Math.max(-60, Math.min(60, e.deltaY));
-        player.camYaw -= dx * 0.0028;
-        player.camPitch = Math.max(-0.08, Math.min(0.72, player.camPitch + dy * 0.002));
-        player.camYawVel = -dx * 0.0012;
-        player.camPitchVel = dy * 0.0008;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(600, glEl.clientHeight) : 1;
+      const dx = e.deltaX * unit;
+      const dy = e.deltaY * unit;
+      const isTrackpadPinch = e.ctrlKey; // macOS Safari/Chromium expose pinch as ctrl+wheel
+      const isMouseWheel = e.deltaMode !== 0 || (Math.abs(dx) < 0.5 && Math.abs(dy) >= 90 && Number.isInteger(dy));
+
+      if (isTrackpadPinch) {
+        clampCamZoom((player.camZoom || 1) * Math.exp(-dy * 0.0022 * trackpadSensitivity));
+      } else if (isMouseWheel) {
+        clampCamZoom((player.camZoom || 1) * Math.exp(-Math.sign(dy) * Math.min(0.16, Math.abs(dy) * 0.0014 * trackpadSensitivity)));
+      } else if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+        // Preserve the full trackpad gesture direction, with a per-event cap against spikes.
+        const sx = Math.max(-75, Math.min(75, dx)) * trackpadSensitivity;
+        const sy = Math.max(-75, Math.min(75, dy)) * (trackpadInvertY ? -1 : 1) * trackpadSensitivity;
+        player.camYaw -= sx * 0.0028;
+        player.camPitch = Math.max(-0.08, Math.min(0.72, player.camPitch + sy * 0.002));
+        player.camYawVel = -sx * 0.0012;
+        player.camPitchVel = sy * 0.0008;
       }
     }, { passive: false });
     glEl.addEventListener('dblclick', () => {
@@ -2593,18 +2882,49 @@
       player.camYawVel = 0;
       player.camPitchVel = 0;
     });
-    // Safari MacBook Trackpad native pinch gesture support
+    // Safari/WebKit MacBook trackpad gestures:
+    // pinch-open zooms in (scale > 1); two-finger rotate adjusts camera yaw.
+    // GestureEvent is WebKit-specific, so Chromium/Firefox continue using ctrl+wheel.
     let safariStartZoom = 1.0;
-    glEl.addEventListener('gesturestart', e => { e.preventDefault(); safariStartZoom = player.camZoom || 1.0; }, { passive: false });
+    let safariLastRotation = 0;
+    glEl.addEventListener('gesturestart', e => {
+      e.preventDefault();
+      safariStartZoom = player.camZoom || 1.0;
+      safariLastRotation = 0;
+    }, { passive: false });
     glEl.addEventListener('gesturechange', e => {
       e.preventDefault();
-      if (e.scale && e.scale > 0) {
-        player.camZoom = Math.max(0.55, Math.min(1.85, safariStartZoom / e.scale));
+      if (Number.isFinite(e.scale) && e.scale > 0) {
+        clampCamZoom(safariStartZoom * Math.pow(e.scale, trackpadSensitivity));
+      }
+      if (Number.isFinite(e.rotation)) {
+        const rotationDelta = e.rotation - safariLastRotation;
+        if (Math.abs(rotationDelta) > 0.001) {
+          player.camYaw -= rotationDelta * Math.PI / 180 * trackpadSensitivity;
+          player.camYawVel = 0;
+        }
+        safariLastRotation = e.rotation;
       }
     }, { passive: false });
-    glEl.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
-    glEl.addEventListener('contextmenu', e => e.preventDefault());
-    const clearPointers = () => { activePointers.clear(); activePointerId = null; orbiting = false; wasPinching = false; pinchLastDist = 0;  };
+    glEl.addEventListener('gestureend', e => {
+      e.preventDefault();
+      safariLastRotation = 0;
+    }, { passive: false });
+    // Keep macOS secondary-click/context-menu behavior native.
+    const clearPointers = () => {
+      for (const pointerId of activePointers.keys()) {
+        try { if (glEl.hasPointerCapture(pointerId)) glEl.releasePointerCapture(pointerId); } catch (_) {}
+      }
+      activePointers.clear();
+      activePointerId = null;
+      dragDist = 0;
+      orbiting = false;
+      wasPinching = false;
+      pinchLastDist = 0;
+      player.camYawVel = 0;
+      player.camPitchVel = 0;
+      for (const key of Object.keys(keys)) keys[key] = false;
+    };
     window.addEventListener('blur', clearPointers);
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearPointers(); });
 
@@ -2619,6 +2939,10 @@
       if (!app.running) {
         app.startTs = Date.now();
         app.running = true;
+        refreshMissionDay();
+        markActiveStudyDay();
+        dailyMission.startedAt = app.startTs;
+        persistMission();
         persistTimer();
       }
       setAvatarState('studying');
@@ -2627,9 +2951,16 @@
     }
     function pauseTimer() {
       if (app.running) {
-        app.accumMs += Math.max(0, Date.now() - app.startTs);
+        refreshMissionDay();
+        const stoppedAt = Date.now();
+        const sessionMs = Math.max(0, stoppedAt - app.startTs);
+        app.accumMs += sessionMs;
+        addLifetimeStudy(sessionMs);
+        if (dailyMission.startedAt) dailyMission.minutes += Math.max(0, (stoppedAt - dailyMission.startedAt) / 60000);
+        dailyMission.startedAt = 0;
         app.running = false;
         app.startTs = 0;
+        persistMission();
         persistTimer();
       }
       if (app.seated) setAvatarState('seated_idle');
