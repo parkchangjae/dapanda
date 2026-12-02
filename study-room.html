@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DA PANDA" />
   <title>DA PANDA · My Study Life</title>
-  <meta name="dapanda-build" content="premium-academy-render-trackpad-2026-12-02" />
+  <meta name="dapanda-build" content="phase8-daily-contract-2026-12-02" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script type="importmap">
     {
@@ -48,16 +48,7 @@
       transform: translateY(-5px);
     }
 
-  
-
-/* Premium Korean managed-study academy finish */
-:root { color-scheme: dark; }
-#glCanvas { filter: saturate(.92) contrast(1.025); }
-#roomTopHud .backdrop-blur-xl, #trackpadSettingsPanel, #roomHelpModal section { -webkit-backdrop-filter: blur(22px) saturate(125%); backdrop-filter: blur(22px) saturate(125%); }
-#pubgCompass > div:first-child { border-color:rgba(226,232,240,.16); background:rgba(8,14,24,.58); }
-#btnCinematicToggle, #btnTrackpadSettings, #btnRoomHelp { border-color:rgba(203,213,225,.22); }
-
-</style>
+  </style>
 </head>
 <body>
   <canvas id="glCanvas"></canvas>
@@ -233,7 +224,7 @@
         <span class="text-xs font-bold text-sky-300">🛗 유리 엘리베이터 (1F~10F)</span>
         <span id="elevFloorTxt" class="text-2xl font-black tabular-nums text-amber-300">1F</span>
       </div>
-      <p id="elevAdTxt" class="text-[11px] text-white/85 bg-white/5 rounded-xl px-3 py-1.5">[광고] 2F 멤버 식당 오늘의 특식: 왕돈까스 · 1F 편의점 몬스터 1+1</p>
+      <p id="elevAdTxt" class="text-[11px] text-white/85 bg-white/5 rounded-xl px-3 py-1.5">[광고] 2F 수험생 식당 오늘의 특식: 왕돈까스 · 1F 편의점 몬스터 1+1</p>
       <div id="elevBtnGrid" class="grid grid-cols-5 gap-1.5 text-[11px]"></div>
       <button type="button" id="btnCloseElev" class="px-4 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold">내리기</button>
     </div>
@@ -334,7 +325,7 @@
         <button type="button" id="btnCloseMap" class="px-2.5 py-1 rounded-full bg-white/10 text-xs">닫기</button>
       </div>
       <div class="space-y-1.5">
-        <p class="text-[11px] font-bold text-white/75">7F 좌석 배치도 (빈 자리를 눌러 착석 · 회색은 다른 학습자)</p>
+        <p class="text-[11px] font-bold text-white/75">7F 좌석 배치도 (빈 자리를 눌러 착석 · 회색은 다른 수험생)</p>
         <div id="seatPickerGrid" class="grid grid-cols-6 gap-1.5 text-[10px]"></div>
       </div>
       <div class="rounded-2xl bg-white/5 border border-white/15 p-3 space-y-2.5 text-xs">
@@ -376,9 +367,9 @@
         <button type="button" onclick="warpTo('booth'); closeMap();" class="p-2.5 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-left hover:bg-emerald-500/40"><b>⭐ 7F 1인 독서실</b><br/><span class="text-[11px] text-white/70">701~724호 · DND</span></button>
         <button type="button" onclick="goFloor(6); closeMap();" class="p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-left hover:bg-amber-500/35"><b>🛋️ 6F 휴게실</b><br/><span class="text-[11px] text-white/70">간식 바구니 · 대화</span></button>
         <button type="button" onclick="goFloor(5); closeMap();" class="p-2.5 rounded-xl bg-white/10 border border-white/15 text-left hover:bg-white/20"><b>🏋️ 5F 헬스·스트레칭</b><br/><span class="text-[11px] text-white/70">5분 환기 · 운동존</span></button>
-        <button type="button" onclick="goFloor(4); closeMap();" class="p-2.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-left hover:bg-sky-500/35"><b>🎓 4F 전문자격 강의실</b><br/><span class="text-[11px] text-white/70">대형 강의실 · 칠판</span></button>
+        <button type="button" onclick="goFloor(4); closeMap();" class="p-2.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-left hover:bg-sky-500/35"><b>🎓 4F 단과 학원</b><br/><span class="text-[11px] text-white/70">대형 강의실 · 칠판</span></button>
         <button type="button" onclick="goFloor(3); closeMap();" class="p-2.5 rounded-xl bg-white/10 border border-white/15 text-left hover:bg-white/20"><b>🥐 3F 카공 카페</b><br/><span class="text-[11px] text-white/70">아메리카노 · 디저트</span></button>
-        <button type="button" onclick="goFloor(2); closeMap();" class="p-2.5 rounded-xl bg-orange-500/20 border border-orange-400/35 text-left hover:bg-orange-500/35"><b>🍛 2F 멤버 식당</b><br/><span class="text-[11px] text-white/70">돈까스 · 제육 · 찌개</span></button>
+        <button type="button" onclick="goFloor(2); closeMap();" class="p-2.5 rounded-xl bg-orange-500/20 border border-orange-400/35 text-left hover:bg-orange-500/35"><b>🍛 2F 수험생 식당</b><br/><span class="text-[11px] text-white/70">돈까스 · 제육 · 찌개</span></button>
         <button type="button" onclick="goFloor(1); closeMap();" class="p-2.5 rounded-xl bg-white/10 border border-white/15 text-left hover:bg-white/20"><b>🏪 1F 로비·편의점</b><br/><span class="text-[11px] text-white/70">관리소장님 · 24시 편의점</span></button>
       </div>
     </div>
@@ -398,7 +389,7 @@
     const PROD_KEY = 'dapanda_prod_v1';
     const TIMER_KEY = 'dapanda_meta_timer_v1';
     const KR_ADJ = ['고요한','성실한','졸린','단단한','차분한','날카로운','느긋한','야무진','집요한','따뜻한','명석한','끈질긴','담백한','산뜻한','묵직한','기특한','총명한','부지런한','영리한','꾸준한'];
-    const KR_NOUN = ['여우','판다','고양이','수달','올빼미','만년필','에스프레소','학습자','노트북','형광펜','백과사전','시계','고래','호랑이','참새','책갈피','스탠드','청설모','다람쥐','보온병'];
+    const KR_NOUN = ['여우','판다','고양이','수달','올빼미','만년필','에스프레소','수험생','노트북','형광펜','백과사전','시계','고래','호랑이','참새','책갈피','스탠드','청설모','다람쥐','보온병'];
 
     function getKstNow() {
       const now = new Date();
@@ -1067,34 +1058,23 @@
         antialias: !isSmallScreen || (window.devicePixelRatio || 1) <= 1.5,
         powerPreference: 'high-performance'
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.2 : 1.65));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.25 : 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02; // neutral architectural exposure; preserve warm interior highlights
+      renderer.toneMappingExposure = 1.15;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       scene = new THREE.Scene();
       const pmremGen = new THREE.PMREMGenerator(renderer);
       scene.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
-      pmremGen.dispose();
       camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
 
       skyLight = new THREE.AmbientLight(0x455a85, 0.65);
       scene.add(skyLight);
       sunLight = new THREE.DirectionalLight(0x60a5fa, 0.4);
       sunLight.position.set(8, 14, -12);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(isSmallScreen ? 1024 : 2048, isSmallScreen ? 1024 : 2048);
-      sunLight.shadow.camera.near = 0.5;
-      sunLight.shadow.camera.far = 55;
-      sunLight.shadow.camera.left = -22;
-      sunLight.shadow.camera.right = 22;
-      sunLight.shadow.camera.top = 24;
-      sunLight.shadow.camera.bottom = -18;
-      sunLight.shadow.bias = -0.00012;
-      sunLight.shadow.normalBias = 0.025;
       scene.add(sunLight);
 
       // City Skyline Backdrop (visible from 7F windows & 1F street)
@@ -1151,9 +1131,9 @@
       // Warm Wood-Louver + Calm Warm White Architectural Lobby Walls & Ceiling
       const wCv = document.createElement('canvas'); wCv.width = 128; wCv.height = 128;
       const wCx = wCv.getContext('2d');
-      wCx.fillStyle = '#5c4634'; wCx.fillRect(0, 0, 128, 128);
-      wCx.fillStyle = '#7c5d43';
-      for (let x = 0; x < 128; x += 16) wCx.fillRect(x, 0, 10, 128);
+      deskWoodCx.fillStyle = '#5c4634'; deskWoodCx.fillRect(0, 0, 128, 128);
+      deskWoodCx.fillStyle = '#7c5d43';
+      for (let x = 0; x < 128; x += 16) deskWoodCx.fillRect(x, 0, 10, 128);
       const louverTex = new THREE.CanvasTexture(wCv);
       louverTex.colorSpace = THREE.SRGBColorSpace;
       louverTex.wrapS = louverTex.wrapT = THREE.RepeatWrapping; louverTex.repeat.set(8, 1);
@@ -1441,7 +1421,7 @@
       exBoard.position.set(0, 2.0, -5.5);
       const exCounter = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.9, 1.0), new THREE.MeshStandardMaterial({ color: 0x7c5c3e }));
       exCounter.position.set(0, 0.45, -2.5);
-      // Dynamic Floor NPC (2F 식당아주머니 / 3F 바리스타 / 4F 학원강사 / 5F PT쌤 / 6F 청소여사님 / 8F 감독관 / 10F 학습자)
+      // Dynamic Floor NPC (2F 식당아주머니 / 3F 바리스타 / 4F 학원강사 / 5F PT쌤 / 6F 청소여사님 / 8F 감독관 / 10F 수험생)
       const exNpc = new THREE.Group();
       const exNpcBodyMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
       const exNpcApronMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
@@ -1656,8 +1636,8 @@
       // Procedural Carpet Tile Texture
       const cCv = document.createElement('canvas'); cCv.width = 128; cCv.height = 128;
       const cCx = cCv.getContext('2d');
-      cCx.fillStyle = '#56545a'; cCx.fillRect(0, 0, 128, 128);
-      cCx.strokeStyle = '#48464c'; cCx.lineWidth = 2; cCx.strokeRect(1, 1, 62, 62); cCx.strokeRect(65, 65, 62, 62);
+      cCx.fillStyle = '#23262f'; cCx.fillRect(0, 0, 128, 128);
+      cCx.strokeStyle = '#1b1d24'; cCx.lineWidth = 2; cCx.strokeRect(1, 1, 62, 62); cCx.strokeRect(65, 65, 62, 62);
       cCx.fillStyle = 'rgba(255,255,255,0.03)';
       for (let i = 0; i < 60; i++) cCx.fillRect(Math.random()*128, Math.random()*128, 2, 2);
       const carpetTex = new THREE.CanvasTexture(cCv);
@@ -1858,7 +1838,7 @@
       });
 
       // 7F Study Hall Perimeter Walls (intimate real indoor scale, not an open game map)
-      const f7WallMat = new THREE.MeshStandardMaterial({ color: 0xb9b1a5, roughness: 0.9 });
+      const f7WallMat = new THREE.MeshStandardMaterial({ color: 0x2c303a, roughness: 0.88 });
       const f7North = new THREE.Mesh(new THREE.BoxGeometry(20, 3.2, 0.25), f7WallMat); f7North.position.set(0.5, 1.6, -8.5);
       // 7F South Wall & Elevator Hall (at z = 7.85)
       const f7SouthL = new THREE.Mesh(new THREE.BoxGeometry(7.0, 3.2, 0.25), f7WallMat); f7SouthL.position.set(-4.85, 1.6, 7.85);
@@ -2121,7 +2101,7 @@
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 767px)').matches ? 1.2 : 1.65));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
     }
@@ -2285,7 +2265,7 @@
           6: ['🧹 청소 여사님 인사 & 휴게실 간식', () => { app.inLounge = true; updateHud(); showRoomToast('🧹 청소 여사님: "간식 바구니 채워뒀으니 챙겨 먹어요!"'); }],
           8: ['🧑‍⚖️ 시험 감독관 안내', () => { showRoomToast('🧑‍⚖️ 시험 감독관: "OMR 마킹 포함 80분 모의고사, 7층 자리에 앉아 타이머를 켜세요!"'); }],
           9: ['🖥️ 스터디카페 키오스크 안내', () => { showRoomToast('🖥️ 키오스크: "7층 개인 독서실 좌석에 착석하면 타이머를 시작할 수 있습니다."'); }],
-          10: ['🌃 10F 하늘정원 야경 보며 바람 쐬기', () => { showRoomToast('🧑‍🎓 옥상 학습자: "밤공기 시원하네요. 잠깐 숨 돌리고 다시 7층 내려가죠!"'); }]
+          10: ['🌃 10F 하늘정원 야경 보며 바람 쐬기', () => { showRoomToast('🧑‍🎓 옥상 수험생: "밤공기 시원하네요. 잠깐 숨 돌리고 다시 7층 내려가죠!"'); }]
         };
         const act = fActs[app.floor];
         if (act) currentAction = { label: act[0], fn: act[1] };
@@ -2784,11 +2764,11 @@
     // =========================================================
     const FLOOR_INFO = {
       1:  ['🏙️ 1F 로비 · 편의점', '1F 로비 & 24시 편의점'],
-      2:  ['🍛 2F 멤버 식당', '오늘의 특식: 왕돈까스 · 제육덮밥'],
+      2:  ['🍛 2F 수험생 식당', '오늘의 특식: 왕돈까스 · 제육덮밥'],
       3:  ['🥐 3F 카공 카페', '아이스 아메리카노 & 크로플'],
       4:  ['🎓 4F 세무사 학원', '세법·회계 단과 대강의실'],
       5:  ['🏋️ 5F 헬스·스트레칭', '5분 환기 러닝 & 스트레칭존'],
-      6:  ['🛋️ 6F 멤버 라운지', '간식 바구니 & 학습자 라운지'],
+      6:  ['🛋️ 6F 스터디 휴게실', '간식 바구니 & 수험생 대화방'],
       7:  ['🚪 7F 1인 독서실', '701~724호 프리미엄 1인실'],
       8:  ['📝 8F 모의고사장', '80분 실전 타임어택 시험장'],
       9:  ['📚 9F 스터디카페', '오픈 통창 자유 열람실'],
@@ -3289,7 +3269,6 @@
       const isTrackpadPinch = e.ctrlKey; // macOS Safari/Chromium expose pinch as ctrl+wheel
       const isMouseWheel = e.deltaMode !== 0 || (Math.abs(dx) < 0.25 && Math.abs(dy) >= 120 && Number.isInteger(dy));
 
-      if (isTrackpadPinch && safariGestureActive) return;
       if (isTrackpadPinch) {
         clampCamZoom((player.camZoom || 1) * Math.exp(-dy * 0.0022 * trackpadSensitivity));
       } else if (isMouseWheel) {
@@ -3316,10 +3295,8 @@
     // GestureEvent is WebKit-specific, so Chromium/Firefox continue using ctrl+wheel.
     let safariStartZoom = 1.0;
     let safariLastRotation = 0;
-    let safariGestureActive = false;
     glEl.addEventListener('gesturestart', e => {
       e.preventDefault();
-      safariGestureActive = true;
       safariStartZoom = player.camZoom || 1.0;
       safariLastRotation = 0;
     }, { passive: false });
@@ -3340,7 +3317,6 @@
     glEl.addEventListener('gestureend', e => {
       e.preventDefault();
       safariLastRotation = 0;
-      safariGestureActive = false;
     }, { passive: false });
     // Keep macOS secondary-click/context-menu behavior native.
     const clearPointers = () => {
@@ -3355,8 +3331,6 @@
       pinchLastDist = 0;
       player.camYawVel = 0;
       player.camPitchVel = 0;
-      safariGestureActive = false;
-      safariLastRotation = 0;
       for (const key of Object.keys(keys)) keys[key] = false;
     };
     window.addEventListener('blur', clearPointers);
