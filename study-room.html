@@ -35,7 +35,8 @@
       background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
       background-size: 3px 3px;
     }
-    #roomTopHud, #interactPrompt, #btnCompanion, #desktopControlHint { transition: opacity .22s ease, transform .22s ease; }
+    #roomTopHud, #interactPrompt, #btnCompanion, #desktopControlHint, #pubgCompass { transition: opacity .22s ease, transform .22s ease; }
+    body.cinematic-mode #pubgCompass { opacity: 0; pointer-events: none !important; transform: translateY(-5px); }
     body.cinematic-mode #roomTopHud, body.cinematic-mode #interactPrompt, body.cinematic-mode #btnCompanion, body.cinematic-mode #desktopControlHint { opacity: 0; pointer-events: none !important; transform: translateY(-5px); }
     body.cinematic-mode #btnCinematicToggle { opacity: .28; }
     body.cinematic-mode #btnCinematicToggle:hover, body.cinematic-mode #btnCinematicToggle:focus-visible { opacity: 1; }
@@ -53,9 +54,41 @@
   <canvas id="glCanvas"></canvas>
   <div class="fixed inset-0 gta-grain pointer-events-none z-10"></div>
 
-    <!-- Subtle Desktop Control Hint (MacBook / iMac lg+) -->
-  <div id="desktopControlHint" class="hidden lg:flex items-center gap-2 fixed bottom-6 right-6 z-20 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[10.5px] text-white/70 pointer-events-none select-none">
-    <span>WASD 이동</span><span class="text-white/25">·</span><span>트랙패드 두손가락 회전</span><span class="text-white/25">·</span><span>핀치 줌</span><span class="text-white/25">·</span><span>E 상호작용</span>
+  <!-- PUBG-Style Live Top Compass Strip -->
+  <div id="pubgCompass" class="hidden sm:flex fixed top-3 left-1/2 -translate-x-1/2 z-20 flex-col items-center pointer-events-none select-none">
+    <div class="px-4 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center gap-3 text-[10px] font-bold tracking-widest text-white/75 shadow-lg">
+      <span id="compassL" class="opacity-50 w-6 text-right">NW</span>
+      <span id="compassC" class="text-amber-300 text-[11px] font-black w-14 text-center tabular-nums">180° S</span>
+      <span id="compassR" class="opacity-50 w-6 text-left">NE</span>
+    </div>
+    <div class="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-amber-300/80 mt-0.5"></div>
+  </div>
+
+  <!-- GTA Contract Completed Celebration Banner -->
+  <div id="gtaMissionPassed" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[75] pointer-events-none text-center px-6 py-3 rounded-2xl bg-black/80 backdrop-blur-xl border border-amber-400/50 shadow-[0_0_40px_rgba(251,191,36,0.35)]">
+    <p class="text-[10px] font-black tracking-[0.28em] text-amber-300">CONTRACT PASSED</p>
+    <p class="text-base sm:text-lg font-black text-white mt-0.5">오늘의 120분 집중 계약 완료 · +300 XP</p>
+  </div>
+
+  <!-- GTA V / RDR2 Style Quick Action Radial Wheel (Tab) -->
+  <div id="gtaWheelOverlay" class="hidden fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full border border-white/15 bg-black/65 shadow-2xl flex items-center justify-center">
+      <div class="w-24 h-24 rounded-full bg-black/80 border border-sky-400/40 flex flex-col items-center justify-center text-center px-2">
+        <span class="text-[9px] font-black tracking-widest text-sky-300">QUICK WHEEL</span>
+        <span id="wheelCenterLbl" class="text-[11px] font-bold text-white mt-0.5 leading-tight">항목 선택</span>
+      </div>
+      <button type="button" data-wheel-act="sit" class="wheel-slice absolute top-3 left-1/2 -translate-x-1/2 px-3 py-2 rounded-2xl bg-white/10 hover:bg-sky-500/40 border border-white/15 text-[11px] font-bold text-white transition">🪑 착석·기상</button>
+      <button type="button" data-wheel-act="timer" class="wheel-slice absolute top-14 right-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-emerald-500/40 border border-white/15 text-[11px] font-bold text-white transition">▶ 타이머</button>
+      <button type="button" data-wheel-act="mode" class="wheel-slice absolute bottom-14 right-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-amber-500/40 border border-white/15 text-[11px] font-bold text-white transition">⏱️ 50/80분</button>
+      <button type="button" data-wheel-act="asmr" class="wheel-slice absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-2 rounded-2xl bg-white/10 hover:bg-sky-500/40 border border-white/15 text-[11px] font-bold text-white transition">🎧 ASMR</button>
+      <button type="button" data-wheel-act="map" class="wheel-slice absolute bottom-14 left-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-indigo-500/40 border border-white/15 text-[11px] font-bold text-white transition">🗺️ 층수이동</button>
+      <button type="button" data-wheel-act="cine" class="wheel-slice absolute top-14 left-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-rose-500/40 border border-white/15 text-[11px] font-bold text-white transition">🎬 시네마틱</button>
+    </div>
+  </div>
+
+    <!-- Subtle Desktop Control Hint (MacBook / iMac lg+, safely above bottom-right pill cluster) -->
+  <div id="desktopControlHint" class="hidden xl:flex items-center gap-2 fixed bottom-16 right-4 z-20 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[10px] text-white/70 pointer-events-none select-none">
+    <span>WASD 이동</span><span class="text-white/25">·</span><span>두손가락 회전</span><span class="text-white/25">·</span><span>핀치 줌</span><span class="text-white/25">·</span><span>E 상호작용</span><span class="text-white/25">·</span><span>Tab 퀵 휠</span><span class="text-white/25">·</span><span>? 도움말</span>
   </div>
 
   <!-- Top GTA HUD -->
@@ -86,7 +119,7 @@
       <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/15 text-[11px] font-semibold">
         <span id="hudLocation" class="text-emerald-300">🏙️ 1F 로비</span>
         <span class="text-white/30">|</span>
-        <span id="hudKstClock" class="tabular-nums text-white/90 whitespace-nowrap">PM 10:15</span><span class="hidden sm:inline text-white/70"> (KST)</span>
+        <span id="hudPeriodBadge" title="클릭해 CPA·CTA 고시반 시간표 보기" class="cursor-pointer hidden md:inline-block px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold whitespace-nowrap">자습 교시</span><span id="hudKstClock" class="tabular-nums text-white/90 whitespace-nowrap">PM 10:15</span><span class="hidden sm:inline text-white/70"> (KST)</span>
         <span id="hudDnd" class="hidden px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[11px] font-bold">🔕 DND</span>
         <a href="index.html" class="ml-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10.5px] font-bold transition">← 플래너</a>
       </div>
@@ -120,7 +153,44 @@
     </section>
   </div>
 
-  <button type="button" id="btnTrackpadSettings" class="fixed bottom-4 right-4 z-[61] rounded-full border border-white/15 bg-black/60 px-3 py-2 text-[11px] font-semibold text-white/85 shadow-lg backdrop-blur-xl hover:bg-black/80" title="트랙패드 조작 설정 (O)">⚙️ 조작 설정</button>
+  <div class="fixed bottom-4 right-4 z-[61] flex items-center gap-1.5">
+    <button type="button" id="btnRoomHelp" class="rounded-full border border-white/15 bg-black/60 px-2.5 py-2 text-[11px] font-bold text-white/85 shadow-lg backdrop-blur-xl hover:bg-black/80 transition" title="조작법 · 단축키 도움말 (? / H)">?</button>
+    <button type="button" id="btnCinematicToggle" aria-pressed="false" title="시네마틱 모드 전환 (V)" class="rounded-full border border-white/15 bg-black/60 px-3 py-2 text-[11px] font-semibold text-white/85 shadow-lg backdrop-blur-xl hover:bg-black/80 transition">🎬 시네마틱</button>
+    <button type="button" id="btnTrackpadSettings" class="rounded-full border border-white/15 bg-black/60 px-3 py-2 text-[11px] font-semibold text-white/85 shadow-lg backdrop-blur-xl hover:bg-black/80 transition" title="트랙패드 조작 설정 (O)">⚙️ 조작</button>
+  </div>
+
+  <!-- 3D Study Room Help Modal (? / H) -->
+  <div id="roomHelpModal" class="hidden fixed inset-0 z-[92] items-center justify-center bg-black/65 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="독서실 조작 가이드">
+    <section class="w-full max-w-md rounded-3xl border border-white/15 bg-[#10151f]/95 p-5 text-white shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <p class="text-[9px] font-black tracking-[0.2em] text-sky-300">STUDY ROOM GUIDE</p>
+          <h3 class="text-base font-bold mt-0.5">🐼 3D 독서실 조작 & 단축키</h3>
+        </div>
+        <button type="button" id="btnCloseRoomHelp" class="rounded-xl bg-white/10 px-2.5 py-1.5 text-xs">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-white/85">
+        <div class="rounded-2xl bg-white/[0.06] p-3 space-y-1.5">
+          <p class="font-bold text-sky-300">🖱️ MacBook 트랙패드 & 이동</p>
+          <p>• <b>WASD / 방향키</b> 또는 <b>바닥 클릭</b>: 걸어서 이동</p>
+          <p>• <b>두 손가락 스크롤</b>: 360° 카메라 회전 (상하좌우)</p>
+          <p>• <b>핀치 인/아웃</b>: 카메라 확대·축소 · <b>더블 클릭</b>: 시점 초기화 (<kbd class="px-1 rounded bg-white/15">R</kbd>)</p>
+        </div>
+        <div class="rounded-2xl bg-white/[0.06] p-3 grid grid-cols-2 gap-1.5 text-[11px]">
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">Tab</kbd> GTA 퀵 휠</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">M</kbd> 락스타 전체 지도</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">Z</kbd> 레이더 미니맵 확대</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">E</kbd> 착석·상호작용</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">Space</kbd> 타이머 시작/정지</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">T</kbd> 50/80분/스톱워치</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">M</kbd> 층수·좌석 지도</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">V</kbd> 시네마틱 HUD 숨김</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">O</kbd> 트랙패드 감도 설정</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-white/15 font-bold">?</kbd> 도움말 열기/닫기</div>
+        </div>
+      </div>
+    </section>
+  </div>
   <section id="trackpadSettingsPanel" class="hidden fixed bottom-16 right-4 z-[62] w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-[#10151f]/95 p-4 text-white shadow-2xl backdrop-blur-2xl" aria-label="트랙패드 조작 설정">
     <div class="mb-3 flex items-center justify-between">
       <div><p class="text-xs font-black tracking-wide text-sky-200">TRACKPAD CONTROL</p><p class="mt-0.5 text-[10px] text-white/55">MacBook 트랙패드 감도</p></div>
@@ -137,7 +207,7 @@
     <p class="mt-3 text-[9px] leading-relaxed text-white/45">두 손가락 스크롤은 시점 회전, 핀치는 확대·축소, 두 손가락 회전은 좌우 회전에 사용합니다.</p>
   </section>
 
-  <button type="button" id="btnCinematicToggle" aria-pressed="false" title="시네마틱 모드 전환 (V)" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-xl border border-white/15 text-[10px] font-semibold text-white/80 shadow-lg transition">🎬 시네마틱 · V</button>
+  
 
   <!-- GTA-Style Proximity Interaction Prompt (Top-Center / Above Dock) -->
   <div id="interactPrompt" class="hidden fixed top-36 sm:top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
@@ -181,13 +251,21 @@
 
   <!-- Bottom GTA HUD: Minimap + 4-Button Dock + Companion -->
   <div class="fixed inset-x-0 bottom-0 z-30 safe-bottom p-3 sm:p-5 flex items-end justify-between gap-2 pointer-events-none">
-    <!-- Live 2D Minimap -->
-    <button type="button" id="btnOpenMap" class="pointer-events-auto hidden sm:flex flex-col w-36 h-24 rounded-2xl bg-black/65 hover:bg-black/80 backdrop-blur-xl border border-white/20 p-2 shadow-xl transition text-left fixed bottom-4 left-4 lg:bottom-6 lg:left-6 z-30">
-      <span class="text-[10.5px] font-bold text-white/60">MINIMAP · <span id="miniFloorLbl">1F</span></span>
-      <div class="flex-1 w-full mt-1 rounded bg-white/5 border border-white/10 relative overflow-hidden">
-        <div id="miniPlayerDot" class="absolute w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-400 ring-2 ring-white shadow" style="left: 50%; top: 80%;"></div>
+    <!-- Live Rockstar / PUBG Tactical Radar Minimap -->
+    <button type="button" id="btnOpenMap" class="pointer-events-auto hidden sm:flex flex-col w-44 sm:w-48 rounded-2xl bg-black/80 hover:bg-black/90 backdrop-blur-xl border border-white/25 p-2 shadow-2xl transition text-left fixed bottom-4 left-4 lg:bottom-6 lg:left-6 z-30">
+      <div class="flex items-center justify-between gap-1 w-full">
+        <span class="text-[10px] font-black tracking-wider text-white/80"><span id="miniFloorLbl">1F</span> · <span id="miniZoneLbl" class="text-sky-300">LOBBY</span></span>
+        <span id="miniFocusStars" class="text-[10px] tracking-tight text-amber-400 font-bold" title="집중 성급">☆☆☆☆☆</span>
       </div>
-      <span id="minimapPos" class="text-[10.5px] text-sky-300 font-bold mt-0.5">📍 걸어서 이동 중</span>
+      <div class="w-full h-[88px] mt-1 rounded-lg bg-[#0b101b] border border-white/15 relative overflow-hidden">
+        <canvas id="minimapCanvas" width="320" height="176" class="w-full h-full block"></canvas>
+      </div>
+      <div class="grid grid-cols-3 gap-1 w-full mt-1.5" title="FOCUS · SESSION · XP">
+        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="miniBarFocus" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div></div>
+        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="miniBarSession" class="h-full bg-sky-400 transition-all duration-300" style="width:0%"></div></div>
+        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="miniBarXp" class="h-full bg-amber-400 transition-all duration-300" style="width:0%"></div></div>
+      </div>
+      <span id="minimapPos" class="text-[10px] text-sky-300 font-bold mt-1 truncate w-full">📍 이동 중 · M 지도</span>
     </button>
 
     <!-- Center Panels + Dock -->
@@ -302,6 +380,7 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     window.THREE = THREE;
 
     // =========================================================
@@ -444,7 +523,26 @@
       if (lv) lv.textContent = `LV.${level} · ${levelXp}/500 XP`;
       const streakEl = document.getElementById('missionStreak');
       if (streakEl) streakEl.textContent = `🔥 ${getStudyStreak()}일 연속`;
-      renderRoomAchievements();
+      if (app.running) {
+        const em = Math.floor((app.elapsedSec || 0) / 60);
+        if ([10, 25, 50, 80].includes(em) && window._lastMilestoneMin !== em) {
+          window._lastMilestoneMin = em;
+          showToast(`🎖️ [${em}분 몰입 돌파] +${em * 2} XP · 집중 레이더 강화!`);
+        }
+      }
+      if (minutes >= target && !dailyMission.celebrated) {
+        dailyMission.celebrated = true;
+        persistMission();
+        const banner = document.getElementById('gtaMissionPassed');
+        if (banner) {
+          banner.classList.remove('hidden');
+          playBeep();
+          setTimeout(() => banner.classList.add('hidden'), 3600);
+        }
+      }
+      if (achievementModal && !achievementModal.classList.contains('hidden')) {
+        renderRoomAchievements();
+      }
     }
 
     const ROOM_ACHIEVEMENTS = [
@@ -569,6 +667,13 @@
       const kst = getKstNow();
       const ampm = kst.h >= 12 ? 'PM' : 'AM';
       document.getElementById('hudKstClock').textContent = `${ampm} ${String(kst.h % 12 || 12).padStart(2, '0')}:${String(kst.m).padStart(2, '0')}`;
+      const pBadge = document.getElementById('hudPeriodBadge');
+      if (pBadge) {
+        const kstD = new Date(Date.now() + 9 * 3600 * 1000);
+        const hm = kstD.getUTCHours() * 60 + kstD.getUTCMinutes();
+        const pTxt = hm < 520 ? '아침 판례·말문제' : hm < 600 ? '1세션 재무회계' : hm < 730 ? '2세션 세법학' : hm < 860 ? '3세션 원가·재무' : hm < 990 ? '4세션 상법·감사' : hm < 1320 ? '야간 다회독' : '심야 백지복습';
+        pBadge.textContent = pTxt;
+      }
       document.getElementById('btnToggleRun').textContent = app.running ? '⏸' : '▶';
       document.getElementById('hudNick').textContent = app.nick;
       const dndBadge = document.getElementById('hudDnd');
@@ -957,8 +1062,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       scene = new THREE.Scene();
+      const pmremGen = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
       camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 140);
 
       skyLight = new THREE.AmbientLight(0x455a85, 0.65);
@@ -1021,9 +1131,9 @@
       // Warm Wood-Louver + Calm Warm White Architectural Lobby Walls & Ceiling
       const wCv = document.createElement('canvas'); wCv.width = 128; wCv.height = 128;
       const wCx = wCv.getContext('2d');
-      wCx.fillStyle = '#5c4634'; wCx.fillRect(0, 0, 128, 128);
-      wCx.fillStyle = '#7c5d43';
-      for (let x = 0; x < 128; x += 16) wCx.fillRect(x, 0, 10, 128);
+      deskWoodCx.fillStyle = '#5c4634'; deskWoodCx.fillRect(0, 0, 128, 128);
+      deskWoodCx.fillStyle = '#7c5d43';
+      for (let x = 0; x < 128; x += 16) deskWoodCx.fillRect(x, 0, 10, 128);
       const louverTex = new THREE.CanvasTexture(wCv);
       louverTex.colorSpace = THREE.SRGBColorSpace;
       louverTex.wrapS = louverTex.wrapT = THREE.RepeatWrapping; louverTex.repeat.set(8, 1);
@@ -1559,17 +1669,44 @@
       reader.position.set(1.35, 1.25, 4.55);
       floor7Group.add(reader);
 
-      // Corridor Sensor Lights
+      // Corridor Sensor Lights + Cozy Study Hall Overhead Fill Lights
       for (let z = 3; z >= -7; z -= 2.5) {
-        const sl = new THREE.PointLight(0xffe4b5, 0.4, 5.5);
+        const sl = new THREE.PointLight(0xffe4b5, 0.55, 6.0);
         sl.position.set(0, 2.7, z);
         floor7Group.add(sl);
         sensorLights.push(sl);
       }
+      [[-3.6, -4.8], [2.4, -4.8], [-3.6, 0.0], [2.4, 0.0]].forEach(([fx, fz]) => {
+        const fill = new THREE.PointLight(0xfff1d6, 1.35, 11.5);
+        fill.position.set(fx, 2.85, fz);
+        floor7Group.add(fill);
+      });
 
       // 24-Seat Realistic 7F Study Hall (701 ~ 724호 across 4 rows x 6 columns)
-      const oakMat = new THREE.MeshStandardMaterial({ color: 0x9c744c, roughness: 0.65 });
-      const feltMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4b, roughness: 0.95 });
+      // Procedural Birch/Oak Wood Grain PBR Texture (Daechi-dong Premium Academy Desk)
+      const deskWoodCv = document.createElement('canvas'); woodCv.width = 256; woodCv.height = 256;
+      const deskWoodCx = deskWoodCv.getContext('2d');
+      deskWoodCx.fillStyle = '#c29b70'; deskWoodCx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 3) {
+        deskWoodCx.fillStyle = y % 6 === 0 ? 'rgba(130,88,48,0.14)' : 'rgba(255,235,205,0.08)';
+        deskWoodCx.fillRect(0, y, 256, 2);
+      }
+      const deskWoodTex = new THREE.CanvasTexture(deskWoodCv);
+      deskWoodTex.colorSpace = THREE.SRGBColorSpace;
+      const oakMat = new THREE.MeshStandardMaterial({ map: deskWoodTex, roughness: 0.44, metalness: 0.04 });
+
+      // Procedural Acoustic Felt Partition Texture
+      const boothFeltCv = document.createElement('canvas'); feltCv.width = 128; feltCv.height = 128;
+      const boothFeltCx = boothFeltCv.getContext('2d');
+      boothFeltCx.fillStyle = '#2d3340'; boothFeltCx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 420; i++) {
+        boothFeltCx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)';
+        boothFeltCx.fillRect((i * 37) % 128, (i * 53) % 128, 2, 2);
+      }
+      const boothFeltTex = new THREE.CanvasTexture(boothFeltCv);
+      boothFeltTex.colorSpace = THREE.SRGBColorSpace;
+      const feltMat = new THREE.MeshStandardMaterial({ map: boothFeltTex, roughness: 0.92, metalness: 0.02 });
+      const glassPartMat = new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0.1, reflectivity: 0.9 });
       const occupiedIds = new Set([702, 704, 706, 709, 711, 715, 718, 720, 723]);
       window.SEATS_7F = [];
 
@@ -1582,10 +1719,32 @@
         const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.82, 0.82), feltMat);
         sideL.position.set(-0.72, 1.15, 0);
         const sideR = sideL.clone(); sideR.position.set(0.72, 1.15, 0);
-        const chair = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.50, 0.06), new THREE.MeshStandardMaterial({ color: 0x111318 }));
-        chair.position.set(0, 0.84, 0.54);
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.44), new THREE.MeshStandardMaterial({ color: 0x111318 }));
-        seat.position.set(0, 0.46, 0.34);
+        const glassTop = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.24, 0.02), glassPartMat);
+        glassTop.position.set(0, 1.68, -0.39);
+        const glassL = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.24, 0.80), glassPartMat);
+        glassL.position.set(-0.72, 1.68, 0);
+        const glassR = glassL.clone(); glassR.position.set(0.72, 1.68, 0);
+        bg.add(glassTop, glassL, glassR);
+        // Sidiz-style Ergonomic Mesh Study Chair + Wooden Bookstand
+        const chairMeshMat = new THREE.MeshStandardMaterial({ color: 0x181c24, roughness: 0.78 });
+        const chairChromeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.22 });
+        const chair = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.52, 0.045), chairMeshMat);
+        chair.position.set(0, 0.86, 0.55);
+        const chairSpine = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.04), chairChromeMat);
+        chairSpine.position.set(0, 0.72, 0.58);
+        const chairArmL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.26), chairMeshMat);
+        chairArmL.position.set(-0.24, 0.63, 0.38);
+        const chairArmR = chairArmL.clone(); chairArmR.position.set(0.24, 0.63, 0.38);
+        const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.38, 10), chairChromeMat);
+        chairStem.position.set(0, 0.25, 0.36);
+        const chairBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.03, 5), chairChromeMat);
+        chairBase.position.set(0, 0.05, 0.36);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.065, 0.44), chairMeshMat);
+        seat.position.set(0, 0.46, 0.35);
+        // Wooden Bookstand on desk
+        const bookStand = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.02), oakMat);
+        bookStand.position.set(0, 0.87, -0.14); bookStand.rotation.x = -0.38;
+        bg.add(chairSpine, chairArmL, chairArmR, chairStem, chairBase, bookStand);
         // Booth Number Plate (701~724)
         const nCv = document.createElement('canvas'); nCv.width = 128; nCv.height = 64;
         const nCx = nCv.getContext('2d');
@@ -1604,7 +1763,15 @@
         post2.position.set(0.49, 1.12, -0.36); post2.rotation.z = -0.08;
         const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.13, 8), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
         hl.rotation.z = Math.PI / 2; hl.position.set(0.34, 0.78, 0.08);
-        bg.add(post1, post2, hl);
+        // Daechi Academy Aluminum Linear Desk LED Lamp
+        const lampHousing = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.028, 0.055), chairChromeMat);
+        lampHousing.position.set(0, 1.48, -0.34);
+        const lampGlow = new THREE.Mesh(
+          new THREE.BoxGeometry(0.64, 0.012, 0.036),
+          new THREE.MeshBasicMaterial({ color: seatObj.occupied ? 0xfff3d1 : 0xdbeafe })
+        );
+        lampGlow.position.set(0, 1.464, -0.34);
+        bg.add(post1, post2, hl, lampHousing, lampGlow);
 
         const book = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.025, 0.26), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
         book.position.set(-0.08, 0.78, 0.06);
@@ -1726,7 +1893,9 @@
       const posterWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.8, 12), new THREE.MeshStandardMaterial({ color: 0x1a1d24 }));
       posterWall.position.set(5.4, 1.4, -2);
       floor7Group.add(posterWall);
-      ['집중 · 몰입', '합격 D-DAY', '오늘도 7F'].forEach((txt, idx) => {
+      const _ctaTargetMs = new Date('2027-04-24T00:00:00+09:00').getTime();
+      const _ctaDays = Math.max(0, Math.ceil((_ctaTargetMs - Date.now()) / 86400000));
+      ['2027 세무사', `4.24 D-${_ctaDays}`, '다회독 · 몰입'].forEach((txt, idx) => {
         const pCv = document.createElement('canvas'); pCv.width = 160; pCv.height = 240;
         const pCx = pCv.getContext('2d');
         pCx.fillStyle = '#0f172a'; pCx.fillRect(0, 0, 160, 240);
@@ -1817,6 +1986,98 @@
       managerNpc = buildArticulatedManager();
       managerNpc.position.set(0.7, 0, -3);
       floor7Group.add(managerNpc);
+
+      // ---- DAECHI-DONG PREMIUM ACADEMY 7F ARCHITECTURAL UPGRADE ----
+      // 1. Acoustic Ceiling & Recessed Linear LED Light Strips above study rows
+      const ceilMat = new THREE.MeshStandardMaterial({ color: 0x1e232d, roughness: 0.9 });
+      const f7Ceiling = new THREE.Mesh(new THREE.PlaneGeometry(20, 17), ceilMat);
+      f7Ceiling.rotation.x = Math.PI / 2; f7Ceiling.position.set(0.5, 3.22, -0.3);
+      floor7Group.add(f7Ceiling);
+      const ledStripMat = new THREE.MeshBasicMaterial({ color: 0xfff7e6 });
+      [-5.6, -2.6, 0.4, 3.4].forEach(rz => {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.04, 0.14), ledStripMat);
+        strip.position.set(0.5, 3.19, rz);
+        floor7Group.add(strip);
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(1.4, 2.6, 16, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xfff5db, transparent: true, opacity: 0.028, side: THREE.DoubleSide, depthWrite: false })
+        );
+        cone.position.set(0.5, 1.85, rz);
+        floor7Group.add(cone);
+      });
+
+      // 2. Daechi-dong Student Locker Bank (West Wall: x = -8.2)
+      const lockerBodyMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.45 });
+      const lockerTrimMat = new THREE.MeshStandardMaterial({ color: 0xc29b70, roughness: 0.5 });
+      for (let li = 0; li < 6; li++) {
+        const lGroup = new THREE.Group();
+        const lBox = new THREE.Mesh(new THREE.BoxGeometry(0.52, 2.05, 0.92), lockerBodyMat);
+        lBox.position.set(0, 1.025, 0);
+        const lTrim = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.06, 0.94), lockerTrimMat);
+        lTrim.position.set(0, 2.06, 0);
+        lGroup.add(lBox, lTrim);
+        lGroup.position.set(-8.1, 0, -5.2 + li * 1.02);
+        floor7Group.add(lGroup);
+      }
+
+      // 3. Daechi Academy Attendance Kiosk & D-Day Digital Board near 7F Elevator
+      const kioskBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.48, 0.32), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.6 }));
+      kioskBody.position.set(-2.1, 0.74, 7.25);
+      const kCv = document.createElement('canvas'); kCv.width = 256; kCv.height = 192;
+      const kCx = kCv.getContext('2d');
+      kCx.fillStyle = '#090d16'; kCx.fillRect(0, 0, 256, 192);
+      kCx.strokeStyle = '#38bdf8'; kCx.lineWidth = 4; kCx.strokeRect(6, 6, 244, 180);
+      kCx.fillStyle = '#38bdf8'; kCx.font = 'bold 20px sans-serif'; kCx.textAlign = 'center';
+      kCx.fillText('CPA·CTA 고시전용관 7F', 128, 44);
+      kCx.fillStyle = '#f8fafc'; kCx.font = 'bold 26px sans-serif';
+      kCx.fillText('출결 태그 · 좌석 배정', 128, 96);
+      kCx.fillStyle = '#34d399'; kCx.font = 'bold 18px sans-serif';
+      kCx.fillText('● 정상 입실 운영 중', 128, 146);
+      const kioskScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.28), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kCv) }));
+      kioskScreen.position.set(-2.1, 1.24, 7.08); kioskScreen.rotation.y = Math.PI;
+      floor7Group.add(kioskBody, kioskScreen);
+
+      // 4. Dual Commercial Air Purifiers (East & North corners)
+      const purMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.32, metalness: 0.15 });
+      [[-7.8, 5.8], [7.8, -6.5]].forEach(([ax, az]) => {
+        const pur = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.96, 18), purMat);
+        pur.position.set(ax, 0.48, az);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.018, 8, 20), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+        ring.rotation.x = Math.PI / 2; ring.position.set(ax, 0.96, az);
+        floor7Group.add(pur, ring);
+      });
+
+      // 5. 1F Daechi Academy Wood-Louver Feature Wall & Signage
+      const louverMat = new THREE.MeshStandardMaterial({ color: 0x8b5e3c, roughness: 0.48 });
+      for (let wi = -8; wi <= 8; wi++) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.0, 0.08), louverMat);
+        slat.position.set(wi * 0.26, 1.5, -2.55);
+        floor1Group.add(slat);
+      }
+      const sCv1 = document.createElement('canvas'); sCv1.width = 512; sCv1.height = 128;
+      const sCx1 = sCv1.getContext('2d');
+      sCx1.fillStyle = '#0f172a'; sCx1.fillRect(0, 0, 512, 128);
+      sCx1.strokeStyle = '#d4af37'; sCx1.lineWidth = 4; sCx1.strokeRect(4, 4, 504, 120);
+      sCx1.fillStyle = '#f8fafc'; sCx1.font = 'bold 34px sans-serif'; sCx1.textAlign = 'center';
+      sCx1.fillText('DA PANDA ACADEMY · 대치 본원', 256, 56);
+      sCx1.fillStyle = '#fbbf24'; sCx1.font = 'bold 20px sans-serif';
+      sCx1.fillText('2027 세무사 합격 · CTA PREMIUM HALL', 256, 96);
+      const sign1F = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCv1) }));
+      sign1F.position.set(0, 2.35, -2.48);
+      floor1Group.add(sign1F);
+
+      // 6. 7F Daechi Premium Glass Sliding Entrance Gate (Sides at x = ±1.45, clear center aisle)
+      const gateFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.25 });
+      [-1.45, 1.45].forEach(gx => {
+        const gPanel = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.35, 0.03), glassPartMat);
+        gPanel.position.set(gx, 1.18, 6.25);
+        const gFrame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.42, 0.06), gateFrameMat);
+        gFrame.position.set(gx + (gx < 0 ? 0.45 : -0.45), 1.21, 6.25);
+        floor7Group.add(gPanel, gFrame);
+      });
+      const gateHeader = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.14, 0.10), gateFrameMat);
+      gateHeader.position.set(0, 2.42, 6.25);
+      floor7Group.add(gateHeader);
 
       floor7Group.visible = false;
       scene.add(floor7Group);
@@ -2376,10 +2637,123 @@
       camera.lookAt(pPos.x, app.seated ? 1.05 : 1.35, pPos.z);
 
       // Update Minimap Dot
-      document.getElementById('miniFloorLbl').textContent = app.floor + 'F';
-      document.getElementById('miniPlayerDot').style.left = `${((pPos.x + 8) / 16) * 100}%`;
-      document.getElementById('miniPlayerDot').style.top  = `${((pPos.z + 8) / 16) * 100}%`;
-      document.getElementById('minimapPos').textContent = app.seated ? `📍 ${app.seatId || '자유'}호 착석` : (app.inLounge ? '📍 7F 휴게실' : `📍 ${app.floor}F 이동 중`);
+      const deg = Math.round((((-player.camYaw * 180 / Math.PI) % 360) + 360) % 360);
+      const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+      const dIdx = Math.round(deg / 45) % 8;
+      const cC = document.getElementById('compassC'), cL = document.getElementById('compassL'), cR = document.getElementById('compassR');
+      if (cC && cL && cR) { cC.textContent = `${deg}° ${dirs[dIdx]}`; cL.textContent = dirs[(dIdx + 7) % 8]; cR.textContent = dirs[(dIdx + 1) % 8]; }
+      const mFloorEl = document.getElementById('miniFloorLbl');
+      const mZoneEl = document.getElementById('miniZoneLbl');
+      if (mFloorEl) mFloorEl.textContent = app.floor + 'F';
+      if (mZoneEl) mZoneEl.textContent = app.floor === 1 ? 'LOBBY' : (app.seated ? `BOOTH ${app.seatId}` : 'READING HALL');
+      const todayFocusM = (typeof getTodayFocusMin === 'function' ? getTodayFocusMin() : 0) + Math.floor((app.elapsedSec || 0) / 60);
+      const starCnt = todayFocusM >= 120 ? 5 : todayFocusM >= 90 ? 4 : todayFocusM >= 60 ? 3 : todayFocusM >= 30 ? 2 : todayFocusM >= 10 ? 1 : 0;
+      const mStarsEl = document.getElementById('miniFocusStars');
+      if (mStarsEl) mStarsEl.textContent = '★'.repeat(starCnt) + '☆'.repeat(5 - starCnt);
+      const bF = document.getElementById('miniBarFocus'), bS = document.getElementById('miniBarSession'), bX = document.getElementById('miniBarXp');
+      if (bF) bF.style.width = `${Math.min(100, Math.round((todayFocusM / 120) * 100))}%`;
+      if (bS) bS.style.width = `${Math.min(100, Math.round(((app.elapsedSec || 0) / ((app.timerTargetMin || 50) * 60)) * 100))}%`;
+      if (bX) bX.style.width = `${Math.min(100, Math.round((((app.xp || 0) % 500) / 500) * 100))}%`;
+
+      const targetSeatObj = app.floor === 7 && Array.isArray(window.SEATS_7F) ? window.SEATS_7F.find(s => s.id === (app.seatId || 703)) : null;
+      const elevTarget = app.floor === 1 ? { x: 0, z: -5.5 } : { x: 0, z: 7.6 };
+      const gpsTarget = app.floor === 1 ? elevTarget : (app.seated ? null : (targetSeatObj || elevTarget));
+      const distM = gpsTarget ? Math.hypot(gpsTarget.x - pPos.x, gpsTarget.z - pPos.z).toFixed(1) : '0.0';
+      const mPosEl = document.getElementById('minimapPos');
+      if (mPosEl) {
+        mPosEl.textContent = app.seated
+          ? `🔥 ${app.seatId}호 집중 중 · M 지도`
+          : (app.floor === 1 ? `🧭 엘리베이터까지 ${distM}m · M` : `🧭 ${targetSeatObj ? targetSeatObj.id + '호' : '목표'}까지 ${distM}m · M`);
+      }
+      const mNow = performance.now();
+      if (!window._lastMiniDraw || (mNow - window._lastMiniDraw) > 50) {
+        window._lastMiniDraw = mNow;
+        const mCv = document.getElementById('minimapCanvas');
+        if (mCv) {
+          const ctx2 = mCv.getContext('2d');
+          const W = mCv.width, H = mCv.height;
+          ctx2.clearRect(0, 0, W, H);
+          ctx2.fillStyle = '#090e17';
+          ctx2.fillRect(0, 0, W, H);
+          ctx2.strokeStyle = 'rgba(148,163,184,0.09)';
+          ctx2.lineWidth = 1;
+          for (let gx = 0; gx <= W; gx += 32) { ctx2.beginPath(); ctx2.moveTo(gx, 0); ctx2.lineTo(gx, H); ctx2.stroke(); }
+          for (let gy = 0; gy <= H; gy += 32) { ctx2.beginPath(); ctx2.moveTo(0, gy); ctx2.lineTo(W, gy); ctx2.stroke(); }
+          const toMx = wx => ((wx + 9.5) / 19) * W;
+          const toMy = wz => ((wz + 9) / 18) * H;
+          ctx2.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx2.lineWidth = 2;
+          ctx2.strokeRect(toMx(-8.8), toMy(-8.2), toMx(8.8) - toMx(-8.8), toMy(8.2) - toMy(-8.2));
+          if (app.floor === 7 && Array.isArray(window.SEATS_7F)) {
+            window.SEATS_7F.forEach(s => {
+              const sx = toMx(s.x), sy = toMy(s.z);
+              const isMine = s.id === (app.seatId || 703);
+              ctx2.fillStyle = isMine ? '#10b981' : (s.occupied ? 'rgba(245,158,11,0.38)' : 'rgba(56,189,248,0.22)');
+              ctx2.fillRect(sx - 9, sy - 6, 18, 12);
+              if (isMine) {
+                ctx2.strokeStyle = '#a7f3d0';
+                ctx2.lineWidth = 1.5;
+                ctx2.strokeRect(sx - 11, sy - 8, 22, 16);
+              }
+            });
+          } else {
+            ctx2.fillStyle = 'rgba(148,163,184,0.22)';
+            ctx2.fillRect(toMx(-3.5), toMy(-1.2), 60, 22);
+            ctx2.fillStyle = 'rgba(56,189,248,0.18)';
+            ctx2.fillRect(toMx(-6.5), toMy(2.2), 34, 24);
+            ctx2.fillRect(toMx(3.5), toMy(2.2), 34, 24);
+          }
+          const ex = toMx(elevTarget.x), ey = toMy(elevTarget.z);
+          ctx2.fillStyle = '#f59e0b';
+          ctx2.fillRect(ex - 7, ey - 7, 14, 14);
+          ctx2.fillStyle = '#090e17';
+          ctx2.font = 'bold 10px sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.textBaseline = 'middle';
+          ctx2.fillText('E', ex, ey + 0.5);
+          const px = toMx(pPos.x), py = toMy(pPos.z);
+          if (gpsTarget) {
+            const tx = toMx(gpsTarget.x), ty = toMy(gpsTarget.z);
+            ctx2.save();
+            ctx2.strokeStyle = '#c084fc';
+            ctx2.lineWidth = 3;
+            ctx2.setLineDash([6, 5]);
+            ctx2.lineDashOffset = -(mNow * 0.02) % 22;
+            ctx2.beginPath();
+            ctx2.moveTo(px, py);
+            ctx2.lineTo(tx, ty);
+            ctx2.stroke();
+            ctx2.restore();
+          }
+          const camRad = player.camYaw + Math.PI;
+          const fx = Math.sin(camRad), fy = Math.cos(camRad);
+          const ang = Math.atan2(fy, fx);
+          ctx2.save();
+          ctx2.translate(px, py);
+          ctx2.rotate(ang);
+          const grad = ctx2.createRadialGradient(0, 0, 2, 0, 0, 42);
+          grad.addColorStop(0, 'rgba(56,189,248,0.45)');
+          grad.addColorStop(1, 'rgba(56,189,248,0)');
+          ctx2.fillStyle = grad;
+          ctx2.beginPath();
+          ctx2.moveTo(0, 0);
+          ctx2.arc(0, 0, 42, -0.45, 0.45);
+          ctx2.closePath();
+          ctx2.fill();
+          ctx2.fillStyle = '#38bdf8';
+          ctx2.strokeStyle = '#ffffff';
+          ctx2.lineWidth = 1.8;
+          ctx2.beginPath();
+          ctx2.moveTo(9, 0);
+          ctx2.lineTo(-6, -5.5);
+          ctx2.lineTo(-3, 0);
+          ctx2.lineTo(-6, 5.5);
+          ctx2.closePath();
+          ctx2.fill();
+          ctx2.stroke();
+          ctx2.restore();
+        }
+      }
 
       checkProximity();
       renderer.render(scene, camera);
@@ -2635,7 +3009,7 @@
       try { localStorage.setItem('dapanda_sr_cinematic_mode', enabled ? '1' : '0'); } catch (_) {}
       if (cinematicButton) {
         cinematicButton.setAttribute('aria-pressed', String(!!enabled));
-        cinematicButton.textContent = enabled ? '🎬 HUD 표시 · V' : '🎬 시네마틱 · V';
+        cinematicButton.textContent = enabled ? '🎬 HUD 표시' : '🎬 시네마틱';
       }
     }
     try { if (localStorage.getItem('dapanda_sr_cinematic_mode') === '1') setCinematicMode(true); } catch (_) {}
@@ -2646,12 +3020,42 @@
       const tag = (activeEl?.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || activeEl?.isContentEditable) return;
       if (e.key === 'Escape' && achievementModal && !achievementModal.classList.contains('hidden')) { closeAchievements(); return; }
+      const roomHelpModal = document.getElementById('roomHelpModal');
+      if (k === 'z' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        const mmBtn = document.getElementById('btnOpenMap');
+        const mmCvWrap = document.getElementById('minimapCanvas')?.parentElement;
+        if (mmBtn && mmCvWrap) {
+          const exp = mmBtn.classList.toggle('sm:w-64');
+          mmBtn.classList.toggle('w-44', !exp);
+          mmBtn.classList.toggle('sm:w-48', !exp);
+          mmCvWrap.classList.toggle('h-[132px]', exp);
+          mmCvWrap.classList.toggle('h-[88px]', !exp);
+          window._lastMiniDraw = 0;
+          showToast(exp ? '🛰️ 레이더 미니맵 확장 (Z)' : '🛰️ 레이더 미니맵 기본 크기 (Z)');
+        }
+        return;
+      }
+      if (k === 'm' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); const mm = document.getElementById('mapModal'); if (mm) { if (mm.classList.contains('hidden')) { renderSeatGrid(); mm.classList.remove('hidden'); } else closeMap(); } return; }
+      if (e.key === '?' || (e.shiftKey && e.key === '/') || k === 'h') {
+        e.preventDefault();
+        if (roomHelpModal) {
+          const isOpen = !roomHelpModal.classList.contains('hidden');
+          roomHelpModal.classList.toggle('hidden', isOpen);
+          roomHelpModal.classList.toggle('flex', !isOpen);
+        }
+        return;
+      }
+      if (e.key === 'Escape' && roomHelpModal && !roomHelpModal.classList.contains('hidden')) {
+        roomHelpModal.classList.add('hidden'); roomHelpModal.classList.remove('flex');
+        return;
+      }
       const k = e.key.toLowerCase();
       // Prevent the page from scrolling while the player is being controlled.
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) || e.code === 'Space') e.preventDefault();
       // One-shot actions must not fire repeatedly when a key is held down.
       if (e.repeat && (['e', 'm', 'r', 't', 'v', 'o'].includes(k) || e.code === 'Space')) return;
-      keys[k] = true;
+      if (e.key !== 'Tab') keys[k] = true;
       if (k === 'e' && currentAction) currentAction.fn();
       else if (k === 'm') {
         const mm = document.getElementById('mapModal');
@@ -2663,6 +3067,9 @@
         player.camYawVel = 0; player.camPitchVel = 0;
       } else if (k === 't') {
         cycleTimerMode();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        document.getElementById('gtaWheelOverlay')?.classList.toggle('hidden');
       } else if (k === 'v') {
         setCinematicMode(!document.body.classList.contains('cinematic-mode'));
       } else if (k === 'o') {
@@ -2670,6 +3077,7 @@
       } else if (e.key === 'Escape') {
         if (settingsPanel && !settingsPanel.classList.contains('hidden')) { toggleTrackpadSettings(false); return; }
         closeMap();
+        document.getElementById('gtaWheelOverlay')?.classList.add('hidden');
         document.getElementById('asmrPanel')?.classList.add('hidden');
         if (!app.elevRiding) document.getElementById('elevOverlay')?.classList.add('hidden');
       }
@@ -2859,7 +3267,7 @@
       const dx = e.deltaX * unit;
       const dy = e.deltaY * unit;
       const isTrackpadPinch = e.ctrlKey; // macOS Safari/Chromium expose pinch as ctrl+wheel
-      const isMouseWheel = e.deltaMode !== 0 || (Math.abs(dx) < 0.5 && Math.abs(dy) >= 90 && Number.isInteger(dy));
+      const isMouseWheel = e.deltaMode !== 0 || (Math.abs(dx) < 0.25 && Math.abs(dy) >= 120 && Number.isInteger(dy));
 
       if (isTrackpadPinch) {
         clampCamZoom((player.camZoom || 1) * Math.exp(-dy * 0.0022 * trackpadSensitivity));
@@ -3118,6 +3526,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
       if (v && v.trim()) { app.nick = v.trim().slice(0, 18); localStorage.setItem('dapanda_meta_nick', app.nick); updateHud(); }
     };
     function renderSeatGrid() { const g = document.getElementById('seatPickerGrid'); if (!g || !window.SEATS_7F) return; g.innerHTML = window.SEATS_7F.map(s => `<button type="button" ${s.occupied ? 'disabled' : `onclick="warpTo('booth', ${s.id});closeMap();"`} class="py-1.5 rounded-lg font-bold ${s.occupied ? 'bg-white/5 text-white/30 cursor-not-allowed' : (s.id===app.seatId ? 'bg-emerald-500 text-white' : 'bg-white/15 hover:bg-emerald-500/60 text-white')}">${s.id}</button>`).join(''); }
+    const pBdgBtn = document.getElementById('hudPeriodBadge'); if (pBdgBtn) pBdgBtn.onclick = () => showToast('⚖️ 1세션 08:40 재무회계 · 2세션 10:30 세법 · 3세션 13:10 원가/재무 · 4세션 14:50 상법/감사 · 야간 18:30 다회독');
     document.getElementById('btnOpenMap').onclick = () => { renderSeatGrid(); document.getElementById('mapModal').classList.remove('hidden'); };
     document.getElementById('btnDockMap').onclick = () => { renderSeatGrid(); document.getElementById('mapModal').classList.remove('hidden'); };
     document.getElementById('btnCloseMap').onclick = closeMap;
@@ -3126,7 +3535,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     document.getElementById('btnPip').onclick = launchPip;
 
     function cycleTimerMode() {
-      const seq = [0, 50, 80];
+      const seq = [0, 25, 50, 80];
       const next = seq[(seq.indexOf(app.timerTargetMin || 0) + 1) % seq.length];
       app.timerTargetMin = next;
       app.timerGoalNotified = false;
@@ -3519,6 +3928,42 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     updateHud();
     handleYptHash();
     tryAutoLoadHostedGlbs();
+
+    const roomHelpModalEl = document.getElementById('roomHelpModal');
+    document.getElementById('btnRoomHelp')?.addEventListener('click', () => {
+      if (!roomHelpModalEl) return;
+      const open = roomHelpModalEl.classList.contains('hidden');
+      roomHelpModalEl.classList.toggle('hidden', !open);
+      roomHelpModalEl.classList.toggle('flex', open);
+    });
+    document.getElementById('btnCloseRoomHelp')?.addEventListener('click', () => {
+      roomHelpModalEl?.classList.add('hidden');
+      roomHelpModalEl?.classList.remove('flex');
+    });
+    roomHelpModalEl?.addEventListener('click', e => {
+      if (e.target === roomHelpModalEl) {
+        roomHelpModalEl.classList.add('hidden');
+        roomHelpModalEl.classList.remove('flex');
+      }
+    });
+    const wheelOverlay = document.getElementById('gtaWheelOverlay');
+    wheelOverlay?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-wheel-act]');
+      if (!btn) { wheelOverlay.classList.add('hidden'); return; }
+      const act = btn.dataset.wheelAct;
+      wheelOverlay.classList.add('hidden');
+      if (act === 'sit') (app.seated ? standUp() : warpTo('booth'));
+      else if (act === 'timer') (app.running ? pauseTimer() : startTimer());
+      else if (act === 'mode') cycleTimerMode();
+      else if (act === 'asmr') document.getElementById('asmrPanel')?.classList.toggle('hidden');
+      else if (act === 'map') { renderSeatGrid(); document.getElementById('mapModal')?.classList.remove('hidden'); }
+      else if (act === 'cine') setCinematicMode(!document.body.classList.contains('cinematic-mode'));
+    });
+    wheelOverlay?.addEventListener('pointerover', e => {
+      const btn = e.target.closest('[data-wheel-act]');
+      const lbl = document.getElementById('wheelCenterLbl');
+      if (btn && lbl) lbl.textContent = btn.textContent.trim();
+    });
     animate();
   </script>
 </body>

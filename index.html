@@ -213,6 +213,13 @@
       50% { transform: scale(1.006); filter: brightness(1.03); }
     }
     .gta-booth-alive { animation: gtaBoothPulse 6s ease-in-out infinite; }
+    #dapandaFocusExit { display: none; }
+    body.dapanda-focus-mode #dapandaFocusExit { display: inline-flex; }
+    body.dapanda-focus-mode #appTopHeader,
+    body.dapanda-focus-mode #homeSplitGrid aside,
+    body.dapanda-focus-mode nav[aria-label="하단 독"],
+    body.dapanda-focus-mode #btnScrollTop { display: none !important; }
+    body.dapanda-focus-mode main { max-width: 920px !important; padding-top: 2.25rem !important; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-white selection:bg-[#007aff]/15 selection:text-[#007aff]">
@@ -260,6 +267,11 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#60a5fa]"></i>
           <span>SAM</span>
         </button>
+        <button type="button" id="btnToggleFocusMode" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.05] hover:bg-[#007aff]/15 text-[#1d1d1f] hover:text-[#007aff] text-[11px] font-semibold transition whitespace-nowrap" title="집중 모드 전환 (F)">
+          <span>🎯</span>
+          <span class="hidden lg:inline">집중</span>
+        </button>
+        <button type="button" id="btnPlannerHelp" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition" title="단축키 · 트랙패드 도움말 (?)" aria-label="도움말">?</button>
         <button type="button" id="btnToggleDarkMode" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="다크 모드 전환" aria-label="다크 모드 전환">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
@@ -391,14 +403,64 @@
             <section id="homeFocusCockpit" class="rounded-2xl border border-[#007aff]/15 bg-gradient-to-br from-white via-[#f7fbff] to-[#edf5ff] p-3.5 shadow-sm space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 rounded-xl bg-[#007aff]/10 flex items-center justify-center">🎯</span><div><p class="text-xs font-bold text-[#1d1d1f]">DA PANDA FOCUS COCKPIT</p><p class="text-[10px] text-[#86868b]">오늘의 집중 페이스 · 주간 리듬</p></div></div>
-                <button type="button" id="btnFocusGoalCycle" class="px-2.5 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-bold text-[#007aff] hover:bg-[#007aff]/5">목표 10시간</button>
+                <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                  <button type="button" id="btnCockpitWeekly" class="px-2 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-semibold text-[#1d1d1f] dark:text-white/90 hover:bg-black/[0.04] transition" title="주간 회고 및 패턴 분석">📊 주간</button>
+                  <button type="button" id="btnCockpitCopyReport" class="px-2 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-semibold text-[#1d1d1f] dark:text-white/90 hover:bg-black/[0.04] transition" title="CPA·CTA 스터디 인증용 오늘 학습 리포트 복사">📋 인증 복사</button>
+                  <button type="button" id="btnCockpitShutdown" class="px-2 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-semibold text-[#1d1d1f] dark:text-white/90 hover:bg-black/[0.04] transition" title="오늘의 마감 회고">🌙 회고</button>
+                  <button type="button" id="btnFocusGoalCycle" class="px-2.5 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-bold text-[#007aff] hover:bg-[#007aff]/5">목표 10시간</button>
+                </div>
               </div>
-              <div class="flex items-end justify-between gap-3"><div><p class="text-[10px] font-semibold text-[#86868b]">오늘 달성률</p><p id="focusGoalProgressText" class="text-xl font-black tracking-tight text-[#1d1d1f] tabular-nums">0%</p></div><div class="text-right"><p class="text-[10px] text-[#86868b]">남은 집중 시간</p><p id="focusGoalRemaining" class="text-sm font-bold text-[#007aff] tabular-nums">10시간</p></div></div>
+              <div class="flex items-end justify-between gap-3"><div><p class="text-[10px] font-semibold text-[#86868b]">오늘 달성률</p><div class="flex items-center gap-2"><p id="focusGoalProgressText" class="text-xl font-black tracking-tight text-[#1d1d1f] tabular-nums">0%</p><span id="globalPaceTierBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🌱 시동</span></div></div><div class="text-right"><p class="text-[10px] text-[#86868b]">남은 집중 시간</p><p id="focusGoalRemaining" class="text-sm font-bold text-[#007aff] tabular-nums">10시간</p></div></div>
               <div class="h-2.5 rounded-full bg-[#dbeafe] overflow-hidden"><div id="focusGoalProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#60a5fa] to-[#2563eb] transition-all duration-500" style="width:0%"></div></div>
               <div class="grid grid-cols-3 gap-2">
                 <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">최근 7일</p><p id="focusWeekDays" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0/7일</p></div>
                 <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">연속 공부</p><p id="focusStudyStreak" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0일 🔥</p></div>
                 <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">오늘 최다 과목</p><p id="focusTopSubject" class="text-sm font-bold text-[#1d1d1f] truncate">-</p></div>
+              </div>
+              <div id="focusTop3Wrap" class="pt-2 border-t border-black/[0.06] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold text-[#1d1d1f]">✨ 오늘의 최우선 3가지 (Top 3)</span>
+                  <span id="focusTop3Count" class="text-[10px] font-semibold text-[#007aff] tabular-nums">0/3</span>
+                </div>
+                <div id="focusTop3List" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5"></div>
+              </div>
+              <div id="daechiAcademyBar" class="pt-1.5 border-t border-black/[0.06] space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="cockpitDaechiPeriod" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold whitespace-nowrap">⚖️ CPA·CTA 교시</span>
+                    <span id="focusCapacityText" class="text-[10px] font-semibold text-[#6e6e73] tabular-nums truncate">오늘 집중 용량 계산 중...</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" id="btnCockpitTimeAttack" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-[10px] font-bold text-rose-600 transition" title="CPA·CTA 동차·유예 연습서/GS 모의고사 40분 실전 타임어택 기록">⏱️ 40분 연습서 타임어택</button>
+                    <button type="button" id="btnCockpitQuick50" class="px-2 py-1 rounded-lg bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10px] font-bold text-[#007aff] transition">⚡ +50분</button>
+                    <a href="study-room.html" class="px-2 py-1 rounded-lg bg-[#1d1d1f] hover:bg-black text-[10px] font-bold text-white transition">🎧 독서실</a>
+                  </div>
+                </div>
+                <div id="cockpitSubjectChips" class="flex flex-wrap items-center gap-1"></div>
+                <div id="globalEliteProtocols" class="flex flex-wrap items-center gap-1 pt-1">
+                  <button type="button" data-protocol="feynman" data-mins="25" class="px-2 py-0.5 rounded-md bg-violet-500/10 hover:bg-violet-500/20 text-[10px] font-bold text-violet-700 dark:text-violet-300 transition" title="MIT·프린스턴·UC·파인만 백지인출 25분 기록">🧠 MIT·파인만 25m</button>
+                  <button type="button" data-protocol="deepwork" data-mins="90" class="px-2 py-0.5 rounded-md bg-sky-500/10 hover:bg-sky-500/20 text-[10px] font-bold text-sky-700 dark:text-sky-300 transition" title="하버드·스탠포드·예일·유펜 90분 딥워크 기록">🏛️ 아이비·UC 딥워크 90m</button>
+                  <button type="button" data-protocol="errornote" data-mins="60" class="px-2 py-0.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 transition" title="도쿄·교토·칭화·북경·SKY 정밀 회독 60분 기록">📘 도쿄·칭화·SKY 60m</button>
+                  <button type="button" data-protocol="speeddrill" data-mins="40" class="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-bold text-amber-700 dark:text-amber-300 transition" title="인도 IIT·선전·중국과학원대·KAIST·POSTECH 문풀 40분 기록">⚡ IIT·KAIST·선전 40m</button>
+                </div>
+              </div>
+              <div id="snuMetaBar" class="rounded-xl bg-white/80 dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                <span id="snuMetaSummary" class="font-semibold text-[#1d1d1f] dark:text-white/90 tabular-nums">🧠 메타인지 분석 대기 중</span>
+                <div class="flex items-center gap-1.5">
+                  <div id="tiimoMoodChips" class="flex items-center gap-0.5 rounded-full bg-black/[0.04] dark:bg-white/10 px-1 py-0.5" title="오늘 컨디션 체크인 (Tiimo 스타일)">
+                    <button type="button" data-mood="peak" class="px-1.5 py-0.5 rounded-full text-[10px] transition opacity-60 hover:opacity-100" title="컨디션 최상">🔥</button>
+                    <button type="button" data-mood="steady" class="px-1.5 py-0.5 rounded-full text-[10px] transition opacity-60 hover:opacity-100" title="집중 안정">🙂</button>
+                    <button type="button" data-mood="tired" class="px-1.5 py-0.5 rounded-full text-[10px] transition opacity-60 hover:opacity-100" title="회복 필요">😮‍💨</button>
+                  </div>
+                  <span id="snuWeakSubjectBadge" class="px-2 py-0.5 rounded-full bg-indigo-500/10 dark:bg-indigo-400/20 text-indigo-700 dark:text-indigo-200 font-bold">균형 점검</span>
+                </div>
+              </div>
+              <div id="coachNoticeBoard" class="rounded-xl bg-gradient-to-br from-[#0f172a]/[0.04] to-[#007aff]/[0.06] dark:from-white/[0.06] dark:to-sky-500/[0.08] border border-black/[0.06] dark:border-white/10 p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-black tracking-tight text-[#1d1d1f] dark:text-white">📢 2027 세무사 합격 · AI 코치 지령 게시판</span>
+                  <span id="coachBoardTimeTag" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-bold">LIVE</span>
+                </div>
+                <div id="coachNoticeList" class="space-y-1 text-[10px]"></div>
               </div>
               <p id="focusCockpitInsight" class="text-[10px] leading-relaxed text-[#6e6e73]">기록이 쌓이면 오늘의 페이스와 주간 리듬을 분석합니다.</p>
             </section>
@@ -407,7 +469,7 @@
           <!-- Clean Light Command Memo Bar -->
           <div class="space-y-1.5">
             <form id="homeQuickMemoForm" class="flex items-center gap-2 p-1.5 rounded-2xl bg-[#f5f5f7] border border-black/[0.05] focus-within:bg-white focus-within:border-[#007aff]/40 transition">
-              <input id="homeQuickMemoInput" type="text" placeholder="오늘의 한 줄 메모·다짐·암기 포인트 남기기..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-transparent text-xs font-medium text-[#1d1d1f] focus:outline-none" />
+              <input id="homeQuickMemoInput" type="text" placeholder="한 줄 메모 또는 '재무회계 90분'처럼 입력해 바로 기록..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-transparent text-xs font-medium text-[#1d1d1f] focus:outline-none" />
               <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shrink-0 transition">남기기</button>
             </form>
             <div id="homeQuickMemoList" class="hidden space-y-1"></div>
@@ -1513,8 +1575,8 @@
         monthCursor: TODAY.slice(0, 7),
         reviewFilter: 'due',
         dailyNotes: {},
-        ddayTitle: '목표',
-        ddayDate: addDays(TODAY, 30),
+        ddayTitle: '2027 제64회 세무사 1차',
+        ddayDate: '2027-04-24',
         flashcards: null,
         unitRounds: {},
         flashGoalDate: TODAY,
@@ -1552,6 +1614,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.logs) && Array.isArray(parsed.reviews)) {
+            if (parsed.ddayDate === '2027-05-08') parsed.ddayDate = '2027-04-24';
+            if (parsed.ddayTitle === '2027 세무사(CTA) 합격') parsed.ddayTitle = '2027 제64회 세무사 1차';
             const subNameMap = { '재무회계': 'fin', '원가관리회계': 'cost', '세법': 'tax', '재정학': 'pub', '상법': 'law' };
             parsed.logs = parsed.logs.filter(Boolean).map(l => ({
               ...l,
@@ -3641,10 +3705,169 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       document.getElementById('focusWeekDays').textContent = `${activeDays}/7일`;
       document.getElementById('focusStudyStreak').textContent = `${streak}일 🔥`;
       document.getElementById('focusTopSubject').textContent = topName;
+      const pChip = document.getElementById('cockpitDaechiPeriod');
+      if (pChip) {
+        const kstD = new Date(Date.now() + 9 * 3600 * 1000);
+        const hm = kstD.getUTCHours() * 60 + kstD.getUTCMinutes();
+        const pTxt = hm < 520 ? '아침 판례·말문제' : hm < 600 ? '1세션 재무·중급회계' : hm < 730 ? '2세션 세법·세무회계' : hm < 860 ? '3세션 원가·재무관리' : hm < 990 ? '4세션 상법·감사·재정' : hm < 1320 ? '야간 다회독·연습서' : '심야 백지복습';
+        pChip.textContent = `⚖️ ${pTxt}`;
+      }
+      const chipsWrap = document.getElementById('cockpitSubjectChips');
+      if (chipsWrap) {
+        const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || [])).slice(0, 5);
+        chipsWrap.innerHTML = allSubs.map(sub => {
+          const m = bySubject.get(sub.id) || 0;
+          return `<button type="button" data-quick-sub="${sub.id}" class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/15 border border-black/[0.06] dark:border-white/10 text-[10px] font-semibold text-[#1d1d1f] dark:text-white/90 transition tabular-nums">${escapeHtml(sub.name)} <span class="text-[#007aff]">${m}m</span></button>`;
+        }).join('');
+      }
+      const tierEl = document.getElementById('globalPaceTierBadge');
+      if (tierEl) {
+        const tier = todayMins >= 600 ? ['👑 10h+ 레전드', 'bg-amber-500/20 text-amber-700 dark:text-amber-300']
+          : todayMins >= 480 ? ['🏆 8h+ 마스터', 'bg-purple-500/15 text-purple-700 dark:text-purple-300']
+          : todayMins >= 300 ? ['🔥 5h+ 에이스', 'bg-rose-500/15 text-rose-700 dark:text-rose-300']
+          : todayMins >= 120 ? ['⚡ 2h+ 페이스', 'bg-sky-500/15 text-sky-700 dark:text-sky-300']
+          : ['🌱 시동 중', 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'];
+        tierEl.textContent = tier[0];
+        tierEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${tier[1]}`;
+      }
+      const metaEl = document.getElementById('snuMetaSummary');
+      const weakEl = document.getElementById('snuWeakSubjectBadge');
+      if (metaEl) {
+        const avgLvl = todayLogs.length ? (todayLogs.reduce((s, l) => s + (Number(l.level) || 3), 0) / todayLogs.length).toFixed(1) : '-';
+        const totalRounds = (state.bookRounds || []).reduce((s, b) => s + Math.max(0, Number(b.round) || 0), 0);
+        const t3Arr = (state.top3Priorities && Array.isArray(state.top3Priorities[TODAY])) ? state.top3Priorities[TODAY] : [];
+        const t3Pct = t3Arr.length ? Math.round((t3Arr.filter(x => x && x.done).length / t3Arr.length) * 100) : 0;
+        metaEl.textContent = `🧠 메타인지: 이행률 ${t3Pct}% · 집중질 ${avgLvl}/5 · 누적 ${totalRounds}회독`;
+      }
+      if (weakEl) {
+        const allS = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+        const weekDays7 = Array.from({ length: 7 }, (_, i) => addDays(TODAY, -i));
+        const sub7Map = new Map();
+        allS.forEach(s => sub7Map.set(s.id, 0));
+        (state.logs || []).filter(l => weekDays7.includes(l.date)).forEach(l => sub7Map.set(l.subjectId, (sub7Map.get(l.subjectId) || 0) + (Number(l.durationMinutes) || 0)));
+        const weakest = [...sub7Map.entries()].sort((a, b) => a[1] - b[1])[0];
+        const wSub = weakest ? allS.find(s => s.id === weakest[0]) : null;
+        weakEl.textContent = wSub ? `📌 보강 추천: ${wSub.name}` : '균형 양호';
+        if (wSub) {
+          weakEl.dataset.weakSubId = wSub.id;
+          weakEl.classList.add('cursor-pointer', 'hover:opacity-80');
+          weakEl.title = `클릭해 ${wSub.name} 학습 기록 바로 추가`;
+        }
+      }
+      const noticeListEl = document.getElementById('coachNoticeList');
+      if (noticeListEl) {
+        const targetExamDate = state.ddayDate || '2027-04-24';
+        const dLeft = Math.max(0, Math.ceil((new Date(targetExamDate + 'T00:00:00+09:00').getTime() - new Date(TODAY + 'T00:00:00+09:00').getTime()) / 86400000));
+        const t3Arr = (state.top3Priorities && Array.isArray(state.top3Priorities[TODAY])) ? state.top3Priorities[TODAY] : [];
+        const t3Open = t3Arr.filter(x => x && !x.done);
+        const allS2 = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+        const wkDays = Array.from({ length: 7 }, (_, i) => addDays(TODAY, -i));
+        const sMap = new Map(); allS2.forEach(s => sMap.set(s.id, 0));
+        (state.logs || []).filter(l => wkDays.includes(l.date)).forEach(l => sMap.set(l.subjectId, (sMap.get(l.subjectId) || 0) + (Number(l.durationMinutes) || 0)));
+        const weakPair = [...sMap.entries()].sort((a, b) => a[1] - b[1])[0];
+        const weakSubObj = weakPair ? allS2.find(s => s.id === weakPair[0]) : null;
+        let savedMood = '';
+        try { savedMood = JSON.parse(localStorage.getItem('dapanda_mood_v1') || '{}')[TODAY] || ''; } catch (_) {}
+
+        const directives = [];
+        if (remain > 0) {
+          directives.push({ tag: '🔥 긴급', text: `D-${dLeft} 목표까지 <b>${fmt(remain)}</b> 남았습니다. 지금 50분 블록 착수!`, act: 'quick50', btn: '⚡ 착수' });
+        } else {
+          directives.push({ tag: '🏆 달성', text: `오늘 목표 100% 돌파! <b>MIT 파인만 백지인출 25분</b>으로 마무리하세요.`, act: 'feynman', btn: '🧠 인출' });
+        }
+        if (weakSubObj) {
+          directives.push({ tag: '📌 보강', text: `최근 7일 최약 과목 <b>${escapeHtml(weakSubObj.name)}</b>(${Math.floor((weakPair[1]||0)/60)}h ${(weakPair[1]||0)%60}m) 연습서 집중 필요`, act: 'weak', subId: weakSubObj.id, btn: '기록' });
+        }
+        if (t3Open.length > 0) {
+          directives.push({ tag: '🎯 미션', text: `Top 3 미완료 <b>"${escapeHtml(t3Open[0].text)}"</b> 외 ${t3Open.length - 1}건 마감 전 완료`, act: 'room', btn: '🎧 독서실' });
+        } else if (savedMood === 'tired') {
+          directives.push({ tag: '😮‍💨 회복', text: `피로 모드 감지: 무거운 계산보다 <b>암기카드·조문 회독</b>으로 전환하세요.`, act: 'quiz', btn: '암기카드' });
+        } else {
+          directives.push({ tag: '📘 회독', text: `다회독 누적 페이스 유지 중! <b>오늘의 마감 회고</b>로 메타인지 점검하세요.`, act: 'shutdown', btn: '회고' });
+        }
+        noticeListEl.innerHTML = directives.map(d => `
+          <div class="flex items-center justify-between gap-2 rounded-lg bg-white/80 dark:bg-white/[0.06] px-2 py-1 border border-black/[0.04] dark:border-white/[0.08]">
+            <span class="min-w-0 truncate text-[#1d1d1f] dark:text-white/90"><b class="text-[#007aff]">[${d.tag}]</b> ${d.text}</span>
+            <button type="button" data-coach-act="${d.act}" ${d.subId ? `data-coach-sub="${d.subId}"` : ''} class="shrink-0 px-1.5 py-0.5 rounded bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[9.5px] font-bold text-[#007aff] transition">${d.btn}</button>
+          </div>
+        `).join('');
+      }
+      const capEl = document.getElementById('focusCapacityText');
+      if (capEl) {
+        const capPct = Math.round((todayMins / goal) * 100);
+        capEl.textContent = remain > 0
+          ? `용량 ${fmt(todayMins)} / ${goalLabel} (${capPct}% · 여유 ${fmt(remain)})`
+          : `용량 ${fmt(todayMins)} / ${goalLabel} (100%+ 초과 달성 🔥)`;
+      }
       const insight = document.getElementById('focusCockpitInsight');
-      if (insight) insight.textContent = todayMins <= 0 ? '첫 기록을 시작해 보세요. 작은 집중 블록도 오늘의 리듬이 됩니다.' : pct >= 100 ? `오늘 목표를 달성했습니다. ${fmt(todayMins)} 집중했고, 이제 복습과 회고로 마무리해 보세요.` : `${fmt(todayMins)} 집중했습니다. 목표까지 ${fmt(remain)} 남았어요. ${activeDays >= 5 ? '최근 7일 공부 리듬도 안정적입니다.' : '주간 공부일을 조금씩 늘려보세요.'}`;
+      if (insight) {
+        const targetExamDate = state.ddayDate || '2027-04-24';
+        const dLeft = Math.max(1, Math.ceil((new Date(targetExamDate + 'T00:00:00+09:00').getTime() - new Date(TODAY + 'T00:00:00+09:00').getTime()) / 86400000));
+        const projHrs = Math.round((todayMins * dLeft) / 60);
+        insight.textContent = todayMins <= 0
+          ? `첫 기록을 시작해 보세요. (${targetExamDate} D-${dLeft})`
+          : pct >= 100
+            ? `오늘 목표 달성! ${fmt(todayMins)} 집중 · 이 페이스면 D-${dLeft}까지 약 ${projHrs.toLocaleString()}시간 누적됩니다.`
+            : `현재 ${fmt(todayMins)} 집중 (${pct}%) · 오늘 페이스 유지 시 ${targetExamDate}(D-${dLeft})까지 약 ${projHrs.toLocaleString()}시간 예상`;
+      }
+      const top3ListEl = document.getElementById('focusTop3List');
+      const top3CountEl = document.getElementById('focusTop3Count');
+      if (top3ListEl) {
+        if (!state.top3Priorities || typeof state.top3Priorities !== 'object') state.top3Priorities = {};
+        if (!Array.isArray(state.top3Priorities[TODAY])) {
+          const yday = addDays(TODAY, -1);
+          const yArr = Array.isArray(state.top3Priorities[yday]) ? state.top3Priorities[yday].filter(x => x && x.text && !x.done) : [];
+          state.top3Priorities[TODAY] = yArr.slice(0, 3).map((x, idx2) => ({ id: `t3-ro-${Date.now()}-${idx2}`, text: x.text, done: false }));
+          if (state.top3Priorities[TODAY].length) saveState(true);
+        }
+        const t3 = state.top3Priorities[TODAY];
+        const doneCnt = t3.filter(x => x && x.done).length;
+        if (top3CountEl) top3CountEl.textContent = `${doneCnt}/3 완료`;
+        top3ListEl.innerHTML = [0, 1, 2].map(slot => {
+          const item = t3[slot];
+          if (!item || !item.text) {
+            return `<button type="button" data-top3-edit="${slot}" class="text-left px-2.5 py-1.5 rounded-xl border border-dashed border-black/15 hover:border-[#007aff]/50 bg-white/60 text-[11px] text-[#86868b] hover:text-[#007aff] transition truncate">+ 우선순위 ${slot + 1}</button>`;
+          }
+          return `<div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 border border-black/[0.06] text-[11px]">
+            <button type="button" data-top3-toggle="${slot}" class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${item.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-[#86868b]/50'}">${item.done ? '✓' : ''}</button>
+            <button type="button" data-top3-edit="${slot}" class="min-w-0 flex-1 text-left truncate font-medium ${item.done ? 'line-through text-[#86868b]' : 'text-[#1d1d1f]'}">${escapeHtml(item.text)}</button>
+          </div>`;
+        }).join('');
+      }
       if (!card.dataset.bound) {
         card.dataset.bound = '1';
+        document.getElementById('focusTop3List')?.addEventListener('click', e => {
+          const tog = e.target.closest('[data-top3-toggle]');
+          if (tog) {
+            const idx = Number(tog.dataset.top3Toggle);
+            const arr = (state.top3Priorities && state.top3Priorities[TODAY]) || [];
+            if (arr[idx]) {
+              arr[idx].done = !arr[idx].done;
+              saveState();
+              renderFocusCockpit();
+              if (arr[idx].done && arr.filter(x => x && x.done).length === 3) {
+                showToast('🎉 오늘의 최우선 3가지 모두 완료!');
+              }
+            }
+            return;
+          }
+          const ed = e.target.closest('[data-top3-edit]');
+          if (ed) {
+            const idx = Number(ed.dataset.top3Edit);
+            if (!state.top3Priorities) state.top3Priorities = {};
+            if (!Array.isArray(state.top3Priorities[TODAY])) state.top3Priorities[TODAY] = [];
+            const cur = state.top3Priorities[TODAY][idx]?.text || '';
+            const next = prompt(`오늘의 최우선 과제 #${idx + 1} (비우면 삭제):`, cur);
+            if (next === null) return;
+            const trimmed = next.trim();
+            if (!trimmed) state.top3Priorities[TODAY][idx] = null;
+            else state.top3Priorities[TODAY][idx] = { text: trimmed, done: !!state.top3Priorities[TODAY][idx]?.done };
+            saveState();
+            renderFocusCockpit();
+          }
+        });
+        document.getElementById('btnCockpitWeekly')?.addEventListener('click', () => window.DAPandaOpenWeeklyReview?.());
+        document.getElementById('btnCockpitShutdown')?.addEventListener('click', () => window.DAPandaOpenDailyReview?.());
         document.getElementById('btnFocusGoalCycle')?.addEventListener('click', () => {
           const options = [360, 480, 600, 720];
           const current = Math.max(60, Number(state.dailyFocusGoalMinutes) || 600);
@@ -5214,12 +5437,192 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         const inp = document.getElementById('homeQuickMemoInput');
         const txt = (inp.value || '').trim();
         if (!txt) return;
+        const minMatch = txt.match(/(\d+)\s*시간(?:\s*(\d+)\s*분)?|(\d+)\s*분/);
+        const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+        const matchedSub = allSubs.find(s => s && s.name && txt.toLowerCase().includes(s.name.toLowerCase()));
+        if (minMatch && (matchedSub || /^(\+공부|!로그)\s*/.test(txt))) {
+          const hrs = Number(minMatch[1] || 0);
+          const mins = hrs * 60 + Number(minMatch[2] || minMatch[3] || 0);
+          if (mins > 0 && mins <= 720) {
+            const targetDate = txt.includes('어제') ? addDays(TODAY, -1) : TODAY;
+            const sub = matchedSub || allSubs[0] || { id: 'sub-1', name: '집중 공부' };
+            const cleanContent = txt.replace(/^(\+공부|!로그)\s*/, '').replace(minMatch[0], '').replace(/오늘|어제/g, '').trim() || sub.name;
+            if (!Array.isArray(state.logs)) state.logs = [];
+            state.logs.push({
+              id: `l-nl-${Date.now()}`,
+              date: targetDate,
+              subjectId: sub.id,
+              durationMinutes: mins,
+              content: cleanContent,
+              level: 3,
+              reflection: '',
+              source: 'quick-nl'
+            });
+            inp.value = '';
+            saveState();
+            renderAll();
+            showToast(`⚡ ${sub.name} ${mins}분 집중 기록을 바로 추가했습니다.`);
+            return;
+          }
+        }
         if (!state.quickMemos) state.quickMemos = [];
         state.quickMemos.unshift({ id: `qm-${Date.now()}`, date: TODAY, text: txt });
         inp.value = '';
         saveState();
         renderQuickMemos();
         showToast('한 줄 메모를 남겼습니다.');
+      });
+      const taBtn = document.getElementById('btnCockpitTimeAttack');
+      if (taBtn) taBtn.addEventListener('click', () => {
+        const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+        const lastLog = (state.logs || []).slice().reverse().find(l => l && l.subjectId);
+        const topSub = (lastLog && allSubs.find(s => s.id === lastLog.subjectId)) || allSubs[0] || { id: 'sub-1', name: '모의고사' };
+        if (!Array.isArray(state.logs)) state.logs = [];
+        state.logs.push({
+          id: `l-ta-${Date.now()}`,
+          date: TODAY,
+          subjectId: topSub.id,
+          durationMinutes: 40,
+          content: `${topSub.name} 40분 연습서 타임어택`,
+          level: 4,
+          reflection: '',
+          source: 'cockpit-ta40'
+        });
+        saveState();
+        renderAll();
+        showToast(`⏱️ ${topSub.name} 40분 연습서 타임어택을 기록했습니다.`);
+      });
+      const chipsContainer = document.getElementById('cockpitSubjectChips');
+      if (chipsContainer) chipsContainer.addEventListener('click', e => {
+        const btn = e.target.closest('[data-quick-sub]');
+        if (!btn) return;
+        const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+        const sub = allSubs.find(s => s.id === btn.dataset.quickSub);
+        if (!sub) return;
+        if (!Array.isArray(state.logs)) state.logs = [];
+        state.logs.push({
+          id: `l-sub-${Date.now()}`,
+          date: TODAY,
+          subjectId: sub.id,
+          durationMinutes: 50,
+          content: `${sub.name} 50분 집중 블록`,
+          level: 3,
+          reflection: '',
+          source: 'cockpit-chip'
+        });
+        saveState();
+        renderAll();
+        showToast(`⚡ ${sub.name} +50분 집중 블록을 기록했습니다.`);
+      });
+      const moodWrap = document.getElementById('tiimoMoodChips');
+      const syncMoodUI = () => {
+        if (!moodWrap) return;
+        let savedMood = '';
+        try { savedMood = JSON.parse(localStorage.getItem('dapanda_mood_v1') || '{}')[TODAY] || ''; } catch (_) {}
+        moodWrap.querySelectorAll('[data-mood]').forEach(b => {
+          const on = b.dataset.mood === savedMood;
+          b.classList.toggle('bg-white', on);
+          b.classList.toggle('shadow-sm', on);
+          b.classList.toggle('opacity-100', on);
+          b.classList.toggle('opacity-60', !on);
+        });
+      };
+      if (moodWrap) {
+        syncMoodUI();
+        moodWrap.addEventListener('click', e => {
+          const btn = e.target.closest('[data-mood]');
+          if (!btn) return;
+          try {
+            const all = JSON.parse(localStorage.getItem('dapanda_mood_v1') || '{}');
+            all[TODAY] = btn.dataset.mood;
+            localStorage.setItem('dapanda_mood_v1', JSON.stringify(all));
+          } catch (_) {}
+          syncMoodUI();
+          if (typeof renderFocusCockpit === 'function') renderFocusCockpit();
+          const msg = btn.dataset.mood === 'peak' ? '🔥 최상 컨디션! 고난도 연습서/세법 배치 추천' : btn.dataset.mood === 'steady' ? '🙂 안정 페이스! 계획대로 다회독 진행' : '😮‍💨 피로 누적: 암기카드·판례 복습 위주 전환 추천';
+          showToast(msg);
+        });
+      }
+      const copyRepBtn = document.getElementById('btnCockpitCopyReport');
+      if (copyRepBtn) copyRepBtn.addEventListener('click', async () => {
+        const goal = Math.max(60, Number(state.dailyFocusGoalMinutes) || 600);
+        const tLogs = (state.logs || []).filter(l => l.date === TODAY);
+        const mins = tLogs.reduce((s, l) => s + Math.max(0, Number(l.durationMinutes) || 0), 0);
+        const pct = Math.min(100, Math.round((mins / goal) * 100));
+        const t3Arr = (state.top3Priorities && Array.isArray(state.top3Priorities[TODAY])) ? state.top3Priorities[TODAY] : [];
+        const t3Done = t3Arr.filter(x => x && x.done).length;
+        const totalRounds = (state.bookRounds || []).reduce((s, b) => s + Math.max(0, Number(b.round) || 0), 0);
+        const bySub = new Map();
+        tLogs.forEach(l => bySub.set(l.subjectId, (bySub.get(l.subjectId) || 0) + (Number(l.durationMinutes) || 0)));
+        const subLines = [...bySub.entries()].map(([id, m]) => `- ${getSubject(id).name}: ${Math.floor(m/60)}h ${m%60}m`).join('\n') || '- 아직 기록된 과목 없음';
+        const report = `[DA PANDA · CPA/CTA 일일 인증 (${TODAY})]\n순공시간: ${Math.floor(mins/60)}시간 ${mins%60}분 (${pct}%)\nTop 3 이행: ${t3Done}/${t3Arr.length} · 누적 회독: ${totalRounds}회독\n${subLines}`;
+        try {
+          await navigator.clipboard.writeText(report);
+          showToast('📋 스터디 인증용 일일 리포트를 클립보드에 복사했습니다.');
+        } catch (_) {
+          showToast('클립보드 복사를 지원하지 않는 환경입니다.');
+        }
+      });
+      const protoWrap = document.getElementById('globalEliteProtocols');
+      if (protoWrap) protoWrap.addEventListener('click', e => {
+        const btn = e.target.closest('[data-protocol]');
+        if (!btn) return;
+        const mins = Number(btn.dataset.mins) || 50;
+        const label = btn.textContent.trim();
+        const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+        const lastLog = (state.logs || []).slice().reverse().find(l => l && l.subjectId);
+        const sub = (lastLog && allSubs.find(s => s.id === lastLog.subjectId)) || allSubs[0] || { id: 'sub-1', name: '집중 공부' };
+        if (!Array.isArray(state.logs)) state.logs = [];
+        state.logs.push({
+          id: `l-proto-${Date.now()}`,
+          date: TODAY,
+          subjectId: sub.id,
+          durationMinutes: mins,
+          content: `${sub.name} · ${label}`,
+          level: 4,
+          reflection: '',
+          source: `protocol-${btn.dataset.protocol}`
+        });
+        saveState();
+        renderAll();
+        showToast(`${label} (${sub.name} ${mins}분) 세션을 기록했습니다.`);
+      });
+      const weakBtn = document.getElementById('snuWeakSubjectBadge');
+      if (weakBtn) weakBtn.addEventListener('click', () => {
+        const sid = weakBtn.dataset.weakSubId;
+        if (sid && typeof openLogModal === 'function') openLogModal({ date: TODAY, subjectId: sid });
+      });
+      const coachListEl = document.getElementById('coachNoticeList');
+      if (coachListEl) coachListEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-coach-act]');
+        if (!btn) return;
+        const act = btn.dataset.coachAct;
+        if (act === 'quick50') document.getElementById('btnCockpitQuick50')?.click();
+        else if (act === 'feynman') document.querySelector('#globalEliteProtocols [data-protocol="feynman"]')?.click();
+        else if (act === 'weak' && btn.dataset.coachSub && typeof openLogModal === 'function') openLogModal({ date: TODAY, subjectId: btn.dataset.coachSub });
+        else if (act === 'room') window.open('study-room.html', '_blank', 'noopener');
+        else if (act === 'quiz') { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); }
+        else if (act === 'shutdown') document.getElementById('btnCockpitShutdown')?.click();
+      });
+      const q50Btn = document.getElementById('btnCockpitQuick50');
+      if (q50Btn) q50Btn.addEventListener('click', () => {
+        const allSubs = (typeof getAllSubjects === 'function' ? getAllSubjects() : (state.subjects || []));
+        const lastLog = (state.logs || []).slice().reverse().find(l => l && l.subjectId);
+        const topSub = (lastLog && allSubs.find(s => s.id === lastLog.subjectId)) || allSubs[0] || { id: 'sub-1', name: '집중 공부' };
+        if (!Array.isArray(state.logs)) state.logs = [];
+        state.logs.push({
+          id: `l-q50-${Date.now()}`,
+          date: TODAY,
+          subjectId: topSub.id,
+          durationMinutes: 50,
+          content: `${topSub.name} 50분 집중 블록`,
+          level: 3,
+          reflection: '',
+          source: 'cockpit-50'
+        });
+        saveState();
+        renderAll();
+        showToast(`⚡ ${topSub.name} +50분 집중 블록을 기록했습니다.`);
       });
       document.getElementById('homeQuickMemoList').addEventListener('click', e => {
         const del = e.target.closest('[data-delete-memo]');
@@ -6036,6 +6439,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         { id: 'cmd-log', icon: '✍️', label: '새 공부 기록 작성', kbd: 'N', run: () => openLogModal(state.selectedDate) },
         { id: 'cmd-flash', icon: '⚡', label: '5분 암기카드 바로 시작', kbd: '⌘5', run: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } },
         { id: 'cmd-studyroom', icon: '🐼', label: '3D 독서실 입장하기', kbd: 'NEW', run: () => { window.open('study-room.html', '_blank', 'noopener'); } },
+        { id: 'cmd-cta2027', icon: '🏛️', label: '2027 제64회 세무사 1차 D-Day 적용', kbd: 'CTA', run: () => { state.ddayTitle = '2027 제64회 세무사 1차'; state.ddayDate = '2027-04-24'; saveState(); renderAll(); showToast('🏛️ 2027 제64회 세무사 1차 목표가 설정되었습니다.'); } },
         { id: 'cmd-dark', icon: '🌓', label: '다크모드 전환', kbd: 'Theme', run: () => { state.darkMode = !state.darkMode; saveState(); renderAll(); } },
         { id: 'cmd-stats', icon: '📊', label: '과목별 합격관리 & 통계', kbd: '⌘6', run: () => switchView('stats') }
       ];
@@ -7118,7 +7522,7 @@ ${CTA_WAKKU_GUIDE}`;
     let tpResetTimer = null;
     let tpPinchLockUntil = 0;
     window.addEventListener('wheel', e => {
-      const anyModalOpen = ['settingsModal', 'logModal', 'reminderModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer'].some(mid => {
+      const anyModalOpen = ['settingsModal', 'logModal', 'reminderModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'plannerHelpModal', 'dapandaCommandPalette'].some(mid => {
         const el = document.getElementById(mid);
         return el && !el.classList.contains('hidden');
       });
@@ -8578,7 +8982,15 @@ ${CTA_WAKKU_GUIDE}`;
     });
 
     document.getElementById('appleMegaBackdrop')?.addEventListener('click', closeAppleMegaMenu);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAppleMegaMenu(); });
+    document.addEventListener('keydown', e => { if (e.altKey && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        const dir = e.key === 'ArrowLeft' ? -1 : 1;
+        if (state.activeView === 'day') { state.selectedDate = addDays(state.selectedDate || TODAY, dir); renderAll(); showToast(dir < 0 ? '이전 날짜' : '다음 날짜'); }
+        else if (state.activeView === 'week') { state.weekStart = addDays(state.weekStart || getMondayOfWeek(TODAY), dir * 7); renderAll(); showToast(dir < 0 ? '이전 주' : '다음 주'); }
+        else if (state.activeView === 'flashcards' && typeof moveFlashCard === 'function') { moveFlashCard(dir); }
+        return;
+      }
+      if (e.key === 'Escape') closeAppleMegaMenu(); });
 
 
     document.getElementById('btnHeroToday')?.addEventListener('click', () => {
@@ -9069,8 +9481,42 @@ ${CTA_WAKKU_GUIDE}`;
 
 
   <button id="dapandaFocusExit" type="button" class="fixed top-3 right-3 z-[95] items-center gap-2 rounded-full bg-[#1d1d1f]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl hover:bg-black" aria-label="집중 모드 종료">
-    <span>◉</span><span>집중 모드 종료</span><kbd class="ml-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px]">⌘⇧F</kbd>
+    <span>🎯</span><span>집중 모드 종료</span><kbd class="ml-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px]">F · ESC</kbd>
   </button>
+
+  <!-- Planner Shortcut & Trackpad Help Modal (?) -->
+  <div id="plannerHelpModal" class="hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="단축키 및 트랙패드 안내">
+    <div class="bg-white dark:bg-[#1c1c1e] w-full max-w-lg rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-black/[0.06] dark:border-white/10 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-[#1d1d1f] dark:text-white">🐼 Da Panda 단축키 · 트랙패드 가이드</h3>
+          <p class="text-[11px] text-[#86868b] mt-0.5">브라우저 기본 단축키와 충돌하지 않는 빠른 조작법</p>
+        </div>
+        <button type="button" id="btnClosePlannerHelp" class="w-7 h-7 rounded-full bg-black/[0.05] dark:bg-white/10 flex items-center justify-center text-xs text-[#6e6e73] dark:text-white">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] p-3.5 space-y-2">
+          <p class="font-bold text-[#007aff]">⌨️ 핵심 키보드 단축키</p>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">커맨드 팔레트</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌘K · /</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">자연어 즉시 기록</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">"과목 60분"</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">이전·다음 일/주 이동</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌥← · ⌥→</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">집중 모드 (화면 정리)</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">F</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">새 공부 기록 작성</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">N</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">홈·주·알림·문제·카드·통계</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌘1~⌘6</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">이 도움말 열기</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">?</kbd></div>
+        </div>
+        <div class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] p-3.5 space-y-2">
+          <p class="font-bold text-emerald-600 dark:text-emerald-400">🖱️ MacBook 트랙패드 & 카드</p>
+          <p class="text-[11px] text-[#1d1d1f] dark:text-white/85 leading-relaxed">• <b>두 손가락 좌우 스와이프</b>: 일간·주간·월간 날짜 이동 및 암기카드 넘기기</p>
+          <p class="text-[11px] text-[#1d1d1f] dark:text-white/85 leading-relaxed">• <b>두 손가락 핀치 인/아웃</b>: 캘린더에서 월간 ↔ 주간 ↔ 일간 뷰 확대·축소</p>
+          <p class="text-[11px] text-[#1d1d1f] dark:text-white/85 leading-relaxed">• <b>암기카드 키보드</b>: <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">Space</kbd> 정답, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">O/X</kbd>, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">1~3</kbd> 평가, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">⌘Z</kbd> 되돌리기</p>
+        </div>
+      </div>
+      <div class="rounded-2xl bg-[#007aff]/[0.07] p-3 text-[11px] text-[#1d1d1f] dark:text-white/90 leading-relaxed">
+        <b>💡 집중 모드(F)란?</b> 상단 메뉴, 왼쪽 사이드바, 하단 독을 모두 감추고 현재 보고 있는 공부 화면(대시보드·캘린더·문제풀이)에만 100% 몰입할 수 있는 모드입니다.
+      </div>
+    </div>
+  </div>
 
   <!-- DA PANDA Command Palette: Cmd/Ctrl+K -->
   <div id="dapandaCommandPalette" class="hidden fixed inset-0 z-[100] items-start justify-center bg-black/35 backdrop-blur-sm p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="빠른 실행">
@@ -9104,6 +9550,9 @@ ${CTA_WAKKU_GUIDE}`;
       { label: '집중 모드 전환', detail: '상단 내비게이션을 숨기고 현재 작업에 집중', keys: 'focus distraction free 집중 모드 몰입', run: () => window.DAPandaToggleFocusMode?.() },
       { label: '주간 학습 리뷰', detail: '최근 7일 공부 시간·과목 비중·전주 비교', keys: 'weekly review 주간 회고 분석 리포트', run: () => window.DAPandaOpenWeeklyReview?.() },
       { label: '오늘의 마감 회고', detail: '오늘의 성과·막힌 점·내일의 최우선 과제 기록', keys: 'daily reflection shutdown journal 회고 마감 일기', run: () => window.DAPandaOpenDailyReview?.() },
+      { label: '5분 암기카드', detail: '조문·빈칸·O/X 간격반복 학습', keys: 'flashcard anki 암기카드 조문', run: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } },
+      { label: '3D 독서실 입장', detail: '10층 스터디 타워로 이동', keys: '3d study room 독서실 입장', run: () => { window.location.href = 'study-room.html'; } },
+      { label: '다크 모드 전환', detail: '라이트 / 다크 테마 변경', keys: 'dark theme 다크 모드 테마', run: () => { state.darkMode = !state.darkMode; saveState(); renderAll(); } },
       { label: '설정·백업', detail: '동기화와 데이터 백업', keys: 'settings backup 설정 백업', run: () => document.getElementById('btnHeaderSettings')?.click() }
     ];
     let visible = commands.slice(), active = 0, previousFocus = null;
@@ -9168,9 +9617,37 @@ ${CTA_WAKKU_GUIDE}`;
     try { if (localStorage.getItem(KEY) === '1') set(true); } catch (_) {}
     exit?.addEventListener('click', () => set(false));
     window.DAPandaToggleFocusMode = toggle;
+    document.getElementById('btnToggleFocusMode')?.addEventListener('click', toggle);
+    const helpModal = document.getElementById('plannerHelpModal');
+    const toggleHelp = force => {
+      if (!helpModal) return;
+      const show = typeof force === 'boolean' ? force : helpModal.classList.contains('hidden');
+      helpModal.classList.toggle('hidden', !show);
+    };
+    document.getElementById('btnPlannerHelp')?.addEventListener('click', () => toggleHelp(true));
+    document.getElementById('btnClosePlannerHelp')?.addEventListener('click', () => toggleHelp(false));
+    helpModal?.addEventListener('click', e => { if (e.target === helpModal) toggleHelp(false); });
     window.addEventListener('keydown', e => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'f' && !isEditable(e.target)) {
+      if (isEditable(e.target)) return;
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+        e.preventDefault();
+        toggleHelp();
+        return;
+      }
+      if (e.key === 'Escape' && helpModal && !helpModal.classList.contains('hidden')) {
+        toggleHelp(false);
+        return;
+      }
+      if (((!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'f') || ((e.metaKey || e.ctrlKey) && e.key === '.'))) {
         e.preventDefault(); e.stopPropagation(); toggle();
+        return;
+      }
+      if (e.key === 'Escape' && document.body.classList.contains('dapanda-focus-mode')) {
+        const anyModal = ['settingsModal', 'logModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'dapandaCommandPalette'].some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+        if (!anyModal) set(false);
       }
     }, true);
   })();
