@@ -41,6 +41,11 @@
   <canvas id="glCanvas"></canvas>
   <div class="fixed inset-0 gta-grain pointer-events-none z-10"></div>
 
+    <!-- Subtle Desktop Control Hint (MacBook / iMac lg+) -->
+  <div class="hidden lg:flex items-center gap-2 fixed bottom-6 right-6 z-20 px-3 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[10.5px] text-white/70 pointer-events-none select-none">
+    <span>WASD 이동</span><span class="text-white/25">·</span><span>트랙패드 두손가락 회전</span><span class="text-white/25">·</span><span>핀치 줌</span><span class="text-white/25">·</span><span>E 상호작용</span>
+  </div>
+
   <!-- Top GTA HUD -->
   <div class="fixed top-0 inset-x-0 z-30 safe-top flex items-start justify-between gap-2 p-3 sm:p-5 pointer-events-none">
     <!-- Top-Left: Profile + Korean Dict Nickname + Level/XP -->
@@ -48,13 +53,13 @@
       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 border border-white/25 flex items-center justify-center text-lg shrink-0">🎧</div>
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
-          <button type="button" id="btnEditNick" class="text-xs sm:text-[13px] font-bold text-white truncate hover:text-sky-300 transition">
+          <button type="button" id="btnEditNick" class="text-xs sm:text-[13px] font-bold text-white truncate max-w-[96px] sm:max-w-none hover:text-sky-300 transition whitespace-nowrap">
             <span id="hudNick">고요한 여우</span> ✏️
           </button>
         </div>
         <div class="flex items-center gap-1.5 mt-1">
-          <span id="hudStateBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-stone-200">이동 중</span>
-          <button type="button" id="btnLifecycle" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white transition">퇴실 준비</button>
+          <span id="hudStateBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-semibold text-stone-200 whitespace-nowrap shrink-0">이동 중</span>
+          <button type="button" id="btnLifecycle" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] sm:text-[11px] font-semibold text-white transition whitespace-nowrap shrink-0">퇴실 준비</button>
         </div>
       </div>
     </div>
@@ -64,12 +69,14 @@
       <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/15 text-[11px] font-semibold">
         <span id="hudLocation" class="text-emerald-300">🏙️ 1F 로비</span>
         <span class="text-white/30">|</span>
-        <span id="hudKstClock" class="tabular-nums text-white/90">PM 10:15 (KST)</span>
+        <span id="hudKstClock" class="tabular-nums text-white/90 whitespace-nowrap">PM 10:15</span><span class="hidden sm:inline text-white/70"> (KST)</span>
         <span id="hudDnd" class="hidden px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[11px] font-bold">🔕 DND</span>
         <a href="index.html" class="ml-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10.5px] font-bold transition">← 플래너</a>
       </div>
 
-      <div class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/15 shadow-xl">
+      <div class="relative overflow-hidden flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/15 shadow-xl">
+        <div id="hudTimerBar" class="absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-500" style="width:0%"></div>
+        <input id="inpSessionGoal" type="text" maxlength="40" placeholder="이번 세션 목표..." class="hidden md:block w-32 lg:w-40 bg-white/10 hover:bg-white/15 focus:bg-white/20 text-[11px] text-white placeholder:text-stone-400 rounded-lg px-2 py-1 focus:outline-none border border-white/10 transition" />
         <select id="selSubject" class="bg-transparent text-[11px] font-bold text-sky-300 focus:outline-none cursor-pointer">
           <option value="재무회계" class="text-black">재무회계</option>
           <option value="원가관리회계" class="text-black">원가관리회계</option>
@@ -77,6 +84,7 @@
           <option value="재정학" class="text-black">재정학</option>
           <option value="상법" class="text-black">상법</option>
         </select>
+        <button type="button" id="btnTimerMode" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-300 whitespace-nowrap transition" title="타이머 모드 전환 (T)">스톱워치</button>
         <span id="hudTimer" class="text-lg sm:text-xl font-black tabular-nums tracking-tight text-white">00:00:00</span>
         <button type="button" id="btnToggleRun" class="w-7 h-7 rounded-full bg-white text-[#1d1d1f] hover:bg-white/90 text-xs font-black flex items-center justify-center transition">▶</button>
         <button type="button" id="btnSaveSession" class="px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-bold transition">저장</button>
@@ -126,13 +134,8 @@
 
   <!-- Bottom GTA HUD: Minimap + 4-Button Dock + Companion -->
   <div class="fixed inset-x-0 bottom-0 z-30 safe-bottom p-3 sm:p-5 flex items-end justify-between gap-2 pointer-events-none">
-  <!-- Touch Virtual Joystick (Bottom-Left above minimap) -->
-  <div id="touchJoystick" class="fixed bottom-32 sm:bottom-36 left-4 z-30 w-24 h-24 rounded-full bg-black/35 backdrop-blur-md border border-white/20 flex items-center justify-center touch-none select-none pointer-events-auto">
-    <div id="touchJoyKnob" class="w-10 h-10 rounded-full bg-white/80 shadow-lg pointer-events-none transition-transform duration-75"></div>
-  </div>
-
     <!-- Live 2D Minimap -->
-    <button type="button" id="btnOpenMap" class="pointer-events-auto hidden sm:flex flex-col w-36 h-24 rounded-2xl bg-black/65 hover:bg-black/80 backdrop-blur-xl border border-white/20 p-2 shadow-xl transition text-left relative">
+    <button type="button" id="btnOpenMap" class="pointer-events-auto hidden sm:flex flex-col w-36 h-24 rounded-2xl bg-black/65 hover:bg-black/80 backdrop-blur-xl border border-white/20 p-2 shadow-xl transition text-left fixed bottom-4 left-4 lg:bottom-6 lg:left-6 z-30">
       <span class="text-[10.5px] font-bold text-white/60">MINIMAP · <span id="miniFloorLbl">1F</span></span>
       <div class="flex-1 w-full mt-1 rounded bg-white/5 border border-white/10 relative overflow-hidden">
         <div id="miniPlayerDot" class="absolute w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-400 ring-2 ring-white shadow" style="left: 50%; top: 80%;"></div>
@@ -147,6 +150,10 @@
         <div class="flex items-center justify-between gap-2">
           <span class="font-bold text-sky-300">🎧 7F ASMR · PiP</span>
           <button type="button" id="btnPip" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-[10.5px] font-bold">📺 PiP 미니시계</button>
+        </div>
+        <div class="flex items-center gap-2 text-[10.5px] text-white/75">
+          <span>🔊 음량</span>
+          <input type="range" id="asmrVol" min="0" max="100" value="75" class="flex-1 accent-sky-400 cursor-pointer" />
         </div>
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" data-asmr="hum" class="asmr-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-left text-[11px] font-semibold">💡 형광등 웅웅</button>
@@ -166,12 +173,12 @@
       </div>
 
       <!-- Dock -->
-      <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/65 backdrop-blur-2xl border border-white/15 shadow-2xl">
-        <button type="button" id="btnDockMap" class="flex flex-col items-center px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap hover:bg-white/15 transition"><span class="text-sm">🗺️</span><span class="text-[11px] font-semibold">지도·빠른이동</span></button>
-        <button type="button" id="btnDockStand" class="flex flex-col items-center px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap hover:bg-white/15 transition"><span class="text-sm">🚶</span><span class="text-[11px] font-semibold" id="standLbl">일어나기</span></button>
-        <button type="button" id="btnDockAsmr" class="flex flex-col items-center px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap hover:bg-white/15 transition"><span class="text-sm">🎧</span><span class="text-[11px] font-semibold">소리·하늘</span></button>
-        <button type="button" id="btnDockNuptse" class="flex flex-col items-center px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap hover:bg-white/15 transition"><span class="text-sm">🧥</span><span class="text-[11px] font-semibold" id="nuptseLbl">눕시 벗기</span></button>
-        <button type="button" id="btnDockPose" class="flex flex-col items-center px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap hover:bg-white/15 transition"><span class="text-sm">✍️</span><span class="text-[11px] font-semibold" id="poseLbl">기지개</span></button>
+      <div class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-full bg-black/65 backdrop-blur-2xl border border-white/15 shadow-2xl max-w-[calc(100vw-1rem)] overflow-x-auto no-scrollbar">
+        <button type="button" id="btnDockMap" class="flex flex-col items-center justify-center min-w-[56px] sm:min-w-[68px] px-2 sm:px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-white/15 transition shrink-0"><span class="text-sm">🗺️</span><span class="text-[11px] font-semibold">지도·빠른이동</span></button>
+        <button type="button" id="btnDockStand" class="flex flex-col items-center justify-center min-w-[56px] sm:min-w-[68px] px-2 sm:px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-white/15 transition shrink-0"><span id="standIcon" class="text-sm">🪑</span><span class="text-[11px] font-semibold" id="standLbl">일어나기</span></button>
+        <button type="button" id="btnDockAsmr" class="flex flex-col items-center justify-center min-w-[56px] sm:min-w-[68px] px-2 sm:px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-white/15 transition shrink-0"><span class="text-sm">🎧</span><span class="text-[11px] font-semibold">소리·하늘</span></button>
+        <button type="button" id="btnDockNuptse" class="flex flex-col items-center justify-center min-w-[56px] sm:min-w-[68px] px-2 sm:px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-white/15 transition shrink-0"><span class="text-sm">🧥</span><span class="text-[11px] font-semibold" id="nuptseLbl">눕시 벗기</span></button>
+        <button type="button" id="btnDockPose" class="flex flex-col items-center justify-center min-w-[56px] sm:min-w-[68px] px-2 sm:px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-white/15 transition shrink-0"><span class="text-sm">✍️</span><span class="text-[11px] font-semibold" id="poseLbl">기지개</span></button>
       </div>
     </div>
 
@@ -287,6 +294,10 @@
       pose: 'study',
       nuptse: localStorage.getItem('dapanda_meta_nuptse') !== '0',
       audioCtx: null,
+      timerTargetMin: 0,
+      timerGoalNotified: false,
+      asmrVol: (() => { const v = Number(localStorage.getItem('dapanda_asmr_vol')); return Number.isFinite(v) && localStorage.getItem('dapanda_asmr_vol') !== null ? Math.max(0, Math.min(1, v)) : 0.75; })(),
+      asmrMasterGain: null,
       asmr: { hum: false, ac: false, step: false, pen: false },
       asmrNodes: {},
       pipCanvas: null, pipVideo: null, pipTimer: null
@@ -321,7 +332,7 @@
     setAvatarState(app.activityState);
 
     function persistTimer() {
-      try { localStorage.setItem(TIMER_KEY, JSON.stringify({ running: app.running, startTs: app.startTs, accumMs: app.accumMs, seatId: app.seatId })); } catch (e) {}
+      try { localStorage.setItem(TIMER_KEY, JSON.stringify({ running: app.running, startTs: app.startTs, accumMs: app.accumMs, seatId: app.seatId, timerTargetMin: app.timerTargetMin || 0 })); } catch (e) {}
     }
     function syncTimerFromStorage() {
       const s = loadTimer();
@@ -330,8 +341,10 @@
       app.startTs = s.startTs || 0;
       app.accumMs = s.accumMs || 0;
       if (s.seatId) app.seatId = s.seatId;
+      if (typeof s.timerTargetMin === 'number') app.timerTargetMin = s.timerTargetMin;
       if (app.running && app.seated) setAvatarState('studying');
       else if (!app.running && app.seated) setAvatarState('seated_idle');
+      applySkyLighting();
       updateHud();
     }
     function getElapsedMs() {
@@ -351,15 +364,42 @@
     }
 
     function updateHud() {
-      document.getElementById('hudTimer').textContent = fmtHMS(getElapsedMs());
+      const _elMs = getElapsedMs();
+      if (app.timerTargetMin > 0) {
+        const targetMs = app.timerTargetMin * 60000;
+        const remMs = Math.max(0, targetMs - _elMs);
+        document.getElementById('hudTimer').textContent = fmtHMS(remMs);
+        if (remMs === 0 && app.running && !app.timerGoalNotified) {
+          app.timerGoalNotified = true;
+          playBeep();
+          showRoomToast(`🎯 ${app.timerTargetMin}분 집중 목표를 달성했습니다!`);
+        }
+      } else {
+        document.getElementById('hudTimer').textContent = fmtHMS(_elMs);
+      }
+      const tmBtn = document.getElementById('btnTimerMode');
+      if (tmBtn) tmBtn.textContent = app.timerTargetMin > 0 ? `${app.timerTargetMin}분` : '스톱워치';
+      const tBar = document.getElementById('hudTimerBar');
+      if (tBar) {
+        if (app.timerTargetMin > 0) {
+          const pct = Math.min(100, Math.max(0, (_elMs / (app.timerTargetMin * 60000)) * 100));
+          tBar.style.width = `${pct.toFixed(1)}%`;
+        } else {
+          tBar.style.width = '0%';
+        }
+      }
       const kst = getKstNow();
       const ampm = kst.h >= 12 ? 'PM' : 'AM';
-      document.getElementById('hudKstClock').textContent = `${ampm} ${String(kst.h % 12 || 12).padStart(2, '0')}:${String(kst.m).padStart(2, '0')} (KST)`;
+      document.getElementById('hudKstClock').textContent = `${ampm} ${String(kst.h % 12 || 12).padStart(2, '0')}:${String(kst.m).padStart(2, '0')}`;
       document.getElementById('btnToggleRun').textContent = app.running ? '⏸' : '▶';
       document.getElementById('hudNick').textContent = app.nick;
       document.getElementById('hudDnd').classList.toggle('hidden', !app.seated);
       document.getElementById('loungeOverlay').classList.toggle('hidden', !app.inLounge);
       document.getElementById('standLbl').textContent = app.seated ? '일어나기' : (app.floor === 7 ? '가까운 빈자리' : '7F 빈자리');
+      const standIconEl = document.getElementById('standIcon');
+      if (standIconEl) standIconEl.textContent = app.seated ? '🚶' : '🪑';
+      const btnStand = document.getElementById('btnDockStand');
+      if (btnStand) btnStand.classList.toggle('bg-white/20', !!app.seated);
       setAvatarState(app.activityState);
       if (window.deskClockCv && window.deskClockTex) {
         const cx = window.deskClockCv.getContext('2d');
@@ -394,7 +434,7 @@
       glbRotOffset: Number(localStorage.getItem('dapanda_glb_rot') || 0),
       isGlbActive: false,
       parts: {},
-      yaw: Math.PI, camYaw: Math.PI, camPitch: 0.22, camZoom: 1.0,
+      yaw: Math.PI, camYaw: Math.PI, camPitch: 0.22, camZoom: 1.0, camYawVel: 0, camPitchVel: 0,
       speed: 3.2, curSpeed: 0, walkPhase: 0
     };
 
@@ -479,7 +519,7 @@
         for (let ir = 0; ir < segsR; ir++) {
           const a = iy * (segsR + 1) + ir;
           const b = a + segsR + 1;
-          idx.push(a, b, a + 1, b, b + 1, a + 1);
+          idx.push(a, a + 1, b, a + 1, b + 1, b);
         }
       }
       const geo = new THREE.BufferGeometry();
@@ -516,9 +556,9 @@
       g.add(hips);
 
       // Organic Rounded Pelvis (connects torso and both legs seamlessly)
-      const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.135, 22, 16), pantsSolid);
-      pelvis.scale.set(1.02, 0.50, 0.62);
-      pelvis.position.y = 0.01;
+      const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.145, 22, 16), pantsMat);
+      pelvis.scale.set(1.06, 0.56, 0.68);
+      pelvis.position.y = 0.015;
       pelvis.castShadow = true;
       hips.add(pelvis);
 
@@ -537,31 +577,31 @@
       torso.castShadow = true;
       chest.add(torso);
 
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.056, 0.11, 18), skin);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.056, 0.11, 18), skin);
       neck.position.set(0, 0.335, 0.010);
       chest.add(neck);
 
       // Organic Sculpted 1992 Nuptse Jacket (Smooth Rounded Shoulders + Subtle Baffles + Front/Back Photo Projection)
       const nuptseTorso = new THREE.Group();
-      const nuptseGeo = makeOrganicTorsoGeometry(0.245, 0.208, 0.204, 0.152, 0.134, 0.132, 0.55, 4);
+      const nuptseGeo = makeOrganicTorsoGeometry(0.245, 0.210, 0.206, 0.152, 0.136, 0.134, 0.59, 4);
       const nuptseBase = new THREE.Mesh(nuptseGeo, pufferDark);
-      nuptseBase.position.y = 0.065;
+      nuptseBase.position.y = 0.045;
       nuptseBase.castShadow = true;
 
       // Clean front & back curved surface patches (offset outward +0.003m, ZERO z=0 flattening!)
-      const nfGeo = makeOrganicTorsoGeometry(0.247, 0.210, 0.206, 0.155, 0.137, 0.135, 0.55, 4, -Math.PI * 0.42, Math.PI * 0.84, false);
+      const nfGeo = makeOrganicTorsoGeometry(0.247, 0.212, 0.208, 0.155, 0.139, 0.137, 0.59, 4, -Math.PI * 0.42, Math.PI * 0.84, false);
       const nuptseFrontShell = new THREE.Mesh(nfGeo, new THREE.MeshStandardMaterial({ map: tex.nuptseFront, roughness: 0.78 }));
-      nuptseFrontShell.position.y = 0.065;
+      nuptseFrontShell.position.y = 0.045;
 
-      const nbGeo = makeOrganicTorsoGeometry(0.247, 0.210, 0.206, 0.155, 0.137, 0.135, 0.55, 4, Math.PI * 0.58, Math.PI * 0.84, true);
+      const nbGeo = makeOrganicTorsoGeometry(0.247, 0.212, 0.208, 0.155, 0.139, 0.137, 0.59, 4, Math.PI * 0.58, Math.PI * 0.84, true);
       const nuptseBackShell = new THREE.Mesh(nbGeo, new THREE.MeshStandardMaterial({ map: tex.nuptseBack, roughness: 0.78 }));
-      nuptseBackShell.position.y = 0.065;
+      nuptseBackShell.position.y = 0.045;
 
       // Puffer Stand Collar (Sculpted rounded collar)
-      const nCollar = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.016, 12, 24), pufferDark);
+      const nCollar = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.022, 12, 24), pufferDark);
       nCollar.rotation.x = Math.PI / 2;
-      nCollar.scale.set(1.0, 1.0, 1.25);
-      nCollar.position.set(0, 0.352, 0.005);
+      nCollar.scale.set(1.0, 1.0, 1.35);
+      nCollar.position.set(0, 0.332, 0.005);
 
       nuptseTorso.add(nuptseBase, nuptseFrontShell, nuptseBackShell, nCollar);
       chest.add(nuptseTorso);
@@ -614,7 +654,7 @@
       // Smooth Organic Arms (Deltoid Shoulder Sphere + Seamless Elbow + Sculpted Hand)
       function makeArm(side) {
         const arm = new THREE.Group();
-        arm.position.set(side * 0.242, 0.245, 0);
+        arm.position.set(side * 0.226, 0.238, 0);
 
         const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.10, 10, 16), tee);
         sleeve.position.y = -0.05;
@@ -669,17 +709,17 @@
       // Seamless Wide-Leg Heather Gray Sweatpants + Sculpted All-White AF1s
       function makeLeg(side) {
         const thigh = new THREE.Group();
-        thigh.position.set(side * 0.122, -0.02, 0);
-        const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.102, 0.096, 0.42, 20), pantsMat);
-        thighMesh.position.y = -0.21;
+        thigh.position.set(side * 0.104, -0.01, 0);
+        const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.078, 0.43, 20), pantsMat);
+        thighMesh.position.y = -0.215;
         thighMesh.castShadow = true;
 
         const shin = new THREE.Group();
         shin.position.set(0, -0.42, 0);
-        const kneeJoint = new THREE.Mesh(new THREE.SphereGeometry(0.095, 18, 14), pantsMat);
+        const kneeJoint = new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 14), pantsMat);
         kneeJoint.castShadow = true;
-        const calfMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.104, 0.41, 20), pantsMat);
-        calfMesh.position.y = -0.205;
+        const calfMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.068, 0.42, 20), pantsMat);
+        calfMesh.position.y = -0.21;
         calfMesh.castShadow = true;
 
         const foot = new THREE.Group();
@@ -1019,6 +1059,56 @@
         floor1Group.add(box1, box2);
       });
       floor1Group.add(cvsCounter, cvsCounterTop, cvsPos, cvsShelf, cvsSign, cvsClerk, f1Cleaner, f1Sofa, f1SofaBack, f1Fridge, f1FridgeFront);
+
+      // 1F Lively Lobby Details (Waiting Lounge Sofa, Standing Cafe Tables, Lockers, Kiosk & Visitors)
+      const lbSofaMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 });
+      const lbWoodMat = new THREE.MeshStandardMaterial({ color: 0x8b6240, roughness: 0.65 });
+      const lbMetalMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.35 });
+      // West Waiting Lounge (Sofa + Table + Magazine Stand)
+      const lbSofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.85), lbSofaMat); lbSofaBase.position.set(-5.6, 0.21, 5.2);
+      const lbSofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.48, 0.18), lbSofaMat); lbSofaBack.position.set(-5.6, 0.62, 5.54);
+      const lbCoffeeTbl = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.65), lbWoodMat); lbCoffeeTbl.position.set(-5.6, 0.44, 4.1);
+      const lbTblLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 8), lbMetalMat); lbTblLegL.position.set(-6.1, 0.21, 4.1);
+      const lbTblLegR = lbTblLegL.clone(); lbTblLegR.position.set(-5.1, 0.21, 4.1);
+      floor1Group.add(lbSofaBase, lbSofaBack, lbCoffeeTbl, lbTblLegL, lbTblLegR);
+
+      // East Convenience Standing Tables (x = 4.6, z = 3.8 & 5.2)
+      [3.8, 5.2].forEach(tz => {
+        const stTop = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.05, 18), lbWoodMat); stTop.position.set(4.8, 1.02, tz);
+        const stPole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 10), lbMetalMat); stPole.position.set(4.8, 0.50, tz);
+        const stFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.04, 16), lbMetalMat); stFoot.position.set(4.8, 0.02, tz);
+        floor1Group.add(stTop, stPole, stFoot);
+      });
+
+      // North-West Locker Bank + Self Kiosk
+      const lockerBank = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 0.55), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5, metalness: 0.2 }));
+      lockerBank.position.set(-6.4, 0.95, -4.4);
+      const lbKiosk = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.55, 0.42), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
+      lbKiosk.position.set(-2.5, 0.775, 4.6);
+      const lbKioskScr = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.52), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      lbKioskScr.position.set(-2.5, 1.12, 4.82);
+      floor1Group.add(lockerBank, lbKiosk, lbKioskScr);
+
+      // Lively 1F Lobby Student Visitors (articulated proportions)
+      function makeLobbyVisitor(shirtCol, x0, z0, rotY) {
+        const g = new THREE.Group();
+        const sM = new THREE.MeshStandardMaterial({ color: shirtCol, roughness: 0.75 });
+        const pM = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+        const skM = new THREE.MeshStandardMaterial({ color: 0xe2b896, roughness: 0.6 });
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.20), sM); torso.position.y = 1.06;
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.44, 0.10), sM); armL.position.set(-0.24, 1.04, 0);
+        const armR = armL.clone(); armR.position.set(0.24, 1.04, 0);
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.76, 0.14), pM); legL.position.set(-0.09, 0.38, 0);
+        const legR = legL.clone(); legR.position.set(0.09, 0.38, 0);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 12), skM); head.position.y = 1.44;
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.132, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), pM); hair.position.y = 1.46;
+        g.add(torso, armL, armR, legL, legR, head, hair);
+        g.position.set(x0, 0, z0); g.rotation.y = rotY;
+        floor1Group.add(g);
+      }
+      makeLobbyVisitor(0x3b82f6, -4.4, 3.6, 0.5);
+      makeLobbyVisitor(0xf97316, -3.7, 3.9, -2.4);
+      makeLobbyVisitor(0x10b981, 4.1, 3.7, 1.4);
       scene.add(floor1Group);
 
       // ---- DYNAMIC FLOORS (2F,3F,4F,5F,6F,8F,9F,10F) ----
@@ -1140,6 +1230,8 @@
       }
       makeRoamNpc(0x38bdf8, -4.8, 1.8);
       makeRoamNpc(0xf59e0b, 4.8, -0.8);
+      makeRoamNpc(0x10b981, -2.6, -0.4);
+      makeRoamNpc(0xec4899, 2.8, 1.6);
 
       // Floor-specific Rich 3D Furniture & Props
       const floorProps = {};
@@ -1290,7 +1382,7 @@
       // 24-Seat Realistic 7F Study Hall (701 ~ 724호 across 4 rows x 6 columns)
       const oakMat = new THREE.MeshStandardMaterial({ color: 0x9c744c, roughness: 0.65 });
       const feltMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4b, roughness: 0.95 });
-      const occupiedIds = new Set([702, 706, 711, 715, 720, 723]);
+      const occupiedIds = new Set([702, 704, 706, 709, 711, 715, 718, 720, 723]);
       window.SEATS_7F = [];
 
       function makeBooth(seatObj) {
@@ -1560,6 +1652,7 @@
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
     }
@@ -1588,6 +1681,12 @@
       const boxes = [];
       if (app.floor === 1) {
         boxes.push([-4.7, -1.7, 1.45, 2.55]); // 1F Reception Desk
+        boxes.push([-6.8, -4.4, 4.7, 5.7]);    // 1F Waiting Sofa
+        boxes.push([-6.3, -4.9, 3.7, 4.5]);    // 1F Coffee Table
+        boxes.push([4.3, 5.3, 3.3, 4.3]);      // 1F Standing Table 1
+        boxes.push([4.3, 5.3, 4.7, 5.7]);      // 1F Standing Table 2
+        boxes.push([-7.8, -5.0, -4.8, -4.0]);  // 1F Locker Bank
+        boxes.push([-2.85, -2.15, 4.3, 4.9]);  // 1F Self Kiosk
         boxes.push([3.2, 5.8, -0.2, 2.0]);    // 1F Convenience Store Counter & Shelf
         boxes.push([-2.0, 2.0, -5.6, -4.9]);  // 1F Elevator Wall
         boxes.push([-8.5, -1.6, 7.15, 7.65]); // 1F Entrance Left Wall
@@ -1640,10 +1739,15 @@
 
     function resolveCollisions(curX, curZ, nextX, nextZ) {
       const r = 0.28;
-      let x = Math.max(-8.1, Math.min(9.1, nextX));
-      let z = Math.max(-8.1, Math.min(8.1, nextZ));
-      if (app.floor === 1) z = Math.max(-4.65, Math.min(7.8, z));
-      if (app.floor !== 1 && app.floor !== 7) z = Math.max(-6.8, Math.min(4.8, z));
+      let x = Math.max(-7.85, Math.min(9.1, nextX));
+      let z = Math.max(-8.05, Math.min(7.55, nextZ));
+      if (app.floor === 1) {
+        x = Math.max(-7.95, Math.min(7.95, x));
+        z = Math.max(-4.65, Math.min(7.35, z));
+      } else if (app.floor !== 7) {
+        x = Math.max(-7.95, Math.min(7.95, x));
+        z = Math.max(-6.75, Math.min(4.75, z));
+      }
 
       const boxes = getFloorColliders();
       for (const [minX, maxX, minZ, maxZ] of boxes) {
@@ -1852,8 +1956,8 @@
       const t = clock.elapsedTime;
 
       // Movement Input (Keyboard WASD/Arrows OR Tap-to-Walk moveTarget)
-      let inX = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0) + (joyState.active ? joyState.x : 0);
-      let inY = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0) + (joyState.active ? joyState.y : 0);
+      let inX = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
+      let inY = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
       let moveX = 0, moveZ = 0, moving = false;
 
       if (Math.hypot(inX, inY) > 0.1 && !app.elevRiding) {
@@ -2058,19 +2162,28 @@
       }
 
       // 3rd-Person GTA Follow Camera
+      if (Math.abs(player.camYawVel) > 0.0001 || Math.abs(player.camPitchVel) > 0.0001) {
+        player.camYaw += player.camYawVel;
+        player.camPitch = Math.max(-0.08, Math.min(0.72, player.camPitch + player.camPitchVel));
+        player.camYawVel *= 0.82;
+        player.camPitchVel *= 0.82;
+      }
       const pPos = player.group.position;
-      const baseDist = app.seated ? 1.25 : 2.9;
+      const baseDist = app.seated ? 1.05 : 2.9;
       const dist = baseDist * (player.camZoom || 1.0);
       let camX = pPos.x - Math.sin(player.camYaw) * dist;
       let camZ = pPos.z - Math.cos(player.camYaw) * dist;
       if (app.floor === 1) {
-        camX = Math.max(-8.0, Math.min(8.0, camX));
-        camZ = Math.max(-5.8, Math.min(7.0, camZ));
+        camX = Math.max(-7.95, Math.min(7.95, camX));
+        camZ = Math.max(-4.75, Math.min(7.05, camZ));
       } else if (app.floor === 7) {
-        camX = Math.max(-7.8, Math.min(9.3, camX));
-        camZ = Math.max(-8.0, Math.min(8.2, camZ));
+        camX = Math.max(-7.75, Math.min(9.15, camX));
+        camZ = Math.max(-8.05, Math.min(7.55, camZ));
+      } else {
+        camX = Math.max(-7.95, Math.min(7.95, camX));
+        camZ = Math.max(-6.85, Math.min(4.95, camZ));
       }
-      const camY = (app.seated ? 1.45 : 1.75) + player.camPitch * 1.1;
+      const camY = (app.seated ? 1.62 : 1.75) + player.camPitch * 1.05;
       camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 1 - Math.exp(-8.5 * dt));
       camera.lookAt(pPos.x, app.seated ? 1.05 : 1.35, pPos.z);
 
@@ -2268,8 +2381,8 @@
       player.group.position.set(s.x, 0, s.z + 0.34);
       player.yaw = Math.PI;
       player.group.rotation.y = Math.PI;
-      player.camYaw = Math.PI - 0.14;
-      player.camPitch = 0.18;
+      player.camYaw = Math.PI - 0.12;
+      player.camPitch = 0.28;
       if (lampLight) lampLight.position.set(s.x, 1.25, s.z - 0.05);
       document.getElementById('hudLocation').textContent = `🪑 7F ${s.id}호`;
       // Sitting and studying are deliberately separate actions.
@@ -2330,10 +2443,25 @@
     // =========================================================
     window.addEventListener('keydown', e => {
       const tag = (document.activeElement?.tagName || '').toUpperCase();
-      if (tag === 'INPUT' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       const k = e.key.toLowerCase();
       keys[k] = true;
       if (k === 'e' && currentAction) currentAction.fn();
+      else if (k === 'm') {
+        const mm = document.getElementById('mapModal');
+        if (mm) { if (mm.classList.contains('hidden')) { renderSeatGrid(); mm.classList.remove('hidden'); } else closeMap(); }
+      } else if (e.code === 'Space' && app.seated) {
+        e.preventDefault();
+        if (app.running) pauseTimer(); else startTimer();
+      } else if (k === 'r') {
+        player.camYaw = player.yaw; player.camPitch = app.seated ? 0.28 : 0.22; player.camZoom = 1.0;
+      } else if (k === 't') {
+        cycleTimerMode();
+      } else if (e.key === 'Escape') {
+        closeMap();
+        document.getElementById('asmrPanel')?.classList.add('hidden');
+        if (!app.elevRiding) document.getElementById('elevOverlay')?.classList.add('hidden');
+      }
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
@@ -2343,58 +2471,7 @@
     let activePointerId = null, lastX = 0, lastY = 0, dragDist = 0, orbiting = false;
     let pinchLastDist = 0, wasPinching = false;
     const DRAG_THRESHOLD = 16;
-    const joyState = { active: false, pointerId: null, cx: 0, cy: 0, x: 0, y: 0 };
-    const joyEl = document.getElementById('touchJoystick');
-    const joyKnob = document.getElementById('touchJoyKnob');
-    if (joyEl) {
-      const updateJoy = (px, py) => {
-        const maxR = 34;
-        const dx = px - joyState.cx;
-        const dy = py - joyState.cy;
-        const dist = Math.hypot(dx, dy);
-        const clamped = Math.min(maxR, dist);
-        const ang = Math.atan2(dy, dx);
-        const kx = Math.cos(ang) * clamped;
-        const ky = Math.sin(ang) * clamped;
-        joyState.x = kx / maxR;
-        joyState.y = ky / maxR;
-        if (joyKnob) joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
-      };
-      joyEl.addEventListener('pointerdown', e => {
-        if (app.elevRiding || app.activityState === 'away') return;
-        if (app.activityState === 'leaving') {
-          app.leavingPhase = null;
-          moveTarget = null;
-          setAvatarState('walking');
-          document.getElementById('hudLocation').textContent = FLOOR_INFO[app.floor]?.[0] || `${app.floor}F`;
-          updateHud();
-        }
-        e.stopPropagation();
-        e.preventDefault();
-        const r = joyEl.getBoundingClientRect();
-        joyState.active = true;
-        joyState.pointerId = e.pointerId;
-        joyState.cx = r.left + r.width / 2;
-        joyState.cy = r.top + r.height / 2;
-        try { joyEl.setPointerCapture(e.pointerId); } catch (_) {}
-        updateJoy(e.clientX, e.clientY);
-      });
-      joyEl.addEventListener('pointermove', e => {
-        if (!joyState.active || e.pointerId !== joyState.pointerId) return;
-        e.stopPropagation();
-        updateJoy(e.clientX, e.clientY);
-      });
-      const resetJoy = e => {
-        if (!joyState.active || e.pointerId !== joyState.pointerId) return;
-        joyState.active = false;
-        joyState.pointerId = null;
-        joyState.x = 0;
-        joyState.y = 0;
-        if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)';
-      };
-      joyEl.addEventListener('pointerup', resetJoy);
-      joyEl.addEventListener('pointercancel', resetJoy);
-    }
+
 
     function getPinchDistance() {
       const pts = Array.from(activePointers.values());
@@ -2492,12 +2569,42 @@
     }
     glEl.addEventListener('pointerup', finishCanvasPointer);
     glEl.addEventListener('pointercancel', finishCanvasPointer);
+    // MacBook Trackpad + Mouse Wheel: pinch (ctrlKey) or discrete mouse wheel zooms; 2-finger trackpad pan orbits camera
     glEl.addEventListener('wheel', e => {
       e.preventDefault();
-      player.camZoom = Math.max(0.55, Math.min(1.85, (player.camZoom || 1.0) * (1 + e.deltaY * 0.001)));
+      const isDiscreteWheel = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 100 && Number.isInteger(e.deltaY));
+      if (e.ctrlKey || e.shiftKey || isDiscreteWheel) {
+        const mult = e.ctrlKey ? 0.006 : 0.0014;
+        const step = Math.max(-0.14, Math.min(0.14, e.deltaY * mult));
+        player.camZoom = Math.max(0.55, Math.min(1.85, (player.camZoom || 1.0) * (1 + step)));
+      } else if (Math.abs(e.deltaX) > 0.4 || Math.abs(e.deltaY) > 0.4) {
+        const dx = Math.max(-60, Math.min(60, e.deltaX));
+        const dy = Math.max(-60, Math.min(60, e.deltaY));
+        player.camYaw -= dx * 0.0028;
+        player.camPitch = Math.max(-0.08, Math.min(0.72, player.camPitch + dy * 0.002));
+        player.camYawVel = -dx * 0.0012;
+        player.camPitchVel = dy * 0.0008;
+      }
     }, { passive: false });
+    glEl.addEventListener('dblclick', () => {
+      player.camYaw = player.yaw;
+      player.camPitch = app.seated ? 0.28 : 0.22;
+      player.camZoom = 1.0;
+      player.camYawVel = 0;
+      player.camPitchVel = 0;
+    });
+    // Safari MacBook Trackpad native pinch gesture support
+    let safariStartZoom = 1.0;
+    glEl.addEventListener('gesturestart', e => { e.preventDefault(); safariStartZoom = player.camZoom || 1.0; }, { passive: false });
+    glEl.addEventListener('gesturechange', e => {
+      e.preventDefault();
+      if (e.scale && e.scale > 0) {
+        player.camZoom = Math.max(0.55, Math.min(1.85, safariStartZoom / e.scale));
+      }
+    }, { passive: false });
+    glEl.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
     glEl.addEventListener('contextmenu', e => e.preventDefault());
-    const clearPointers = () => { activePointers.clear(); activePointerId = null; orbiting = false; wasPinching = false; pinchLastDist = 0; if (typeof joyState !== 'undefined') { joyState.active = false; joyState.pointerId = null; joyState.x = 0; joyState.y = 0; if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)'; } };
+    const clearPointers = () => { activePointers.clear(); activePointerId = null; orbiting = false; wasPinching = false; pinchLastDist = 0;  };
     window.addEventListener('blur', clearPointers);
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearPointers(); });
 
@@ -2548,6 +2655,7 @@
       if (!app.audioCtx) app.audioCtx = new AC();
       if (app.audioCtx.state === 'suspended') app.audioCtx.resume();
       const ctx = app.audioCtx;
+      if (!app.asmrMasterGain) { app.asmrMasterGain = ctx.createGain(); app.asmrMasterGain.gain.value = app.asmrVol; app.asmrMasterGain.connect(ctx.destination); }
       app.asmr[layer] = !app.asmr[layer];
       const on = app.asmr[layer];
       document.querySelectorAll(`.asmr-btn[data-asmr="${layer}"]`).forEach(b => b.classList.toggle('bg-sky-500/40', on));
@@ -2563,7 +2671,7 @@
       if (layer === 'hum') {
         const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
         o.type = 'sawtooth'; o.frequency.value = 120; lp.type = 'lowpass'; lp.frequency.value = 190; g.gain.value = 0.05;
-        o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start();
+        o.connect(lp); lp.connect(g); g.connect(app.asmrMasterGain || ctx.destination); o.start();
         app.asmrNodes.hum = { src: o, gain: g };
       } else if (layer === 'ac') {
         const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
@@ -2571,14 +2679,14 @@
         const s = ctx.createBufferSource(); s.buffer = b; s.loop = true;
         const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420;
         const g = ctx.createGain(); g.gain.value = 0.16;
-        s.connect(bp); bp.connect(g); g.connect(ctx.destination); s.start();
+        s.connect(bp); bp.connect(g); g.connect(app.asmrMasterGain || ctx.destination); s.start();
         app.asmrNodes.ac = { src: s, gain: g };
       } else if (layer === 'step') {
         const t = setInterval(() => {
           const o = ctx.createOscillator(), g = ctx.createGain();
           o.type = 'triangle'; o.frequency.setValueAtTime(95, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.09);
           g.gain.setValueAtTime(0.14, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
-          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.12);
+          o.connect(g); g.connect(app.asmrMasterGain || ctx.destination); o.start(); o.stop(ctx.currentTime + 0.12);
         }, 950);
         app.asmrNodes.step = { timer: t };
       } else if (layer === 'pen') {
@@ -2588,7 +2696,7 @@
           const s = ctx.createBufferSource(); s.buffer = b;
           const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
           const g = ctx.createGain(); g.gain.value = 0.12;
-          s.connect(hp); hp.connect(g); g.connect(ctx.destination); s.start();
+          s.connect(hp); hp.connect(g); g.connect(app.asmrMasterGain || ctx.destination); s.start();
         }, 520);
         app.asmrNodes.pen = { timer: t };
       }
@@ -2603,12 +2711,20 @@
           cx.fillStyle = '#0f1218'; cx.fillRect(0, 0, 360, 160);
           cx.fillStyle = '#38bdf8'; cx.font = 'bold 16px sans-serif';
           cx.fillText(`🐼 ${document.getElementById('selSubject').value} · ${app.seatId || '자유'}호`, 24, 44);
-          cx.fillStyle = '#ffffff'; cx.font = 'bold 54px monospace';
-          cx.fillText(fmtHMS(getElapsedMs()), 24, 118);
+          const _elMs = getElapsedMs();
+          const _pipMs = app.timerTargetMin > 0 ? Math.max(0, app.timerTargetMin * 60000 - _elMs) : _elMs;
+          cx.fillStyle = app.timerTargetMin > 0 ? '#a7f3d0' : '#ffffff'; cx.font = 'bold 54px monospace';
+          cx.fillText(fmtHMS(_pipMs), 24, 118);
         };
         draw(); clearInterval(app.pipTimer); app.pipTimer = setInterval(draw, 1000);
         await app.pipVideo.play();
-        if (document.pictureInPictureEnabled && app.pipVideo.requestPictureInPicture) await app.pipVideo.requestPictureInPicture();
+        if (document.pictureInPictureEnabled && app.pipVideo.requestPictureInPicture) {
+          await app.pipVideo.requestPictureInPicture();
+        } else if (typeof app.pipVideo.webkitSetPresentationMode === 'function') {
+          app.pipVideo.webkitSetPresentationMode('picture-in-picture');
+        } else {
+          showRoomToast('이 브라우저에서는 PiP 미니시계를 지원하지 않습니다.');
+        }
       } catch (e) {
         alert('PiP 창은 타이머 실행 후 다시 눌러 주세요. (Split View에서도 백그라운드 계측은 계속 작동합니다)');
       }
@@ -2634,7 +2750,7 @@
           date: todayStr,
           subjectId,
           subject: subj,
-          content: `${subj} · 7F ${app.seatId || '자유'}호 집중`,
+          content: (() => { const g = (document.getElementById('inpSessionGoal')?.value || localStorage.getItem('dapanda_sr_goal') || '').trim(); return g ? `${subj} · ${g}` : `${subj} · 7F ${app.seatId || '자유'}호 집중`; })(),
           durationMinutes: mins,
           level: 3,
           reflection: `3D 독서실 7F ${app.seatId || '자유'}호 세션`,
@@ -2662,7 +2778,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     window.closeMap = closeMap;
 
     document.getElementById('btnInteract').onclick = () => { if (currentAction) currentAction.fn(); };
-    document.getElementById('btnCloseElev').onclick = () => document.getElementById('elevOverlay').classList.add('hidden');
+    document.getElementById('btnCloseElev').onclick = () => { if (!app.elevRiding) document.getElementById('elevOverlay').classList.add('hidden'); };
     document.getElementById('btnToggleRun').onclick = () => app.running ? pauseTimer() : startTimer();
     document.getElementById('btnSaveSession').onclick = saveToPlanner;
 
@@ -2677,6 +2793,32 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     document.getElementById('btnDockStand').onclick = () => app.seated ? standUp() : warpTo('booth');
     document.getElementById('btnDockAsmr').onclick = () => document.getElementById('asmrPanel').classList.toggle('hidden');
     document.getElementById('btnPip').onclick = launchPip;
+
+    function cycleTimerMode() {
+      const seq = [0, 50, 80];
+      const next = seq[(seq.indexOf(app.timerTargetMin || 0) + 1) % seq.length];
+      app.timerTargetMin = next;
+      app.timerGoalNotified = false;
+      persistTimer();
+      updateHud();
+      showRoomToast(next > 0 ? `⏱️ ${next}분 집중 카운트다운 모드` : '⏱️ 자유 스톱워치 모드');
+    }
+    document.getElementById('btnTimerMode').onclick = cycleTimerMode;
+    const _goalInput = document.getElementById('inpSessionGoal');
+    if (_goalInput) {
+      _goalInput.value = localStorage.getItem('dapanda_sr_goal') || '';
+      _goalInput.addEventListener('input', e => localStorage.setItem('dapanda_sr_goal', e.target.value));
+    }
+    const _volSlider = document.getElementById('asmrVol');
+    if (_volSlider) {
+      _volSlider.value = String(Math.round(app.asmrVol * 100));
+      _volSlider.oninput = e => {
+        app.asmrVol = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+        localStorage.setItem('dapanda_asmr_vol', String(app.asmrVol));
+        if (app.asmrMasterGain && app.audioCtx) app.asmrMasterGain.gain.setTargetAtTime(app.asmrVol, app.audioCtx.currentTime, 0.05);
+      };
+    }
+
     function applyNuptse() {
       const on = !!app.nuptse;
       if (player.parts.nuptseTorso) player.parts.nuptseTorso.visible = on;
@@ -3039,8 +3181,9 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     init3D();
     applyNuptse();
     if (app.running) {
-      warpTo('booth');
+      warpTo('booth', app.seatId);
       setAvatarState('studying');
+      applySkyLighting();
     }
     updateHud();
     handleYptHash();
