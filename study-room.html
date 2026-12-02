@@ -526,11 +526,32 @@
       if (lv) lv.textContent = `LV.${level} · ${levelXp}/500 XP`;
       const streakEl = document.getElementById('missionStreak');
       if (streakEl) streakEl.textContent = `🔥 ${getStudyStreak()}일 연속`;
+      // MapleStory-style level-up flash
+      if (window._dapandaLastLevel != null && level > window._dapandaLastLevel) {
+        showRoomToast(`✨ LEVEL UP · LV.${level} 달성! 세무사 2027 루틴 강화`);
+        playBeep();
+        const banner = document.getElementById('gtaMissionPassed');
+        if (banner) {
+          const sub = banner.querySelector('p.text-base, p.sm\\:text-lg, p:nth-child(2)');
+          banner.querySelector('p:first-child') && (banner.querySelector('p:first-child').textContent = 'LEVEL UP');
+          if (sub) sub.textContent = `LV.${level} · 집중 레이더 개방 · +보너스 XP`;
+          banner.classList.remove('hidden');
+          setTimeout(() => banner.classList.add('hidden'), 3200);
+        }
+      }
+      window._dapandaLastLevel = level;
+      // GTA focus stars on minimap (0–5 by session depth)
+      const starsEl = document.getElementById('miniFocusStars');
+      if (starsEl) {
+        const em = Math.floor((getElapsedMs() || 0) / 60000);
+        const n = Math.min(5, Math.floor(em / 20) + (app.running ? 1 : 0));
+        starsEl.textContent = '★'.repeat(n) + '☆'.repeat(5 - n);
+      }
       if (app.running) {
         const em = Math.floor((app.elapsedSec || 0) / 60);
         if ([10, 25, 50, 80].includes(em) && window._lastMilestoneMin !== em) {
           window._lastMilestoneMin = em;
-          showToast(`🎖️ [${em}분 몰입 돌파] +${em * 2} XP · 집중 레이더 강화!`);
+          showRoomToast(`🎖️ [${em}분 몰입] +${em * 2} XP · 집중 성급 상승`);
         }
       }
       if (minutes >= target && !dailyMission.celebrated) {
@@ -538,6 +559,8 @@
         persistMission();
         const banner = document.getElementById('gtaMissionPassed');
         if (banner) {
+          const first = banner.querySelector('p:first-child');
+          if (first) first.textContent = 'MISSION PASSED';
           banner.classList.remove('hidden');
           playBeep();
           setTimeout(() => banner.classList.add('hidden'), 3600);
@@ -3428,6 +3451,8 @@
         dailyMission.startedAt = app.startTs;
         persistMission();
         persistTimer();
+        const subj = document.getElementById('selSubject')?.value || '집중';
+        showRoomToast(`🎯 MISSION ACCEPTED · ${subj} · 세무사 2027`);
       }
       setAvatarState('studying');
       updateHud();

@@ -14,6 +14,9 @@
   <style>
     :root {
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", "Inter", sans-serif;
+      --dapanda-glass: rgba(255,255,255,0.72);
+      --dapanda-glass-border: rgba(255,255,255,0.45);
+      --dapanda-radius: 1.35rem;
     }
     html, body {
       overscroll-behavior: none;
@@ -25,8 +28,21 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
-      background-color: #f8fafc;
+      background: linear-gradient(180deg, #f4f6fa 0%, #eef2f7 48%, #f8fafc 100%);
       color: #1d1d1f;
+    }
+    #dapandaBulletin {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.28);
+    }
+    #viewHome .rounded-3xl, #viewHome .rounded-2xl {
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    @media (hover: hover) {
+      #viewHome button.rounded-2xl:hover, #viewHome a.rounded-2xl:hover {
+        transform: translateY(-1px);
+      }
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -328,9 +344,8 @@
       <div id="dapandaBulletin" class="rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white p-4 sm:p-5 shadow-lg">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-[10px] font-black tracking-[0.2em] text-amber-300">DA PANDA · MISSION BOARD</p>
-            <h2 class="mt-1 text-base sm:text-lg font-bold">오늘의 지시사항</h2>
-            <p class="mt-0.5 text-[11px] text-white/55">플래너가 기록·스트릭·D-day를 읽고 스스로 할 일을 게시합니다. 세무사 2027 · 엘리트 루틴.</p>
+            <p class="text-[10px] font-black tracking-[0.2em] text-amber-300">MISSION BOARD</p>
+            <h2 class="mt-1 text-base sm:text-lg font-bold">오늘의 지시</h2>
           </div>
           <button type="button" id="btnRefreshBulletin" class="shrink-0 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1.5 text-[11px] font-bold">갱신</button>
         </div>
@@ -426,11 +441,11 @@
             <section id="homeFocusCockpit" class="rounded-2xl border border-[#007aff]/15 bg-gradient-to-br from-white via-[#f7fbff] to-[#edf5ff] p-3.5 shadow-sm space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 rounded-xl bg-[#007aff]/10 flex items-center justify-center">🎯</span><div><p class="text-xs font-bold text-[#1d1d1f]">DA PANDA FOCUS COCKPIT</p><p class="text-[10px] text-[#86868b]">오늘의 집중 페이스 · 주간 리듬</p></div></div>
-                <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                  <button type="button" id="btnCockpitWeekly" class="px-2 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-semibold text-[#1d1d1f] dark:text-white/90 hover:bg-black/[0.04] transition" title="주간 회고 및 패턴 분석">📊 주간</button>
-                  <button type="button" id="btnCockpitCopyReport" class="px-2 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-semibold text-[#1d1d1f] dark:text-white/90 hover:bg-black/[0.04] transition" title="CPA·CTA 스터디 인증용 오늘 학습 리포트 복사">📋 인증 복사</button>
-                  <button type="button" id="btnCockpitShutdown" class="px-2 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-semibold text-[#1d1d1f] dark:text-white/90 hover:bg-black/[0.04] transition" title="오늘의 마감 회고">🌙 회고</button>
-                  <button type="button" id="btnFocusGoalCycle" class="px-2.5 py-1 rounded-full bg-white dark:bg-white/[0.08] border border-black/[0.07] dark:border-white/10 text-[10px] font-bold text-[#007aff] hover:bg-[#007aff]/5">목표 10시간</button>
+                <div class="flex items-center gap-1 flex-wrap justify-end">
+                  <button type="button" id="btnCockpitWeekly" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-semibold text-[#1d1d1f] hover:bg-black/[0.04] transition">주간</button>
+                  <button type="button" id="btnCockpitShutdown" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-semibold text-[#1d1d1f] hover:bg-black/[0.04] transition">회고</button>
+                  <button type="button" id="btnFocusGoalCycle" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-bold text-[#007aff]">목표</button>
+                  <button type="button" id="btnCockpitCopyReport" class="hidden" aria-hidden="true">인증</button>
                 </div>
               </div>
               <div class="flex items-end justify-between gap-3"><div><p class="text-[10px] font-semibold text-[#86868b]">오늘 달성률</p><div class="flex items-center gap-2"><p id="focusGoalProgressText" class="text-xl font-black tracking-tight text-[#1d1d1f] tabular-nums">0%</p><span id="globalPaceTierBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🌱 시동</span></div></div><div class="text-right"><p class="text-[10px] text-[#86868b]">남은 집중 시간</p><p id="focusGoalRemaining" class="text-sm font-bold text-[#007aff] tabular-nums">10시간</p></div></div>
@@ -442,12 +457,17 @@
               </div>
               <div id="focusTop3Wrap" class="pt-2 border-t border-black/[0.06] space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-bold text-[#1d1d1f]">✨ 오늘의 최우선 3가지 (Top 3)</span>
+                  <span class="text-[10px] font-bold text-[#1d1d1f]">✨ 오늘의 최우선 3가지</span>
                   <span id="focusTop3Count" class="text-[10px] font-semibold text-[#007aff] tabular-nums">0/3</span>
                 </div>
                 <div id="focusTop3List" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5"></div>
               </div>
-              <div id="daechiAcademyBar" class="pt-1.5 border-t border-black/[0.06] space-y-1.5">
+              <details class="group pt-1 border-t border-black/[0.06]">
+                <summary class="cursor-pointer list-none flex items-center justify-between gap-2 py-2 text-[11px] font-bold text-[#6e6e73] hover:text-[#1d1d1f]">
+                  <span>더 보기 · 교시 · 프로토콜 · 메타인지</span>
+                  <span class="group-open:rotate-180 transition">▾</span>
+                </summary>
+              <div id="daechiAcademyBar" class="pt-1 space-y-1.5">
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span id="cockpitDaechiPeriod" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold whitespace-nowrap">⚖️ CPA·CTA 교시</span>
@@ -484,7 +504,7 @@
                   <span id="snuWeakSubjectBadge" class="px-2 py-0.5 rounded-full bg-indigo-500/10 dark:bg-indigo-400/20 text-indigo-700 dark:text-indigo-200 font-bold">균형 점검</span>
                 </div>
               </div>
-              <details id="coachNoticeBoard" class="rounded-xl bg-gradient-to-br from-[#0f172a]/[0.04] to-[#007aff]/[0.06] border border-black/[0.06] p-2.5 open">
+              <details id="coachNoticeBoard" class="rounded-xl bg-gradient-to-br from-[#0f172a]/[0.04] to-[#007aff]/[0.06] border border-black/[0.06] p-2.5">
                 <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
                   <span class="text-[10px] font-black tracking-tight text-[#1d1d1f]">📢 AI 코치 지령</span>
                   <span id="coachBoardTimeTag" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 text-[9px] font-bold">LIVE</span>
@@ -492,6 +512,7 @@
                 <div id="coachNoticeList" class="mt-1.5 space-y-1 text-[10px]"></div>
               </details>
               <p id="focusCockpitInsight" class="text-[10px] leading-relaxed text-[#6e6e73]">기록이 쌓이면 오늘의 페이스와 주간 리듬을 분석합니다.</p>
+              </details>
             </section>
           </div>
 
@@ -507,12 +528,16 @@
 
       </div>
 
-      <!-- 2. BOTTOM 2-COLUMN BENTO WORKSPACE -->
+      <!-- 2. MAIN WORKSPACE — feed first, side widgets collapsed -->
       <div id="homeSplitGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- LEFT RAIL (4 cols): Mini Calendar + Weekly Rhythm + Reminders + 합격관리 -->
-        <aside class="order-2 lg:order-1 lg:col-span-4 space-y-4">
-          <!-- 오늘 진도 메모 (열품타 시간 자동 매칭 대기열) -->
-          <section id="studyQueueCard" class="rounded-2xl bg-white border border-black/[0.06] p-3.5 shadow-sm space-y-2.5">
+        <aside class="order-2 lg:order-1 lg:col-span-4 space-y-3">
+          <details class="rounded-2xl border border-black/[0.06] bg-white shadow-sm">
+            <summary class="cursor-pointer list-none px-3.5 py-3 flex items-center justify-between text-xs font-bold text-[#1d1d1f]">
+              <span>진도 · 캘린더 · 주간 리듬</span>
+              <span class="text-[#86868b]">펼치기 ▾</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 space-y-3 border-t border-black/[0.05]">
+          <section id="studyQueueCard" class="rounded-2xl bg-[#f8f8fa] border border-black/[0.04] p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="text-xs font-bold tracking-tight text-[#1d1d1f]">진도 🐕</span>
@@ -567,7 +592,8 @@
           </div>
 
           <div id="homeMiniFlashBox" class="rounded-2xl border border-black/[0.06] bg-white p-3.5 space-y-2.5 shadow-sm"></div>
-
+            </div>
+          </details>
         </aside>
 
         <!-- MAIN STREAM (8 cols): #오늘의공부 Queue + Subject Pill Bar + Study Logs / 오답노트 -->
