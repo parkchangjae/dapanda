@@ -194,20 +194,37 @@
       </div>
     </section>
   </div>
-  <section id="trackpadSettingsPanel" class="hidden fixed bottom-16 right-4 z-[62] w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-[#10151f]/95 p-4 text-white shadow-2xl backdrop-blur-2xl" aria-label="트랙패드 조작 설정">
-    <div class="mb-3 flex items-center justify-between">
-      <div><p class="text-xs font-black tracking-wide text-sky-200">TRACKPAD CONTROL</p><p class="mt-0.5 text-[10px] text-white/55">MacBook 트랙패드 감도</p></div>
+  <section id="trackpadSettingsPanel" class="hidden fixed bottom-16 right-4 z-[62] w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-[#10151f]/95 p-4 text-white shadow-2xl backdrop-blur-2xl max-h-[min(70vh,28rem)] overflow-y-auto" aria-label="트랙패드 조작 설정">
+    <div class="mb-3 flex items-center justify-between gap-2">
+      <div>
+        <p class="text-xs font-black tracking-wide text-sky-200">MAGIC KEYBOARD · TRACKPAD</p>
+        <p class="mt-0.5 text-[10px] text-white/55">iPad Magic Keyboard · MacBook 공통 제스처</p>
+      </div>
       <button type="button" id="btnCloseTrackpadSettings" class="rounded-lg px-2 py-1 text-sm text-white/60 hover:bg-white/10" aria-label="닫기">✕</button>
     </div>
-    <label for="trackpadSensitivity" class="mb-1.5 flex items-center justify-between text-[11px] font-semibold"><span>회전 감도</span><output id="trackpadSensitivityValue">1.0×</output></label>
-    <input id="trackpadSensitivity" type="range" min="0.5" max="2" step="0.1" value="1" class="w-full accent-sky-400">
-    <div class="mt-1 flex justify-between text-[9px] text-white/40"><span>정밀</span><span>빠름</span></div>
-    <label class="mt-4 flex cursor-pointer items-center justify-between gap-3 text-[11px] font-semibold"><span>세로 스크롤 방향 반전</span><input id="trackpadInvertY" type="checkbox" class="h-4 w-4 accent-sky-400"></label>
+    <div class="mb-3 flex gap-1.5">
+      <button type="button" id="btnTpPresetPrecise" class="flex-1 rounded-xl bg-white/10 hover:bg-white/15 px-2 py-1.5 text-[10px] font-bold">정밀</button>
+      <button type="button" id="btnTpPresetBalanced" class="flex-1 rounded-xl bg-sky-500/30 hover:bg-sky-500/40 border border-sky-400/30 px-2 py-1.5 text-[10px] font-bold">균형</button>
+      <button type="button" id="btnTpPresetFast" class="flex-1 rounded-xl bg-white/10 hover:bg-white/15 px-2 py-1.5 text-[10px] font-bold">빠름</button>
+    </div>
+    <label for="trackpadSensitivity" class="mb-1.5 flex items-center justify-between text-[11px] font-semibold"><span>카메라 회전 감도</span><output id="trackpadSensitivityValue">1.0×</output></label>
+    <input id="trackpadSensitivity" type="range" min="0.4" max="2.4" step="0.1" value="1" class="w-full accent-sky-400">
+    <div class="mt-0.5 flex justify-between text-[9px] text-white/40"><span>천천히</span><span>빠르게</span></div>
+    <label for="trackpadZoomSens" class="mt-3 mb-1.5 flex items-center justify-between text-[11px] font-semibold"><span>핀치 줌 감도</span><output id="trackpadZoomSensValue">1.0×</output></label>
+    <input id="trackpadZoomSens" type="range" min="0.4" max="2.2" step="0.1" value="1" class="w-full accent-emerald-400">
+    <div class="mt-0.5 flex justify-between text-[9px] text-white/40"><span>세밀</span><span>과감</span></div>
+    <label class="mt-3 flex cursor-pointer items-center justify-between gap-3 text-[11px] font-semibold"><span>세로 스크롤 반전 (Natural)</span><input id="trackpadInvertY" type="checkbox" class="h-4 w-4 accent-sky-400"></label>
+    <label class="mt-2.5 flex cursor-pointer items-center justify-between gap-3 text-[11px] font-semibold"><span>가로 스크롤 반전</span><input id="trackpadInvertX" type="checkbox" class="h-4 w-4 accent-sky-400"></label>
+    <label class="mt-2.5 flex cursor-pointer items-center justify-between gap-3 text-[11px] font-semibold"><span>관성 카메라 (스무스)</span><input id="trackpadInertia" type="checkbox" class="h-4 w-4 accent-sky-400" checked></label>
     <div class="mt-4 flex gap-2">
-      <button type="button" id="btnTrackpadReset" class="flex-1 rounded-xl bg-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/15">기본값 복원</button>
+      <button type="button" id="btnTrackpadReset" class="flex-1 rounded-xl bg-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/15">기본값</button>
       <button type="button" id="btnTrackpadDone" class="flex-1 rounded-xl bg-sky-500 px-3 py-2 text-[10px] font-bold text-white hover:bg-sky-400">완료</button>
     </div>
-    <p class="mt-3 text-[9px] leading-relaxed text-white/45">MacBook·iPad Magic Keyboard 공통. 두 손가락 스크롤=회전, 핀치=줌. iPad에서 앱 전환 후 포인터가 안 되면 캔버스를 한 번 클릭하세요.</p>
+    <p class="mt-3 text-[9px] leading-relaxed text-white/45">
+      · 두 손가락 스크롤 → 시점 회전<br>
+      · 핀치 → 줌 · 더블탭 → 리셋<br>
+      · <kbd class="px-1 rounded bg-white/15">O</kbd> 설정 · 앱 전환 후 캔버스 한 번 탭
+    </p>
   </section>
 
   
@@ -1739,30 +1756,45 @@
       });
 
       // 24-Seat Realistic 7F Study Hall (701 ~ 724호 across 4 rows x 6 columns)
-      // Procedural Birch/Oak Wood Grain PBR Texture (Daechi-dong Premium Academy Desk)
-      const deskWoodCv = document.createElement('canvas'); deskWoodCv.width = 256; deskWoodCv.height = 256;
+      // Daechi Russell / Sidae-Injae style desk: high-res oak + subtle varnish
+      const deskWoodCv = document.createElement('canvas'); deskWoodCv.width = 512; deskWoodCv.height = 512;
       const deskWoodCx = deskWoodCv.getContext('2d');
-      deskWoodCx.fillStyle = '#c29b70'; deskWoodCx.fillRect(0, 0, 256, 256);
-      for (let y = 0; y < 256; y += 3) {
-        deskWoodCx.fillStyle = y % 6 === 0 ? 'rgba(130,88,48,0.14)' : 'rgba(255,235,205,0.08)';
-        deskWoodCx.fillRect(0, y, 256, 2);
+      const woodGrad = deskWoodCx.createLinearGradient(0, 0, 512, 0);
+      woodGrad.addColorStop(0, '#b88958'); woodGrad.addColorStop(0.35, '#d4a574'); woodGrad.addColorStop(0.7, '#c29663'); woodGrad.addColorStop(1, '#a87a4a');
+      deskWoodCx.fillStyle = woodGrad; deskWoodCx.fillRect(0, 0, 512, 512);
+      for (let y = 0; y < 512; y += 2) {
+        const shade = (y % 11 === 0) ? 0.18 : (y % 5 === 0 ? 0.08 : 0.04);
+        deskWoodCx.fillStyle = `rgba(90,55,28,${shade})`;
+        deskWoodCx.fillRect(0, y, 512, 1);
+        if (y % 23 === 0) {
+          deskWoodCx.fillStyle = 'rgba(255,230,190,0.07)';
+          deskWoodCx.fillRect(0, y + 1, 512, 1);
+        }
+      }
+      for (let i = 0; i < 40; i++) {
+        deskWoodCx.strokeStyle = `rgba(70,40,18,${0.04 + Math.random() * 0.06})`;
+        deskWoodCx.beginPath();
+        deskWoodCx.moveTo(Math.random() * 512, 0);
+        deskWoodCx.bezierCurveTo(Math.random() * 512, 180, Math.random() * 512, 340, Math.random() * 512, 512);
+        deskWoodCx.stroke();
       }
       const deskWoodTex = new THREE.CanvasTexture(deskWoodCv);
       deskWoodTex.colorSpace = THREE.SRGBColorSpace;
-      const oakMat = new THREE.MeshStandardMaterial({ map: deskWoodTex, roughness: 0.44, metalness: 0.04 });
+      deskWoodTex.anisotropy = 4;
+      const oakMat = new THREE.MeshStandardMaterial({ map: deskWoodTex, roughness: 0.38, metalness: 0.06 });
 
-      // Procedural Acoustic Felt Partition Texture
-      const boothFeltCv = document.createElement('canvas'); boothFeltCv.width = 128; boothFeltCv.height = 128;
+      // Acoustic felt partition — charcoal, fine grain (premium academy booth)
+      const boothFeltCv = document.createElement('canvas'); boothFeltCv.width = 256; boothFeltCv.height = 256;
       const boothFeltCx = boothFeltCv.getContext('2d');
-      boothFeltCx.fillStyle = '#2d3340'; boothFeltCx.fillRect(0, 0, 128, 128);
-      for (let i = 0; i < 420; i++) {
-        boothFeltCx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)';
-        boothFeltCx.fillRect((i * 37) % 128, (i * 53) % 128, 2, 2);
+      boothFeltCx.fillStyle = '#252a33'; boothFeltCx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1800; i++) {
+        boothFeltCx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.07)';
+        boothFeltCx.fillRect((i * 47) % 256, (i * 89) % 256, 1 + (i % 2), 1 + (i % 2));
       }
       const boothFeltTex = new THREE.CanvasTexture(boothFeltCv);
       boothFeltTex.colorSpace = THREE.SRGBColorSpace;
-      const feltMat = new THREE.MeshStandardMaterial({ map: boothFeltTex, roughness: 0.92, metalness: 0.02 });
-      const glassPartMat = new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0.1, reflectivity: 0.9 });
+      const feltMat = new THREE.MeshStandardMaterial({ map: boothFeltTex, roughness: 0.94, metalness: 0.01 });
+      const glassPartMat = new THREE.MeshPhysicalMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.18, roughness: 0.06, metalness: 0.12, reflectivity: 0.95, transmission: 0.92, thickness: 0.4 });
       const occupiedIds = new Set([702, 704, 706, 709, 711, 715, 718, 720, 723]);
       window.SEATS_7F = [];
 
@@ -1800,7 +1832,11 @@
         // Wooden Bookstand on desk
         const bookStand = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.02), oakMat);
         bookStand.position.set(0, 0.87, -0.14); bookStand.rotation.x = -0.38;
-        bg.add(chairSpine, chairArmL, chairArmR, chairStem, chairBase, bookStand);
+        // Under-desk LED strip (Daechi premium booth ambient)
+        const ledMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.85, roughness: 0.35 });
+        const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.015, 0.02), ledMat);
+        ledStrip.position.set(0, 0.72, 0.36);
+        bg.add(chairSpine, chairArmL, chairArmR, chairStem, chairBase, bookStand, ledStrip);
         // Booth Number Plate (701~724)
         const nCv = document.createElement('canvas'); nCv.width = 128; nCv.height = 64;
         const nCx = nCv.getContext('2d');
@@ -3311,25 +3347,54 @@
     // Mouse-wheel zoom is kept separate; deltaMode is normalized (pixels/lines/pages).
     const clampCamZoom = value => { player.camZoom = Math.max(0.55, Math.min(1.85, value)); };
 
-    const TRACKPAD_PREF_KEY = 'dapanda_sr_trackpad_v1';
+    const TRACKPAD_PREF_KEY = 'dapanda_sr_trackpad_v2';
     let trackpadSensitivity = 1;
+    let trackpadZoomSens = 1;
     let trackpadInvertY = false;
+    let trackpadInvertX = false;
+    let trackpadInertia = true;
     try {
       const saved = JSON.parse(localStorage.getItem(TRACKPAD_PREF_KEY) || '{}');
-      trackpadSensitivity = Math.max(0.5, Math.min(2, Number(saved.sensitivity) || 1));
+      trackpadSensitivity = Math.max(0.4, Math.min(2.4, Number(saved.sensitivity) || 1));
+      trackpadZoomSens = Math.max(0.4, Math.min(2.2, Number(saved.zoomSens) || 1));
       trackpadInvertY = !!saved.invertY;
+      trackpadInvertX = !!saved.invertX;
+      trackpadInertia = saved.inertia !== false;
     } catch (_) {}
     const saveTrackpadPrefs = () => {
-      try { localStorage.setItem(TRACKPAD_PREF_KEY, JSON.stringify({ sensitivity: trackpadSensitivity, invertY: trackpadInvertY })); } catch (_) {}
+      try {
+        localStorage.setItem(TRACKPAD_PREF_KEY, JSON.stringify({
+          sensitivity: trackpadSensitivity,
+          zoomSens: trackpadZoomSens,
+          invertY: trackpadInvertY,
+          invertX: trackpadInvertX,
+          inertia: trackpadInertia
+        }));
+      } catch (_) {}
     };
     const settingsPanel = document.getElementById('trackpadSettingsPanel');
     const sensitivityInput = document.getElementById('trackpadSensitivity');
     const sensitivityOutput = document.getElementById('trackpadSensitivityValue');
+    const zoomInput = document.getElementById('trackpadZoomSens');
+    const zoomOutput = document.getElementById('trackpadZoomSensValue');
     const invertInput = document.getElementById('trackpadInvertY');
+    const invertXInput = document.getElementById('trackpadInvertX');
+    const inertiaInput = document.getElementById('trackpadInertia');
     const syncTrackpadSettings = () => {
       if (sensitivityInput) sensitivityInput.value = String(trackpadSensitivity);
       if (sensitivityOutput) sensitivityOutput.textContent = `${trackpadSensitivity.toFixed(1)}×`;
+      if (zoomInput) zoomInput.value = String(trackpadZoomSens);
+      if (zoomOutput) zoomOutput.textContent = `${trackpadZoomSens.toFixed(1)}×`;
       if (invertInput) invertInput.checked = trackpadInvertY;
+      if (invertXInput) invertXInput.checked = trackpadInvertX;
+      if (inertiaInput) inertiaInput.checked = trackpadInertia;
+    };
+    const applyTpPreset = kind => {
+      if (kind === 'precise') { trackpadSensitivity = 0.7; trackpadZoomSens = 0.8; trackpadInertia = true; }
+      else if (kind === 'fast') { trackpadSensitivity = 1.6; trackpadZoomSens = 1.4; trackpadInertia = false; }
+      else { trackpadSensitivity = 1.0; trackpadZoomSens = 1.0; trackpadInertia = true; }
+      syncTrackpadSettings(); saveTrackpadPrefs();
+      showRoomToast(kind === 'precise' ? '트랙패드 · 정밀 모드' : kind === 'fast' ? '트랙패드 · 빠름 모드' : '트랙패드 · 균형 모드');
     };
     const toggleTrackpadSettings = force => {
       if (!settingsPanel) return;
@@ -3342,16 +3407,26 @@
     document.getElementById('btnCloseTrackpadSettings')?.addEventListener('click', () => toggleTrackpadSettings(false));
     document.getElementById('btnTrackpadDone')?.addEventListener('click', () => toggleTrackpadSettings(false));
     sensitivityInput?.addEventListener('input', e => {
-      trackpadSensitivity = Math.max(0.5, Math.min(2, Number(e.target.value) || 1));
+      trackpadSensitivity = Math.max(0.4, Math.min(2.4, Number(e.target.value) || 1));
+      syncTrackpadSettings(); saveTrackpadPrefs();
+    });
+    zoomInput?.addEventListener('input', e => {
+      trackpadZoomSens = Math.max(0.4, Math.min(2.2, Number(e.target.value) || 1));
       syncTrackpadSettings(); saveTrackpadPrefs();
     });
     invertInput?.addEventListener('change', e => { trackpadInvertY = !!e.target.checked; saveTrackpadPrefs(); });
+    invertXInput?.addEventListener('change', e => { trackpadInvertX = !!e.target.checked; saveTrackpadPrefs(); });
+    inertiaInput?.addEventListener('change', e => { trackpadInertia = !!e.target.checked; saveTrackpadPrefs(); });
+    document.getElementById('btnTpPresetPrecise')?.addEventListener('click', () => applyTpPreset('precise'));
+    document.getElementById('btnTpPresetBalanced')?.addEventListener('click', () => applyTpPreset('balanced'));
+    document.getElementById('btnTpPresetFast')?.addEventListener('click', () => applyTpPreset('fast'));
 
     window.addEventListener('blur', () => {
       if (settingsPanel && !settingsPanel.classList.contains('hidden')) toggleTrackpadSettings(false);
     });
     document.getElementById('btnTrackpadReset')?.addEventListener('click', () => {
-      trackpadSensitivity = 1; trackpadInvertY = false; syncTrackpadSettings(); saveTrackpadPrefs();
+      trackpadSensitivity = 1; trackpadZoomSens = 1; trackpadInvertY = false; trackpadInvertX = false; trackpadInertia = true;
+      syncTrackpadSettings(); saveTrackpadPrefs();
     });
     syncTrackpadSettings();
 
@@ -3369,17 +3444,22 @@
       const isMouseWheel = e.deltaMode !== 0 || (Math.abs(dx) < 0.25 && Math.abs(dy) >= 120 && Number.isInteger(dy));
 
       if (isTrackpadPinch) {
-        clampCamZoom((player.camZoom || 1) * Math.exp(-dy * 0.0022 * trackpadSensitivity));
+        clampCamZoom((player.camZoom || 1) * Math.exp(-dy * 0.0022 * trackpadZoomSens));
       } else if (isMouseWheel) {
-        clampCamZoom((player.camZoom || 1) * Math.exp(-Math.sign(dy) * Math.min(0.16, Math.abs(dy) * 0.0014 * trackpadSensitivity)));
+        clampCamZoom((player.camZoom || 1) * Math.exp(-Math.sign(dy) * Math.min(0.16, Math.abs(dy) * 0.0014 * trackpadZoomSens)));
       } else if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
-        // Preserve the full trackpad gesture direction, with a per-event cap against spikes.
-        const sx = Math.max(-75, Math.min(75, dx)) * trackpadSensitivity;
+        // Magic Keyboard / MacBook two-finger scroll → orbit
+        const sx = Math.max(-75, Math.min(75, dx)) * (trackpadInvertX ? -1 : 1) * trackpadSensitivity;
         const sy = Math.max(-75, Math.min(75, dy)) * (trackpadInvertY ? -1 : 1) * trackpadSensitivity;
         player.camYaw -= sx * 0.0028;
         player.camPitch = Math.max(-0.08, Math.min(0.72, player.camPitch + sy * 0.002));
-        player.camYawVel = -sx * 0.0012;
-        player.camPitchVel = sy * 0.0008;
+        if (trackpadInertia) {
+          player.camYawVel = -sx * 0.0012;
+          player.camPitchVel = sy * 0.0008;
+        } else {
+          player.camYawVel = 0;
+          player.camPitchVel = 0;
+        }
       }
     }, { passive: false });
     glEl.addEventListener('dblclick', () => {
@@ -3402,12 +3482,12 @@
     glEl.addEventListener('gesturechange', e => {
       e.preventDefault();
       if (Number.isFinite(e.scale) && e.scale > 0) {
-        clampCamZoom(safariStartZoom * Math.pow(e.scale, trackpadSensitivity));
+        clampCamZoom(safariStartZoom * Math.pow(e.scale, trackpadZoomSens));
       }
       if (Number.isFinite(e.rotation)) {
         const rotationDelta = e.rotation - safariLastRotation;
         if (Math.abs(rotationDelta) > 0.001) {
-          player.camYaw -= rotationDelta * Math.PI / 180 * trackpadSensitivity;
+          player.camYaw -= rotationDelta * Math.PI / 180 * trackpadSensitivity * (trackpadInvertX ? -1 : 1);
           player.camYawVel = 0;
         }
         safariLastRotation = e.rotation;
