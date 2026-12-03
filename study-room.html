@@ -58,45 +58,6 @@
 </head>
 <body>
   <canvas id="glCanvas"></canvas>
-  <div class="fixed inset-0 gta-grain pointer-events-none z-10"></div>
-
-  <!-- PUBG-Style Live Top Compass Strip -->
-  <div id="pubgCompass" class="hidden sm:flex fixed top-3 left-1/2 -translate-x-1/2 z-20 flex-col items-center pointer-events-none select-none">
-    <div class="px-4 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center gap-3 text-[10px] font-bold tracking-widest text-white/75 shadow-lg">
-      <span id="compassL" class="opacity-50 w-6 text-right">NW</span>
-      <span id="compassC" class="text-amber-300 text-[11px] font-black w-14 text-center tabular-nums">180° S</span>
-      <span id="compassR" class="opacity-50 w-6 text-left">NE</span>
-    </div>
-    <div class="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-amber-300/80 mt-0.5"></div>
-  </div>
-
-  <!-- GTA Contract Completed Celebration Banner -->
-  <div id="gtaMissionPassed" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[75] pointer-events-none text-center px-6 py-3 rounded-2xl bg-black/80 backdrop-blur-xl border border-amber-400/50 shadow-[0_0_40px_rgba(251,191,36,0.35)]">
-    <p class="text-[10px] font-black tracking-[0.28em] text-amber-300">MISSION PASSED</p>
-    <p class="text-base sm:text-lg font-black text-white mt-0.5">오늘의 120분 집중 계약 완료 · +300 XP</p>
-    <p class="text-[10px] text-white/60 mt-0.5">세무사 2027 · 청연 타워 7F 루틴</p>
-  </div>
-
-  <!-- GTA V / RDR2 Style Quick Action Radial Wheel (Tab) -->
-  <div id="gtaWheelOverlay" class="hidden fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full border border-white/15 bg-black/65 shadow-2xl flex items-center justify-center">
-      <div class="w-24 h-24 rounded-full bg-black/80 border border-sky-400/40 flex flex-col items-center justify-center text-center px-2">
-        <span class="text-[9px] font-black tracking-widest text-sky-300">QUICK WHEEL</span>
-        <span id="wheelCenterLbl" class="text-[11px] font-bold text-white mt-0.5 leading-tight">항목 선택</span>
-      </div>
-      <button type="button" data-wheel-act="sit" class="wheel-slice absolute top-3 left-1/2 -translate-x-1/2 px-3 py-2 rounded-2xl bg-white/10 hover:bg-sky-500/40 border border-white/15 text-[11px] font-bold text-white transition">🪑 착석·기상</button>
-      <button type="button" data-wheel-act="timer" class="wheel-slice absolute top-14 right-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-emerald-500/40 border border-white/15 text-[11px] font-bold text-white transition">▶ 타이머</button>
-      <button type="button" data-wheel-act="mode" class="wheel-slice absolute bottom-14 right-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-amber-500/40 border border-white/15 text-[11px] font-bold text-white transition">⏱️ 50/80분</button>
-      <button type="button" data-wheel-act="asmr" class="wheel-slice absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-2 rounded-2xl bg-white/10 hover:bg-sky-500/40 border border-white/15 text-[11px] font-bold text-white transition">🎧 ASMR</button>
-      <button type="button" data-wheel-act="map" class="wheel-slice absolute bottom-14 left-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-indigo-500/40 border border-white/15 text-[11px] font-bold text-white transition">🗺️ 층수이동</button>
-      <button type="button" data-wheel-act="cine" class="wheel-slice absolute top-14 left-3 px-3 py-2 rounded-2xl bg-white/10 hover:bg-rose-500/40 border border-white/15 text-[11px] font-bold text-white transition">🎬 시네마틱</button>
-    </div>
-  </div>
-
-    <!-- Subtle Desktop Control Hint (MacBook / iMac lg+, safely above bottom-right pill cluster) -->
-  <div id="desktopControlHint" class="hidden xl:flex items-center gap-2 fixed bottom-16 right-4 z-20 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[10px] text-white/70 pointer-events-none select-none">
-    <span>WASD 이동</span><span class="text-white/25">·</span><span>두손가락 회전</span><span class="text-white/25">·</span><span>핀치 줌</span><span class="text-white/25">·</span><span>E 상호작용</span><span class="text-white/25">·</span><span>Tab 퀵 휠</span><span class="text-white/25">·</span><span>? 도움말</span>
-  </div>
 
   <!-- Top GTA HUD -->
   <div id="roomTopHud" class="fixed top-0 inset-x-0 z-30 safe-top flex items-start justify-between gap-2 p-3 sm:p-5 pointer-events-none">
@@ -278,21 +239,12 @@
 
   <!-- Bottom GTA HUD: Minimap + 4-Button Dock + Companion -->
   <div class="fixed inset-x-0 bottom-0 z-30 safe-bottom p-3 sm:p-5 flex items-end justify-between gap-2 pointer-events-none">
-    <!-- Live Rockstar / PUBG Tactical Radar Minimap -->
-    <button type="button" id="btnOpenMap" class="pointer-events-auto hidden sm:flex flex-col w-44 sm:w-48 rounded-2xl bg-black/80 hover:bg-black/90 backdrop-blur-xl border border-white/25 p-2 shadow-2xl transition text-left fixed bottom-4 left-4 lg:bottom-6 lg:left-6 z-30">
-      <div class="flex items-center justify-between gap-1 w-full">
-        <span class="text-[10px] font-black tracking-wider text-white/80"><span id="miniFloorLbl">1F</span> · <span id="miniZoneLbl" class="text-sky-300">LOBBY</span></span>
-        <span id="miniFocusStars" class="text-[10px] tracking-tight text-amber-400 font-bold" title="집중 성급">☆☆☆☆☆</span>
-      </div>
-      <div class="w-full h-[88px] mt-1 rounded-lg bg-[#0b101b] border border-white/15 relative overflow-hidden">
-        <canvas id="minimapCanvas" width="320" height="176" class="w-full h-full block"></canvas>
-      </div>
-      <div class="grid grid-cols-3 gap-1 w-full mt-1.5" title="FOCUS · SESSION · XP">
-        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="miniBarFocus" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div></div>
-        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="miniBarSession" class="h-full bg-sky-400 transition-all duration-300" style="width:0%"></div></div>
-        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="miniBarXp" class="h-full bg-amber-400 transition-all duration-300" style="width:0%"></div></div>
-      </div>
-      <span id="minimapPos" class="text-[10px] text-sky-300 font-bold mt-1 truncate w-full">📍 이동 중 · M 지도</span>
+    <!-- Clean Architectural Floor & Seat Pill -->
+    <button type="button" id="btnOpenMap" class="pointer-events-auto hidden sm:inline-flex items-center gap-2 rounded-full bg-black/70 hover:bg-black/85 backdrop-blur-xl border border-white/15 px-4 py-2 text-xs font-semibold text-white shadow-lg transition">
+      <span id="miniFloorLbl" class="text-sky-300 font-bold">1F</span>
+      <span class="text-white/30">·</span>
+      <span id="miniZoneLbl">LOBBY</span>
+      <span id="minimapPos" class="text-[11px] text-white/70 ml-1">층·좌석 안내</span>
     </button>
 
     <!-- Center Panels + Dock -->
@@ -2269,7 +2221,6 @@
           return g;
         }
 
-
         // Hanging Daechi-dong Zone Banners visible immediately upon entering 7F
         [
           { x: -3.2, z: -1.8, title: 'ZONE A · 재무회계 / 원가관리', sub: 'IFRS · 계산 연습 집중 구역' },
@@ -2287,13 +2238,11 @@
           floor7Group.add(zSign);
         });
 
-        // Subtle warm wash light on 7F Hero Board
         const heroWash = new THREE.PointLight(0xffe7ba, 2.4, 9);
         heroWash.position.set(0, 2.45, -10.5);
         floor7Group.add(heroWash);
 
-
-        // 7F Architectural Wood Wainscot Molding along Back & Left Walls (Daechi Russel / Shidae Injae look)
+        // 7F Architectural Wood Wainscot Molding along Back, Left & Right Walls
         const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x5a402c, roughness: 0.52, metalness: 0.05 });
         const wainscotBack = new THREE.Mesh(new THREE.BoxGeometry(28.6, 0.92, 0.06), wainscotMat);
         wainscotBack.position.set(0, 0.46, -11.86);
@@ -2303,7 +2252,7 @@
         wainscotRight.position.set(14.37, 0.46, -2);
         floor7Group.add(wainscotBack, wainscotLeft, wainscotRight);
 
-        // Front Entrance Wall Boards (visible when facing +Z toward the glass gate)
+        // Front Entrance Wall Boards (facing -Z toward main study hall)
         const frontRuleBoard = makeFramedBoard(2.2, 1.15, (cx, W, H) => {
           cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, W, H);
           cx.strokeStyle = '#d4af37'; cx.lineWidth = 4; cx.strokeRect(10, 10, W - 20, H - 20);
@@ -2342,15 +2291,12 @@
         }, frameBrass);
         heroBoard7F.position.set(0, 2.08, -11.82);
         floor7Group.add(heroBoard7F);
-
-        // Vertical Walnut Acoustic Slats flanking 7F Hero Board (photorealistic Daechi Russel feel)
         for (let sx = -2.65; sx <= 2.65; sx += 0.14) {
           if (Math.abs(sx) < 2.0) continue;
           const slat = new THREE.Mesh(new THREE.BoxGeometry(0.055, 2.15, 0.045), frameWalnut);
           slat.position.set(sx, 2.02, -11.84);
           floor7Group.add(slat);
         }
-
 
         const scheduleBoard7F = makeFramedBoard(2.7, 1.35, (cx, W, H) => {
           cx.fillStyle = '#141b29'; cx.fillRect(0, 0, W, H);
@@ -2388,7 +2334,6 @@
         subjectBoard7F.position.set(5.6, 1.88, -11.82);
         floor7Group.add(subjectBoard7F);
 
-        // Digital Wall Clocks & Air Quality Monitors on 7F Back Wall
         [-10.4, 10.4].forEach((cxPos, idx) => {
           const mon = makeFramedBoard(1.3, 0.72, (cx, W, H) => {
             cx.fillStyle = '#090d16'; cx.fillRect(0, 0, W, H);
@@ -2402,7 +2347,6 @@
           floor7Group.add(mon);
         });
 
-        // Emergency Exit Green LED Sign
         const exitSign = makeFramedBoard(0.65, 0.26, (cx, W, H) => {
           cx.fillStyle = '#065f46'; cx.fillRect(0, 0, W, H);
           cx.fillStyle = '#ecfdf5'; cx.font = 'bold 28px sans-serif'; cx.textAlign = 'center';
@@ -2412,12 +2356,11 @@
         floor7Group.add(exitSign);
 
         // --- 7F Left Acoustic Wall (x = -14.34, facing +X) ---
-        const leftWallQuotes = [
+        [
           ['2027.04.24', '1차 합격의 기준은', '매일의 백지인출과 오답 회수'],
           ['100H CLUB', '주간 70시간 이상 몰입', '대치 본원 7F 우수 좌석'],
           ['CTA FOCUS', '흔들리지 않는 루틴이', '최종 합격을 만든다']
-        ];
-        leftWallQuotes.forEach((lines, idx) => {
+        ].forEach((lines, idx) => {
           const b = makeFramedBoard(1.8, 1.15, (cx, W, H) => {
             cx.fillStyle = '#111827'; cx.fillRect(0, 0, W, H);
             cx.strokeStyle = '#d4af37'; cx.lineWidth = 4; cx.strokeRect(12, 12, W - 24, H - 24);
@@ -2434,11 +2377,10 @@
         });
 
         // --- 7F Lounge Right Wall (x = 14.34, facing -X) ---
-        const loungeBoards = [
+        [
           ['청연 명예의 전당', '2026 주간 순공 70h+ 달성', '꾸준함이 실력을 압도한다'],
           ['CTA LOUNGE', '스트레칭 · 수분 보충 후', '즉시 자습실 복귀 권장']
-        ];
-        loungeBoards.forEach((lines, idx) => {
+        ].forEach((lines, idx) => {
           const b = makeFramedBoard(2.1, 1.25, (cx, W, H) => {
             cx.fillStyle = '#1e293b'; cx.fillRect(0, 0, W, H);
             cx.strokeStyle = '#e2e8f0'; cx.lineWidth = 4; cx.strokeRect(12, 12, W - 24, H - 24);
@@ -2454,7 +2396,7 @@
           floor7Group.add(b);
         });
 
-        // --- 1F Lobby Side Walls (wallL x = -8.32, wallR x = +8.32) ---
+        // --- 1F Lobby Side Walls ---
         const dirBoard1F = makeFramedBoard(2.4, 1.45, (cx, W, H) => {
           cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, W, H);
           cx.strokeStyle = '#d4af37'; cx.lineWidth = 5; cx.strokeRect(12, 12, W - 24, H - 24);
@@ -3873,7 +3815,21 @@
       updateHud();
       applySkyLighting();
     }
+    function recordStudyRoomAttendance(mins) {
+      if (!mins || mins < 1) return;
+      try {
+        const now = new Date();
+        const hh = now.getHours();
+        const periodLabel = hh < 10 ? '1교시' : hh < 12 ? '2교시' : hh < 15 ? '3교시' : hh < 18 ? '4교시' : hh < 23 ? '야간' : '자율';
+        const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(now);
+        const arr = JSON.parse(localStorage.getItem('dapanda_room_attendance_v1') || '[]');
+        arr.push({ date: todayStr, seatId: app.seatId || 703, periodLabel, minutes: Math.round(mins), ts: Date.now() });
+        localStorage.setItem('dapanda_room_attendance_v1', JSON.stringify(arr.slice(-80)));
+      } catch (_) {}
+    }
+
     function pauseTimer() {
+      if (app.elapsedSec >= 60) recordStudyRoomAttendance(Math.floor(app.elapsedSec / 60));
       if (app.running) {
         refreshMissionDay();
         const stoppedAt = Date.now();
@@ -4012,7 +3968,7 @@
           source: 'study-room'
         });
         st.updatedAt = Date.now();
-        try { localStorage.setItem(PROD_KEY, JSON.stringify(st)); } catch (_) {}
+        localStorage.setItem(PROD_KEY, JSON.stringify(st));
         const verify = JSON.parse(localStorage.getItem(PROD_KEY) || 'null');
         if (!verify || !Array.isArray(verify.logs) || !verify.logs.some(x => x && x.id === recordId)) {
           throw new Error('저장 결과를 확인하지 못했습니다. 공부 기록은 초기화하지 않았습니다.');
@@ -4039,7 +3995,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
 
     document.getElementById('btnEditNick').onclick = () => {
       const v = prompt('독서실 닉네임 입력:', app.nick);
-      try { if (v && v.trim()) { app.nick = v.trim().slice(0, 18); localStorage.setItem('dapanda_meta_nick', app.nick); updateHud(); } } catch (_) {}
+      if (v && v.trim()) { app.nick = v.trim().slice(0, 18); localStorage.setItem('dapanda_meta_nick', app.nick); updateHud(); }
     };
     function renderSeatGrid() { const g = document.getElementById('seatPickerGrid'); if (!g || !window.SEATS_7F) return; g.innerHTML = window.SEATS_7F.map(s => `<button type="button" ${s.occupied ? 'disabled' : `onclick="warpTo('booth', ${s.id});closeMap();"`} class="py-1.5 rounded-lg font-bold ${s.occupied ? 'bg-white/5 text-white/30 cursor-not-allowed' : (s.id===app.seatId ? 'bg-emerald-500 text-white' : 'bg-white/15 hover:bg-emerald-500/60 text-white')}">${s.id}</button>`).join(''); }
     const pBdgBtn = document.getElementById('hudPeriodBadge'); if (pBdgBtn) pBdgBtn.onclick = () => showToast('⚖️ 1세션 08:40 재무회계 · 2세션 10:30 세법 · 3세션 13:10 원가/재무 · 4세션 14:50 상법/감사 · 야간 18:30 다회독');
@@ -4063,14 +4019,14 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     const _goalInput = document.getElementById('inpSessionGoal');
     if (_goalInput) {
       _goalInput.value = localStorage.getItem('dapanda_sr_goal') || '';
-      _goalInput.addEventListener('input', e => { try { localStorage.setItem('dapanda_sr_goal', e.target.value); } catch (_) {} });
+      _goalInput.addEventListener('input', e => localStorage.setItem('dapanda_sr_goal', e.target.value));
     }
     const _volSlider = document.getElementById('asmrVol');
     if (_volSlider) {
       _volSlider.value = String(Math.round(app.asmrVol * 100));
       _volSlider.oninput = e => {
         app.asmrVol = Math.max(0, Math.min(1, Number(e.target.value) / 100));
-        try { localStorage.setItem('dapanda_asmr_vol', String(app.asmrVol)); } catch (_) {}
+        localStorage.setItem('dapanda_asmr_vol', String(app.asmrVol));
         if (app.asmrMasterGain && app.audioCtx) app.asmrMasterGain.gain.setTargetAtTime(app.asmrVol, app.audioCtx.currentTime, 0.05);
       };
     }
@@ -4088,7 +4044,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     }
     document.getElementById('btnDockNuptse').onclick = () => {
       app.nuptse = !app.nuptse;
-      try { localStorage.setItem('dapanda_meta_nuptse', app.nuptse ? '1' : '0'); } catch (_) {}
+      localStorage.setItem('dapanda_meta_nuptse', app.nuptse ? '1' : '0');
       applyNuptse();
     };
     document.getElementById('btnDockPose').onclick = () => {
@@ -4299,7 +4255,7 @@ ${e && e.message ? e.message : '알 수 없는 오류'}
     function rotateGlb(role = 'player') {
       const target = role === 'manager' ? managerAvatar : player;
       target.glbRotOffset = (target.glbRotOffset + Math.PI / 2) % (Math.PI * 2);
-      try { localStorage.setItem(role === 'manager' ? 'dapanda_mgr_glb_rot' : 'dapanda_glb_rot', String(target.glbRotOffset)); } catch (_) {}
+      localStorage.setItem(role === 'manager' ? 'dapanda_mgr_glb_rot' : 'dapanda_glb_rot', String(target.glbRotOffset));
       if (target.glbRoot) target.glbRoot.rotation.y = target.glbRotOffset;
     }
     window.rotateGlb = rotateGlb;

@@ -346,10 +346,6 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#60a5fa]"></i>
           <span>SAM</span>
         </button>
-        <button type="button" id="btnToggleFocusMode" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.05] hover:bg-[#007aff]/15 text-[#1d1d1f] hover:text-[#007aff] text-[11px] font-semibold transition whitespace-nowrap" title="집중 모드 전환 (F)">
-          <span>🎯</span>
-          <span class="hidden lg:inline">집중</span>
-        </button>
         <button type="button" id="btnPlannerHelp" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition" title="단축키 · 트랙패드 도움말 (?)" aria-label="도움말">?</button>
         <button type="button" id="btnToggleDarkMode" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="다크 모드 전환" aria-label="다크 모드 전환">
           <i data-lucide="moon" class="w-4 h-4"></i>
@@ -406,7 +402,7 @@
       <!-- 2027 ADAPTIVE BENTO: 2-Column on iPad Magic Keyboard / MacBook, 1-Column on Mobile -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- LEFT COLUMN (5 cols, sticky on desktop/iPad): AI Spotlight + Focus Cockpit -->
-        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+        <div class="lg:col-span-5 space-y-4">
           <div id="dapandaBulletin" class="rounded-3xl bg-gradient-to-br from-[#171513] via-[#221f1b] to-[#161412] text-white px-5 py-4 shadow-[0_12px_28px_-10px_rgba(24,18,10,0.35)] border border-[#d4af37]/25">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -625,7 +621,10 @@
           <div class="rounded-2xl bg-[#f5f5f7] p-4 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#1d1d1f]">오늘 하루 총평 · 메모</span>
-              <span id="dayNoteSavedBadge" class="text-[10.5px] font-medium text-[#86868b]">자동 저장</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnAiDaySummary" class="px-2.5 py-0.5 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-[10.5px] font-semibold transition">✨ AI 총평 생성</button>
+                <span id="dayNoteSavedBadge" class="text-[10.5px] font-medium text-[#86868b]">자동 저장</span>
+              </div>
             </div>
             <textarea id="dayClosingNote" rows="2" placeholder="오늘 공부 컨디션이나 내일 이어서 할 내용을 가볍게 남겨보세요..." class="w-full rounded-xl bg-white px-3 py-2 text-xs text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#007aff]"></textarea>
           </div>
@@ -836,6 +835,22 @@
           <div id="mockAvgSummary" class="grid grid-cols-4 gap-2"></div>
           <div id="mockExamsList" class="space-y-3"></div>
         </div>
+      </div>
+
+      <!-- 2027.04.24 세무사 1차 과목별 합격선 & 과락 위험 시뮬레이터 -->
+      <div id="ctaPassSimulatorCard" class="rounded-3xl bg-white border border-black/[0.07] p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold tracking-tight text-[#1d1d1f]">2027.04.24 세무사 1차 과목별 합격선 · 과락 시뮬레이터</h2>
+            <p class="text-xs text-[#86868b]">최근 14일 순공 시간 · 미니테스트 정확도 · 오답 2~5회독 졸업률 종합 분석</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ctaSimOverallBadge" class="px-3 py-1 rounded-full bg-[#007aff]/10 text-[#007aff] text-xs font-bold tabular-nums">분석 중</span>
+            <button type="button" id="btnRunAiPassAdvice" class="px-3 py-1 rounded-full bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold transition">✨ AI 전략 처방</button>
+          </div>
+        </div>
+        <div id="ctaSimGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+        <div id="ctaSimAiBox" class="hidden rounded-2xl bg-[#f5f6f8] border border-black/[0.05] px-4 py-3 text-xs text-[#1d1d1f] leading-relaxed"></div>
       </div>
 
       <!-- Bottom Row: Weekly Study Rhythm & Subject Breakdown & Backup -->
@@ -2991,8 +3006,8 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
     let homeWrongTypeFilter = 'all'; // 'all' | 'theory' | 'calc'
     let widePaperSubFilter = 'all'; widePaperTypeFilter = 'all'; widePaperUnansweredOnly = false; // 'all' | 'wrong' | subjectId
 
-    function convertQuizTheoryToOxFlashcards(items, wrongOnly = false) {
-      if (!Array.isArray(items) || !items.length) return;
+    function convertQuizTheoryToOxFlashcards(items, wrongOnly = false, silent = false) {
+      if (!Array.isArray(items) || !items.length) return 0;
       const deck = ensureFlashcards();
       const existingFronts = new Set(deck.map(c => String(c.front || '').trim()));
       let added = 0;
@@ -3004,8 +3019,8 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
       });
 
       if (targetItems.length === 0) {
-        showToast(wrongOnly ? '변환할 틀린 말문제가 없습니다.' : '변환할 말문제가 없습니다.');
-        return;
+        if (!silent) showToast(wrongOnly ? '변환할 틀린 말문제가 없습니다.' : '변환할 말문제가 없습니다.');
+        return 0;
       }
 
       targetItems.slice().reverse().forEach((q, qi) => {
@@ -3079,15 +3094,23 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             if (!bySub[k]) bySub[k] = [];
             bySub[k].push(w);
           });
-          wrongBankEl.innerHTML = Object.entries(bySub).map(([subId, arr]) => {
+          const rCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+          allWrongItems.forEach(w => { const r = Math.min(4, Math.max(1, Number(w.wrongRound) || 1)); rCounts[r]++; });
+          const roundBar = `
+            <div class="flex flex-wrap items-center gap-1 pb-2 mb-1 border-b border-black/[0.05]">
+              ${[1, 2, 3, 4].map(r => rCounts[r] > 0 ? `<button type="button" onclick="window.openWrongOnlyQuiz?.(null, ${r})" class="px-2 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-bold tabular-nums transition">${r + 1}회독 도전 ${rCounts[r]}</button>` : '').join('')}
+            </div>`;
+          wrongBankEl.innerHTML = roundBar + Object.entries(bySub).map(([subId, arr]) => {
             const sub = getSubject(subId);
+            const avgR = (arr.reduce((s, x) => s + (Number(x.wrongRound) || 1), 0) / arr.length).toFixed(1);
             return `
               <button type="button" data-open-wrong-subject="${escapeHtml(subId)}" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-[#f5f5f7] hover:bg-rose-50 transition">
                 <span class="flex items-center gap-2 text-xs font-bold text-[#1d1d1f]">
                   <span class="w-2 h-2 rounded-full" style="background:${sub.color}"></span>
                   <span>${escapeHtml(sub.name)}</span>
+                  <span class="text-[10px] font-medium text-[#86868b]">평균 ${avgR}회독</span>
                 </span>
-                <span class="text-[11px] font-bold text-rose-600 tabular-nums">${arr.length}문항 풀기 →</span>
+                <span class="text-[11px] font-bold text-rose-600 tabular-nums">${arr.length}문항 회독 →</span>
               </button>
             `;
           }).join('');
@@ -3998,16 +4021,20 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         const subject = (typeof getSubject === 'function' ? getSubject(l.subjectId)?.name : '') || l.subject || '기타';
         subjectMinutes[subject] = (subjectMinutes[subject] || 0) + Number(l.durationMinutes || 0);
       });
+      const dueFlashCnt = typeof getDueFlashcardsPool === 'function' ? getDueFlashcardsPool().length : 0;
+      const queuedCount = Array.isArray(state.studyQueue) ? state.studyQueue.length : 0;
       const context = {
         goal: '2027년 세무사 합격을 준비하는 성인 수험생',
         today: { date: today, studyMinutes: todayMinutes, sessions: todayLogs.length },
         recent7DaysBySubjectMinutes: subjectMinutes,
         dueReviewCount: dueReviews.length,
         unmasteredWrongAnswerCount: wrongItems.length,
-        examDate: state.ddayDate || null,
-        examTitle: state.ddayTitle || '2027 세무사 시험'
+        dueFlashcardCount: dueFlashCnt,
+        studyQueuePendingCount: queuedCount,
+        examDate: state.ddayDate || '2027-04-24',
+        examTitle: state.ddayTitle || '2027 세무사 1차 시험'
       };
-      const prompt = `당신은 성인 전문자격시험 수험생의 학습 수행 비서 SAM입니다. 아래 실제 학습 기록을 분석해 지금 당장 실행할 단 하나의 구체적인 지시를 만드세요. 고등학생·수능·부모 관리 문구는 절대 사용하지 마세요. 기록에 없는 점수나 사실을 만들지 마세요. 우선순위는 기한이 지난 복습과 미졸업 오답, 과목별 학습 편중, 오늘의 실제 공부량 순으로 판단하세요. 20~90분 안에 실행 가능한 행동을 제안하고 과목/분량/시간을 구체화하세요. 반드시 JSON만 반환하세요: {"text":"한국어 1~2문장 지시","action":"quiz 또는 review 또는 stats 또는 week","button":"짧은 실행 버튼명"}.
+      const prompt = `당신은 성인 전문자격시험(2027 세무사) 수험생의 AI 학습 코치 SAM입니다. 아래 실제 학습 기록을 분석해 오늘 실행할 서로 다른 핵심 브리핑 3가지를 만드세요. 고등학생·수능·부모 관리 문구는 절대 사용하지 마세요. 기록에 없는 수치나 사실을 지어내지 마세요. 우선순위는 (1) 미니테스트 오답 2~5회독 회수, (2) 기한 도래 복습 및 O/X 암기카드, (3) 7일 과목 편중 보완과 진도 미리적기/열품타 매칭입니다. 반드시 JSON만 반환하세요: {"briefings":[{"tag":"SAM","text":"한 문장 실행 브리핑","action":"wrongDrill|quiz|review|stats|week","button":"4~8자 버튼명"}]}
 실제 데이터: ${JSON.stringify(context)}`;
       const response = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
       if (!response || !response.ok) throw new Error('SAM AI 응답을 받지 못했습니다. API 키와 사용량을 확인해 주세요.');
@@ -4015,19 +4042,21 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const raw = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
       const jsonText = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
       const parsed = JSON.parse(jsonText);
-      const allowed = ['quiz', 'review', 'stats', 'week'];
-      const text = String(parsed.text || '').trim().slice(0, 240);
-      if (!text) throw new Error('SAM AI가 빈 지시를 반환했습니다.');
-      window._aiMissionPost = {
+      const allowed = ['wrongDrill', 'quiz', 'review', 'stats', 'week'];
+      const arr = Array.isArray(parsed.briefings) ? parsed.briefings : [parsed];
+      const normalized = arr.map((b, bi) => ({
         date: today,
-        tag: 'SAM',
-        text,
-        act: allowed.includes(parsed.action) ? parsed.action : 'review',
-        btn: String(parsed.button || '지시 실행').trim().slice(0, 18)
-      };
-      try { localStorage.setItem('dapanda_sam_mission_' + today, JSON.stringify(window._aiMissionPost)); } catch (_) {}
+        tag: String(b.tag || (bi === 0 ? 'SAM' : `AI·${bi + 1}`)).trim().slice(0, 8),
+        text: String(b.text || '').trim().slice(0, 220),
+        act: allowed.includes(b.action) ? b.action : 'review',
+        btn: String(b.button || '바로 실행').trim().slice(0, 18)
+      })).filter(b => b.text);
+      if (!normalized.length) throw new Error('SAM AI가 빈 브리핑을 반환했습니다.');
+      window._aiMissionPosts = normalized;
+      window._aiMissionPost = normalized[0];
+      try { localStorage.setItem('dapanda_sam_mission_' + today, JSON.stringify(normalized)); } catch (_) {}
       renderBulletin();
-      showToast('SAM이 오늘의 학습 기록을 분석해 새 지시를 게시했습니다.');
+      showToast(`SAM이 오늘의 AI 브리핑 ${normalized.length}건을 생성했습니다.`);
       return true;
     }
 
@@ -4078,19 +4107,42 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         return n;
       })();
       if (wrongCnt >= 3) {
-        posts.push({ tag: 'ERROR', text: `미졸업 오답 ${wrongCnt}개. 신규 회독보다 5분 암기카드로 먼저 회수하세요.`, act: 'quiz', btn: '암기카드' });
+        posts.push({ tag: 'ERROR', text: `미니테스트 누적 오답 ${wrongCnt}문항 대기 중 — 2~5회독 반복 드릴로 100% 졸업시키세요.`, act: 'wrongDrill', btn: '오답 2~5회독' });
       }
-      if (!window._aiMissionPost || window._aiMissionPost.date !== today) {
+      if ((!window._aiMissionPosts || !window._aiMissionPosts.length || window._aiMissionPosts[0]?.date !== today)) {
         try {
           const cached = JSON.parse(localStorage.getItem('dapanda_sam_mission_' + today) || 'null');
-          if (cached && cached.date === today && cached.tag === 'SAM') window._aiMissionPost = cached;
+          if (Array.isArray(cached) && cached.length && cached[0]?.date === today) {
+            window._aiMissionPosts = cached;
+            window._aiMissionPost = cached[0];
+          } else if (cached && cached.date === today && cached.tag === 'SAM') {
+            window._aiMissionPosts = [cached];
+            window._aiMissionPost = cached;
+          }
         } catch (_) {}
       }
       if (!window._aiMissionPost && String(state.geminiApiKey || '').trim() && !window._samMissionAutoRequested) {
         window._samMissionAutoRequested = true;
         window.setTimeout(() => refreshAiMissionPost().catch(err => console.warn('[SAM mission]', err)), 900);
       }
-      if (window._aiMissionPost && window._aiMissionPost.date === today) posts.unshift(window._aiMissionPost);
+      if (Array.isArray(window._aiMissionPosts) && window._aiMissionPosts[0]?.date === today) {
+        posts.unshift(...window._aiMissionPosts);
+      } else if (window._aiMissionPost && window._aiMissionPost.date === today) {
+        posts.unshift(window._aiMissionPost);
+      }
+            try {
+        const roomAtt = JSON.parse(localStorage.getItem('dapanda_room_attendance_v1') || '[]');
+        const todayRoom = Array.isArray(roomAtt) ? roomAtt.filter(r => r && r.date === today) : [];
+        const roomMins = todayRoom.reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+        if (roomMins >= 10) {
+          const lastP = todayRoom[todayRoom.length - 1];
+          posts.push({ tag: '3D독서실', text: `대치 본원 7F ${lastP.seatId || ''}호 누적 ${roomMins}분 출석(${lastP.periodLabel || '자습'}). 열품타 기록과 교차 점검하세요.`, act: 'week', btn: '출결 확인' });
+        }
+      } catch (_) {}
+      const dueFlashBacklog = typeof getDueFlashcardsPool === 'function' ? getDueFlashcardsPool().length : 0;
+      if (dueFlashBacklog > 25) {
+        posts.push({ tag: 'BACKLOG', text: `미룬 암기카드 ${dueFlashBacklog}장 누적! 진도 멈추고 오늘 핵심 25장(15분)부터 청산하세요.`, act: 'quiz', btn: '25장 청산' });
+      }
       const qLen = Array.isArray(state.studyQueue) ? state.studyQueue.length : 0;
       if (qLen > 0) {
         posts.push({ tag: 'QUEUE', text: `미리 적은 진도 ${qLen}건 대기 중. 공부 후 열품타 캡처로 한 번에 매칭하세요.`, act: 'week', btn: '일정 보기' });
@@ -5053,7 +5105,45 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       renderReviewListInto('fullReviewList');
     }
 
+
+    function renderCtaPassSimulator() {
+      const grid = document.getElementById('ctaSimGrid');
+      const overallBadge = document.getElementById('ctaSimOverallBadge');
+      if (!grid) return;
+      const ctaSubs = ['fin', 'cost', 'tax', 'pub', 'law'];
+      const days14 = Array.from({ length: 14 }, (_, i) => addDays(TODAY, -i));
+      const allTests = state.savedMiniTests || [];
+      let avgProj = 0;
+      const cards = ctaSubs.map(sid => {
+        const sub = getSubject(sid);
+        const mins14 = (state.logs || []).filter(l => l.subjectId === sid && days14.includes(l.date)).reduce((a, b) => a + Number(b.durationMinutes || 0), 0);
+        const subItems = allTests.flatMap(t => t.items || []).filter(q => (q.subjectId || 'tax') === sid);
+        const acc = subItems.length ? Math.round((subItems.filter(q => q.isCorrect).length / subItems.length) * 100) : 65;
+        const ungrad = subItems.filter(q => (!q.isCorrect || q.isStarred) && !q.graduated).length;
+        const volBonus = Math.min(20, Math.round((mins14 / 60) * 1.2));
+        const proj = Math.max(28, Math.min(96, Math.round(acc * 0.72 + volBonus + 8 - Math.min(12, ungrad * 1.5))));
+        avgProj += proj;
+        const risk = proj < 40 ? { lbl: '과락 주의', cls: 'bg-rose-500/15 text-rose-600' } : proj >= 60 ? { lbl: '안정권', cls: 'bg-emerald-500/15 text-emerald-700' } : { lbl: '보강 필요', cls: 'bg-amber-500/15 text-amber-700' };
+        return `
+          <div class="rounded-2xl bg-[#f7f8fa] p-3.5 space-y-2 border border-black/[0.04]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-[#1d1d1f] truncate">${escapeHtml(sub.name)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${risk.cls} shrink-0">${risk.lbl}</span>
+            </div>
+            <p class="text-xl font-black tabular-nums text-[#1d1d1f]">${proj}<span class="text-xs font-semibold text-[#86868b]">점 예상</span></p>
+            <div class="h-1.5 rounded-full bg-black/[0.06] overflow-hidden"><div class="h-full rounded-full" style="width:${proj}%;background:${sub.color}"></div></div>
+            <p class="text-[10.5px] text-[#6e6e73] tabular-nums">14일 ${Math.round(mins14 / 60)}h · 미졸업 오답 ${ungrad}건</p>
+          </div>`;
+      });
+      grid.innerHTML = cards.join('');
+      const mean = Math.round(avgProj / ctaSubs.length);
+      if (overallBadge) {
+        overallBadge.textContent = `예상 평균 ${mean}점 ${mean >= 60 ? '· 합격권 페이스' : '· 집중 보강 필요'}`;
+      }
+    }
+
     function renderStatsView() {
+      if (typeof renderCtaPassSimulator === 'function') renderCtaPassSimulator();
       if (typeof renderUnitHeatmap === "function") renderUnitHeatmap();
       // Render Textbook Rounds
       const bookList = document.getElementById('bookRoundsList');
@@ -5885,6 +5975,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         }
         else if (act === 'weak' && btn.dataset.coachSub && typeof openLogModal === 'function') openLogModal({ date: TODAY, subjectId: btn.dataset.coachSub });
         else if (act === 'room') window.open('study-room.html', '_blank', 'noopener');
+        else if (act === 'wrongDrill') { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); setTimeout(() => window.openWrongOnlyQuiz?.(null), 80); }
         else if (act === 'quiz') { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); }
         else if (act === 'shutdown') document.getElementById('btnCockpitShutdown')?.click();
       });
@@ -6021,31 +6112,36 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         switchView('home');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
-      function openWrongOnlyQuiz(filterSubId = null) {
+      function openWrongOnlyQuiz(filterSubId = null, targetRound = null) {
         document.getElementById('quizArchiveModal')?.classList.add('hidden');
         const wrongItems = [];
         (state.savedMiniTests || []).forEach(t => {
           (t.items || []).forEach(q => {
-            if ((!q.isCorrect || q.isStarred) && !q.graduated && (!filterSubId || q.subjectId === filterSubId)) {
-              wrongItems.push({ ...q });
+            const curRound = Math.max(1, Number(q.wrongRound) || 1);
+            if ((!q.isCorrect || q.isStarred) && !q.graduated && (!filterSubId || q.subjectId === filterSubId) && (!targetRound || curRound === targetRound)) {
+              wrongItems.push({ ...q, wrongRound: curRound });
             }
           });
         });
         if (wrongItems.length === 0) {
-          showToast('다시 풀 누적 오답이 아직 없습니다!');
+          showToast(targetRound ? `${targetRound}회독 대상 오답이 없습니다!` : '다시 풀 누적 오답이 아직 없습니다!');
           return;
         }
+        wrongItems.sort((a, b) => (a.wrongRound || 1) - (b.wrongRound || 1));
         const subTitle = filterSubId ? `${getSubject(filterSubId).name} ` : '전 과목 ';
+        const roundTag = targetRound ? `${targetRound}→${targetRound + 1}회독 ` : '2~5회독 ';
         currentWideQuiz = {
-          title: `❌ ${subTitle}누적 오답 다시 풀기 (${wrongItems.length}문항)`,
+          title: `🔁 ${subTitle}${roundTag}오답 집중 (${wrongItems.length}문항)`,
           day: state.miniTestDay || 5,
-          round: state.miniTestRound || 1,
-          scope: '누적 오답 집중 복습',
+          round: targetRound ? targetRound + 1 : (state.miniTestRound || 2),
+          scope: '오답 2~5회독 반복 숙달',
           isArchive: false,
+          isWrongRetry: true,
           items: wrongItems
         };
         renderQuizView();
       }
+      window.openWrongOnlyQuiz = openWrongOnlyQuiz;
       document.getElementById('btnQuizWrongOnly').addEventListener('click', () => openWrongOnlyQuiz(null));
       document.getElementById('quizWrongBankList').addEventListener('click', e => {
         const btn = e.target.closest('[data-open-wrong-subject]');
@@ -6453,17 +6549,32 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
               });
             }
             if (currentWideQuiz.isWrongRetry) {
+              const roundIntervals = [0, 1, 3, 7, 14, 30];
               (state.savedMiniTests || []).forEach(t => {
                 (t.items || []).forEach(it => {
                   if ((!it.isCorrect || it.isStarred) && !it.graduated && it.question && q.question && it.question.trim() === q.question.trim()) {
-                    it.graduated = true;
+                    const nextR = Math.min(5, (Number(it.wrongRound) || 1) + 1);
+                    it.wrongRound = nextR;
+                    it.lastWrongSolvedDate = TODAY;
+                    if (nextR >= 5) {
+                      it.graduated = true;
+                    } else {
+                      it.nextWrongDate = addDays(TODAY, roundIntervals[nextR] || 3);
+                    }
                   }
                 });
               });
               (state.reviews || []).forEach(rev => {
                 if (rev.isQuizWrong && rev.fullQuestion && q.question && rev.fullQuestion.trim() === q.question.trim()) {
-                  rev.status = 'done';
+                  const nextRevR = Math.min(5, (Number(rev.wrongRound) || 1) + 1);
+                  rev.wrongRound = nextRevR;
                   rev.lastReviewedDate = TODAY;
+                  if (nextRevR >= 5) {
+                    rev.status = 'done';
+                  } else {
+                    rev.status = 'pending';
+                    rev.nextReviewDate = addDays(TODAY, roundIntervals[nextRevR] || 3);
+                  }
                 }
               });
             }
@@ -6504,11 +6615,12 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           items: savedResults
         });
         state.miniTestDay = Math.min(30, (state.miniTestDay || 5) + 1);
+        const stackedCards = convertQuizTheoryToOxFlashcards(savedResults, false, true) || 0;
         state.activeQuiz = null;
         currentWideQuiz = { archiveId: newSmtId, title: `저장된 시험지 · Day ${gradedDay} (${TODAY})`, day: gradedDay, round: state.miniTestRound || 1, scope: `${correct}/${savedResults.length}점`, isArchive: true, items: savedResults };
         saveState();
         renderAll();
-        showToast(`채점 완료 (${correct}/${savedResults.length}점)! 시험지 저장 및 오답 ${wrongAdded}건 복습 큐 등록 완료.`);
+        showToast(`채점 완료 (${correct}/${savedResults.length}점)! 오답 ${wrongAdded}건 등록${stackedCards > 0 ? ` · 말문제 O/X 암기카드 ${stackedCards}장 자동 스택!` : ''}`);
       });
       document.getElementById('btnOpenSam').addEventListener('click', openSamDrawer);
       document.getElementById('btnRefreshAiBrief')?.addEventListener('click', fetchLiveAiBrief);
@@ -8492,6 +8604,42 @@ ${CTA_WAKKU_GUIDE}`;
         });
         if (changed) saveState();
       }
+      if (!window._miniTestFlashSynced && Array.isArray(state.savedMiniTests) && state.savedMiniTests.length) {
+        window._miniTestFlashSynced = true;
+        const existingFronts = new Set(state.flashcards.map(c => String(c.front || '').trim()));
+        let backfilled = 0;
+        state.savedMiniTests.forEach((t, ti) => {
+          (t.items || []).forEach((q, qi) => {
+            if (!q || (typeof isCalcQuestion === 'function' && isCalcQuestion(q))) return;
+            const qText = String(q.question || '').trim();
+            const asksFalse = /(?:옳지\s*않은|틀린|적절하지\s*않은|부적절한|아닌\s*것은|거리가\s*먼)/.test(qText);
+            const ansIdx = Number(q.answerIndex);
+            const choices = Array.isArray(q.choices) ? q.choices : [];
+            const sub = getSubject(q.subjectId || 'tax');
+            choices.forEach((ch, ci) => {
+              const cleanCh = String(ch || '').replace(/^(?:[①②③④⑤]|\(?[1-5][.)])\s*/, '').trim();
+              if (!cleanCh) return;
+              const isTrue = asksFalse ? (ci !== ansIdx) : (ci === ansIdx);
+              const front = `[O/X · ${sub.name}] ${cleanCh}\n\n판정: {{${isTrue ? 'O' : 'X'}}}`;
+              if (existingFronts.has(front)) return;
+              existingFronts.add(front);
+              state.flashcards.unshift({
+                id: `fc-ox-bf-${ti}-${qi}-${ci}`,
+                sub: sub.id,
+                unitId: (typeof CTA_UNITS !== 'undefined' && (CTA_UNITS.find(u => u.sub === sub.id && u.kw.some(k => qText.includes(k))) || {}).id) || '',
+                tag: `${sub.name} O/X · Day ${t.day || ''}`,
+                front,
+                back: [q.wakku ? formatWakkuText(q.wakku) : '', String(q.choiceNotes || '').trim(), `[원문 문제] ${qText}`].filter(Boolean).join('\n\n'),
+                dueDate: TODAY,
+                mastered: 0
+              });
+              backfilled++;
+            });
+          });
+        });
+        if (state.flashcards.length > 600) state.flashcards = pruneFlashcardStack(state.flashcards);
+        if (backfilled > 0) saveState();
+      }
       return state.flashcards;
     }
 
@@ -8644,9 +8792,30 @@ ${CTA_WAKKU_GUIDE}`;
       `;
     }
 
+    function pruneFlashcardStack(deck) {
+      if (!Array.isArray(deck) || deck.length <= 600) return deck;
+      // Keep user-created, weak, or unmastered cards; trim oldest already-mastered auto O/X cards over 600
+      const keep = [];
+      const trimmable = [];
+      deck.forEach(c => {
+        if (!c) return;
+        const isAutoOx = String(c.id || '').startsWith('fc-ox-');
+        if (isAutoOx && !c.isWeak && (Number(c.mastered) || 0) >= 3) trimmable.push(c);
+        else keep.push(c);
+      });
+      if (keep.length >= 600) return keep.slice(0, 600);
+      return keep.concat(trimmable.slice(0, 600 - keep.length));
+    }
+
     function getDueFlashcardsPool() {
       const all = ensureFlashcards();
-      return all.filter(c => !c.dueDate || c.dueDate <= TODAY);
+      const due = all.filter(c => !c.dueDate || c.dueDate <= TODAY);
+      due.sort((a, b) => {
+        const wa = a.isWeak ? 0 : 1, wb = b.isWeak ? 0 : 1;
+        if (wa !== wb) return wa - wb;
+        return (Number(a.mastered) || 0) - (Number(b.mastered) || 0);
+      });
+      return due;
     }
 
     function renderHeaderFlashBadge() {
@@ -8709,6 +8878,24 @@ ${CTA_WAKKU_GUIDE}`;
       `;
     }
 
+    window.spreadFlashBacklog = function() {
+      const all = ensureFlashcards();
+      const due = all.filter(c => !c.dueDate || c.dueDate <= TODAY);
+      if (due.length <= 25) return;
+      due.sort((a, b) => (a.isWeak ? 0 : 1) - (b.isWeak ? 0 : 1) || (Number(a.mastered) || 0) - (Number(b.mastered) || 0));
+      let spread = 0;
+      due.slice(25).forEach((c, idx) => {
+        const offset = 1 + (idx % 4);
+        c.dueDate = addDays(TODAY, offset);
+        spread++;
+      });
+      saveState();
+      flashCardIdx = 0;
+      renderHeaderFlashBadge();
+      renderFlashcards();
+      if (typeof showToast === 'function') showToast(`밀린 카드 ${spread}장을 내일~4일 뒤로 균등 분산했습니다! 오늘은 핵심 25장만 완주하세요.`);
+    };
+
     function renderFlashcards() {
       const stage = document.getElementById('flashCardStage');
       if (!stage) return;
@@ -8730,16 +8917,36 @@ ${CTA_WAKKU_GUIDE}`;
         weakBtn.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${flashWeakOnly ? 'bg-rose-600 text-white' : 'bg-rose-500/10 text-rose-600'}`;
       }
 
-      const pool = all.filter(c => {
+      const rawPool = all.filter(c => {
         if (flashSubFilter !== 'all' && c.sub !== flashSubFilter) return false;
         if (flashUnitFilter !== 'all' && c.unitId !== flashUnitFilter) return false;
         if (flashWeakOnly && !c.isWeak) return false;
         if (flashDueOnly && !flashWeakOnly && c.dueDate && c.dueDate > TODAY) return false;
         return true;
       });
+      rawPool.sort((a, b) => {
+        const wa = a.isWeak ? 0 : 1, wb = b.isWeak ? 0 : 1;
+        if (wa !== wb) return wa - wb;
+        return (Number(a.mastered) || 0) - (Number(b.mastered) || 0);
+      });
+      const DAILY_FLASH_CAP = 25;
+      const pool = (flashDueOnly && !flashWeakOnly && !window._flashShowUncapped && rawPool.length > DAILY_FLASH_CAP)
+        ? rawPool.slice(0, DAILY_FLASH_CAP)
+        : rawPool;
+      if (dueBtn && rawPool.length > DAILY_FLASH_CAP && flashDueOnly && !flashWeakOnly) {
+        dueBtn.textContent = window._flashShowUncapped ? `전체 ${rawPool.length}장 중` : `오늘 핵심 ${DAILY_FLASH_CAP}/${rawPool.length}장`;
+      }
       renderFlashHistory();
       if (pool.length === 0) {
-        stage.innerHTML = `
+        const backlogBanner = (flashDueOnly && !flashWeakOnly && rawPool.length > DAILY_FLASH_CAP) ? `
+        <div class="mb-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-amber-900 dark:text-amber-200 font-semibold">📌 밀린 카드 ${rawPool.length}장 적체 — 약점·미학습 <b>25장</b>부터 우선 진행</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="window._flashShowUncapped = !window._flashShowUncapped; renderFlashcards();" class="px-2.5 py-1 rounded-full bg-white dark:bg-white/10 text-[#1d1d1f] dark:text-white text-[10.5px] font-semibold border border-black/10">${window._flashShowUncapped ? '25장 집중으로' : '전체 보기'}</button>
+            <button type="button" onclick="window.spreadFlashBacklog?.()" class="px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[10.5px] font-bold">📆 4일 분산 배치</button>
+          </div>
+        </div>` : '';
+      stage.innerHTML = backlogBanner + `
           <div class="rounded-2xl bg-white border border-black/[0.06] p-8 text-center space-y-3 shadow-sm">
             <p class="text-sm font-bold text-[#1d1d1f]">오늘 복습할 카드를 모두 끝냈습니다 🎉</p>
             <p class="text-xs text-[#86868b]">평가 완료한 카드는 다음 복습일(내일·3일 뒤)에 자동으로 다시 나타납니다.</p>
@@ -9596,13 +9803,62 @@ ${CTA_WAKKU_GUIDE}`;
       });
     }
 
+    async function generateAiOxCardsFromQueue(consumedItems) {
+      const apiKey = String(state.geminiApiKey || '').trim();
+      if (!apiKey || !Array.isArray(consumedItems) || !consumedItems.length) return;
+      const topicStr = consumedItems.map(m => `[${getSubject(m.subjectId).name}] ${m.text}`).join(' / ').slice(0, 260);
+      const subId = consumedItems[0].subjectId || 'tax';
+      const subName = getSubject(subId).name;
+      try {
+        const prompt = `당신은 2027년 세무사(CTA) 시험 수험생 전용 AI 코치입니다. 수험생이 방금 "${topicStr}" 진도를 마쳤습니다. 이 주제의 핵심 조문·판례·이론을 점검하는 실전 O/X 진술 3가지를 만드세요. 반드시 JSON만 반환하세요: {"cards":[{"statement":"단정적인 한 문장 진술","ox":"O 또는 X","reason":"1줄 근거 해설"}]}`;
+        const res = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
+        if (!res || !res.ok) return;
+        const payload = await res.json();
+        const raw = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+        const parsed = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+        const arr = Array.isArray(parsed.cards) ? parsed.cards : [];
+        if (!arr.length) return;
+        const deck = ensureFlashcards();
+        const existing = new Set(deck.map(c => String(c.front || '').trim()));
+        let added = 0;
+        arr.slice(0, 3).forEach((c, ci) => {
+          const st = String(c.statement || '').trim();
+          const ox = String(c.ox || 'O').toUpperCase().includes('X') ? 'X' : 'O';
+          if (!st) return;
+          const front = `[O/X · ${subName}] ${st}\n\n판정: {{${ox}}}`;
+          if (existing.has(front)) return;
+          existing.add(front);
+          deck.unshift({
+            id: `fc-ox-aiq-${Date.now()}-${ci}`,
+            sub: subId,
+            unitId: '',
+            tag: `${subName} AI 진도연동`,
+            front,
+            back: String(c.reason || topicStr).trim(),
+            dueDate: TODAY,
+            mastered: 0
+          });
+          added++;
+        });
+        if (added > 0) {
+          saveState();
+          renderHeaderFlashBadge();
+          if (typeof showToast === 'function') showToast(`✨ Gemini AI가 완료한 진도에서 핵심 O/X ${added}장을 암기카드에 자동 추가했습니다!`);
+        }
+      } catch (e) { console.warn('[AI Queue O/X]', e); }
+    }
+
     function consumeStudyQueueForSubjects(subjectIds, targetDate) {
       if (!Array.isArray(state.studyQueue) || !state.studyQueue.length) return;
       const set = new Set(subjectIds || []);
       const d = targetDate || TODAY;
+      const consumed = state.studyQueue.filter(m => (set.has(m.subjectId) && (!m.date || m.date === d || m.date === TODAY)));
       state.studyQueue = state.studyQueue.filter(m => !(set.has(m.subjectId) && (!m.date || m.date === d || m.date === TODAY)));
       saveState();
       renderStudyQueueCard();
+      if (consumed.length > 0 && String(state.geminiApiKey || '').trim()) {
+        generateAiOxCardsFromQueue(consumed);
+      }
     }
 
     function renderStudyQueueCard() {
@@ -9958,6 +10214,86 @@ document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
       throw new Error('지원되지 않는 동기화 형식');
     }
 
+    
+    
+    document.getElementById('btnAiDaySummary')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btnAiDaySummary');
+      const noteEl = document.getElementById('dayClosingNote');
+      const apiKey = String(state.geminiApiKey || '').trim();
+      if (!noteEl) return;
+      if (!apiKey) { showToast('설정에서 Gemini API 키를 연결해 주세요.'); return; }
+      const d = state.selectedDate || TODAY;
+      const dayLogs = (state.logs || []).filter(l => l.date === d).map(l => ({ sub: getSubject(l.subjectId).name, mins: l.durationMinutes, content: l.content }));
+      if (!dayLogs.length) { showToast('해당 날짜에 요약할 공부 기록이 없습니다.'); return; }
+      if (btn) { btn.disabled = true; btn.textContent = '요약 중...'; }
+      try {
+        const prompt = `당신은 2027 세무사 수험생의 AI 코치입니다. ${d} 공부 기록을 바탕으로 오늘의 성과와 내일 첫 50분 블록 전략을 2~3줄로 깔끔하게 총평하세요.\n기록: ${JSON.stringify(dayLogs)}`;
+        const res = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
+        if (!res || !res.ok) throw new Error('API 오류');
+        const payload = await res.json();
+        const txt = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+        if (txt) {
+          noteEl.value = txt;
+          noteEl.dispatchEvent(new Event('input', { bubbles: true }));
+          showToast('✨ Gemini AI가 오늘 총평을 작성·저장했습니다.');
+        }
+      } catch (_) {
+        showToast('AI 총평 생성 중 오류가 발생했습니다.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 총평 생성'; }
+      }
+    });
+
+    document.getElementById('btnRunAiPassAdvice')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btnRunAiPassAdvice');
+      const box = document.getElementById('ctaSimAiBox');
+      const apiKey = String(state.geminiApiKey || '').trim();
+      if (!box) return;
+      if (!apiKey) {
+        box.classList.remove('hidden');
+        box.textContent = '설정에서 Gemini API 키를 연결하면 5과목 예상 점수·오답·순공 데이터를 기반으로 맞춤 전략 처방을 생성합니다.';
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '분석 중...'; }
+      box.classList.remove('hidden');
+      box.textContent = '✨ Gemini AI가 2027.04.24 세무사 1차 과목별 페이스를 분석하고 있습니다...';
+      try {
+        const ctaSubs = ['fin', 'cost', 'tax', 'pub', 'law'];
+        const days14 = Array.from({ length: 14 }, (_, i) => addDays(TODAY, -i));
+        const allTests = state.savedMiniTests || [];
+        const summary = ctaSubs.map(sid => {
+          const mins14 = (state.logs || []).filter(l => l.subjectId === sid && days14.includes(l.date)).reduce((a, b) => a + Number(b.durationMinutes || 0), 0);
+          const items = allTests.flatMap(t => t.items || []).filter(q => (q.subjectId || 'tax') === sid);
+          const ungrad = items.filter(q => (!q.isCorrect || q.isStarred) && !q.graduated).length;
+          return { subject: getSubject(sid).name, hours14d: Number((mins14 / 60).toFixed(1)), wrongPending: ungrad };
+        });
+        const prompt = `당신은 2027년 제64회 세무사(CTA) 시험 수험생의 AI 수석 코치입니다. 아래 14일 과목별 순공 시간과 미졸업 오답을 보고, 과락 방지 및 평균 60점 이상 합격을 위한 다음 주 시간 배분 비율(%)과 핵심 실행 전략 3줄을 간결하게 처방하세요.\n데이터: ${JSON.stringify(summary)}`;
+        const res = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
+        if (!res || !res.ok) throw new Error('API 응답 오류');
+        const payload = await res.json();
+        const txt = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+        box.innerHTML = `<p class="font-bold text-[#007aff] mb-1">✨ Gemini AI 주간 합격 전략 처방</p><div class="whitespace-pre-line">${escapeHtml(txt)}</div>`;
+      } catch (e) {
+        box.textContent = 'AI 처방 생성 중 오류가 발생했습니다. 네트워크 또는 API 키를 확인해 주세요.';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 전략 처방'; }
+      }
+    });
+
+    // iPad Magic Keyboard 1~5 number keys select active mini-test choice in Test Mode
+    window.addEventListener('keydown', e => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (state?.activeView === 'quiz' && typeof quizViewMode !== 'undefined' && quizViewMode === 'test' && /^[1-5]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        const radios = document.querySelectorAll('#quizQuestionsArea input[type="radio"]');
+        const focusedCard = document.activeElement?.closest?.('[data-quiz-card]') || document.querySelector('#quizQuestionsArea [data-quiz-card]');
+        const target = focusedCard ? focusedCard.querySelectorAll('input[type="radio"]')[idx] : radios[idx];
+        if (target) { target.click(); target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      }
+    });
+
     document.getElementById('btnGenSyncQr')?.addEventListener('click', async () => {
       const box = document.getElementById('qrSyncBox');
       const canvas = document.getElementById('qrSyncCanvas');
@@ -10065,11 +10401,6 @@ document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
 
   </script>
 
-
-  <button id="dapandaFocusExit" type="button" class="fixed bottom-5 right-5 z-[95] items-center gap-2 rounded-full bg-[#1d1d1f]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl hover:bg-black" aria-label="집중 모드 종료">
-    <span>🎯</span><span>집중 모드 종료</span><kbd class="ml-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px]">F · ESC</kbd>
-  </button>
-
   <!-- Planner Shortcut & Trackpad Help Modal (?) -->
   <div id="plannerHelpModal" class="hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="단축키 및 트랙패드 안내">
     <div class="bg-white dark:bg-[#1c1c1e] w-full max-w-lg rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
@@ -10086,7 +10417,6 @@ document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">커맨드 팔레트</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌘K · /</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">자연어 즉시 기록</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">"과목 60분"</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">이전·다음 일/주 이동</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌥← · ⌥→</kbd></div>
-          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">집중 모드 (화면 정리)</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">F</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">새 공부 기록 작성</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">N</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">미션보드 갱신</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">M</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">홈으로</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">H</kbd></div>
@@ -10099,9 +10429,6 @@ document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
           <p class="text-[11px] text-[#1d1d1f] dark:text-white/85 leading-relaxed">• <b>두 손가락 핀치 인/아웃</b>: 캘린더에서 월간 ↔ 주간 ↔ 일간 뷰 확대·축소</p>
           <p class="text-[11px] text-[#1d1d1f] dark:text-white/85 leading-relaxed">• <b>암기카드 키보드</b>: <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">Space</kbd> 정답, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">O/X</kbd>, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">1~3</kbd> 평가, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">⌘Z</kbd> 되돌리기</p>
         </div>
-      </div>
-      <div class="rounded-2xl bg-[#007aff]/[0.07] p-3 text-[11px] text-[#1d1d1f] dark:text-white/90 leading-relaxed">
-        <b>💡 집중 모드(F)란?</b> 상단 메뉴, 왼쪽 사이드바, 하단 독을 모두 감추고 현재 보고 있는 공부 화면(대시보드·캘린더·문제풀이)에만 100% 몰입할 수 있는 모드입니다.
       </div>
     </div>
   </div>
@@ -10135,7 +10462,6 @@ document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
       { label: '문제 풀이', detail: '기출·모의 문제 학습', keys: 'quiz test 문제 시험', run: () => switchView('quiz') },
       { label: '전체 기록 검색', detail: '과목·공부 내용·강의 검색', keys: 'search 찾기 검색', run: () => { const b=document.getElementById('btnHeaderSearch'); if(b) b.click(); else document.getElementById('searchInput')?.focus(); } },
       { label: '새 공부 기록', detail: '공부 시간과 내용을 기록', keys: 'add log record 기록 추가', run: () => document.getElementById('btnHeaderAdd')?.click() },
-      { label: '집중 모드 전환', detail: '상단 내비게이션을 숨기고 현재 작업에 집중', keys: 'focus distraction free 집중 모드 몰입', run: () => window.DAPandaToggleFocusMode?.() },
       { label: '주간 학습 리뷰', detail: '최근 7일 공부 시간·과목 비중·전주 비교', keys: 'weekly review 주간 회고 분석 리포트', run: () => window.DAPandaOpenWeeklyReview?.() },
       { label: '오늘의 마감 회고', detail: '오늘의 성과·막힌 점·내일의 최우선 과제 기록', keys: 'daily reflection shutdown journal 회고 마감 일기', run: () => window.DAPandaOpenDailyReview?.() },
       { label: '5분 암기카드', detail: '조문·빈칸·O/X 간격반복 학습', keys: 'flashcard anki 암기카드 조문', run: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards'); switchView('quiz'); } },
@@ -10202,7 +10528,7 @@ document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
       if (exit) exit.setAttribute('aria-pressed', String(!!enabled));
     };
     const toggle = () => set(!document.body.classList.contains('dapanda-focus-mode'));
-    try { if (localStorage.getItem(KEY) === '1') set(true); } catch (_) {}
+    document.body.classList.remove('dapanda-focus-mode'); try { localStorage.removeItem(KEY); } catch (_) {}
     exit?.addEventListener('click', () => set(false));
     window.DAPandaToggleFocusMode = toggle;
     document.getElementById('btnToggleFocusMode')?.addEventListener('click', toggle);
@@ -10226,7 +10552,7 @@ document.getElementById('btnBulletinPrev')?.addEventListener('click', () => {
         toggleHelp(false);
         return;
       }
-      if (((!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'f') || ((e.metaKey || e.ctrlKey) && e.key === '.'))) {
+      if (false && (((!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'f') || ((e.metaKey || e.ctrlKey) && e.key === '.')))) {
         e.preventDefault(); e.stopPropagation(); toggle();
         return;
       }
