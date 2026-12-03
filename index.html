@@ -290,9 +290,10 @@
           <span>망각·O/X</span>
         </button>
 
-        <button type="button" id="btnOpenSam" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#1d1d1f] hover:bg-black active:scale-95 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap" title="세무사 AI 수행 비서 SAM">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#60a5fa]"></i>
-          <span>SAM</span>
+        <button type="button" id="btnOpenSam" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#1d1d1f] hover:bg-black active:scale-95 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap" title="PANDA AI · 세무사 2027 통합 합격 코치">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span>PANDA AI</span>
+          <span id="ambientOrbHint" class="hidden lg:inline text-[10px] text-amber-300 font-semibold tabular-nums"></span>
         </button>
         <button type="button" id="btnToggleFocusMode" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.05] hover:bg-[#007aff]/15 text-[#1d1d1f] hover:text-[#007aff] text-[11px] font-semibold transition whitespace-nowrap" title="집중 모드 전환 (F)">
           <span>🎯</span>
@@ -387,7 +388,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs sm:text-[13px] font-bold text-[#1d1d1f]">2027 제64회 세무사 시험 현황 · 경각심 모니터</span>
                 <span id="ctaUrgencyBadge" class="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 text-[10.5px] font-bold tabular-nums">1차 2027.04.24 · 2차 2027.07.24</span>
-                <button type="button" id="btnHomeAskSam" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10.5px] font-semibold text-[#007aff] transition">AI 전략 대화 →</button>
+                <button type="button" id="btnHomeAskSam" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10.5px] font-semibold text-[#007aff] transition">PANDA AI 전략 대화 →</button>
               </div>
             </div>
             
@@ -438,26 +439,7 @@
               <span id="ctaRegAlert" class="text-[10.5px] font-semibold text-[#6e6e73]">1차 접수 2027.03.22~26 · 2차 접수 06.14~18</span>
             </div>
             
-            <section id="homeFocusCockpit" class="rounded-2xl border border-[#007aff]/15 bg-gradient-to-br from-white via-[#f7fbff] to-[#edf5ff] p-3.5 shadow-sm space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 rounded-xl bg-[#007aff]/10 flex items-center justify-center">🎯</span><div><p class="text-xs font-bold text-[#1d1d1f]">오늘의 학습 성과</p><p class="text-[10px] text-[#86868b]">목표 달성률 · 누적 학습 리듬</p></div></div>
-                <div class="flex items-center gap-1 flex-wrap justify-end">
-                  <button type="button" id="btnCockpitWeekly" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-semibold text-[#1d1d1f] hover:bg-black/[0.04] transition">주간</button>
-                  <button type="button" id="btnCockpitShutdown" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-semibold text-[#1d1d1f] hover:bg-black/[0.04] transition">회고</button>
-                  <button type="button" id="btnFocusGoalCycle" class="px-2 py-1 rounded-full bg-white border border-black/[0.07] text-[10px] font-bold text-[#007aff]">목표</button>
-                  <button type="button" id="btnCockpitCopyReport" class="hidden" aria-hidden="true">인증</button>
-                </div>
-              </div>
-              <div class="flex items-end justify-between gap-3"><div><p class="text-[10px] font-semibold text-[#86868b]">오늘 달성률</p><div class="flex items-center gap-2"><p id="focusGoalProgressText" class="text-xl font-black tracking-tight text-[#1d1d1f] tabular-nums">0%</p><span id="globalPaceTierBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">🌱 시동</span></div></div><div class="text-right"><p class="text-[10px] text-[#86868b]">남은 집중 시간</p><p id="focusGoalRemaining" class="text-sm font-bold text-[#007aff] tabular-nums">10시간</p></div></div>
-              <div class="h-2.5 rounded-full bg-[#dbeafe] overflow-hidden"><div id="focusGoalProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#60a5fa] to-[#2563eb] transition-all duration-500" style="width:0%"></div></div>
-              <div class="grid grid-cols-3 gap-2">
-                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">최근 7일</p><p id="focusWeekDays" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0/7일</p></div>
-                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">연속 공부</p><p id="focusStudyStreak" class="text-sm font-bold text-[#1d1d1f] tabular-nums">0일 🔥</p></div>
-                <div class="rounded-xl bg-white/80 border border-black/[0.04] p-2"><p class="text-[9px] text-[#86868b]">오늘 최다 과목</p><p id="focusTopSubject" class="text-sm font-bold text-[#1d1d1f] truncate">-</p></div>
-              </div>
-              
-              
-            </section>
+            <!-- 오늘의 학습 성과 섹션 제거됨 (사용자 요청) -->
           </div>
 
           <!-- Clean Light Command Memo Bar -->
@@ -929,8 +911,23 @@
 
     </section>
 
-    <!-- ==================== VIEW: DEDICATED BOARD — 망각곡선 · O/X · 오답 통합 보드 ==================== -->
-    <section id="viewTutor" class="hidden space-y-6">
+    <!-- ==================== VIEW: DEDICATED BOARD — 망각곡선 · O/X · AI 지시관 · AI 조교 ==================== -->
+    <section id="viewTutor" class="hidden space-y-5">
+      <!-- Sub-Board Navigation Bar (내용별 완전 분리) -->
+      <div class="rounded-2xl bg-white border border-black/[0.07] p-1.5 shadow-sm flex flex-wrap items-center gap-1.5">
+        <button type="button" data-tutor-sub="recall" class="tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#1d1d1f] text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>⭕❌</span><span>망각곡선 · O/X · 백지복습</span>
+        </button>
+        <button type="button" data-tutor-sub="director" class="tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>🎯</span><span>AI 학습 지시관 (Study Director)</span>
+        </button>
+        <button type="button" data-tutor-sub="qa" class="tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>💬</span><span>즉문즉답 AI 조교 · 법령 룰팩</span>
+        </button>
+      </div>
+
+      <!-- SUB-BOARD 1: 망각곡선 · O/X · 파인만 백지복습 -->
+      <div id="tutorSubBoardRecall" class="space-y-6">
       <!-- Board Hero Header -->
       <div class="rounded-3xl bg-gradient-to-r from-[#1d1d1f] via-[#242429] to-[#1d1d1f] text-white p-5 sm:p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">
@@ -942,6 +939,7 @@
           <p class="text-xs text-white/75">기출·모의 말문제 O/X 지문 분석, {{빈칸}} 조문 암기, 파인만 백지복습 AI 빨간펜 첨삭을 하나의 망각곡선 큐에서 관리합니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btnAiGenWeakOx" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 dark:text-amber-200 text-[11px] font-bold transition whitespace-nowrap">✨ AI 약점 O/X 3장</button>
           <button type="button" id="btnTutorImportQuizOx" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">📥 시험지 말문제 → O/X 편입</button>
           <button type="button" id="btnTriggerSurpriseQuiz" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1d1d1f] text-xs font-bold transition">⚡ 불시 암기 검사 지금 시작</button>
         </div>
@@ -1099,6 +1097,10 @@
         </div>
       </div>
 
+      </div>
+
+      <!-- SUB-BOARD 2: AI 학습 지시관 (Proactive AI Study Director) -->
+      <div id="tutorSubBoardDirector" class="hidden space-y-5">
       <!-- AI Study Director Full 3-Card Board + Next-Day Plan -->
       <div class="rounded-3xl bg-white border border-black/[0.07] p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1115,11 +1117,21 @@
         <div id="tutorDirectiveCards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
       </div>
 
+      </div>
+
+      <!-- SUB-BOARD 3: 즉문즉답 AI 조교 · 2027 법령 룰팩 -->
+      <div id="tutorSubBoardQa" class="hidden space-y-5">
       <!-- 즉문즉답 세법·회계·재정·상법 AI 조교 (2027 법령 룰팩 + Google Search 그라운딩) -->
       <div class="rounded-3xl bg-white border border-black/[0.07] p-5 sm:p-6 shadow-sm space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm sm:text-base font-bold text-[#1d1d1f]">즉문즉답 세법·재무회계·재정학·상법 AI 조교</h3>
           <span class="text-[11px] font-semibold text-emerald-600">2027 개정세법 · K-IFRS 1118호 · 재정학 · 상법(회사법) 룰팩 탑재</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]" id="tutorQuickPromptChips">
+          <button type="button" data-tutor-q="법인세법상 기업업무추진비(접대비) 기본한도와 적격증빙 기준, 한도초과액 소득처분을 정리해 주세요." class="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] font-semibold text-[#1d1d1f] transition">법인세 · 접대비</button>
+          <button type="button" data-tutor-q="부가가치세법상 간이과세자 적용 기준(1억 400만 원)과 세금계산서 발급의무(4,800만 원)를 정리해 주세요." class="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] font-semibold text-[#1d1d1f] transition">부가세 · 간이과세</button>
+          <button type="button" data-tutor-q="K-IFRS 제1118호 손익계산서 범주 분류와 제1016호 문단 20A 시운전 시제품 회계처리를 비교해 주세요." class="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] font-semibold text-[#1d1d1f] transition">재무 · 1118호/20A</button>
+          <button type="button" data-tutor-q="상법 제341조의4 자기주식 1년 내 소각 의무와 제409조 감사 선임 3% 룰 핵심 함정을 정리해 주세요." class="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] font-semibold text-[#1d1d1f] transition">상법 · 자기주식·3%룰</button>
         </div>
         <form id="ctaTutorForm" class="flex flex-col sm:flex-row gap-2">
           <input id="ctaTutorInput" type="text" placeholder="궁금한 세법 조문·재무회계 기준서·재정학·상법 회사법 논리를 물어보세요..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-xs sm:text-sm font-medium text-[#1d1d1f]" />
@@ -1133,7 +1145,10 @@
         <div id="ctaTutorAnswerWrap" class="hidden rounded-2xl bg-[#f5f5f7] p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/[0.06]">
             <span id="ctaTutorVerifyBadge" class="text-[11px] font-bold text-emerald-600">✓ 2027 법령 룰팩 + 실시간 검색 검증</span>
-            <button type="button" id="btnCtaTutorPinRule" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#007aff]/10 text-[11px] font-semibold text-[#007aff] transition">+ 내 법령 룰팩에 고정</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnCtaTutorSaveFsrs" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-[11px] font-semibold text-emerald-700 transition">+ 망각곡선 큐 저장</button>
+              <button type="button" id="btnCtaTutorPinRule" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#007aff]/10 text-[11px] font-semibold text-[#007aff] transition">+ 내 법령 룰팩에 고정</button>
+            </div>
           </div>
           <div id="ctaTutorAnswer" class="text-xs sm:text-[13px] text-[#1d1d1f] leading-relaxed whitespace-pre-line"></div>
           <div id="ctaTutorSources" class="hidden pt-2 border-t border-black/[0.06] flex flex-wrap items-center gap-1.5 text-[11px]"></div>
@@ -1146,6 +1161,7 @@
             <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#007aff] text-white text-xs font-semibold shrink-0">고정 추가</button>
           </form>
         </details>
+      </div>
       </div>
     </section>
   </main>
@@ -1520,7 +1536,7 @@
         <div class="flex items-center justify-between gap-3">
           <div>
             <p class="text-xs font-bold text-[#1d1d1f] flex items-center gap-1.5">
-              <span>SAM 일일 리마인더</span>
+              <span>PANDA AI 일일 리마인더</span>
               <span class="px-1.5 py-0.5 rounded bg-[#007aff]/10 text-[#007aff] text-[9.5px] font-bold">PWA 푸시</span>
             </p>
             <p class="text-[11px] text-[#86868b] mt-0.5">설정한 시간에 오늘 공부 기록 알림을 보냅니다</p>
@@ -1570,7 +1586,7 @@
       <!-- Gemini API Key (For real AI SAM + Google Search + Yeolpumta Vision on GitHub Pages) -->
       <div class="rounded-2xl bg-[#f5f5f7] p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold text-[#1d1d1f]">Gemini API 키 (실시간 SAM · 열품타 인식)</p>
+          <p class="text-xs font-bold text-[#1d1d1f]">Gemini API 키 (실시간 PANDA AI · 열품타 · 조문 검증)</p>
           <span id="geminiKeyStatus" class="text-[10.5px] font-bold text-[#86868b]">미설정 (데모 모드)</span>
         </div>
         <p class="text-[11px] text-[#6e6e73] leading-snug">Google AI Studio 무료 키를 입력하면 GitHub Pages에서도 진짜 제미나이(구글 검색 포함)와 사진 인식이 작동합니다.</p>
@@ -1638,33 +1654,41 @@
     </div>
   </div>
 
-  <!-- SAM (세무사 AI 수행 비서) Right Slide-Over Panel -->
-  <div id="samDrawer" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-sm flex justify-end">
-    <div class="bg-white w-full sm:max-w-md h-full shadow-2xl flex flex-col border-l border-black/[0.06]">
-      <!-- SAM Header -->
-      <div class="px-5 py-4 border-b border-black/[0.06] flex items-center justify-between bg-[#fbfbfd]">
+  <!-- PANDA AI (통합 세무사 AI 코치 · 구 SAM + PANDA AI 합병) Right Slide-Over Panel -->
+  <div id="samDrawer" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-sm flex justify-end">
+    <div class="bg-white dark:bg-[#1c1c1e] w-full sm:max-w-md h-full shadow-2xl flex flex-col border-l border-black/[0.06] dark:border-white/10">
+      <!-- PANDA AI Header -->
+      <div class="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between bg-[#fbfbfd] dark:bg-[#161617]">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-2xl bg-[#1d1d1f] text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="sparkles" class="w-4 h-4 text-[#60a5fa]"></i>
-          </div>
+          <div class="w-9 h-9 rounded-2xl bg-[#1d1d1f] text-white flex items-center justify-center shadow-sm text-base">🐼</div>
           <div>
-            <h3 class="text-sm font-bold text-[#1d1d1f] flex items-center gap-1.5">
-              <span>SAM</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-[#007aff]/10 text-[#007aff] text-[10px] font-bold">세무사 비서</span>
+            <h3 class="text-sm font-bold text-[#1d1d1f] dark:text-white flex items-center gap-1.5">
+              <span>PANDA AI</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-[#007aff]/10 text-[#007aff] text-[10px] font-bold">2027 통합 코치</span>
             </h3>
             <p id="samContextBadge" class="text-[11px] text-[#86868b] tabular-nums">학습 데이터 실시간 연동 중</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" id="btnResetSamChat" class="px-2.5 py-1 rounded-full bg-black/[0.05] hover:bg-black/[0.09] text-[11px] font-semibold text-[#6e6e73] hover:text-[#1d1d1f] transition" title="대화 내용 초기화">초기화</button>
-          <button type="button" id="btnCloseSam" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.09] flex items-center justify-center text-[#6e6e73]" aria-label="SAM 닫기">
+          <button type="button" id="btnCloseSam" class="w-7 h-7 rounded-full bg-black/[0.05] hover:bg-black/[0.09] flex items-center justify-center text-[#6e6e73]" aria-label="PANDA AI 닫기">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
+      <!-- Unified Strategy Snapshot (Merged from PANDA AI Ambient Panel) -->
+      <div class="px-4 py-2.5 border-b border-black/[0.05] bg-[#f8f9fb] dark:bg-white/[0.04] space-y-2 shrink-0">
+        <div id="ambientStrategyBox" class="text-[11px] text-[#1d1d1f] dark:text-white/90 leading-relaxed space-y-0.5"></div>
+        <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
+          <button type="button" id="btnAmbientPopQuiz" class="py-1.5 px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 dark:text-amber-200 font-bold transition">⚡ 불시 검사</button>
+          <button type="button" id="btnAmbientGoFeynman" class="py-1.5 px-2 rounded-xl bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[#007aff] font-bold transition">🧠 백지복습</button>
+          <button type="button" id="btnDrawerAiTimebox" class="py-1.5 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 font-bold transition">🤖 교시 배정</button>
+        </div>
+      </div>
+
       <!-- Quick Command Chips -->
-      <div class="px-4 py-2.5 border-b border-black/[0.05] bg-white flex gap-1.5 overflow-x-auto shrink-0">
+      <div class="px-4 py-2 border-b border-black/[0.05] bg-white dark:bg-[#1c1c1e] flex gap-1.5 overflow-x-auto shrink-0">
         <button type="button" data-sam-cmd="brief" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">오늘 브리핑</button>
         <button type="button" data-sam-cmd="weakness" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">약점·과락 분석</button>
         <button type="button" data-sam-cmd="confused" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">헷갈린 개념</button>
@@ -1694,7 +1718,7 @@
       <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-lg shrink-0">🐼</div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold">Da Panda · SAM</span>
+          <span class="text-xs font-bold">Da Panda · PANDA AI</span>
           <span id="iosPushTimeLabel" class="text-[10.5px] text-white/60 tabular-nums">23:00</span>
         </div>
         <p class="text-xs text-white/90 mt-0.5 leading-snug">오늘 열품타 기록 아직 안 올리셨네요! 탭해서 10초 만에 주간 달력에 반영할까요?</p>
@@ -1704,6 +1728,24 @@
 
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1d1d1f]/90 backdrop-blur-md text-white text-xs font-semibold shadow-lg"></div>
+
+  <!-- Reusable Inline Input Modal (Replaces native prompt() for iPad Safari stability) -->
+  <div id="dpInputModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[95] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#1c1c1e] w-full max-w-sm rounded-3xl shadow-2xl border border-black/[0.08] dark:border-white/10 p-5 space-y-3.5 text-[#1d1d1f] dark:text-white">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="dpInputTitle" class="text-sm font-bold">입력</h3>
+        <button type="button" id="dpInputCancelBtn" class="w-7 h-7 rounded-full bg-black/[0.05] text-xs text-[#6e6e73] flex items-center justify-center">✕</button>
+      </div>
+      <p id="dpInputDesc" class="text-[11.5px] text-[#6e6e73] dark:text-white/70"></p>
+      <form id="dpInputForm" class="space-y-3">
+        <input id="dpInputField" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/10 text-xs font-medium text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007aff]" />
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="dpInputCancelBtn2" class="px-3.5 py-2 rounded-xl bg-black/[0.05] text-xs font-semibold text-[#6e6e73]">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold transition">적용</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
     <!-- QR Sync Receive Confirmation Modal -->
   <div id="qrReceiveModal" class="hidden fixed inset-0 z-[90] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2209,23 +2251,30 @@
     let samHistory = [];
 
 
-    const GEMINI_MODELS_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-    const WORKING_MODEL_KEY = 'dapanda_working_gemini_model_v1';
+    const GEMINI_MODELS_FALLBACK = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-1.5-flash'];
+    const WORKING_MODEL_KEY = 'dapanda_working_gemini_model_v2';
     let cachedGeminiModels = null;
 
-    function compressImageForVision(dataUrl, maxDim = 1100, quality = 0.78) {
+    function compressImageForVision(dataUrl, maxDim = 1280, quality = 0.84) {
       return new Promise(resolve => {
-        if (!dataUrl || !dataUrl.startsWith('data:image/')) { resolve(dataUrl); return; }
+        if (!dataUrl || !dataUrl.startsWith('data:')) { resolve(dataUrl); return; }
         const img = new Image();
         img.onload = () => {
-          const w = img.width, h = img.height;
-          if (w <= maxDim && h <= maxDim) { resolve(dataUrl); return; }
-          const scale = maxDim / Math.max(w, h);
-          const cw = Math.round(w * scale), ch = Math.round(h * scale);
-          const c = document.createElement('canvas');
-          c.width = cw; c.height = ch;
-          c.getContext('2d').drawImage(img, 0, 0, cw, ch);
-          resolve(c.toDataURL('image/jpeg', quality));
+          try {
+            const w = img.width || 1, h = img.height || 1;
+            const scale = Math.min(1, maxDim / Math.max(w, h));
+            const cw = Math.max(1, Math.round(w * scale));
+            const ch = Math.max(1, Math.round(h * scale));
+            const c = document.createElement('canvas');
+            c.width = cw; c.height = ch;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(img, 0, 0, cw, ch);
+            resolve(c.toDataURL('image/jpeg', quality));
+          } catch (err) {
+            resolve(dataUrl);
+          }
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -2236,7 +2285,7 @@
       if (cachedGeminiModels && cachedGeminiModels.length > 0) return cachedGeminiModels;
       try {
         const saved = localStorage.getItem(WORKING_MODEL_KEY);
-        if (saved) {
+        if (saved && !/gemini-3\.5|gemini-3\.8|gemini-4-hydrogen/i.test(saved)) {
           cachedGeminiModels = [saved, ...GEMINI_MODELS_FALLBACK.filter(m => m !== saved)];
           return cachedGeminiModels;
         }
@@ -2250,12 +2299,12 @@
             .map(m => String(m.name || '').replace(/^models\//, ''))
             .filter(n => n && !/embedding|tts|live|audio|image|vision-001|aqa|robotics|computer/i.test(n));
           if (list.length > 0) {
-            // Prioritize flash / hydrogen / lite models first, put deprecated 2.5/2.0/1.5 after newer ones
             const score = n => {
-              if (/gemini-3\.8-flash|gemini-3\.5-flash|gemini-4-hydrogen/i.test(n)) return 0;
-              if (/flash|hydrogen/i.test(n) && !/2\.5|2\.0|1\.5/i.test(n)) return 1;
+              if (/^gemini-2\.5-flash$/i.test(n)) return 0;
+              if (/^gemini-2\.0-flash$/i.test(n)) return 1;
               if (/flash/i.test(n)) return 2;
-              return 3;
+              if (/pro/i.test(n)) return 3;
+              return 4;
             };
             list.sort((a, b) => score(a) - score(b));
             cachedGeminiModels = list;
@@ -2266,20 +2315,38 @@
       return GEMINI_MODELS_FALLBACK;
     }
 
-    async function callGeminiModel(apiKey, bodyObj) {
+    async function callGeminiModel(apiKey, bodyObj, timeoutMs = 45000) {
       const models = await getAvailableGeminiModels(apiKey);
       let lastRes = null;
+      let lastErrMsg = '';
       for (const model of models) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(bodyObj)
-        });
-        if (res.ok) { try { localStorage.setItem(WORKING_MODEL_KEY, model); } catch (e) {} return res; }
-        lastRes = res;
-        if (res.status === 401 || res.status === 403) break;
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj),
+            signal: controller ? controller.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          if (res.ok) {
+            try { localStorage.setItem(WORKING_MODEL_KEY, model); } catch (e) {}
+            return res;
+          }
+          lastRes = res;
+          if (res.status === 401 || res.status === 403) break;
+          if (res.status === 429 || res.status === 503) {
+            await new Promise(r => setTimeout(r, 700));
+          }
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+          lastErrMsg = err?.name === 'AbortError' ? '응답 시간 초과' : (err?.message || '네트워크 오류');
+        }
         await new Promise(r => setTimeout(r, 250));
       }
+      if (lastRes) lastRes._dorErrorHint = `HTTP ${lastRes.status}`;
+      else if (lastErrMsg) lastRes = { ok: false, status: 0, _dorErrorHint: lastErrMsg };
       return lastRes;
     }
 
@@ -2294,13 +2361,13 @@
         mockExams: state.mockExams || [],
         pendingReminders: state.reviews.filter(r => r.status === 'pending').map(r => ({ date: r.nextReviewDate, title: r.title }))
       };
-      const sys = `당신은 세무사(CTA) 자격 준비생의 AI 수행 비서 'SAM'입니다. 대상은 대학·대학원·직장인 등 엘리트 성인 학습자이며 고등학생·재수생이 아닙니다. 아래 사용자의 실제 학습 데이터를 바탕으로 답하고, 최신 세법·시험·시사 정보가 필요하면 Google 검색을 적극 활용하세요. 간결하고 읽기 쉽게 답하세요.\n[학습 데이터]: ${JSON.stringify(contextSummary)}`;
+      const sys = `당신은 세무사(CTA) 자격 준비생의 통합 AI 코치 'PANDA AI'입니다. 대상은 대학·대학원·직장인 등 성인 수험생이며 고등학생·재수생이 아닙니다. 아래 사용자의 실제 학습 데이터를 바탕으로 답하고, 최신 세법·시험·시사 정보가 필요하면 Google 검색을 적극 활용하세요. 간결하고 읽기 쉽게 답하세요.\n[학습 데이터]: ${JSON.stringify(contextSummary)}`;
       try {
         const res = await callGeminiModel(apiKey, {
             contents: [{ parts: [{ text: `${sys}\n\n질문: ${userQuery}` }] }],
             tools: [{ google_search: {} }]
           });
-        if (!res.ok) throw new Error('API Error');
+        if (!res || !res.ok) throw new Error('API Error');
         const data = await res.json();
         const txt = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
         return txt ? `<p class="whitespace-pre-wrap">${escapeHtml(txt)}</p>` : null;
@@ -2971,7 +3038,7 @@ ${CTA_WAKKU_GUIDE}
         const topSubStr = topSubEntry ? `${getSubject(topSubEntry[0]).name} (${formatShortTime(topSubEntry[1])})` : '아직 기록 없음';
 
         return `
-          <p class="font-bold text-[#1d1d1f]">안녕하세요, SAM입니다. 오늘의 학습 브리핑이에요.</p>
+          <p class="font-bold text-[#1d1d1f]">안녕하세요, PANDA AI입니다. 오늘의 학습 브리핑이에요.</p>
           <p>• 이번 주 누적 순공: <strong>${formatShortTime(weekMins)}</strong> (최다 과목: ${escapeHtml(topSubStr)})</p>
           <p>• 오늘 처리할 미리 알림·복습: <strong>${todayRems.length}건</strong> ${todayRems[0] ? `(우선: ${escapeHtml(todayRems[0].title)})` : ''}</p>
           <p>• 헷갈림/복습 필요로 남은 기록이 총 <strong>${confusedLogs.length}건</strong> 있습니다. 시작 전 1개만 먼저 훑어보시겠어요?</p>
@@ -3057,8 +3124,35 @@ ${CTA_WAKKU_GUIDE}
       `;
     }
 
+
+    function openDpInputModal({ title, desc = '', defaultValue = '', placeholder = '', onConfirm }) {
+      const modal = document.getElementById('dpInputModal');
+      const titleEl = document.getElementById('dpInputTitle');
+      const descEl = document.getElementById('dpInputDesc');
+      const field = document.getElementById('dpInputField');
+      const form = document.getElementById('dpInputForm');
+      if (!modal || !field || !form) return;
+      titleEl.textContent = title || '입력';
+      descEl.textContent = desc || '';
+      field.value = defaultValue || '';
+      field.placeholder = placeholder || '';
+      modal.classList.remove('hidden');
+      setTimeout(() => field.focus(), 30);
+      const close = () => { modal.classList.add('hidden'); form.onsubmit = null; };
+      document.getElementById('dpInputCancelBtn').onclick = close;
+      document.getElementById('dpInputCancelBtn2').onclick = close;
+      modal.onclick = (ev) => { if (ev.target === modal) close(); };
+      form.onsubmit = (ev) => {
+        ev.preventDefault();
+        const val = field.value;
+        close();
+        if (typeof onConfirm === 'function') onConfirm(val);
+      };
+    }
+
     function openSamDrawer() {
       updateSamBadge();
+      if (typeof window.refreshPandaDrawerStrategy === 'function') window.refreshPandaDrawerStrategy();
       if (samHistory.length === 0) {
         appendSamMessage('sam', buildSamReply('brief'));
       }
@@ -4083,13 +4177,19 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
             if (!state.top3Priorities) state.top3Priorities = {};
             if (!Array.isArray(state.top3Priorities[TODAY])) state.top3Priorities[TODAY] = [];
             const cur = state.top3Priorities[TODAY][idx]?.text || '';
-            const next = prompt(`오늘의 최우선 과제 #${idx + 1} (비우면 삭제):`, cur);
-            if (next === null) return;
-            const trimmed = next.trim();
-            if (!trimmed) state.top3Priorities[TODAY][idx] = null;
-            else state.top3Priorities[TODAY][idx] = { text: trimmed, done: !!state.top3Priorities[TODAY][idx]?.done };
-            saveState();
-            renderFocusCockpit();
+            openDpInputModal({
+              title: `오늘의 최우선 과제 #${idx + 1}`,
+              desc: '내용을 비우고 적용하면 해당 항목이 삭제됩니다.',
+              defaultValue: cur,
+              placeholder: '예: 법인세법 접대비 한도초과 15문항',
+              onConfirm: (next) => {
+                const trimmed = String(next || '').trim();
+                if (!trimmed) state.top3Priorities[TODAY][idx] = null;
+                else state.top3Priorities[TODAY][idx] = { text: trimmed, done: !!state.top3Priorities[TODAY][idx]?.done };
+                saveState();
+                renderFocusCockpit();
+              }
+            });
           }
         });
         document.getElementById('btnCockpitWeekly')?.addEventListener('click', () => window.DAPandaOpenWeeklyReview?.());
@@ -4187,27 +4287,27 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         examDate: state.ddayDate || null,
         examTitle: state.ddayTitle || '2027 세무사 시험'
       };
-      const prompt = `당신은 성인 전문자격시험 수험생의 학습 수행 비서 SAM입니다. 아래 실제 학습 기록을 분석해 지금 당장 실행할 단 하나의 구체적인 지시를 만드세요. 고등학생·수능·부모 관리 문구는 절대 사용하지 마세요. 기록에 없는 점수나 사실을 만들지 마세요. 우선순위는 기한이 지난 복습과 미졸업 오답, 과목별 학습 편중, 오늘의 실제 공부량 순으로 판단하세요. 20~90분 안에 실행 가능한 행동을 제안하고 과목/분량/시간을 구체화하세요. 반드시 JSON만 반환하세요: {"text":"한국어 1~2문장 지시","action":"quiz 또는 review 또는 stats 또는 week","button":"짧은 실행 버튼명"}.
+      const prompt = `당신은 성인 전문자격시험 수험생의 통합 AI 코치 PANDA AI입니다. 아래 실제 학습 기록을 분석해 지금 당장 실행할 단 하나의 구체적인 지시를 만드세요. 고등학생·수능·부모 관리 문구는 절대 사용하지 마세요. 기록에 없는 점수나 사실을 만들지 마세요. 우선순위는 기한이 지난 복습과 미졸업 오답, 과목별 학습 편중, 오늘의 실제 공부량 순으로 판단하세요. 20~90분 안에 실행 가능한 행동을 제안하고 과목/분량/시간을 구체화하세요. 반드시 JSON만 반환하세요: {"text":"한국어 1~2문장 지시","action":"quiz 또는 review 또는 stats 또는 week","button":"짧은 실행 버튼명"}.
 실제 데이터: ${JSON.stringify(context)}`;
       const response = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: prompt }] }] });
-      if (!response || !response.ok) throw new Error('SAM AI 응답을 받지 못했습니다. API 키와 사용량을 확인해 주세요.');
+      if (!response || !response.ok) throw new Error('PANDA AI 응답을 받지 못했습니다. API 키와 사용량을 확인해 주세요.');
       const payload = await response.json();
       const raw = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
       const jsonText = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
       const parsed = JSON.parse(jsonText);
       const allowed = ['quiz', 'review', 'stats', 'week'];
       const text = String(parsed.text || '').trim().slice(0, 240);
-      if (!text) throw new Error('SAM AI가 빈 지시를 반환했습니다.');
+      if (!text) throw new Error('PANDA AI가 빈 지시를 반환했습니다.');
       window._aiMissionPost = {
         date: today,
-        tag: 'SAM',
+        tag: 'PANDA AI',
         text,
         act: allowed.includes(parsed.action) ? parsed.action : 'review',
         btn: String(parsed.button || '지시 실행').trim().slice(0, 18)
       };
       try { localStorage.setItem('dapanda_sam_mission_' + today, JSON.stringify(window._aiMissionPost)); } catch (_) {}
       renderBulletin();
-      showToast('SAM이 오늘의 학습 기록을 분석해 새 지시를 게시했습니다.');
+      showToast('PANDA AI가 오늘의 학습 기록을 분석해 새 지시를 게시했습니다.');
       return true;
     }
 
@@ -4263,7 +4363,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       if (!window._aiMissionPost || window._aiMissionPost.date !== today) {
         try {
           const cached = JSON.parse(localStorage.getItem('dapanda_sam_mission_' + today) || 'null');
-          if (cached && cached.date === today && cached.tag === 'SAM') window._aiMissionPost = cached;
+          if (cached && cached.date === today && (cached.tag === 'PANDA AI' || cached.tag === 'SAM')) window._aiMissionPost = cached;
         } catch (_) {}
       }
       if (!window._aiMissionPost && String(state.geminiApiKey || '').trim() && !window._samMissionAutoRequested) {
@@ -4477,7 +4577,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                 <span class="w-2.5 h-2.5 rounded-full" style="background:${sub.color}"></span>
                 <span class="text-sm font-bold text-[#1d1d1f]">${escapeHtml(sub.name)}</span>
               </div>
-              <button type="button" data-sam-subject="${escapeHtml(sub.name)}" class="px-2.5 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[11px] font-semibold text-[#007aff] transition">SAM에게 물어보기</button>
+              <button type="button" data-sam-subject="${escapeHtml(sub.name)}" class="px-2.5 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/15 text-[11px] font-semibold text-[#007aff] transition">PANDA AI에게 물어보기</button>
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div class="rounded-xl bg-[#f5f5f7] px-3 py-2">
@@ -6067,7 +6167,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         else if (act === 'weak' && btn.dataset.coachSub && typeof openLogModal === 'function') openLogModal({ date: TODAY, subjectId: btn.dataset.coachSub });
         else if (act === 'room') switchView('tutor');
         else if (act === 'quiz') { if (typeof setQuizViewMode === 'function') switchView('tutor'); }
-        else if (act === 'shutdown') document.getElementById('btnCockpitShutdown')?.click();
+        else if (act === 'shutdown') window.DAPandaOpenDailyReview?.();
       });
       const q50Btn = ((() => null)());
       if (q50Btn) q50Btn.addEventListener('click', () => {
@@ -6434,20 +6534,25 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         if (editBtn) {
           const t = (state.savedMiniTests || []).find(x => x.id === editBtn.dataset.editArchiveDay);
           if (t) {
-            const val = prompt(`시험지 Day 번호를 입력하세요 (현재: Day ${t.day})`, String(t.day));
-            if (val !== null && val.trim()) {
-              const num = Number(val.trim());
-              if (!isNaN(num) && num >= 1) {
-                t.day = num;
-                if (currentWideQuiz && currentWideQuiz.archiveId === t.id) {
-                  currentWideQuiz.day = num;
-                  currentWideQuiz.title = `저장된 시험지 · Day ${t.day} (${t.date})`;
+            openDpInputModal({
+              title: '시험지 Day 번호 변경',
+              desc: `현재 Day ${t.day} 시험지의 번호를 입력해 주세요.`,
+              defaultValue: String(t.day),
+              placeholder: '예: 12',
+              onConfirm: (val) => {
+                const num = Number(String(val || '').trim());
+                if (!isNaN(num) && num >= 1) {
+                  t.day = num;
+                  if (currentWideQuiz && currentWideQuiz.archiveId === t.id) {
+                    currentWideQuiz.day = num;
+                    currentWideQuiz.title = `저장된 시험지 · Day ${t.day} (${t.date})`;
+                  }
+                  saveState();
+                  renderQuizView();
+                  showToast(`Day ${t.day} 시험지로 변경했습니다.`);
                 }
-                saveState();
-                renderQuizView();
-                showToast(`Day ${t.day} 시험지로 변경했습니다.`);
               }
-            }
+            });
           }
           return;
         }
@@ -6548,20 +6653,25 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         if (editBtn) {
           const t = (state.savedMiniTests || []).find(x => x.id === editBtn.dataset.editArchiveDay);
           if (t) {
-            const val = prompt(`시험지 Day 번호를 입력하세요 (현재: Day ${t.day})`, String(t.day));
-            if (val !== null && val.trim()) {
-              const num = Number(val.trim());
-              if (!isNaN(num) && num >= 1) {
-                t.day = num;
-                if (currentWideQuiz && currentWideQuiz.archiveId === t.id) {
-                  currentWideQuiz.day = num;
-                  currentWideQuiz.title = `저장된 시험지 · Day ${t.day} (${t.date})`;
+            openDpInputModal({
+              title: '시험지 Day 번호 변경',
+              desc: `현재 Day ${t.day} 시험지의 번호를 입력해 주세요.`,
+              defaultValue: String(t.day),
+              placeholder: '예: 12',
+              onConfirm: (val) => {
+                const num = Number(String(val || '').trim());
+                if (!isNaN(num) && num >= 1) {
+                  t.day = num;
+                  if (currentWideQuiz && currentWideQuiz.archiveId === t.id) {
+                    currentWideQuiz.day = num;
+                    currentWideQuiz.title = `저장된 시험지 · Day ${t.day} (${t.date})`;
+                  }
+                  saveState();
+                  renderQuizView();
+                  showToast(`Day ${t.day} 시험지로 변경했습니다.`);
                 }
-                saveState();
-                renderQuizView();
-                showToast(`Day ${t.day} 시험지로 변경했습니다.`);
               }
-            }
+            });
           }
         }
       });
@@ -6712,7 +6822,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         samPendingBatch = null;
         appendSamMessage('sam', buildSamReply('brief'));
         renderInlineIcons();
-        showToast('SAM 대화 내용을 초기화했습니다.');
+        showToast('PANDA AI 대화 내용을 초기화했습니다.');
       });
       document.getElementById('btnCloseSam').addEventListener('click', () => document.getElementById('samDrawer').classList.add('hidden'));
       document.getElementById('samDrawer').addEventListener('click', e => {
@@ -6881,7 +6991,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           consumeStudyQueueForSubjects(samPendingBatch.items.map(it => it.subjectId), samPendingBatch.targetDate);
         }
         samPendingBatch = null;
-        showToast('SAM이 열품타 기록을 달력에 반영했습니다!');
+        showToast('PANDA AI가 열품타 기록을 달력에 반영했습니다!');
       });
       document.getElementById('samForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -6891,7 +7001,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         inp.value = '';
         appendSamMessage('user', escapeHtml(q));
         if (state.geminiApiKey) {
-          appendSamMessage('sam', '<p class="text-[#86868b]">SAM이 생각 중입니다...</p>');
+          appendSamMessage('sam', '<p class="text-[#86868b]">PANDA AI가 생각 중입니다...</p>');
           const realReply = await callRealGeminiSam(q);
           samHistory.pop();
           appendSamMessage('sam', realReply || buildSamReply(q));
@@ -7137,7 +7247,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         state.samReminderEnabled = !(state.samReminderEnabled !== false);
         saveState();
         renderSamReminderUI();
-        showToast(state.samReminderEnabled ? 'SAM 일일 리마인더를 켰습니다.' : 'SAM 일일 리마인더를 껐습니다.');
+        showToast(state.samReminderEnabled ? 'PANDA AI 일일 리마인더를 켰습니다.' : 'PANDA AI 일일 리마인더를 껐습니다.');
       });
       document.getElementById('sSamReminderTime').addEventListener('change', e => {
         state.samReminderTime = e.target.value || '23:00';
@@ -9387,7 +9497,7 @@ ${CTA_WAKKU_GUIDE}`;
       try {
         await refreshAiMissionPost();
       } catch (err) {
-        showToast(err?.message || 'SAM AI 분석에 실패했습니다. 기록 기반 추천은 유지됩니다.');
+        showToast(err?.message || 'PANDA AI 분석에 실패했습니다. 기록 기반 추천은 유지됩니다.');
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
@@ -9483,7 +9593,7 @@ ${CTA_WAKKU_GUIDE}`;
           { label: '오늘의 대시보드', action: () => { homeFeedSort = 'recent'; homeFeedFilter = 'all'; homeTopicFilter = 'all'; switchView('home'); } },
           { label: '공부 기록 추가 +', action: () => { openLogModal({ date: state.selectedDate || TODAY }); } },
           { label: '오늘 오답노트', action: () => { homeFeedSort = 'wrong'; switchView('home'); } },
-          { label: 'SAM AI 코칭', action: () => { document.getElementById('btnOpenSam')?.click(); } }
+          { label: 'PANDA AI 코칭', action: () => { document.getElementById('btnOpenSam')?.click(); } }
         ],
         col2Label: '과목별 피드',
         col2: MEGA_SUB_ITEMS.map(sub => ({
@@ -9515,7 +9625,7 @@ ${CTA_WAKKU_GUIDE}`;
         col3: [
           { label: '미리 알림 · 강의', action: () => switchView('review') },
           { label: '52단원 회독 히트맵', action: () => switchView('stats') },
-          { label: 'SAM 주간 페이스 분석', action: () => document.getElementById('btnOpenSam')?.click() }
+          { label: 'PANDA AI 주간 페이스 분석', action: () => document.getElementById('btnOpenSam')?.click() }
         ]
       },
       review: {
@@ -9603,14 +9713,14 @@ ${CTA_WAKKU_GUIDE}`;
       tutor: {
         col1Label: 'AI 조교 · 비서',
         col1: [
-          { label: '즉문즉답 세법·회계 AI 조교', action: () => switchView('tutor') },
-          { label: 'AI Study Director 진단', action: () => switchView('tutor') },
-          { label: '파인만 백지복습 · FSRS', action: () => switchView('tutor') }
+          { label: '즉문즉답 세법·회계 AI 조교', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('qa'); } },
+          { label: 'AI Study Director 진단', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('director'); } },
+          { label: '파인만 백지복습 · FSRS', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); } }
         ],
         col2Label: '2027 검증 룰팩',
         col2: [
           { label: '개정세법 · K-IFRS 룰팩 보기', action: () => switchView('tutor') },
-          { label: 'SAM 슬라이드 비서 열기', action: () => openSamDrawer() }
+          { label: 'PANDA AI 통합 코치 열기', action: () => openSamDrawer() }
         ],
         col3Label: '연계 학습',
         col3: [
@@ -10508,64 +10618,31 @@ ${CTA_WAKKU_GUIDE}`;
   </script>
 
 
-  <!-- Persistent Ambient AI Companion (피클AI / Dots / Meta Muse급 상주형 AI 비서 + 불시 암기 검사) -->
-  <div id="pandaAmbientDock" class="fixed bottom-20 md:bottom-6 left-4 sm:left-6 z-40 flex flex-col items-start gap-2.5 max-w-[92vw] sm:max-w-sm">
-    <!-- Surprise Recall Check Modal / Card -->
-    <div id="surpriseQuizPopup" class="hidden w-full rounded-3xl bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl border border-[#007aff]/30 shadow-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <span class="px-2 py-0.5 rounded-full bg-amber-400 text-[#1d1d1f] text-[10px] font-black">⚡ 불시 암기 검사</span>
-          <span id="surpriseQuizTag" class="text-[10.5px] font-bold text-[#007aff] truncate max-w-[160px]">세법</span>
-        </div>
-        <button type="button" id="btnCloseSurpriseQuiz" class="w-6 h-6 rounded-full bg-black/[0.06] text-xs text-[#6e6e73] flex items-center justify-center">✕</button>
+  <!-- Surprise Recall Check Floating Card (Moved to clean non-blocking top-right; PANDA AI merged into Header & Slide-Over) -->
+  <div id="surpriseQuizPopup" role="dialog" aria-modal="true" class="hidden fixed top-16 right-4 sm:right-7 z-50 w-[92vw] max-w-sm rounded-3xl bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl border border-[#007aff]/30 shadow-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-[#1d1d1f] text-[10px] font-black">⚡ PANDA AI 불시 검사</span>
+        <span id="surpriseQuizTag" class="text-[10.5px] font-bold text-[#007aff] truncate max-w-[160px]">세법</span>
       </div>
-      <p id="surpriseQuizQuestion" class="text-xs sm:text-[13px] font-bold text-[#1d1d1f] dark:text-white leading-relaxed"></p>
-      <div id="surpriseQuizAnswerBox" class="space-y-2">
-        <input id="surpriseQuizInput" type="text" placeholder="핵심 키워드나 O/X를 입력하거나 바로 정답 확인..." class="w-full px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/10 text-xs text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007aff]" />
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btnCheckSurpriseQuiz" class="flex-1 py-2 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold transition">정답 확인 &amp; AI 채점</button>
-          <button type="button" id="btnSkipSurpriseQuiz" class="px-3 py-2 rounded-xl bg-black/[0.05] text-xs font-semibold text-[#6e6e73]">다음 문제</button>
-        </div>
-      </div>
-      <div id="surpriseQuizResult" class="hidden rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 p-3 text-[11.5px] text-[#1d1d1f] dark:text-emerald-100 space-y-2">
-        <p id="surpriseQuizFeedback" class="leading-relaxed whitespace-pre-line"></p>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" data-surprise-rate="0" class="py-1.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">모름 (재점검)</button>
-          <button type="button" data-surprise-rate="1" class="py-1.5 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold">애매함</button>
-          <button type="button" data-surprise-rate="3" class="py-1.5 rounded-lg bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">확실히 암기</button>
-        </div>
+      <button type="button" id="btnCloseSurpriseQuiz" class="w-6 h-6 rounded-full bg-black/[0.06] text-xs text-[#6e6e73] flex items-center justify-center">✕</button>
+    </div>
+    <p id="surpriseQuizQuestion" class="text-xs sm:text-[13px] font-bold text-[#1d1d1f] dark:text-white leading-relaxed"></p>
+    <div id="surpriseQuizAnswerBox" class="space-y-2">
+      <input id="surpriseQuizInput" type="text" placeholder="핵심 키워드나 O/X를 입력하거나 바로 정답 확인..." class="w-full px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/10 text-xs text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007aff]" />
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btnCheckSurpriseQuiz" class="flex-1 py-2 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold transition">정답 확인 &amp; AI 채점</button>
+        <button type="button" id="btnSkipSurpriseQuiz" class="px-3 py-2 rounded-xl bg-black/[0.05] text-xs font-semibold text-[#6e6e73]">다음 문제</button>
       </div>
     </div>
-
-    <!-- Expanded Ambient Coach Panel -->
-    <div id="pandaAmbientPanel" class="hidden w-full rounded-3xl bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/10 shadow-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06]">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-full bg-[#1d1d1f] text-white flex items-center justify-center text-xs shadow">🐼</span>
-          <div>
-            <p class="text-xs font-bold text-[#1d1d1f] dark:text-white">PANDA AI · 상주형 합격 코치</p>
-            <p id="ambientSubTitle" class="text-[10px] text-[#86868b] tabular-nums">1차 D-141 · 2차 D-232</p>
-          </div>
-        </div>
-        <button type="button" id="btnCloseAmbientPanel" class="w-6 h-6 rounded-full bg-black/[0.05] text-xs text-[#6e6e73] flex items-center justify-center">✕</button>
+    <div id="surpriseQuizResult" class="hidden rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 p-3 text-[11.5px] text-[#1d1d1f] dark:text-emerald-100 space-y-2">
+      <p id="surpriseQuizFeedback" class="leading-relaxed whitespace-pre-line"></p>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-surprise-rate="0" class="py-1.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold">모름 (재점검)</button>
+        <button type="button" data-surprise-rate="1" class="py-1.5 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-bold">애매함</button>
+        <button type="button" data-surprise-rate="3" class="py-1.5 rounded-lg bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">확실히 암기</button>
       </div>
-      <div id="ambientStrategyBox" class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] p-3 text-[11.5px] text-[#1d1d1f] dark:text-white/90 leading-relaxed space-y-1"></div>
-      <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-        <button type="button" id="btnAmbientPopQuiz" class="py-2 px-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 dark:text-amber-200 font-bold transition">⚡ 불시 암기 검사</button>
-        <button type="button" id="btnAmbientGoFeynman" class="py-2 px-2.5 rounded-xl bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[#007aff] font-bold transition">🧠 백지복습 첨삭</button>
-      </div>
-      <form id="ambientQuickAskForm" class="flex gap-1.5">
-        <input id="ambientQuickAskInput" type="text" placeholder="지금 공부 방향·조문 바로 묻기..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/10 text-xs text-[#1d1d1f] dark:text-white focus:outline-none" />
-        <button type="submit" class="px-3 py-2 rounded-xl bg-[#1d1d1f] text-white text-xs font-bold shrink-0">질문</button>
-      </form>
     </div>
-
-    <!-- Floating Orb / Pill (Always Resident) -->
-    <button type="button" id="btnPandaAmbientOrb" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#1d1d1f]/95 hover:bg-black text-white shadow-xl backdrop-blur-xl border border-white/15 transition active:scale-95">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-      <span class="text-xs font-bold tracking-tight">PANDA AI</span>
-      <span id="ambientOrbHint" class="text-[10.5px] text-amber-300 font-semibold tabular-nums max-w-[175px] truncate">D-141 · 전략·불시검사</span>
-    </button>
   </div>
 
   <!-- Floating Scroll to Top Button -->
@@ -10822,7 +10899,44 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       showToast('로컬 실데이터 진단을 표시합니다.');
     }
 
-    document.getElementById('btnOpenTutorFromDirector')?.addEventListener('click', () => switchView('tutor'));
+    window.switchTutorSubBoard = function (sub = 'recall') {
+      const target = ['recall', 'director', 'qa'].includes(sub) ? sub : 'recall';
+      document.getElementById('tutorSubBoardRecall')?.classList.toggle('hidden', target !== 'recall');
+      document.getElementById('tutorSubBoardDirector')?.classList.toggle('hidden', target !== 'director');
+      document.getElementById('tutorSubBoardQa')?.classList.toggle('hidden', target !== 'qa');
+      document.querySelectorAll('.tutor-sub-btn').forEach(b => {
+        const active = b.dataset.tutorSub === target;
+        b.className = active
+          ? 'tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#1d1d1f] text-white text-xs font-bold transition flex items-center justify-center gap-1.5'
+          : 'tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5';
+      });
+    };
+    document.querySelectorAll('.tutor-sub-btn').forEach(b => {
+      b.addEventListener('click', () => window.switchTutorSubBoard(b.dataset.tutorSub));
+    });
+    document.querySelectorAll('[data-tutor-q]').forEach(b => {
+      b.addEventListener('click', () => {
+        const inp = document.getElementById('ctaTutorInput');
+        if (inp) { inp.value = b.dataset.tutorQ; document.getElementById('ctaTutorForm')?.requestSubmit(); }
+      });
+    });
+    document.getElementById('btnCtaTutorSaveFsrs')?.addEventListener('click', () => {
+      const q = (document.getElementById('ctaTutorInput')?.value || '').trim() || 'AI 조교 핵심 조문 질의';
+      const ans = (document.getElementById('ctaTutorAnswer')?.textContent || '').trim();
+      if (!ans) return showToast('저장할 AI 조교 답변이 없습니다.');
+      state.fsrsItems.unshift({
+        id: Date.now(),
+        subject: '세법',
+        topic: `AI 조교 · ${q.slice(0, 22)}`,
+        question: `${q}\n→ 핵심: ${ans.slice(0, 140)}`,
+        interval: '1일 주기',
+        dueDate: TODAY
+      });
+      saveState();
+      if (typeof renderFsrsQueueUI === 'function') renderFsrsQueueUI();
+      showToast('AI 조교 답변을 망각곡선 복습 큐에 저장했습니다!');
+    });
+    document.getElementById('btnOpenTutorFromDirector')?.addEventListener('click', () => { switchView('tutor'); window.switchTutorSubBoard('qa'); });
     document.getElementById('btnScanDirectives')?.addEventListener('click', () => runDirectorScan(true));
     document.getElementById('btnNextDayPlan')?.addEventListener('click', () => {
       const tomorrow = addDays(TODAY, 1);
@@ -11092,12 +11206,28 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       if (!apiKey) return null;
       const groundTruth = [...CTA_VERIFIED_LAW_PACK, ...(state.customLawRules || [])].join('\n- ');
       const fullPrompt = `[절대 우선 검증 법령·기준서 룰팩 — 모델 학습 기억보다 항상 우선]\n- ${groundTruth}\n\n[검색 지침] 국가법령정보센터(law.go.kr), 국세법령정보시스템(txsi.hometax.go.kr), 한국회계기준원(kasb.or.kr) 공식 자료를 검색해 교차 확인하세요.\n\n${prompt}`;
+      const normalizedImg = imagePart?.inline_data
+        ? { inlineData: { mimeType: imagePart.inline_data.mime_type || 'image/jpeg', data: imagePart.inline_data.data } }
+        : imagePart;
       const parts = [{ text: fullPrompt }];
-      if (imagePart) parts.push(imagePart);
-      const res = await callGeminiModel(apiKey, { contents: [{ parts }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.1 } });
-      if (!res || !res.ok) throw new Error('API Error');
+      if (normalizedImg) parts.push(normalizedImg);
+
+      // 1차 시도: Google Search 그라운딩 포함
+      let res = await callGeminiModel(apiKey, { contents: [{ parts }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.1 } });
+      // 2차 폴백: 이미지+검색 동시 호출 미지원/400/일시 오류 시 내장 2027 룰팩 단독으로 안정 호출
+      if (!res || !res.ok) {
+        if (res && (res.status === 401 || res.status === 403)) {
+          throw new Error(`API 키 권한/유효성 오류 (HTTP ${res.status}). 설정에서 Gemini API 키를 확인해 주세요.`);
+        }
+        res = await callGeminiModel(apiKey, { contents: [{ parts }], generationConfig: { temperature: 0.1 } });
+      }
+      if (!res || !res.ok) {
+        const hint = res?._dorErrorHint || (res?.status ? `HTTP ${res.status}` : '네트워크/시간 초과');
+        throw new Error(`AI 응답 실패 (${hint}). 잠시 후 다시 시도하거나 API 키·할당량을 확인해 주세요.`);
+      }
       const data = await res.json();
       const text = data?.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
+      if (!text) throw new Error('AI가 빈 응답을 반환했습니다. 다른 각도·선명한 사진으로 다시 시도해 주세요.');
       const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
       const sources = chunks.map(c => c.web).filter(w => w && /^https?:\/\//i.test(String(w.uri || ''))).slice(0, 5);
       return { text, sources };
@@ -11115,7 +11245,8 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       if (srcs.length && srcsEl) {
         if (badge) badge.textContent = `✓ 법령 룰팩 + 공식 웹 출처 ${srcs.length}건 교차 검증 완료`;
         srcsEl.classList.remove('hidden');
-        srcsEl.innerHTML = '<span class="text-[#6e6e73] font-bold mr-1">검증 출처:</span>' + srcs.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-white text-[#007aff] hover:underline truncate max-w-[200px]">${escapeHtml(s.title || s.uri)}</a>`).join('');
+        const safeSrcs = srcs.filter(s => /^https?:\/\//i.test(String(s.uri || '')));
+        srcsEl.innerHTML = '<span class="text-[#6e6e73] font-bold mr-1">검증 출처:</span>' + safeSrcs.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-white text-[#007aff] hover:underline truncate max-w-[200px]">${escapeHtml(s.title || s.uri)}</a>`).join('');
       } else if (srcsEl) {
         if (badge) badge.textContent = '✓ 내장 2027 개정세법·K-IFRS 룰팩 기준 적용';
         srcsEl.classList.add('hidden');
@@ -11157,16 +11288,25 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         e.target.value = '';
         return;
       }
-      ans.textContent = 'AI 조교가 문제 사진을 분석 중입니다...';
+      ans.textContent = 'AI 조교가 문제 사진을 최적화·분석 중입니다... (최대 15~30초 소요)';
       const reader = new FileReader();
+      reader.onerror = () => {
+        ans.textContent = '사진 파일을 읽지 못했습니다. PNG/JPG 이미지로 다시 시도해 주세요.';
+      };
       reader.onload = async () => {
         try {
-          const fast = await compressImageForVision(reader.result, 1200, 0.8);
-          const [meta, b64] = fast.split(',');
-          const mime = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
-          const res = await askGroundedCtaTutor('첨부된 세무사 문제 사진을 읽고 [1] 정답 및 핵심 결론 [2] 조문·기준서 근거 [3] 단계별 쉬운 풀이·분개 [4] 오답 함정 포인트를 정리하세요.', { inline_data: { mime_type: mime, data: b64 } });
+          const fast = await compressImageForVision(reader.result, 1280, 0.84);
+          const partsSplit = String(fast || '').split(',');
+          if (partsSplit.length < 2 || !partsSplit[1]) throw new Error('이미지 인코딩에 실패했습니다. JPG/PNG 파일인지 확인해 주세요.');
+          const mime = (partsSplit[0].match(/data:(.*?);/) || [])[1] || 'image/jpeg';
+          const res = await askGroundedCtaTutor(
+            '첨부된 세무사(CTA) 문제 사진을 정확히 판독하고 [1] 정답 및 핵심 결론 [2] 법령·기준서 조문 근거 [3] 단계별 풀이·분개 [4] 출제자가 자주 파는 오답 함정 포인트를 정리하세요.',
+            { inlineData: { mimeType: mime, data: partsSplit[1] } }
+          );
           showTutorResult(res);
-        } catch (err) { ans.textContent = '사진 분석 중 오류가 발생했습니다.'; }
+        } catch (err) {
+          ans.textContent = err?.message || '사진 분석 중 오류가 발생했습니다. 네트워크 또는 API 키를 확인해 주세요.';
+        }
       };
       reader.readAsDataURL(file);
       e.target.value = '';
@@ -11424,13 +11564,13 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       const e2 = document.getElementById('cta2ndCountdown');
       const ew = document.getElementById('ctaWeekendsLeft');
       const tp = document.getElementById('tutorBoardDdayPill');
-      const subT = document.getElementById('ambientSubTitle');
+      
       const orbH = document.getElementById('ambientOrbHint');
       if (e1) e1.textContent = `1차 2027.04.24 (D-${d1})`;
       if (e2) e2.textContent = `2차 2027.07.24 (D-${d2})`;
       if (ew) ew.textContent = `남은 주말 ${wknds}회`;
       if (tp) tp.textContent = `1차 D-${d1} · 2차 D-${d2}`;
-      if (subT) subT.textContent = `1차 D-${d1} (주말 ${wknds}회) · 2차 D-${d2}`;
+      
       if (orbH) orbH.textContent = `D-${d1} · 전략·불시검사`;
     }
 
@@ -11445,10 +11585,7 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       document.getElementById('ctaRecallAnswer')?.focus();
     });
 
-    ((() => null)())?.addEventListener('click', () => {
-      if (typeof setQuizViewMode === 'function') setQuizViewMode('flashcards');
-      switchView('quiz');
-    });
+
 
     // FSRS subject filter in dedicated board
     let fsrsBoardSub = 'all';
@@ -11472,9 +11609,6 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
     });
 
     // Persistent Ambient AI Companion Logic
-    const orbBtn = document.getElementById('btnPandaAmbientOrb');
-    const panelEl = document.getElementById('pandaAmbientPanel');
-    const closePanelBtn = document.getElementById('btnCloseAmbientPanel');
     const strategyBox = document.getElementById('ambientStrategyBox');
 
     function buildAmbientStrategyHTML() {
@@ -11501,11 +11635,77 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       `;
     }
 
-    // Fixed: separate orbBtn handler from Offline 2027 Law-Pack Red-Pen Grader
-    orbBtn?.addEventListener('click', () => {
+    window.refreshPandaDrawerStrategy = () => {
       update2027UrgencyUI();
       if (strategyBox) strategyBox.innerHTML = buildAmbientStrategyHTML();
-      panelEl?.classList.toggle('hidden');
+    };
+    window.refreshPandaDrawerStrategy();
+    document.getElementById('btnDrawerAiTimebox')?.addEventListener('click', () => {
+      document.getElementById('samDrawer')?.classList.add('hidden');
+      const tbBtn = document.getElementById('btnAiTimebox');
+      if (tbBtn) tbBtn.click();
+      else showToast('홈 탭의 관리형 교시 시간표로 이동합니다.');
+    });
+    document.getElementById('btnAiGenWeakOx')?.addEventListener('click', async () => {
+      const apiKey = String(state.geminiApiKey || '').trim();
+      const subjMins = { 재무회계: 0, 원가관리회계: 0, 세법: 0, 재정학: 0, 상법: 0 };
+      (state.logs || []).forEach(l => {
+        const nm = (typeof getSubject === 'function') ? getSubject(l.subjectId).name : '';
+        if (subjMins[nm] !== undefined) subjMins[nm] += Number(l.durationMinutes) || 0;
+      });
+      const weakSubj = Object.entries(subjMins).sort((a, b) => a[1] - b[1])[0]?.[0] || '세법';
+      const subMap = { 재무회계: 'fin', 원가관리회계: 'cost', 세법: 'tax', 재정학: 'pub', 상법: 'law' };
+      if (!apiKey) {
+        const pack = (window.CTA_VERIFIED_LAW_PACK || []).filter(r => r.includes(weakSubj.slice(0, 2))).slice(0, 3);
+        const cards = (typeof ensureFlashcards === 'function') ? ensureFlashcards() : (state.flashcards || []);
+        pack.forEach((p, idx) => {
+          cards.unshift({
+            id: `ai-ox-off-${Date.now()}-${idx}`,
+            sub: subMap[weakSubj] || 'tax',
+            tag: `${weakSubj} · PANDA AI`,
+            front: `${p} → {{O}}`,
+            back: p,
+            dueDate: TODAY,
+            isWeak: true,
+            mastered: 0
+          });
+        });
+        saveState();
+        if (typeof window.renderTutorView === 'function') window.renderTutorView();
+        return showToast(`${weakSubj} 핵심 법령팩 기반 O/X 카드 ${pack.length}장을 생성했습니다.`);
+      }
+      showToast(`PANDA AI가 최약 과목(${weakSubj}) 맞춤 O/X 카드 3장을 생성 중입니다...`);
+      try {
+        const res = await callGeminiModel(apiKey, {
+          contents: [{ parts: [{ text: `2027 세무사 1차 대비 최약 과목 "${weakSubj}" 핵심 말문제 O/X 암기카드 3장을 JSON으로 생성하세요. 지문 끝에는 반드시 {{O}} 또는 {{X}}를 붙이세요. 형식: {"cards":[{"tag":"단원명","front":"지문 {{O}}","back":"조문·해설 1줄"}]}` }] }],
+          generationConfig: { response_mime_type: 'application/json', temperature: 0.25 }
+        });
+        if (res && res.ok) {
+          const d = await res.json();
+          const raw = (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+          const parsed = JSON.parse(raw || '{}');
+          if (Array.isArray(parsed.cards) && parsed.cards.length) {
+            const cards = (typeof ensureFlashcards === 'function') ? ensureFlashcards() : (state.flashcards || []);
+            parsed.cards.slice(0, 3).forEach((c, idx) => {
+              cards.unshift({
+                id: `ai-ox-${Date.now()}-${idx}`,
+                sub: subMap[weakSubj] || 'tax',
+                tag: `${weakSubj} · ${String(c.tag || 'PANDA AI').slice(0, 18)}`,
+                front: String(c.front || '').slice(0, 260),
+                back: String(c.back || '').slice(0, 260),
+                dueDate: TODAY,
+                isWeak: true,
+                mastered: 0
+              });
+            });
+            saveState();
+            if (typeof window.renderTutorView === 'function') window.renderTutorView();
+            showToast(`PANDA AI가 ${weakSubj} 약점 O/X 카드 3장을 추가했습니다!`);
+            return;
+          }
+        }
+      } catch (e) {}
+      showToast('O/X 카드 생성 중 오류가 발생했습니다. API 키를 확인해 주세요.');
     });
 
     document.getElementById('btnCtaGradeRecall')?.addEventListener('click', () => {
@@ -11547,27 +11747,10 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         fb.textContent = `[2027 조문 대조 빨간펜 첨삭 · 키워드 적중률 ${pct}%]\n• 대조 기준: [${m.subject}] ${m.title}\n• ✅ 적중 키워드: ${hit.length ? hit.join(', ') : '없음'}\n• 🔴 누락/보완 키워드: ${miss.length ? miss.join(', ') : '핵심 키워드 모두 포함!'}\n• 📖 핵심 조문 요약: ${m.summary}`;
       }, 30);
     });
-    closePanelBtn?.addEventListener('click', () => panelEl?.classList.add('hidden'));
     document.getElementById('btnAmbientGoFeynman')?.addEventListener('click', () => {
-      panelEl?.classList.add('hidden');
       switchView('tutor');
     });
-    document.getElementById('ambientQuickAskForm')?.addEventListener('submit', e => {
-      e.preventDefault();
-      const inp = document.getElementById('ambientQuickAskInput');
-      const q = (inp?.value || '').trim();
-      if (!q) return;
-      inp.value = '';
-      panelEl?.classList.add('hidden');
-      openSamDrawer();
-      appendSamMessage('user', escapeHtml(q));
-      if (state.geminiApiKey) {
-        appendSamMessage('sam', '<p class="text-[#86868b]">PANDA AI가 2027 최신 조문과 학습 기록을 분석 중입니다...</p>');
-        callRealGeminiSam(q).then(r => { samHistory.pop(); appendSamMessage('sam', r || buildSamReply(q)); });
-      } else {
-        appendSamMessage('sam', buildSamReply(q));
-      }
-    });
+
 
     // Surprise Recall Check (불시 암기 검사)
     let currentSurpriseCard = null;
@@ -11587,7 +11770,6 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       qEl.textContent = String(currentSurpriseCard.front || '').replace(/\{\{([^}]+)\}\}/g, '[  ?  ]');
       if (inp) inp.value = '';
       resBox?.classList.add('hidden');
-      panelEl?.classList.add('hidden');
       popup.classList.remove('hidden');
     }
 
@@ -11953,7 +12135,7 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
 
       if (e.key === 'Escape') {
-        ['surpriseQuizPopup', 'pandaAmbientPanel', 'plannerHelpModal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        ['surpriseQuizPopup', 'dpInputModal', 'plannerHelpModal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
