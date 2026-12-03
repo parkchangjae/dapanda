@@ -8,7 +8,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
     :root {
       --bg-obsidian: #110F0D;
       --bg-walnut: #191512;
@@ -19,7 +19,10 @@
       --ivory: #F4EFE6;
     }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      font-family: 'DM Sans', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      letter-spacing: -0.012em;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
       background-color: var(--bg-obsidian);
       color: var(--ivory);
     }
@@ -52,7 +55,393 @@
       header, #settings-drawer, .no-print { display: none !important; }
       .print-only { display: block !important; }
     }
-  </style>
+
+    /* D'OR PHASE 02 — premium design system */
+    html { color-scheme: dark; }
+    html[data-dor-theme="ivory"] { color-scheme: light; }
+    html[data-dor-theme="ivory"] body {
+      background: #F3F0E9 !important;
+      color: #292720 !important;
+      background-image: radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.88), transparent 42%), linear-gradient(135deg,#F5F2EC 0%,#EEE9E0 100%) !important;
+    }
+    html[data-dor-theme="ivory"] .luxury-card {
+      background-color: #FFFEFB !important;
+      background-image: radial-gradient(circle at 1px 1px, rgba(150,120,75,.042) .55px, transparent .78px), linear-gradient(155deg, rgba(255,255,253,.985), rgba(247,243,235,.985)) !important;
+      background-size: 5px 5px, 100% 100% !important;
+      border: 1px solid rgba(166,132,72,.22) !important;
+      box-shadow: 0 2px 10px rgba(73,61,43,.035), inset 0 1px 0 rgba(255,255,255,.9) !important;
+    }
+    html[data-dor-theme="ivory"] .luxury-card:hover {
+      border-color: rgba(166,132,72,.42) !important;
+      box-shadow: 0 10px 26px rgba(73,61,43,.09), inset 0 1px 0 rgba(255,255,255,.95) !important;
+    }
+    html[data-dor-theme="ivory"] .kbd-badge {
+      background: #F0ECE4 !important; border: 1px solid #DCD4C7 !important; color: #625B50 !important;
+    }
+    html[data-dor-theme="ivory"] .scrollbar-thin::-webkit-scrollbar-track { background: #EAE5DC !important; }
+    html[data-dor-theme="ivory"] .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(166,132,72,.45) !important; }
+    html[data-dor-theme="ivory"] header {
+      background: rgba(250,248,243,.92) !important;
+      border-color: rgba(166,132,72,.22) !important;
+      box-shadow: 0 3px 18px rgba(65,54,39,.045);
+    }
+    html[data-dor-theme="ivory"] input, html[data-dor-theme="ivory"] textarea, html[data-dor-theme="ivory"] select {
+      color: #292720; caret-color: #9A7741;
+    }
+    html[data-dor-theme="ivory"] input::placeholder, html[data-dor-theme="ivory"] textarea::placeholder { color: #898379; }
+    html[data-dor-theme="ivory"] button { -webkit-tap-highlight-color: transparent; }
+    html[data-dor-theme="ivory"] .tab-btn[aria-selected="true"], html[data-dor-theme="ivory"] .tab-btn.active {
+      box-shadow: 0 2px 8px rgba(130,96,45,.16);
+    }
+    button, a, input, select, textarea, [role="button"] { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid #C9A96E; outline-offset: 2px;
+    }
+    @media (hover:hover) and (pointer:fine) {
+      button:not(:disabled) { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease; }
+      button:not(:disabled):hover { filter: saturate(1.04); }
+      html[data-dor-theme="ivory"] .luxury-card:hover { transform: translateY(-1px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+html[data-dor-theme="ivory"] [class~="!bg-black/20"]{background-color:rgba(35, 31, 25, .34)!important;}
+html[data-dor-theme="ivory"] [class~="!text-[#110F0D]"]{color:#282620!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#0C0A08]"]{background-color:#ECE7DE!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#0C0A08]/95"]{background-color:#ECE7DE!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#0F0D0B]"]{background-color:#F1EEE7!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#110F0D]"]{background-color:#F3F0E9!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#120F0C]"]{background-color:#F5F2EC!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#14110E]"]{background-color:#F7F4ED!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#14110E]/90"]{background-color:#F7F4ED!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#181410]"]{background-color:#F5F1E9!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#1B1611]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#1B1713]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#1C1814]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#1D1814]"]{background-color:#FBFAF6!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#1F1A15]"]{background-color:#F7F3EC!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#1F1A16]"]{background-color:#F7F3EC!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#211C18]"]{background-color:#FFFEFB!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#2A231D]"]{background-color:#EEE8DE!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#2B241E]"]{background-color:#EDE7DC!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#362C24]"]{background-color:#E6DED1!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#3A2E1E]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#463824]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#624D2D]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#7A6037]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#9A7A45]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#B08C4F]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#C9A96E]"]{background-color:#C9A96E!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#E5CFA0]"]{background-color:#E9DCC0!important;}
+html[data-dor-theme="ivory"] [class~="bg-[#F4EFE6]"]{background-color:#F4EFE6!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-400"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-500/10"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-500/15"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-500/20"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-500/25"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-500/30"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-900/60"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-amber-950/50"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="bg-black/20"]{background-color:rgba(35, 31, 25, .34)!important;}
+html[data-dor-theme="ivory"] [class~="bg-black/50"]{background-color:rgba(35, 31, 25, .34)!important;}
+html[data-dor-theme="ivory"] [class~="bg-black/60"]{background-color:rgba(35, 31, 25, .48)!important;}
+html[data-dor-theme="ivory"] [class~="bg-black/75"]{background-color:rgba(35, 31, 25, .48)!important;}
+html[data-dor-theme="ivory"] [class~="bg-black/80"]{background-color:rgba(35, 31, 25, .48)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-400"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-500/15"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-500/20"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-500/25"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-500/70"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-900/60"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-900/70"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-950/40"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-emerald-950/50"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-400"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-500/15"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-500/20"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-500/25"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-500/80"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-900/50"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-900/60"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-900/70"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-950/40"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-rose-950/50"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-sky-500/15"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-sky-500/20"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-sky-500/25"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-sky-500/30"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="ivory"] [class~="bg-stone-500/10"]{background-color:#EEEAE2!important;}
+html[data-dor-theme="ivory"] [class~="bg-stone-800"]{background-color:#EEEAE2!important;}
+html[data-dor-theme="ivory"] [class~="border-[#C9A96E]"]{border-color:rgba(166, 132, 72, .42)!important;}
+html[data-dor-theme="ivory"] [class~="border-[#E5CFA0]"]{border-color:#DED6C9!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/10"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/15"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/20"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/25"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/30"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/35"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/40"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/45"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-amber-500/50"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-emerald-500/30"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="ivory"] [class~="border-emerald-500/35"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="ivory"] [class~="border-emerald-500/40"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="ivory"] [class~="border-emerald-500/50"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="ivory"] [class~="border-rose-500/30"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-rose-500/35"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-rose-500/40"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-rose-500/60"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="ivory"] [class~="border-sky-400/60"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="ivory"] [class~="border-sky-500/25"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="ivory"] [class~="border-sky-500/30"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="ivory"] [class~="border-sky-500/35"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="ivory"] [class~="border-white/10"]{border-color:rgba(91, 79, 60, .13)!important;}
+html[data-dor-theme="ivory"] [class~="border-white/5"]{border-color:rgba(91, 79, 60, .13)!important;}
+html[data-dor-theme="ivory"] [class~="focus:border-[#C9A96E]"]:focus{border-color:rgba(166, 132, 72, .42)!important;}
+html[data-dor-theme="ivory"] [class~="from-[#110F0D]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="ivory"] [class~="from-[#191512]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="ivory"] [class~="from-[#1A1510]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="ivory"] [class~="from-[#1D1813]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="ivory"] [class~="from-[#C9A96E]"]{--tw-gradient-from:#C9A96E!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-[#2B241E]"]:hover{background-color:#EDE7DC!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-[#362C24]"]:hover{background-color:#E6DED1!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-[#C9A96E]"]:hover{background-color:#C9A96E!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-[#E5CFA0]"]:hover{background-color:#E9DCC0!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-amber-500/10"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-amber-500/15"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-amber-500/20"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-amber-500/25"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-amber-900/60"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-emerald-500/25"]:hover{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-emerald-900/60"]:hover{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-emerald-900/70"]:hover{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-rose-500/15"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-rose-500/25"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-rose-900/50"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-rose-900/60"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-rose-900/70"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-sky-500/25"]:hover{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:bg-sky-500/30"]:hover{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="ivory"] [class~="hover:border-[#C9A96E]"]:hover{border-color:rgba(166, 132, 72, .42)!important;}
+html[data-dor-theme="ivory"] [class~="hover:border-[#E5CFA0]"]:hover{border-color:#DED6C9!important;}
+html[data-dor-theme="ivory"] [class~="hover:border-amber-500/50"]:hover{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="ivory"] [class~="hover:border-sky-400/60"]:hover{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="ivory"] [class~="hover:text-[#110F0D]"]:hover{color:#282620!important;}
+html[data-dor-theme="ivory"] [class~="hover:text-[#E5CFA0]"]:hover{color:#8A6B3B!important;}
+html[data-dor-theme="ivory"] [class~="hover:text-rose-300"]:hover{color:#B63F45!important;}
+html[data-dor-theme="ivory"] [class~="hover:text-rose-400"]:hover{color:#B63F45!important;}
+html[data-dor-theme="ivory"] [class~="hover:text-white"]:hover{color:#302D27!important;}
+html[data-dor-theme="ivory"] [class~="placeholder-stone-500"]::placeholder{color:#898379!important;}
+html[data-dor-theme="ivory"] [class~="selection:bg-amber-500/30"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="ivory"] [class~="selection:text-amber-100"]{color:#8B6937!important;}
+html[data-dor-theme="ivory"] [class~="text-[#110F0D]"]{color:#282620!important;}
+html[data-dor-theme="ivory"] [class~="text-[#C9A96E]"]{color:#92713D!important;}
+html[data-dor-theme="ivory"] [class~="text-[#E5CFA0]"]{color:#8A6B3B!important;}
+html[data-dor-theme="ivory"] [class~="text-[#F4EFE6]"]{color:#282620!important;}
+html[data-dor-theme="ivory"] [class~="text-amber-100"]{color:#8B6937!important;}
+html[data-dor-theme="ivory"] [class~="text-amber-200"]{color:#8B6937!important;}
+html[data-dor-theme="ivory"] [class~="text-amber-300"]{color:#8B6937!important;}
+html[data-dor-theme="ivory"] [class~="text-emerald-200"]{color:#267451!important;}
+html[data-dor-theme="ivory"] [class~="text-emerald-300"]{color:#267451!important;}
+html[data-dor-theme="ivory"] [class~="text-emerald-400"]{color:#267451!important;}
+html[data-dor-theme="ivory"] [class~="text-rose-200"]{color:#B63F45!important;}
+html[data-dor-theme="ivory"] [class~="text-rose-300"]{color:#B63F45!important;}
+html[data-dor-theme="ivory"] [class~="text-rose-400"]{color:#B63F45!important;}
+html[data-dor-theme="ivory"] [class~="text-sky-200"]{color:#286A91!important;}
+html[data-dor-theme="ivory"] [class~="text-sky-300"]{color:#286A91!important;}
+html[data-dor-theme="ivory"] [class~="text-sky-400"]{color:#286A91!important;}
+html[data-dor-theme="ivory"] [class~="text-stone-100"]{color:#302D27!important;}
+html[data-dor-theme="ivory"] [class~="text-stone-200"]{color:#302D27!important;}
+html[data-dor-theme="ivory"] [class~="text-stone-300"]{color:#4D4941!important;}
+html[data-dor-theme="ivory"] [class~="text-stone-400"]{color:#706B62!important;}
+html[data-dor-theme="ivory"] [class~="text-stone-500"]{color:#777168!important;}
+html[data-dor-theme="ivory"] [class~="text-stone-600"]{color:#68635B!important;}
+html[data-dor-theme="ivory"] [class~="text-white"]{color:#302D27!important;}
+html[data-dor-theme="ivory"] [class~="to-[#17130F]"]{--tw-gradient-to:#F5F1E9!important;}
+html[data-dor-theme="ivory"] [class~="to-[#1D1813]"]{--tw-gradient-to:#F5F1E9!important;}
+html[data-dor-theme="ivory"] [class~="to-[#7B5E2E]"]{--tw-gradient-to:#7B5E2E!important;}
+  
+    /* Focus Minimal: neutral paper surface, no decorative leather treatment. */
+    html[data-dor-theme="focus"] { color-scheme: light; }
+    html[data-dor-theme="focus"] body {
+      background: #F7F7F4 !important; color: #292A28 !important;
+      background-image: none !important;
+    }
+    html[data-dor-theme="focus"] .luxury-card {
+      background: #FFFFFF !important; background-image: none !important; border: 1px solid #E4E3DE !important;
+      box-shadow: none !important; border-radius: 12px;
+    }
+    html[data-dor-theme="focus"] .luxury-card:hover {
+      border-color: #C9C7BE !important; box-shadow: 0 2px 8px rgba(30,30,25,.045) !important;
+    }
+    html[data-dor-theme="focus"] header {
+      background: rgba(255,255,255,.96) !important; border-color: #E5E3DC !important; box-shadow: none !important;
+    }
+    html[data-dor-theme="focus"] .kbd-badge { background:#F1F1ED !important; border-color:#DEDED7 !important; color:#5D5E58 !important; }
+html[data-dor-theme="focus"] [class~="!bg-black/20"]{background-color:rgba(35, 31, 25, .34)!important;}
+html[data-dor-theme="focus"] [class~="!text-[#110F0D]"]{color:#282620!important;}
+html[data-dor-theme="focus"] [class~="bg-[#0C0A08]"]{background-color:#ECE7DE!important;}
+html[data-dor-theme="focus"] [class~="bg-[#0C0A08]/95"]{background-color:#ECE7DE!important;}
+html[data-dor-theme="focus"] [class~="bg-[#0F0D0B]"]{background-color:#F1EEE7!important;}
+html[data-dor-theme="focus"] [class~="bg-[#110F0D]"]{background-color:#F3F0E9!important;}
+html[data-dor-theme="focus"] [class~="bg-[#120F0C]"]{background-color:#F5F2EC!important;}
+html[data-dor-theme="focus"] [class~="bg-[#14110E]"]{background-color:#F7F4ED!important;}
+html[data-dor-theme="focus"] [class~="bg-[#14110E]/90"]{background-color:#F7F4ED!important;}
+html[data-dor-theme="focus"] [class~="bg-[#181410]"]{background-color:#F5F1E9!important;}
+html[data-dor-theme="focus"] [class~="bg-[#1B1611]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#1B1713]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#1C1814]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#1D1814]"]{background-color:#FBFAF6!important;}
+html[data-dor-theme="focus"] [class~="bg-[#1F1A15]"]{background-color:#F7F3EC!important;}
+html[data-dor-theme="focus"] [class~="bg-[#1F1A16]"]{background-color:#F7F3EC!important;}
+html[data-dor-theme="focus"] [class~="bg-[#211C18]"]{background-color:#FFFEFB!important;}
+html[data-dor-theme="focus"] [class~="bg-[#2A231D]"]{background-color:#EEE8DE!important;}
+html[data-dor-theme="focus"] [class~="bg-[#2B241E]"]{background-color:#EDE7DC!important;}
+html[data-dor-theme="focus"] [class~="bg-[#362C24]"]{background-color:#E6DED1!important;}
+html[data-dor-theme="focus"] [class~="bg-[#3A2E1E]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#463824]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#624D2D]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#7A6037]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#9A7A45]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#B08C4F]"]{background-color:#F8F5EF!important;}
+html[data-dor-theme="focus"] [class~="bg-[#C9A96E]"]{background-color:#C9A96E!important;}
+html[data-dor-theme="focus"] [class~="bg-[#E5CFA0]"]{background-color:#E9DCC0!important;}
+html[data-dor-theme="focus"] [class~="bg-[#F4EFE6]"]{background-color:#F4EFE6!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-400"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-500/10"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-500/15"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-500/20"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-500/25"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-500/30"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-900/60"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-amber-950/50"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="bg-black/20"]{background-color:rgba(35, 31, 25, .34)!important;}
+html[data-dor-theme="focus"] [class~="bg-black/50"]{background-color:rgba(35, 31, 25, .34)!important;}
+html[data-dor-theme="focus"] [class~="bg-black/60"]{background-color:rgba(35, 31, 25, .48)!important;}
+html[data-dor-theme="focus"] [class~="bg-black/75"]{background-color:rgba(35, 31, 25, .48)!important;}
+html[data-dor-theme="focus"] [class~="bg-black/80"]{background-color:rgba(35, 31, 25, .48)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-400"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-500/15"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-500/20"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-500/25"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-500/70"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-900/60"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-900/70"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-950/40"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-emerald-950/50"]{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-400"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-500/15"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-500/20"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-500/25"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-500/80"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-900/50"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-900/60"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-900/70"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-950/40"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-rose-950/50"]{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-sky-500/15"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-sky-500/20"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-sky-500/25"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-sky-500/30"]{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="focus"] [class~="bg-stone-500/10"]{background-color:#EEEAE2!important;}
+html[data-dor-theme="focus"] [class~="bg-stone-800"]{background-color:#EEEAE2!important;}
+html[data-dor-theme="focus"] [class~="border-[#C9A96E]"]{border-color:rgba(166, 132, 72, .42)!important;}
+html[data-dor-theme="focus"] [class~="border-[#E5CFA0]"]{border-color:#DED6C9!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/10"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/15"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/20"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/25"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/30"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/35"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/40"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/45"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-amber-500/50"]{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-emerald-500/30"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="focus"] [class~="border-emerald-500/35"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="focus"] [class~="border-emerald-500/40"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="focus"] [class~="border-emerald-500/50"]{border-color:rgba(38, 116, 81, .26)!important;}
+html[data-dor-theme="focus"] [class~="border-rose-500/30"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-rose-500/35"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-rose-500/40"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-rose-500/60"]{border-color:rgba(182, 63, 69, .28)!important;}
+html[data-dor-theme="focus"] [class~="border-sky-400/60"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="focus"] [class~="border-sky-500/25"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="focus"] [class~="border-sky-500/30"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="focus"] [class~="border-sky-500/35"]{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="focus"] [class~="border-white/10"]{border-color:rgba(91, 79, 60, .13)!important;}
+html[data-dor-theme="focus"] [class~="border-white/5"]{border-color:rgba(91, 79, 60, .13)!important;}
+html[data-dor-theme="focus"] [class~="focus:border-[#C9A96E]"]:focus{border-color:rgba(166, 132, 72, .42)!important;}
+html[data-dor-theme="focus"] [class~="from-[#110F0D]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="focus"] [class~="from-[#191512]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="focus"] [class~="from-[#1A1510]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="focus"] [class~="from-[#1D1813]"]{--tw-gradient-from:#F5F1E9!important;}
+html[data-dor-theme="focus"] [class~="from-[#C9A96E]"]{--tw-gradient-from:#C9A96E!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-[#2B241E]"]:hover{background-color:#EDE7DC!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-[#362C24]"]:hover{background-color:#E6DED1!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-[#C9A96E]"]:hover{background-color:#C9A96E!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-[#E5CFA0]"]:hover{background-color:#E9DCC0!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-amber-500/10"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-amber-500/15"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-amber-500/20"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-amber-500/25"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-amber-900/60"]:hover{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-emerald-500/25"]:hover{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-emerald-900/60"]:hover{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-emerald-900/70"]:hover{background-color:rgba(38, 116, 81, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-rose-500/15"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-rose-500/25"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-rose-900/50"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-rose-900/60"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-rose-900/70"]:hover{background-color:rgba(182, 63, 69, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-sky-500/25"]:hover{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:bg-sky-500/30"]:hover{background-color:rgba(40, 106, 145, .09)!important;}
+html[data-dor-theme="focus"] [class~="hover:border-[#C9A96E]"]:hover{border-color:rgba(166, 132, 72, .42)!important;}
+html[data-dor-theme="focus"] [class~="hover:border-[#E5CFA0]"]:hover{border-color:#DED6C9!important;}
+html[data-dor-theme="focus"] [class~="hover:border-amber-500/50"]:hover{border-color:rgba(166, 132, 72, .28)!important;}
+html[data-dor-theme="focus"] [class~="hover:border-sky-400/60"]:hover{border-color:rgba(40, 106, 145, .24)!important;}
+html[data-dor-theme="focus"] [class~="hover:text-[#110F0D]"]:hover{color:#282620!important;}
+html[data-dor-theme="focus"] [class~="hover:text-[#E5CFA0]"]:hover{color:#8A6B3B!important;}
+html[data-dor-theme="focus"] [class~="hover:text-rose-300"]:hover{color:#B63F45!important;}
+html[data-dor-theme="focus"] [class~="hover:text-rose-400"]:hover{color:#B63F45!important;}
+html[data-dor-theme="focus"] [class~="hover:text-white"]:hover{color:#302D27!important;}
+html[data-dor-theme="focus"] [class~="placeholder-stone-500"]::placeholder{color:#898379!important;}
+html[data-dor-theme="focus"] [class~="selection:bg-amber-500/30"]{background-color:rgba(182, 146, 83, .10)!important;}
+html[data-dor-theme="focus"] [class~="selection:text-amber-100"]{color:#8B6937!important;}
+html[data-dor-theme="focus"] [class~="text-[#110F0D]"]{color:#282620!important;}
+html[data-dor-theme="focus"] [class~="text-[#C9A96E]"]{color:#92713D!important;}
+html[data-dor-theme="focus"] [class~="text-[#E5CFA0]"]{color:#8A6B3B!important;}
+html[data-dor-theme="focus"] [class~="text-[#F4EFE6]"]{color:#282620!important;}
+html[data-dor-theme="focus"] [class~="text-amber-100"]{color:#8B6937!important;}
+html[data-dor-theme="focus"] [class~="text-amber-200"]{color:#8B6937!important;}
+html[data-dor-theme="focus"] [class~="text-amber-300"]{color:#8B6937!important;}
+html[data-dor-theme="focus"] [class~="text-emerald-200"]{color:#267451!important;}
+html[data-dor-theme="focus"] [class~="text-emerald-300"]{color:#267451!important;}
+html[data-dor-theme="focus"] [class~="text-emerald-400"]{color:#267451!important;}
+html[data-dor-theme="focus"] [class~="text-rose-200"]{color:#B63F45!important;}
+html[data-dor-theme="focus"] [class~="text-rose-300"]{color:#B63F45!important;}
+html[data-dor-theme="focus"] [class~="text-rose-400"]{color:#B63F45!important;}
+html[data-dor-theme="focus"] [class~="text-sky-200"]{color:#286A91!important;}
+html[data-dor-theme="focus"] [class~="text-sky-300"]{color:#286A91!important;}
+html[data-dor-theme="focus"] [class~="text-sky-400"]{color:#286A91!important;}
+html[data-dor-theme="focus"] [class~="text-stone-100"]{color:#302D27!important;}
+html[data-dor-theme="focus"] [class~="text-stone-200"]{color:#302D27!important;}
+html[data-dor-theme="focus"] [class~="text-stone-300"]{color:#4D4941!important;}
+html[data-dor-theme="focus"] [class~="text-stone-400"]{color:#706B62!important;}
+html[data-dor-theme="focus"] [class~="text-stone-500"]{color:#777168!important;}
+html[data-dor-theme="focus"] [class~="text-stone-600"]{color:#68635B!important;}
+html[data-dor-theme="focus"] [class~="text-white"]{color:#302D27!important;}
+html[data-dor-theme="focus"] [class~="to-[#17130F]"]{--tw-gradient-to:#F5F1E9!important;}
+html[data-dor-theme="focus"] [class~="to-[#1D1813]"]{--tw-gradient-to:#F5F1E9!important;}
+html[data-dor-theme="focus"] [class~="to-[#7B5E2E]"]{--tw-gradient-to:#7B5E2E!important;}
+</style>
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('dor_theme_v1');
+        document.documentElement.setAttribute('data-dor-theme', (saved === 'ivory' || saved === 'focus') ? saved : 'noir');
+      } catch (_) { document.documentElement.setAttribute('data-dor-theme', 'noir'); }
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-100">
   <!-- Toast -->
@@ -444,6 +833,10 @@
           <i data-lucide="search" class="w-3.5 h-3.5"></i>
           <span class="kbd-badge">⌘K</span>
         </button>
+        <button id="dor-theme-toggle" type="button" aria-label="테마 전환" aria-pressed="false" title="D’OR 테마 전환 · Noir / Ivory" class="h-8 px-2.5 rounded-lg text-xs border border-amber-500/25 bg-[#1D1814] text-[#E5CFA0] hover:bg-amber-500/15 flex items-center gap-1.5 transition focus-visible:outline-none">
+          <i id="dor-theme-icon" data-lucide="sun-moon" class="w-3.5 h-3.5"></i>
+          <span id="dor-theme-label" class="hidden sm:inline">IVORY</span>
+        </button>
         <button id="open-settings-btn" type="button" title="Gemini API 키 · GitHub Gist 동기화 설정" class="relative h-8 px-2.5 justify-center rounded-lg text-xs border border-amber-500/25 bg-[#1D1814] text-[#E5CFA0] hover:bg-amber-500/15 flex items-center gap-1.5 transition">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
           <span id="api-status-text" class="hidden sm:inline">API 키</span>
@@ -459,7 +852,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs text-stone-300">
           <i data-lucide="shield-check" class="w-4 h-4 text-[#C9A96E]"></i>
-          <span>Gemini API 키를 등록하면 교시 배정, AI 지시, 즉문즉답 조교, 문제풀이 해설·와꾸, PDF·시간표 Vision 인식이 모두 활성화됩니다.</span>
+          <span>Gemini API 키는 이 기기의 로컬 설정에만 보관하고 Gist·JSON 백업에는 포함하지 않습니다. 단, 브라우저 저장은 보안 금고가 아니므로 공개 배포용은 서버 프록시가 필요합니다.</span>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <input id="gemini-key-input" type="password" placeholder="AIza... (브라우저 로컬 자동 저장)"
@@ -471,7 +864,7 @@
       <div class="pt-2.5 border-t border-amber-500/15 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2 text-stone-300">
           <i data-lucide="cloud" class="w-4 h-4 text-sky-400"></i>
-          <span>GitHub Gist 실시간 동기화 (<span id="gist-sync-status" class="text-stone-400 font-semibold">미연결</span><span id="gist-id-label" class="ml-1.5 text-[10px] font-mono text-stone-500"></span>)</span>
+          <span>GitHub Gist 실시간 동기화 · 토큰은 이 브라우저에 저장됨 (<span id="gist-sync-status" class="text-stone-400 font-semibold">미연결</span><span id="gist-id-label" class="ml-1.5 text-[10px] font-mono text-stone-500"></span>)</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <input id="s-github-token" type="password" placeholder="ghp_... 또는 github_pat_... (gist 권한)"
@@ -520,7 +913,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0 text-xs">
           <button id="proactive-go-btn" type="button" class="h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-[#C9A96E] hover:bg-[#E5CFA0] text-[#110F0D] font-semibold transition">지금 실행 →</button>
-          <button id="proactive-done-btn" type="button" class="h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-semibold transition">완료 ✓</button>
+          <button id="proactive-done-btn" type="button" class="h-8 px-3 inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-semibold transition">확인 ✓</button>
           <button id="proactive-refresh-btn" type="button" class="h-8 w-8 rounded-lg bg-[#14110E] border border-amber-500/25 text-stone-300 hover:text-white flex items-center justify-center transition" title="AI 지시 재분석">↻</button>
         </div>
       </div>
@@ -1167,73 +1560,66 @@
       const defaultState = {
         activeTab: 'hall',
         timerRunning: false,
-        elapsedSec: 4 * 3600 + 12 * 60 + 38,
-        pointsPlus: 12,
+        elapsedSec: 0,
+        pointsPlus: 0,
         pointsMinus: 0,
         ambientOn: false,
         geminiKey: '',
-        tasks: [
-          { id: 1, subject: '세무회계', title: '법인세법 익금·손금 귀속시기 2차 기출 15문항', done: true },
-          { id: 2, subject: '세법학 1부', title: '국세기본법 실질과세원칙 판례 3개 백지복습', done: false },
-          { id: 3, subject: '재무회계', title: '리스회계(K-IFRS 1116호) 금융리스 계산 연습', done: false },
-          { id: 4, subject: '원가관리', title: '종합원가계산 공손품(정상·비정상) 회계처리', done: false }
-        ],
+        tasks: [],
         periods: [
-          { name: '1교시', time: '09:00 - 10:40 (100분)', focus: '회계학 집중 (재무·원가)', status: 'done' },
-          { name: '2교시', time: '11:00 - 12:40 (100분)', focus: '세무회계 계산 연습', status: 'done', mealAfter: '🍽️ 점심식사 12:40 - 14:00' },
-          { name: '3교시', time: '14:00 - 15:40 (100분)', focus: '세법학 1·2부 조문·판례', status: 'active' },
+          { name: '1교시', time: '09:00 - 10:40 (100분)', focus: '회계학 집중 (재무·원가)', status: 'pending' },
+          { name: '2교시', time: '11:00 - 12:40 (100분)', focus: '세무회계 계산 연습', status: 'pending', mealAfter: '🍽️ 점심식사 12:40 - 14:00' },
+          { name: '3교시', time: '14:00 - 15:40 (100분)', focus: '세법학 1·2부 조문·판례', status: 'pending' },
           { name: '4교시', time: '16:00 - 17:40 (100분)', focus: '1차 재정학 · 상법 객관식', status: 'pending', mealAfter: '🍽️ 저녁식사 17:40 - 18:40' },
           { name: '5교시', time: '18:40 - 20:20 (100분)', focus: '학원 실강 · 오답 FSRS 복습', status: 'pending' },
           { name: '6교시', time: '20:40 - 22:20 (100분)', focus: '백지인출 · 5분 O/X 암기덱', status: 'pending' }
         ],
-        fsrsItems: [
-          { id: 101, subject: '세법학 1부', topic: '법인세법 · 부당행위계산부인', question: '법인세법상 부당행위계산부인의 적용 요건 3가지와 시가 불분명 시 보충적 평가순서를 서술하세요.', interval: '3일 주기' },
-          { id: 102, subject: '세법학 2부', topic: '부가가치세법 · 재화의 간주공급', question: '자기생산·취득재화의 간주공급 4가지 유형과 과세표준(시가 vs 취득가액) 예외를 서술하세요.', interval: '7일 주기' },
-          { id: 103, subject: '재무회계', topic: '금융자산 · 손상차손(기대신용손실)', question: 'FVOCI 채무상품의 기대신용손실 인식 시 당기손익(PL)과 기타포괄손익(OCI) 분개 구조를 설명하세요.', interval: '1일 주기' }
-        ],
-        selectedFsrsId: 101,
-        directives: [
-          { badge: '긴급 보완', title: '세법학 1부 판례 인출 25분 배정', reason: '세무회계 비중 대비 세법학 백지복습이 부족합니다. 3교시 종료 전 판례 3개를 100% 인출하세요.', subject: '세법학 1부' },
-          { badge: '과락 방어', title: '회계학 2부(세무회계) 40점 방어 특훈', reason: '최근 2차 시험 회계학 2부 과락률 72.04% 대비를 위해 전일 틀린 계산 4문항을 40분 내 재풀이하세요.', subject: '세무회계' },
-          { badge: '페이스 유지', title: '저녁 5교시 순공 3시간 완주', reason: '22:30까지 의무자습을 채우면 상점 +2점과 주간 68시간 페이스를 유지합니다.', subject: '재무회계' }
-        ],
-        scores: { '회계학 1부': 56, '회계학 2부': 46, '세법학 1부': 58, '세법학 2부': 56 },
+        fsrsItems: [],
+        selectedFsrsId: null,
+        directives: [],
+        scores: {},
         prelogQueue: [],
-        studyLogs: [
-          { id: 201, subject: '세법', category: '진도', date: TODAY_STR, minutes: 90, note: '법인세법 손금불산입 p.142~168 접대비 한도초과', createdAt: Date.now() - 3600000 },
-          { id: 202, subject: '재무회계', category: '오답노트', date: TODAY_STR, minutes: 45, note: '자본거래 감자차익 당기손익 불인식 정리', createdAt: Date.now() - 1800000 }
-        ],
-        reminders: [
-          { id: 301, source: '복습곡선', subject: '상법', date: addDaysISO(TODAY_STR, 1), title: '[문제풀이 Day 11] 상법상 이익배당 및 법정준비금에 관한 설명...', meta: '오답 복습 1/5', summary: '이익준비금 적립 한도 및 중간배당 정관 요건 요약', done: false },
-          { id: 302, source: '복습곡선', subject: '세법', date: addDaysISO(TODAY_STR, 1), title: '[문제풀이 Day 11] 부가가치세법상 재화의 공급시기 특례(장기할부)', meta: '오답 복습 1/5', summary: '대가의 각 부분을 받기로 한 때 vs 폐업일 특례', done: false },
-          { id: 303, source: '복습곡선', subject: '원가관리회계', date: addDaysISO(TODAY_STR, 1), title: '[문제풀이 Day 11] 선입선출법(FIFO) 종합원가 완성품환산량 계산', meta: '오답 복습 1/5', summary: '기초재공품 미완성분(1-완성도) 가산 와꾸', done: false },
-          { id: 304, source: '학원 강의', subject: '세법', date: TODAY_STR, title: '[실강] 법인세법 부당행위계산부인 & 시가평가 4회차', meta: '19:00 · 제1강의실', summary: '특수관계인 거래 시가 불분명 보충평가 순서', done: false },
-          { id: 305, source: '학원 강의', subject: '재무회계', date: addDaysISO(TODAY_STR, 2), title: '[실강] K-IFRS 1116호 리스회계 기출특강', meta: '14:00 · 제2강의실', summary: '사용권자산 상각기간 & 변동리스료 재측정', done: false }
-        ],
+        studyLogs: [],
+        reminders: [],
         examPapers: sampleExamPapers,
         activePaperId: 'day11',
-        oxDeck: [
-          { id: 9001, subject: '재무회계', statement: '자기주식을 소각하여 감자차익이 발생한 경우에도 {{당기손익}}이 아닌 {{자본잉여금}}으로 회계처리한다.', isTrue: true, expl: '자본거래는 당기손익(PL)에 영향을 미치지 않습니다.', interval: '신규' },
-          { id: 9002, subject: '세법', statement: '법인세법상 접대비(기업업무추진비) 한도초과액은 {{유보}}로 소득처분한다.', isTrue: false, expl: '접대비 한도초과액은 사외유출이므로 {{기타사외유출}}로 처분합니다.', interval: '신규' },
-          { id: 9003, subject: '상법', statement: '주주총회 특별결의는 출석 주주 의결권의 3분의 2 이상과 발행주식총수의 {{3분의 1}} 이상의 찬성이 필요하다.', isTrue: true, expl: '상법 제434조 정관변경 등 특별결의 요건입니다.', interval: '신규' }
-        ],
+        oxDeck: [],
         oxDailyCount: { date: TODAY_STR, count: 0 },
         unitRounds: {},
         bookRounds: { '재무회계': 2, '원가관리회계': 2, '세법': 3, '재정학': 1, '상법': 1 },
         customLawRules: []
       };
 
+      const GIST_CFG_KEY = 'dor_gist_sync_v1';
+      const GEMINI_KEY_STORAGE = 'dor_gemini_key_local_v1';
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          if (!raw) { const fresh = JSON.parse(JSON.stringify(defaultState)); fresh.geminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; return fresh; }
           const parsed = JSON.parse(raw);
+          const legacyGeminiKey = typeof parsed.geminiKey === 'string' ? parsed.geminiKey : '';
+          if (legacyGeminiKey && !localStorage.getItem(GEMINI_KEY_STORAGE)) {
+            try { localStorage.setItem(GEMINI_KEY_STORAGE, legacyGeminiKey); } catch (_) {}
+          }
           const merged = {
             ...JSON.parse(JSON.stringify(defaultState)),
             ...parsed,
+            geminiKey: localStorage.getItem(GEMINI_KEY_STORAGE) || legacyGeminiKey || '',
             timerRunning: false,
             ambientOn: false
           };
+          delete merged.geminiKey;
+          merged.geminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || legacyGeminiKey || '';
+          if (parsed.geminiKey) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...parsed, geminiKey: undefined })); } catch (_) {} }
+          // Remove only known built-in demo rows from older releases; keep all user-created records.
+          merged.studyLogs = (merged.studyLogs || []).filter((x) => !( [201, 202].includes(Number(x.id)) && ['법인세법 손금불산입 p.142~168 접대비 한도초과', '자본거래 감자차익 당기손익 불인식 정리'].includes(x.note) ));
+          merged.tasks = (merged.tasks || []).filter((x) => !( [1, 2, 3, 4].includes(Number(x.id)) && ['법인세법 익금·손금 귀속시기 2차 기출 15문항', '국세기본법 실질과세원칙 판례 3개 백지복습', '리스회계(K-IFRS 1116호) 금융리스 계산 연습', '종합원가계산 공손품(정상·비정상) 회계처리'].includes(x.title) ));
+          merged.reminders = (merged.reminders || []).filter((x) => !( [301, 302, 303, 304, 305].includes(Number(x.id)) && /^\[(문제풀이 Day 11|실강)\]/.test(x.title || '') ));
+          merged.fsrsItems = (merged.fsrsItems || []).filter((x) => !( [101, 102, 103].includes(Number(x.id)) && ['법인세법 · 부당행위계산부인', '부가가치세법 · 재화의 간주공급', '금융자산 · 손상차손(기대신용손실)'].includes(x.topic) ));
+          merged.oxDeck = (merged.oxDeck || []).filter((x) => !( [9001, 9002, 9003].includes(Number(x.id)) && /자기주식을 소각하여 감자차익|접대비\(기업업무추진비\) 한도초과액|주주총회 특별결의/.test(x.statement || '') ));
+          merged.directives = (merged.directives || []).filter((x) => !['세법학 1부 판례 인출 25분 배정', '회계학 2부(세무회계) 40점 방어 특훈', '저녁 5교시 순공 3시간 완주'].includes(x.title));
+          if (merged.scores && JSON.stringify(merged.scores) === JSON.stringify({ '회계학 1부': 56, '회계학 2부': 46, '세법학 1부': 58, '세법학 2부': 56 })) merged.scores = {};
           if (merged.examPapers?.day11 && merged.examPapers.day11.questions?.length < 28) {
             merged.examPapers.day11 = JSON.parse(JSON.stringify(sampleExamPapers.day11));
           }
@@ -1251,6 +1637,15 @@
 
       const state = loadState();
       let timerInterval = null;
+      let timerStartedAt = null;
+      let timerBaseSec = Number(state.elapsedSec) || 0;
+      let lastTimerPersistBucket = -1;
+      function commitTimerElapsed() {
+        if (state.timerRunning && timerStartedAt !== null) {
+          state.elapsedSec = timerBaseSec + Math.max(0, Math.floor((Date.now() - timerStartedAt) / 1000));
+        }
+        syncTimerUI();
+      }
       let ambientCtx = null;
       let ambientNode = null;
 
@@ -1264,7 +1659,6 @@
       let examFilter = '전체';
       let examWrongOnlyMode = false;
 
-      const GIST_CFG_KEY = 'dor_gist_sync_v1';
       let gistPushTimer = null;
       let isSyncingGist = false;
 
@@ -1284,7 +1678,6 @@
           elapsedSec: state.elapsedSec,
           pointsPlus: state.pointsPlus,
           pointsMinus: state.pointsMinus,
-          geminiKey: state.geminiKey,
           tasks: state.tasks,
           periods: state.periods,
           fsrsItems: state.fsrsItems,
@@ -1303,6 +1696,7 @@
         };
       }
 
+      let storageWarningShown = false;
       function saveState(skipSync = false) {
         try {
           state.updatedAt = Date.now();
@@ -1311,7 +1705,22 @@
             clearTimeout(gistPushTimer);
             gistPushTimer = setTimeout(() => { if (typeof pushStateToGist === 'function') pushStateToGist(); }, 1200);
           }
-        } catch (e) {}
+          return true;
+        } catch (e) {
+          console.error('DOR local save failed:', e);
+          if (!storageWarningShown) { storageWarningShown = true; showToast('저장 공간 또는 브라우저 저장 권한 문제로 기록을 저장하지 못했습니다. JSON 백업을 확인해 주세요.'); }
+          return false;
+        }
+      }
+
+      function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (ch) => {
+          if (ch === '&') return '&amp;';
+          if (ch === '<') return '&lt;';
+          if (ch === '>') return '&gt;';
+          if (ch === '"') return '&quot;';
+          return '&#39;';
+        });
       }
 
       function refreshIcons() {
@@ -1396,20 +1805,28 @@
       syncTimerUI();
 
       function toggleTimer() {
-        state.timerRunning = !state.timerRunning;
         const icon = document.getElementById('timer-icon');
-        if (state.timerRunning) {
+        if (!state.timerRunning) {
+          timerBaseSec = Number(state.elapsedSec) || 0;
+          timerStartedAt = Date.now();
+          lastTimerPersistBucket = Math.floor(timerBaseSec / 5);
+          state.timerRunning = true;
           icon.setAttribute('data-lucide', 'pause');
           clearInterval(timerInterval);
           timerInterval = setInterval(() => {
-            state.elapsedSec += 1;
-            syncTimerUI();
-            if (state.elapsedSec % 10 === 0) saveState();
-          }, 1000);
+            commitTimerElapsed();
+            const persistBucket = Math.floor(state.elapsedSec / 5);
+            if (persistBucket !== lastTimerPersistBucket) { lastTimerPersistBucket = persistBucket; saveState(); }
+          }, 250);
           showToast('순공 타이머가 시작되었습니다.');
         } else {
+          commitTimerElapsed();
+          timerBaseSec = state.elapsedSec;
+          timerStartedAt = null;
+          state.timerRunning = false;
           icon.setAttribute('data-lucide', 'play');
           clearInterval(timerInterval);
+          timerInterval = null;
           saveState();
           showToast('순공 타이머를 일시정지했습니다.');
         }
@@ -1546,9 +1963,9 @@
           row.className = 'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#14110E] border border-amber-500/15 hover:border-amber-500/35 transition';
           row.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-[#E5CFA0] font-semibold shrink-0">${log.subject}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 shrink-0">${log.category}</span>
-              <span class="text-xs text-stone-100 truncate">${log.note}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-[#E5CFA0] font-semibold shrink-0">${escapeHTML(log.subject)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 shrink-0">${escapeHTML(log.category)}</span>
+              <span class="text-xs text-stone-100 truncate">${escapeHTML(log.note)}</span>
             </div>
             <div class="flex items-center gap-2.5 shrink-0 text-[11px]">
               <span class="text-stone-400 hidden sm:inline">${log.date}</span>
@@ -2041,10 +2458,10 @@
           row.innerHTML = `
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold ${isActive ? 'text-[#E5CFA0]' : ''}">${p.name}</span>
-                <span class="text-[11px] text-stone-400 font-mono">${p.time}</span>
+                <span class="text-xs font-bold ${isActive ? 'text-[#E5CFA0]' : ''}">${escapeHTML(p.name)}</span>
+                <span class="text-[11px] text-stone-400 font-mono">${escapeHTML(p.time)}</span>
               </div>
-              <div class="text-xs mt-0.5">${p.focus}</div>
+              <div class="text-xs mt-0.5">${escapeHTML(p.focus)}</div>
             </div>
             <span class="text-[10px] px-2 py-0.5 rounded-full ${
               isActive ? 'bg-[#C9A96E] text-[#110F0D] font-bold' : isDone ? 'bg-emerald-500/15 text-emerald-300' : 'bg-stone-800 text-stone-400'
@@ -2080,8 +2497,8 @@
           item.innerHTML = `
             <label class="flex items-center gap-3 flex-1 cursor-pointer">
               <input type="checkbox" ${task.done ? 'checked' : ''} class="w-4 h-4 accent-[#C9A96E] rounded cursor-pointer" />
-              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-[#E5CFA0] font-semibold shrink-0">${task.subject}</span>
-              <span class="text-xs ${task.done ? 'line-through text-stone-500' : 'text-stone-100'}">${task.title}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-[#E5CFA0] font-semibold shrink-0">${escapeHTML(task.subject)}</span>
+              <span class="text-xs ${task.done ? 'line-through text-stone-500' : 'text-stone-100'}">${escapeHTML(task.title)}</span>
             </label>
             <button type="button" class="text-stone-500 hover:text-rose-400 text-xs px-1.5">삭제</button>
           `;
@@ -2164,10 +2581,10 @@
             const numColor = idx === 5 ? 'text-sky-400' : idx === 6 ? 'text-rose-400' : 'text-[#F4EFE6]';
             let itemsHTML = '';
             dayRems.forEach((r) => {
-              itemsHTML += `<button type="button" data-rem-id="${r.id}" class="cal-rem-edit w-full text-left px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] text-[#E5CFA0] hover:bg-amber-500/25 truncate">${r.source === '학원 강의' ? '🏫' : '🔁'} ${r.title}</button>`;
+              itemsHTML += `<button type="button" data-rem-id="${r.id}" class="cal-rem-edit w-full text-left px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] text-[#E5CFA0] hover:bg-amber-500/25 truncate">${r.source === '학원 강의' ? '🏫' : '🔁'} ${escapeHTML(r.title)}</button>`;
             });
             dayLogs.forEach((l) => {
-              itemsHTML += `<div class="px-2 py-1 rounded-lg bg-[#211C18] border border-white/10 text-[10px] text-stone-200 truncate"><span class="text-[#C9A96E] font-semibold">${l.subject}</span> ${l.minutes}m · ${l.note}</div>`;
+              itemsHTML += `<div class="px-2 py-1 rounded-lg bg-[#211C18] border border-white/10 text-[10px] text-stone-200 truncate"><span class="text-[#C9A96E] font-semibold">${escapeHTML(l.subject)}</span> ${l.minutes}m · ${escapeHTML(l.note)}</div>`;
             });
 
             col.innerHTML = `
@@ -2203,10 +2620,10 @@
             html += '<div class="py-10 text-center text-xs text-stone-500">이 날짜에 등록된 일정이나 학습 기록이 없습니다.</div>';
           } else {
             dayRems.forEach((r) => {
-              html += `<button type="button" data-rem-id="${r.id}" class="cal-rem-edit w-full text-left p-3 rounded-xl bg-[#14110E] border border-amber-500/25 hover:border-[#C9A96E] flex items-center justify-between text-xs"><span>${r.source === '학원 강의' ? '🏫' : '🔁'} <strong class="text-[#E5CFA0]">[${r.subject}]</strong> ${r.title}</span><span class="text-stone-400">${r.meta}</span></button>`;
+              html += `<button type="button" data-rem-id="${r.id}" class="cal-rem-edit w-full text-left p-3 rounded-xl bg-[#14110E] border border-amber-500/25 hover:border-[#C9A96E] flex items-center justify-between text-xs"><span>${r.source === '학원 강의' ? '🏫' : '🔁'} <strong class="text-[#E5CFA0]">[${escapeHTML(r.subject)}]</strong> ${escapeHTML(r.title)}</span><span class="text-stone-400">${escapeHTML(r.meta)}</span></button>`;
             });
             dayLogs.forEach((l) => {
-              html += `<div class="p-3 rounded-xl bg-[#14110E] border border-white/10 flex items-center justify-between text-xs"><span><strong class="text-[#C9A96E]">[${l.subject}]</strong> ${l.note}</span><span class="font-mono text-[#E5CFA0]">${l.minutes}m</span></div>`;
+              html += `<div class="p-3 rounded-xl bg-[#14110E] border border-white/10 flex items-center justify-between text-xs"><span><strong class="text-[#C9A96E]">[${escapeHTML(l.subject)}]</strong> ${escapeHTML(l.note)}</span><span class="font-mono text-[#E5CFA0]">${l.minutes}m</span></div>`;
             });
           }
           html += '</div>';
@@ -2445,13 +2862,13 @@
                 </button>
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-medium ${r.done ? 'line-through text-stone-500' : 'text-[#F4EFE6]'} truncate">${r.title}</span>
+                    <span class="text-xs font-medium ${r.done ? 'line-through text-stone-500' : 'text-[#F4EFE6]'} truncate">${escapeHTML(r.title)}</span>
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 shrink-0">${dBadge}</span>
                   </div>
                   <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-stone-400">
-                    <span class="text-[#E5CFA0] font-semibold">• ${r.subject}</span>
+                    <span class="text-[#E5CFA0] font-semibold">• ${escapeHTML(r.subject)}</span>
                     <span>${formatKRDateShort(r.date)}</span>
-                    <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25 text-[10px]">${r.source === '복습곡선' ? '🔁 ' : '🏫 '}${r.meta}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25 text-[10px]">${r.source === '복습곡선' ? '🔁 ' : '🏫 '}${escapeHTML(r.meta)}</span>
                     ${r.summary ? `<span class="text-stone-500 truncate max-w-md">· ${r.summary}</span>` : ''}
                   </div>
                 </div>
@@ -3356,7 +3773,7 @@
 
       document.getElementById('ai-timebox-btn').addEventListener('click', async () => {
         const todayLectures = state.reminders.filter((r) => !r.done && r.date === TODAY_STR && r.source === '학원 강의');
-        const todayReviews = state.reminders.filter((r) => !r.done && r.date === TODAY_STR && r.source !== '학원 강의').map((r) => `[복습] ${r.subject}: ${r.title}`);
+        const todayReviews = state.reminders.filter((r) => !r.done && r.date === TODAY_STR && r.source !== '학원 강의').map((r) => `[복습] ${escapeHTML(r.subject)}: ${escapeHTML(r.title)}`);
         const pending = [...todayReviews, ...state.tasks.filter((t) => !t.done).map((t) => `${t.subject}: ${t.title}`)];
 
         // 1순위: 완료된 교시 보존 + 오늘 학원 시간표(실강·객관식 강의) 우선 고정
@@ -3429,14 +3846,18 @@
       function renderDirectives() {
         const container = document.getElementById('directive-cards');
         container.innerHTML = '';
+        if (!state.directives.length) {
+          container.innerHTML = '<div class="text-center py-6 text-xs text-stone-500">아직 AI 지시가 없습니다. Gemini 분석을 실행하면 실제 학습 기록을 바탕으로 생성됩니다.</div>';
+          return;
+        }
         state.directives.forEach((d) => {
           const card = document.createElement('div');
           card.className = 'bg-[#14110E] border border-amber-500/25 rounded-2xl p-4 flex flex-col justify-between gap-3';
           card.innerHTML = `
             <div>
-              <span class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-[#E5CFA0] border border-amber-500/30 font-semibold">${d.badge} · ${d.subject}</span>
-              <h4 class="text-sm font-semibold text-white mt-2">${d.title}</h4>
-              <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">${d.reason}</p>
+              <span class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-[#E5CFA0] border border-amber-500/30 font-semibold">${escapeHTML(d.badge)} · ${escapeHTML(d.subject)}</span>
+              <h4 class="text-sm font-semibold text-white mt-2">${escapeHTML(d.title)}</h4>
+              <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">${escapeHTML(d.reason)}</p>
             </div>
             <button type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-[#2A231D] hover:bg-[#C9A96E] hover:text-[#110F0D] text-[#E5CFA0] border border-amber-500/30 transition">
               오늘 교시 플래너에 즉시 배정
@@ -3446,7 +3867,7 @@
             state.tasks.unshift({ id: Date.now(), subject: d.subject, title: d.title, done: false });
             saveState();
             renderTasks();
-            showToast(`"${d.title}" 과제를 교시 플래너에 배정했습니다.`);
+            showToast(`"${escapeHTML(d.title)}" 과제를 교시 플래너에 배정했습니다.`);
           });
           container.appendChild(card);
         });
@@ -3675,6 +4096,10 @@
         const el = document.getElementById('fsrs-list');
         el.innerHTML = '';
         document.getElementById('stat-due').textContent = `${state.fsrsItems.length}단원`;
+        if (!state.fsrsItems.length) {
+          el.innerHTML = '<div class="text-center py-6 text-xs text-stone-500">복습 항목이 없습니다. 오답노트나 암기 카드를 등록하면 여기에 표시됩니다.</div>';
+          return;
+        }
         state.fsrsItems.forEach((item) => {
           const active = item.id === state.selectedFsrsId;
           const btn = document.createElement('button');
@@ -3684,10 +4109,10 @@
           }`;
           btn.innerHTML = `
             <div class="flex items-center justify-between text-[11px]">
-              <span class="text-[#E5CFA0] font-semibold">${item.topic}</span>
-              <span class="text-stone-400">${item.interval}</span>
+              <span class="text-[#E5CFA0] font-semibold">${escapeHTML(item.topic)}</span>
+              <span class="text-stone-400">${escapeHTML(item.interval)}</span>
             </div>
-            <p class="text-xs text-stone-300 mt-1 line-clamp-2">${item.question}</p>
+            <p class="text-xs text-stone-300 mt-1 line-clamp-2">${escapeHTML(item.question)}</p>
           `;
           btn.addEventListener('click', () => {
             state.selectedFsrsId = item.id;
@@ -3735,7 +4160,7 @@
             item.interval = `${map[btn.dataset.rate]} 복습`;
             saveState();
             renderFsrsList();
-            showToast(`FSRS 주기 갱신: "${item.topic}" → ${map[btn.dataset.rate]}`);
+            showToast(`FSRS 주기 갱신: "${escapeHTML(item.topic)}" → ${map[btn.dataset.rate]}`);
           }
         });
       });
@@ -3789,11 +4214,34 @@
 
       function renderScores() {
         const container = document.getElementById('score-sliders');
-        container.innerHTML = '';
+        container.innerHTML = `<form id="score-entry-form" class="col-span-full flex flex-wrap items-center gap-2 p-3 rounded-xl bg-[#14110E] border border-amber-500/20">
+          <input name="subject" required maxlength="24" placeholder="과목명" class="min-w-0 flex-1 bg-[#0F0D0B] border border-amber-500/20 rounded-lg px-3 py-2 text-xs text-stone-100" />
+          <input name="score" required type="number" min="0" max="100" step="0.1" placeholder="점수" class="w-20 bg-[#0F0D0B] border border-amber-500/20 rounded-lg px-3 py-2 text-xs text-stone-100" />
+          <button type="submit" class="px-3 py-2 rounded-lg bg-[#C9A96E] text-[#110F0D] text-xs font-semibold">성적 등록</button>
+        </form>`;
+        const entryForm = document.getElementById('score-entry-form');
+        entryForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const subject = entryForm.elements.subject.value.trim();
+          const score = Number(entryForm.elements.score.value);
+          if (!subject || !Number.isFinite(score) || score < 0 || score > 100) return showToast('과목명과 0~100점 사이의 점수를 입력해 주세요.');
+          state.scores[subject] = score;
+          saveState();
+          renderScores();
+        });
         const vals = Object.values(state.scores);
+        const badge = document.getElementById('pass-verdict-badge');
+        if (!vals.length) {
+          badge.textContent = '아직 등록된 모의고사 성적이 없습니다.';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-stone-500/10 text-stone-400 border border-stone-500/20';
+          const empty = document.createElement('div');
+          empty.className = 'col-span-full text-center py-4 text-xs text-stone-500';
+          empty.textContent = '성적을 등록하면 과목별 점수와 과락 위험을 분석합니다.';
+          container.appendChild(empty);
+          return;
+        }
         const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
         const hasFail = vals.some((v) => v < 40);
-        const badge = document.getElementById('pass-verdict-badge');
         if (hasFail) {
           badge.textContent = `평균 ${avg}점 · 40점 미만 과락 위험!`;
           badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
@@ -3810,7 +4258,7 @@
           card.className = 'bg-[#14110E] border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2';
           card.innerHTML = `
             <div class="flex items-center justify-between text-xs">
-              <span class="text-stone-200 font-medium">${subj}</span>
+              <span class="text-stone-200 font-medium">${escapeHTML(subj)}</span>
               <span class="font-bold ${val < 40 ? 'text-rose-400' : 'text-[#E5CFA0]'}">${val}점</span>
             </div>
             <input type="range" min="10" max="100" value="${val}" class="w-full accent-[#C9A96E] cursor-pointer" />
@@ -3828,11 +4276,13 @@
         const grid = document.getElementById('heatmap-grid');
         grid.innerHTML = '';
         const levels = ['bg-[#1B1713]', 'bg-[#463824]', 'bg-[#7A6037]', 'bg-[#B08C4F]', 'bg-[#E5CFA0]'];
-        for (let i = 0; i < 84; i++) {
+        for (let i = 83; i >= 0; i--) {
+          const iso = addDaysISO(TODAY_STR, -i);
+          const mins = state.studyLogs.filter((log) => log.date === iso).reduce((sum, log) => sum + (Number(log.minutes) || 0), 0);
+          const lvl = mins === 0 ? 0 : mins < 30 ? 1 : mins < 90 ? 2 : mins < 180 ? 3 : 4;
           const cell = document.createElement('div');
-          const lvl = i === 83 ? 4 : (i * 7 + 3) % 5;
           cell.className = `w-3.5 h-3.5 rounded-[3px] ${levels[lvl]} border border-white/5`;
-          cell.title = `${84 - i}일 전 순공 기록`;
+          cell.title = `${iso} · 학습 기록 ${mins}분`;
           grid.appendChild(cell);
         }
       }
@@ -3843,6 +4293,7 @@
       document.getElementById('save-key-btn').addEventListener('click', () => {
         const val = document.getElementById('gemini-key-input').value.trim();
         state.geminiKey = val;
+        try { if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val); else localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) { showToast('API 키를 기기에 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); return; }
         saveState();
         document.getElementById('api-status-text').textContent = val ? 'AI 연결됨' : 'API 키';
         document.getElementById('settings-drawer').classList.add('hidden');
@@ -3946,12 +4397,11 @@
               label: '순공시간 (시간)',
               data: (() => {
                 const mon = getMondayISO(TODAY_STR);
-                const base = [9.4, 10.2, 8.8, 10.6, 9.9, 11.2, 0];
-                return base.map((b, i) => {
+                return Array.from({ length: 7 }, (_, i) => {
                   const iso = addDaysISO(mon, i);
                   const logH = state.studyLogs.filter((l) => l.date === iso).reduce((a, x) => a + (x.minutes || 0), 0) / 60;
                   if (iso === TODAY_STR) return +Math.max(state.elapsedSec / 3600, logH).toFixed(1);
-                  return +(logH > 0 ? logH : b).toFixed(1);
+                  return +logH.toFixed(1);
                 });
               })(),
               backgroundColor: 'rgba(201, 169, 110, 0.78)',
@@ -3976,7 +4426,15 @@
           data: {
             labels: ['세무회계', '재무·원가회계', '세법학 1·2부', '재정학·선택법'],
             datasets: [{
-              data: [32, 30, 24, 14],
+              data: (() => {
+                const buckets = [0, 0, 0, 0];
+                state.studyLogs.forEach((log) => {
+                  const subject = String(log.subject || '');
+                  const idx = /세법학/.test(subject) ? 2 : /세무회계/.test(subject) ? 0 : /재무|원가|회계/.test(subject) ? 1 : /세무|세법/.test(subject) ? 0 : 3;
+                  buckets[idx] += Math.max(0, Number(log.minutes) || 0);
+                });
+                return buckets;
+              })(),
               backgroundColor: ['#C9A96E', '#8C6D3F', '#E5CFA0', '#4A3B28'],
               borderColor: '#191512',
               borderWidth: 2
@@ -4017,11 +4475,8 @@
       document.getElementById('proactive-go-btn').addEventListener('click', () => switchTab(proactiveTargetTab));
       document.getElementById('proactive-done-btn').addEventListener('click', () => {
         proactiveSeed++;
-        state.pointsPlus += 1;
-        saveState();
-        updateHallBriefing();
         updateProactiveMission();
-        showToast('AI 지시 완료! 상점 +1점이 부여되었습니다.');
+        showToast('지시를 확인했습니다. 실제 학습 완료는 공부 기록·과제 체크를 통해 반영됩니다.');
       });
       document.getElementById('proactive-refresh-btn').addEventListener('click', async () => {
         if (state.geminiKey.trim()) {
@@ -4177,7 +4632,8 @@
           const now = new Date();
           const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
           if (remote && remoteTs > localTs) {
-            Object.assign(state, JSON.parse(JSON.stringify(defaultState)), remote, { timerRunning: false, ambientOn: false });
+            const safeRemote = { ...remote }; delete safeRemote.geminiKey;
+          Object.assign(state, JSON.parse(JSON.stringify(defaultState)), safeRemote, { geminiKey: localStorage.getItem(GEMINI_KEY_STORAGE) || state.geminiKey || '', timerRunning: false, ambientOn: false });
             saveState(true);
             refreshAllViews();
             cfg.lastSync = hhmm;
@@ -4234,7 +4690,8 @@
         try {
           const parsed = JSON.parse(await file.text());
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
-          Object.assign(state, JSON.parse(JSON.stringify(defaultState)), parsed, { timerRunning: false, ambientOn: false });
+          const safeImport = { ...parsed }; delete safeImport.geminiKey;
+          Object.assign(state, JSON.parse(JSON.stringify(defaultState)), safeImport, { geminiKey: localStorage.getItem(GEMINI_KEY_STORAGE) || state.geminiKey || '', timerRunning: false, ambientOn: false });
           saveState();
           refreshAllViews();
           showToast('백업 파일에서 데이터를 복원했습니다.');
@@ -4246,12 +4703,47 @@
       });
 
       document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { commitTimerElapsed(); saveState(true); }
         if (document.visibilityState === 'visible') {
           const nowISO = toLocalISO(new Date());
           if (typeof syncTimetableWithDate === 'function') syncTimetableWithDate(nowISO);
           syncWithGist(false);
         }
       });
+
+      window.addEventListener('pagehide', () => {
+        if (state.timerRunning) {
+          commitTimerElapsed(); timerBaseSec = state.elapsedSec; timerStartedAt = null; state.timerRunning = false;
+          clearInterval(timerInterval); timerInterval = null; saveState(true);
+        }
+      });
+      // D'OR appearance: persistent Noir / Ivory theme switch.
+      const dorThemeButton = document.getElementById('dor-theme-toggle');
+      const dorThemeLabel = document.getElementById('dor-theme-label');
+      const dorThemeIcon = document.getElementById('dor-theme-icon');
+      function applyDorTheme(theme, announce = false) {
+        const next = ['noir', 'ivory', 'focus'].includes(theme) ? theme : 'noir';
+        const names = { noir: 'Noir Classic', ivory: 'Ivory Leather', focus: 'Focus Minimal' };
+        const nextTarget = { noir: 'IVORY', ivory: 'FOCUS', focus: 'NOIR' };
+        document.documentElement.setAttribute('data-dor-theme', next);
+        try { localStorage.setItem('dor_theme_v1', next); } catch (e) { console.warn('DOR theme preference could not be saved:', e); }
+        if (dorThemeLabel) dorThemeLabel.textContent = nextTarget[next];
+        if (dorThemeButton) {
+          dorThemeButton.setAttribute('aria-pressed', String(next !== 'noir'));
+          dorThemeButton.setAttribute('aria-label', `${names[next]} 적용 중 · 다음 테마 ${nextTarget[next]}`);
+          dorThemeButton.title = `현재 ${names[next]} · 클릭하여 ${nextTarget[next]} 테마로 전환`;
+        }
+        if (announce && typeof showToast === 'function') showToast(`${names[next]} 테마를 적용했습니다.`);
+      }
+      if (dorThemeButton) {
+        const currentTheme = document.documentElement.getAttribute('data-dor-theme') || 'noir';
+        applyDorTheme(currentTheme, false);
+        dorThemeButton.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-dor-theme') || 'noir';
+          const order = ['noir', 'ivory', 'focus'];
+          applyDorTheme(order[(order.indexOf(current) + 1) % order.length], true);
+        });
+      }
 
       updateGistStatusUI();
       setTimeout(() => syncWithGist(false), 180);
