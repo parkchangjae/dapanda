@@ -503,7 +503,7 @@
           <input id="homeQuickTutorInput" type="text" placeholder="궁금한 세법 조문·부가세 신탁·K-IFRS 1118호·상법 쟁점을 바로 물어보세요..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-white placeholder-[#86868b] text-xs sm:text-[13px] font-medium border border-black/[0.05] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007aff] transition" />
           <div class="flex items-center gap-2 shrink-0">
             <label for="ctaTutorPhotoInput" class="px-3.5 py-2.5 rounded-2xl bg-[#1d1d1f] hover:bg-black text-white text-xs font-bold cursor-pointer transition flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm">
-              <span>📸 문제 사진 판독</span>
+              <span>📸 사진·PDF 판독</span>
             </label>
             <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold shadow-sm transition whitespace-nowrap">조교 질문하기</button>
           </div>
@@ -1236,8 +1236,8 @@
         <form id="ctaTutorForm" class="flex flex-col sm:flex-row gap-2">
           <input id="ctaTutorInput" type="text" placeholder="궁금한 세법 조문·재무회계 기준서·재정학·상법 회사법 논리를 물어보세요..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-xs sm:text-sm font-medium text-[#1d1d1f]" />
           <label class="cursor-pointer px-3 py-2.5 rounded-xl bg-[#f5f5f7] hover:bg-black/[0.08] text-xs font-semibold text-[#1d1d1f] text-center shrink-0 transition">
-            <span>📷 문제 사진</span>
-            <input id="ctaTutorPhotoInput" type="file" accept="image/*" class="hidden" />
+            <span>📷 사진·PDF</span>
+            <input id="ctaTutorPhotoInput" type="file" accept="image/*,.pdf,application/pdf" class="hidden" />
           </label>
           <button type="button" id="btnCtaTutorTranslate" class="px-3.5 py-2.5 rounded-xl bg-[#007aff]/10 hover:bg-[#007aff]/20 text-xs font-semibold text-[#007aff] shrink-0 transition">🌐 K-IFRS 번역</button>
           <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold shrink-0 transition">조교 질문하기</button>
@@ -4936,17 +4936,17 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         ? 'bg-[#1d1d1f] text-white font-semibold'
         : 'text-[#1d1d1f] hover:bg-black/[0.05] font-medium';
       const topicBtns = [
-        `<button type="button" data-topic="all" class="px-2.5 py-1 rounded-xl text-[11px] whitespace-nowrap shrink-0 text-left transition ${allBtnCls}">전체 과목</button>`
+        `<button type="button" data-topic="all" class="px-2 py-1 rounded-xl text-[11px] whitespace-nowrap shrink-0 text-left transition ${allBtnCls}">전체</button>`
       ];
       getAllSubjects().forEach(sub => {
         const active = homeTopicFilter === sub.id;
         const subPendingCnt = state.reviews.filter(r => r.status === 'pending' && r.subjectId === sub.id).length;
+        const compactName = sub.name === '원가관리회계' ? '원가회계' : sub.name;
         topicBtns.push(`
-          <button type="button" draggable="true" data-topic="${sub.id}" class="topic-drag-item group px-2.5 py-1 rounded-xl text-[11px] whitespace-nowrap shrink-0 text-left flex items-center justify-between gap-1.5 transition cursor-grab active:cursor-grabbing ${active ? 'bg-[#1d1d1f] text-white font-semibold' : 'text-[#1d1d1f] hover:bg-black/[0.05] font-medium'}">
-            <span class="flex items-center gap-2">
-              <span class="text-[10px] opacity-35 group-hover:opacity-80 select-none">⋮⋮</span>
-              <span class="w-2 h-2 rounded-full shrink-0" style="background:${sub.color}"></span>
-              <span>${escapeHtml(sub.name)}</span>
+          <button type="button" draggable="true" data-topic="${sub.id}" class="topic-drag-item group px-2 py-1 rounded-xl text-[11px] whitespace-nowrap shrink-0 text-left flex items-center justify-between gap-1 transition cursor-grab active:cursor-grabbing ${active ? 'bg-[#1d1d1f] text-white font-semibold' : 'text-[#1d1d1f] hover:bg-black/[0.05] font-medium'}">
+            <span class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${sub.color}"></span>
+              <span>${escapeHtml(compactName)}</span>
             </span>
             ${subPendingCnt > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-white/20 text-white' : 'bg-[#ff3b30]/10 text-[#ff3b30]'}">${subPendingCnt}</span>` : ''}
           </button>
@@ -12119,10 +12119,16 @@ ${draftText}
         e.target.value = '';
         return;
       }
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+      if (isPdf && file.size > 18 * 1024 * 1024) {
+        ans.textContent = 'PDF 파일 크기는 18MB 이하만 지원합니다. 페이지를 나누어 올려주세요.';
+        e.target.value = '';
+        return;
+      }
       let sec = 0;
-      let stepLabel = '이미지 최적화 중';
+      let stepLabel = isPdf ? 'PDF 문서 읽는 중' : '이미지 최적화 중';
       const renderProgress = () => {
-        ans.textContent = `AI 조교가 문제 사진을 분석 중입니다... (${sec}초 경과 · ${stepLabel})`;
+        ans.textContent = `AI 조교가 ${isPdf ? 'PDF 문제지' : '문제 사진'}를 분석 중입니다... (${sec}초 경과 · ${stepLabel})`;
       };
       renderProgress();
       const progTimer = setInterval(() => { sec++; renderProgress(); }, 1000);
@@ -12130,15 +12136,25 @@ ${draftText}
       const reader = new FileReader();
       reader.onerror = () => {
         clearInterval(progTimer);
-        ans.textContent = '사진 파일을 읽지 못했습니다. PNG/JPG 이미지로 다시 시도해 주세요.';
+        ans.textContent = '파일을 읽지 못했습니다. JPG/PNG 이미지나 PDF 파일로 다시 시도해 주세요.';
         e.target.value = '';
       };
       reader.onload = async () => {
         try {
-          const fast = await compressImageForVision(reader.result, 1024, 0.78);
-          const partsSplit = String(fast || '').split(',');
-          if (partsSplit.length < 2 || !partsSplit[1]) throw new Error('이미지 인코딩에 실패했습니다. JPG/PNG 파일인지 확인해 주세요.');
-          const mime = (partsSplit[0].match(/data:(.*?);/) || [])[1] || 'image/jpeg';
+          let mime = 'image/jpeg';
+          let b64Data = '';
+          if (isPdf) {
+            const partsSplit = String(reader.result || '').split(',');
+            if (partsSplit.length < 2 || !partsSplit[1]) throw new Error('PDF 인코딩에 실패했습니다.');
+            mime = 'application/pdf';
+            b64Data = partsSplit[1];
+          } else {
+            const fast = await compressImageForVision(reader.result, 1024, 0.78);
+            const partsSplit = String(fast || '').split(',');
+            if (partsSplit.length < 2 || !partsSplit[1]) throw new Error('이미지 인코딩에 실패했습니다. JPG/PNG 파일인지 확인해 주세요.');
+            mime = (partsSplit[0].match(/data:(.*?);/) || [])[1] || 'image/jpeg';
+            b64Data = partsSplit[1];
+          }
           const photoPrompt = `첨부된 세무사(CTA) 시험 문제 사진을 판독해 99.9% 정확도로 풀이하세요.
 [필수 검증 순서 — 반드시 아래 순서대로 작성하고, 선지 판정과 최종 정답이 절대 모순되지 않게 하세요]
 ### [1] 문제 및 조건 판독
@@ -12150,7 +12166,7 @@ ${draftText}
 ### [4] 출제자가 자주 파는 오답 함정 포인트`;
           const res = await askGroundedCtaTutor(
             photoPrompt,
-            { inlineData: { mimeType: mime, data: partsSplit[1] } },
+            { inlineData: { mimeType: mime, data: b64Data } },
             (lbl) => { stepLabel = lbl; renderProgress(); }
           );
           clearInterval(progTimer);
