@@ -732,12 +732,24 @@
           <p class="text-xs text-[#86868b] mt-0.5">주간 캘린더에서 제목을 누르면 날짜나 내용을 언제든 수정·삭제할 수 있습니다.</p>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" id="btnAiBulkTimetable" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition">✨ AI 시간표 일괄 등록</button>
           <button type="button" id="btnOpenReminderAdd" class="px-3 py-1.5 rounded-lg bg-[#007aff] text-white text-xs font-semibold">+ 일정/시간표 추가</button>
           <div class="inline-flex bg-black/[0.05] p-0.5 rounded-lg text-xs">
             <button type="button" data-review-filter="due" class="review-filter-btn px-3 py-1 rounded-md font-semibold bg-white text-[#1d1d1f] shadow-sm">오늘·밀림</button>
             <button type="button" data-review-filter="upcoming" class="review-filter-btn px-3 py-1 rounded-md font-medium text-[#6e6e73]">예정</button>
             <button type="button" data-review-filter="done" class="review-filter-btn px-3 py-1 rounded-md font-medium text-[#6e6e73]">완료</button>
           </div>
+        </div>
+      </div>
+      <div id="aiBulkTimetableDrawer" class="hidden rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] p-4 space-y-2.5 border border-black/[0.06]">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-[#1d1d1f] dark:text-white">✨ AI 학원 시간표 일괄 등록 (카톡 공지 · 시간표 텍스트 붙여넣기)</p>
+          <button type="button" id="btnCloseBulkTimetable" class="text-xs text-[#86868b] hover:text-[#1d1d1f]">닫기</button>
+        </div>
+        <textarea id="aiBulkTimetableInput" rows="3" placeholder="예: 월/수/금 오전 법인세 실강, 화/목 오후 재무회계 객관식, 토 오전 원가관리회계 보강 (정확한 시간 없이 오전/오후만 적어도 자동 교시 배정됩니다)" class="w-full rounded-xl bg-white dark:bg-[#1c1c1e] p-3 text-xs text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007aff]"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10.5px] text-[#86868b]">오늘부터 향후 7일 일정으로 자동 생성됩니다.</span>
+          <button type="button" id="btnRunBulkTimetable" class="px-4 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold transition">AI로 일괄 등록</button>
         </div>
       </div>
       <div id="reviewTypeFilterBar" class="flex items-center gap-1.5 overflow-x-auto"></div>
@@ -13212,6 +13224,150 @@ ${draftText}
         }
       } catch (_) {}
       box.textContent = '주간 리밸런싱 분석 중 오류가 발생했습니다.';
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    // Goblin Tools-style AI Micro-Step Task Slicer + iPad Trackpad Context Menu on #homeTaskList
+    const taskListEl = document.getElementById('homeTaskList');
+    if (!taskListEl) return;
+    taskListEl.addEventListener('contextmenu', e => {
+      const row = e.target.closest('div.flex');
+      const chk = row?.querySelector('[data-task-toggle]');
+      if (!chk) return;
+      e.preventDefault();
+      const taskId = chk.dataset.taskToggle;
+      const task = (state.tasks || []).find(t => t.id === taskId);
+      if (!task) return;
+      const ctxMenu = document.getElementById('dpTrackpadMenu');
+      if (!ctxMenu) return;
+      ctxMenu.innerHTML = `
+        <div class="px-2.5 py-1 text-[10px] font-bold text-[#86868b] border-b border-black/[0.06] mb-1 truncate">${escapeHtml(task.title)}</div>
+        <button type="button" data-tctx="slice" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-[#007aff] hover:text-white transition flex items-center gap-2">✨ AI로 3단계 실행 쪼개기</button>
+        <button type="button" data-tctx="focus" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-emerald-600 hover:text-white transition flex items-center gap-2">⏱️ 이 할 일로 타이머 시작</button>
+        <button type="button" data-tctx="del" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-rose-600 hover:text-white transition flex items-center gap-2">🗑️ 할 일 삭제</button>
+      `;
+      const x = Math.min(window.innerWidth - 230, Math.max(8, e.clientX));
+      const y = Math.min(window.innerHeight - 150, Math.max(8, e.clientY));
+      ctxMenu.style.left = x + 'px';
+      ctxMenu.style.top = y + 'px';
+      ctxMenu.classList.remove('hidden');
+      ctxMenu.onclick = async ev => {
+        const b = ev.target.closest('[data-tctx]');
+        if (!b) return;
+        const act = b.dataset.tctx;
+        ctxMenu.classList.add('hidden');
+        if (act === 'del') {
+          state.tasks = (state.tasks || []).filter(t => t.id !== taskId);
+          saveState();
+          renderHomeTimetableAndTasks?.();
+        } else if (act === 'focus') {
+          const aIdx = Math.max(0, (state.periods || []).findIndex(p => p.status === 'active'));
+          if (state.periods?.[aIdx]) {
+            state.periods[aIdx].focus = task.title;
+            saveState();
+            renderHomeTimetableAndTasks?.();
+            window.updatePeriodTimerUI?.();
+          }
+          document.getElementById('btnPeriodTimerToggle')?.click();
+        } else if (act === 'slice') {
+          const apiKey = String(state.geminiApiKey || '').trim();
+          if (!apiKey) return showToast?.('AI 쪼개기를 위해 Gemini API 키를 먼저 등록해 주세요.');
+          showToast?.(`✨ "${task.title}"을(를) 3단계 실행 단위로 분해 중입니다...`);
+          try {
+            const res = await callGeminiModel(apiKey, {
+              contents: [{ parts: [{ text: `2027 세무사 수험생의 학습 과제 "${task.title}"를 바로 손에 잡히는 30~50분 단위 3개 하위 단계로 쪼개 JSON으로 반환하세요: {"steps":["단계1","단계2","단계3"]}` }] }],
+              generationConfig: { response_mime_type: 'application/json', temperature: 0.25 }
+            }, 15000, 2);
+            if (res && res.ok) {
+              const d = await res.json();
+              const parsed = window.safeParseGeminiJson(d, {});
+              if (Array.isArray(parsed.steps) && parsed.steps.length) {
+                const idx = state.tasks.findIndex(t => t.id === taskId);
+                const newItems = parsed.steps.slice(0, 3).map((st, k) => ({
+                  id: `t-slice-${Date.now()}-${k}`,
+                  subjectId: task.subjectId || 'tax',
+                  title: `↳ ${String(st).trim()}`,
+                  done: false
+                }));
+                state.tasks.splice(idx + 1, 0, ...newItems);
+                saveState();
+                renderHomeTimetableAndTasks?.();
+                window.logPandaActivity?.(`할 일 AI 3단계 분해 (${task.title})`);
+                showToast?.('✅ 3단계 실행 블록이 추가되었습니다!');
+              }
+            }
+          } catch (_) { showToast?.('할 일 분해 중 오류가 발생했습니다.'); }
+        }
+      };
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const btnOpen = document.getElementById('btnAiBulkTimetable');
+    const drawer = document.getElementById('aiBulkTimetableDrawer');
+    const btnClose = document.getElementById('btnCloseBulkTimetable');
+    const btnRun = document.getElementById('btnRunBulkTimetable');
+    const inp = document.getElementById('aiBulkTimetableInput');
+    if (!btnOpen || !drawer || !btnRun) return;
+    btnOpen.addEventListener('click', () => {
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) inp?.focus();
+    });
+    btnClose?.addEventListener('click', () => drawer.classList.add('hidden'));
+    btnRun.addEventListener('click', async () => {
+      const txt = (inp?.value || '').trim();
+      if (!txt) return showToast?.('학원 시간표 텍스트를 먼저 붙여넣어 주세요.');
+      const apiKey = String(state.geminiApiKey || '').trim();
+      if (!apiKey) return showToast?.('AI 시간표 파싱을 위해 Gemini API 키를 먼저 등록해 주세요.');
+      btnRun.disabled = true;
+      btnRun.textContent = '분석 중...';
+      try {
+        const res = await callGeminiModel(apiKey, {
+          contents: [{ parts: [{ text: `오늘 날짜는 ${TODAY}입니다. 다음 2027 세무사 수험생의 학원 시간표 텍스트를 해석해 오늘부터 향후 7일간의 일정 JSON 배열로 반환하세요.\n규칙: subjectId는 fin|cost|tax|pub|law 중 하나, timeSlot은 "오전" 또는 "오후" 또는 "야간" 또는 "HH:MM", date는 YYYY-MM-DD.\n입력: ${txt}\nJSON: {"items":[{"date":"YYYY-MM-DD","subjectId":"tax","title":"강의명","timeSlot":"오전"}]}` }] }],
+          generationConfig: { response_mime_type: 'application/json', temperature: 0.15 }
+        }, 18000, 2);
+        if (res && res.ok) {
+          const d = await res.json();
+          const parsed = window.safeParseGeminiJson(d, {});
+          const items = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+          if (items.length) {
+            items.forEach((it, k) => {
+              const slot = String(it.timeSlot || '오전').trim();
+              const subId = ['fin', 'cost', 'tax', 'pub', 'law'].includes(it.subjectId) ? it.subjectId : (typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(it.title || '') : 'tax');
+              state.reviews.unshift({
+                id: `r-lec-${Date.now()}-${k}`,
+                logId: null,
+                subjectId: subId,
+                title: `${String(it.title || '학원 실강').trim()} (${slot})`,
+                memo: `학원 시간표 · ${slot}`,
+                nextReviewDate: normalizeYptDate(it.date) || TODAY,
+                status: 'pending',
+                reviewCount: 0,
+                isSpaced: false,
+                stepIndex: 0
+              });
+            });
+            saveState();
+            renderAll();
+            window.logPandaActivity?.(`AI 학원 시간표 ${items.length}건 일괄 등록`);
+            drawer.classList.add('hidden');
+            inp.value = '';
+            showToast?.(`✅ 학원 시간표 ${items.length}건을 등록하고 오늘 교시에 자동 반영했습니다!`);
+          } else {
+            showToast?.('시간표를 인식하지 못했습니다. 요일과 과목을 조금 더 명확히 적어주세요.');
+          }
+        }
+      } catch (_) {
+        showToast?.('시간표 분석 중 오류가 발생했습니다.');
+      } finally {
+        btnRun.disabled = false;
+        btnRun.textContent = 'AI로 일괄 등록';
+      }
     });
   })();
   </script>
