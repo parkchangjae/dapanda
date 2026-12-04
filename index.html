@@ -6768,7 +6768,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       });
       if (pendingIndices.length === 0) return;
 
-      const chunkSize = 3;
+      const chunkSize = 2;
       let doneCount = 0;
       for (let i = 0; i < pendingIndices.length; i += chunkSize) {
         const batchIdxs = pendingIndices.slice(i, i + chunkSize);
@@ -6785,7 +6785,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
           try {
             if (attempt > 0) await new Promise(r => setTimeout(r, 800));
             const lawRules = [...(window.CTA_VERIFIED_LAW_PACK || []), ...(state.customLawRules || [])].join('\n- ');
-            const pass2Prompt = `[2027 검증 법령·기준서 룰팩]\n- ${lawRules}\n\n다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 검증하고, 아래 가이드 및 Few-Shot 표 예시에 맞춰 실전 와꾸(wakku)와 비전공자도 한눈에 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
+            const pass2Prompt = `[2027 검증 법령·기준서 룰팩]\n- ${lawRules}\n\n다음 세무사 1차 문제 ${miniPayload.length}개에 대해 입력된 answerIndex는 1차 초안일 뿐이므로 절대 그대로 믿지 말고, 반드시 처음부터 직접 계산·조문 대조를 끝까지 수행한 뒤 옳은 정답 번호(answerIndex 0~4)를 독립 확정하고, 아래 가이드 및 Few-Shot 표 예시에 맞춰 실전 와꾸(wakku)와 비전공자도 한눈에 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
 ${CTA_WAKKU_GUIDE}
 ${CTA_FEWSHOT_WAKKU}
 입력 문제:
@@ -6793,8 +6793,8 @@ ${JSON.stringify(miniPayload)}
 JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸] ...","choiceNotes":"① 출제 의도·함정 ② 단계별 쉬운 풀이(최신 법령·기준서 근거) ③ ①~⑤ 모든 선지 1:1 정오 해설"}]`;
             const res2 = await callGeminiModel(apiKey, {
               contents: [{ parts: [{ text: pass2Prompt }] }],
-              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 24576, temperature: 0.1, thinkingConfig: { thinkingBudget: 1024 } }
-            }, 40000, 4, false);
+              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 32768, temperature: 0.05, thinkingConfig: { thinkingBudget: 4096 } }
+            }, 60000, 4, true);
             if (!res2 || !res2.ok) throw new Error(`API ${res2 ? res2.status : 'error'}`);
             const data2 = await res2.json();
             let r2 = data2.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
@@ -11279,6 +11279,7 @@ ${CTA_WAKKU_GUIDE}`;
       '[재정학] 사회보험·지방재정: 부과방식 수익률=인구성장률+실질임금상승률, 티부 가설(발로 하는 투표), 리카도 등가정리(국채=증세)',
       '[세법·국기/징수] 제척기간·시효·가산세: 부과제척기간 원칙 5년(무신고 7년·부정 10년·역외 7~15년), 소멸시효 5년(5억↑ 10년), 경정청구 법정신고기한 5년 이내, 무신고 20%(부정 40%)·과소 10%(부정 40%)·납부지연 1일 0.022%',
       '[원가·강경태] 종합·결합·표준·제약자원: 종합원가 공손 검사시점(0%─검사─100%) 정상공손 완성/기말 안분 여부 판별, 복수분리점 2차→1차 NRV 역산 후 1차→2차 배분, 표준원가 구입시점(AQp×AP|AQp×SP) vs 사용시점 분리, 제약자원 1순위=제약요소 단위당 공헌이익',
+      '[원가·전부 vs 변동원가] 공헌이익손익계산서(변동원가계산)에는 고정제조간접원가 조업도차이(생산량차이)가 절대 존재하지 않음(0)! 고정제조간접원가는 예산/실제 전액을 기간비용으로 일괄 차감하며, 조업도차이는 오직 전부원가계산에서만 손익에 반영됨(예산차이·변동원가차이만 변동원가계산 조정 가능).',
       '[민법·총칙] 의사표시·소멸시효: 비진의(원칙 유효·상대방 알았거나 알 수 있었을 때 무효), 통정허위(무효), 착오·사기강박(취소) 모두 선의의 제3자에게 대항 불가. 소멸시효 민사 10년·상사 5년·단기 3년(임금·공사)/1년(숙박·음식)',
       '[행정소송법] 취소·무효·부작위: 취소소송 제소기간 처분 있음을 안 날 90일·있은 날 1년(정당한 사유 예외), 원고적격 법률상 이익, 처분청의 반복금지·재처분 의무(기속력), 공익상 사정판결(원고 패소·소송비용 피고 부담)'
     ];
@@ -11954,16 +11955,16 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       let res = await callGeminiModel(apiKey, {
         contents: [{ parts }],
         tools: [{ google_search: {} }],
-        generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 1024 } }
-      }, 45000, 4, false);
+        generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 4096 } }
+      }, 60000, 4, false);
       if (!res || !res.ok) {
         if (res && (res.status === 401 || res.status === 403)) {
           throw new Error(`API 키 권한/유효성 오류 (HTTP ${res.status}). 설정에서 Gemini API 키를 확인해 주세요.`);
         }
         res = await callGeminiModel(apiKey, {
           contents: [{ parts }],
-          generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 512 } }
-        }, 40000, 5, false);
+          generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 2048 } }
+        }, 50000, 5, false);
       }
       if (!res || !res.ok) {
         res = await callGeminiModel(apiKey, {
@@ -11984,30 +11985,37 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       // 2단계: Gemini 2.5 Pro(또는 고추론 모델) 적대적 교차 검증 패스 — 그럴듯한 오답 해설 원천 차단
       if (onStep) onStep('2/2 Pro 출제위원 교차 검증 중');
       try {
-        const auditPrompt = `[역할: 2027 세무사(CTA) 시험 출제위원 및 법령 감사관]
-아래 1차 AI 분석 초안에는 '구법(개정 전 조문) 혼동', '주체(위탁자↔수탁자) 뒤바뀜', '원칙과 예외 혼동', '선지 판정과 최종 정답의 자기모순'이 숨어 있을 수 있습니다.
-1차 초안의 결론을 절대 그대로 믿지 말고, Google 검색으로 현행 조문(법·시행령·K-IFRS)을 직접 재확인한 뒤 틀린 부분이 있으면 과감히 바로잡아 최종 완성본을 출력하세요.
+        const auditPrompt = `[역할: 2027 세무사(CTA) 1·2차 시험 출제위원 및 회계·세법 정밀 검산관]
+아래 1차 초안에는 다음 치명적 오류가 숨어 있을 수 있습니다. 1차 결론을 절대 그대로 믿지 말고 모든 숫자와 조문을 처음부터 재검산해 오류가 있으면 즉시 교정하세요:
+1) 원가·재무 계산 오류: 공헌이익손익계산서(변동원가계산)에 전부원가 전용 '고정제조간접원가 조업도차이'를 잘못 가감했는지 확인! 변동원가계산은 고정제조간접원가 예산/실제액만 차감하며 조업도차이는 0입니다.
+2) 세법·재무·상법 개정 오류: K-IFRS 제1118호/제1007호(영업손익 출발·이자/배당 분류), 2026~2027 개정세법, 상법 1·2·3차 개정(독립이사 1/3·자기주식 1년 소각·주주 충실의무) 위반 여부.
+3) 사칙연산·표 합계·분개 차대 일치: 표 안의 모든 더하기/빼기/곱하기와 최종 합계 금액을 1원 단위까지 다시 검산하세요.
+4) 객관식은 ①~⑤ 선지 판정과 최종 정답 일치 여부, 2차 주관식은 물음 1, 2, 3... 요구사항별 완결성 확인.
 
 [검증 기준 룰팩]
 - ${groundTruth}
 
-[필수 출력 규격: 위 와꾸 가이드의 ### [1]~[4] 4단 구조 + '|' 표 형식을 100% 일관되게 유지하세요]
-
 [1차 AI 분석 초안]
 ${draftText}
 
-[출력 형식]
-### [1] 문제 및 조건 판독
-### [2] 선지별 조문·기준서 1:1 대조 검증 (①~⑤)
-### [3] 최종 정답 및 핵심 결론
-### [4] 출제자가 자주 파는 오답 함정 포인트`;
+[필수 출력 규격: ### [1]~[4] 4단 구조 + '|' 표 형식 (단일 결론 줄에는 표 대신 문장/불릿 사용)]
+### [1] 정답 및 3초 결론
+### [2] 실전 풀이 와꾸 (고정 '|' 표 · 물음별 풀이)
+### [3] ①~⑤ 선지 1:1 정오 판독 (주관식은 요구사항 검산)
+### [4] 출제자 함정 & 1줄 암기 코드`;
         const auditParts = [{ text: auditPrompt }];
         if (normalizedImg) auditParts.push(normalizedImg);
-        const res2 = await callGeminiModel(apiKey, {
+        let res2 = await callGeminiModel(apiKey, {
           contents: [{ parts: auditParts }],
           tools: [{ google_search: {} }],
-          generationConfig: { temperature: 0.05 }
-        }, 22000, 2, true);
+          generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 2048 } }
+        }, 45000, 4, true);
+        if (!res2 || !res2.ok) {
+          res2 = await callGeminiModel(apiKey, {
+            contents: [{ parts: auditParts }],
+            generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 2048 } }
+          }, 40000, 4, true);
+        }
         if (res2 && res2.ok) {
           const data2 = await res2.json();
           const verifiedText = data2?.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
