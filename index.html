@@ -12120,18 +12120,91 @@ ${draftText}
         return;
       }
       const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-      if (isPdf && file.size > 18 * 1024 * 1024) {
-        ans.textContent = 'PDF 파일 크기는 18MB 이하만 지원합니다. 페이지를 나누어 올려주세요.';
+      if (isPdf && file.size > 50 * 1024 * 1024) {
+        ans.textContent = 'PDF 파일 크기는 최대 50MB까지 지원합니다. (현재: ' + (file.size / (1024 * 1024)).toFixed(1) + 'MB)';
         e.target.value = '';
         return;
       }
       let sec = 0;
-      let stepLabel = isPdf ? 'PDF 문서 읽는 중' : '이미지 최적화 중';
+      let stepLabel = isPdf ? (file.size > 14 * 1024 * 1024 ? '대용량 PDF Files API 전송 중' : 'PDF 문서 읽는 중') : '이미지 최적화 중';
       const renderProgress = () => {
         ans.textContent = `AI 조교가 ${isPdf ? 'PDF 문제지' : '문제 사진'}를 분석 중입니다... (${sec}초 경과 · ${stepLabel})`;
       };
       renderProgress();
       const progTimer = setInterval(() => { sec++; renderProgress(); }, 1000);
+
+      const uploadPdfViaFilesApi = async (pdfFile) => {
+        const apiKey = String(state.geminiApiKey || '').trim();
+        const startRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: {
+            'X-Goog-Upload-Protocol': 'resumable',
+            'X-Goog-Upload-Command': 'start',
+            'X-Goog-Upload-Header-Content-Length': String(pdfFile.size),
+            'X-Goog-Upload-Header-Content-Type': 'application/pdf',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ file: { display_name: pdfFile.name || 'cta_exam.pdf' } })
+        });
+        if (!startRes.ok) throw new Error(`대용량 PDF 업로드 시작 실패 (HTTP ${startRes.status})`);
+        const uploadUrl = startRes.headers.get('x-goog-upload-url') || startRes.headers.get('X-Goog-Upload-URL');
+        if (!uploadUrl) throw new Error('업로드 세션 URL을 받지 못했습니다.');
+        const upRes = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: {
+            'X-Goog-Upload-Command': 'upload, finalize',
+            'X-Goog-Upload-Offset': '0'
+          },
+          body: pdfFile
+        });
+        if (!upRes.ok) throw new Error(`대용량 PDF 전송 실패 (HTTP ${upRes.status})`);
+        const upJson = await upRes.json();
+        const fileUri = upJson?.file?.uri;
+        const fileName = upJson?.file?.name;
+        if (!fileUri) throw new Error('Gemini File URI를 받지 못했습니다.');
+        if (upJson?.file?.state === 'PROCESSING' && fileName) {
+          for (let w = 0; w < 10; w++) {
+            await new Promise(r => setTimeout(r, 1200));
+            const chk = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${encodeURIComponent(apiKey)}`);
+            if (chk.ok) {
+              const cj = await chk.json();
+              if (cj?.state === 'ACTIVE') break;
+            }
+          }
+        }
+        return { fileData: { mimeType: 'application/pdf', fileUri } };
+      };
+
+      const photoPrompt = `첨부된 세무사(CTA) 1차·2차 시험 문제(사진 또는 PDF)를 판독해 99.9% 정확도로 풀이하세요.
+- 1차 객관식(①~⑤)이면: ### [1] 문제·조건 판독 → ### [2] ①~⑤ 선지 조문·기준서 1:1 대조 검증([O]/[X]) → ### [3] 최종 정답 확정 → ### [4] 오답 함정
+- 2차 주관식·사례형(물음 1, 2, 3...)이면: ### [1] 쟁점·적용기준서/세법 요약 → ### [2] 물음별 실전 풀이 와꾸('|' 정산표·약식분개·2단 세무조정표로 모든 산식 전개) → ### [3] 최종 답안 정리 → ### [4] 감점 주의 포인트`;
+
+      if (isPdf && file.size > 14 * 1024 * 1024) {
+        (async () => {
+          try {
+            const mediaPart = await uploadPdfViaFilesApi(file);
+            stepLabel = '대용량 PDF 문제 판독·검증 중';
+            const res = await askGroundedCtaTutor(
+              photoPrompt,
+              mediaPart,
+              (lbl) => { stepLabel = lbl; renderProgress(); }
+            );
+            clearInterval(progTimer);
+            const srcHtml = (res?.sources || []).length
+              ? `<div class="mt-2 pt-2 border-t border-black/[0.06] text-[10.5px] text-[#6e6e73]">참고 법령·자료: ${res.sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" class="text-[#007aff] underline mr-2">${escapeHtml(s.title || s.uri)}</a>`).join('')}</div>`
+              : '';
+            ans.innerHTML = `<div class="space-y-1.5">${formatTutorMarkdownHtml(res?.text || '판독 결과가 비어 있습니다.')}${srcHtml}</div>`;
+            lastTutorTopic = `${file.name} (2차/대용량 PDF)`;
+            lastTutorAnswer = res?.text || '';
+          } catch (err) {
+            clearInterval(progTimer);
+            ans.textContent = err?.message || '대용량 PDF 분석 중 오류가 발생했습니다.';
+          } finally {
+            e.target.value = '';
+          }
+        })();
+        return;
+      }
 
       const reader = new FileReader();
       reader.onerror = () => {
@@ -12155,15 +12228,6 @@ ${draftText}
             mime = (partsSplit[0].match(/data:(.*?);/) || [])[1] || 'image/jpeg';
             b64Data = partsSplit[1];
           }
-          const photoPrompt = `첨부된 세무사(CTA) 시험 문제 사진을 판독해 99.9% 정확도로 풀이하세요.
-[필수 검증 순서 — 반드시 아래 순서대로 작성하고, 선지 판정과 최종 정답이 절대 모순되지 않게 하세요]
-### [1] 문제 및 조건 판독
-- 질문이 '옳은 것'을 묻는지 '옳지 않은 것'을 묻는지, 단서 조건을 정확히 적으세요.
-### [2] 선지별 조문·기준서 1:1 대조 검증 (①~⑤)
-- 사진 속 ①~⑤ 선지를 하나씩 원문 요지와 현행 세법·시행령·K-IFRS 조문 번호(예: 부가가치세법 제3조 제2항·제3항, 시행령 제5조의2 등)에 대조해 각각 [O] 또는 [X]와 정확한 이유를 적으세요.
-### [3] 최종 정답 및 핵심 결론
-- 위 [2]의 O/X 판정 결과와 [1]의 질문 조건(옳은 것/옳지 않은 것)을 대조해 최종 정답 번호 1개를 확정하세요.
-### [4] 출제자가 자주 파는 오답 함정 포인트`;
           const res = await askGroundedCtaTutor(
             photoPrompt,
             { inlineData: { mimeType: mime, data: b64Data } },
