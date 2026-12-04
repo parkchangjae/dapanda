@@ -12031,9 +12031,10 @@ ${draftText}
       let i = 0;
       while (i < lines.length) {
         const t = lines[i].trim();
-        if (t.includes('|') && t.split('|').length >= 2 && !/^#{1,4}\s+/.test(t)) {
+        if (t.includes('|') && t.split('|').length >= 2 && !/^#{1,4}\s+/.test(t) && !/^[*-]\s+/.test(t)) {
+          const startIdx = i;
           const tblRows = [];
-          while (i < lines.length && lines[i].trim().includes('|')) {
+          while (i < lines.length && lines[i].trim().includes('|') && !/^[*-]\s+/.test(lines[i].trim())) {
             const rt = lines[i].trim();
             if (!/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(rt)) {
               const cells = rt.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
@@ -12041,12 +12042,13 @@ ${draftText}
             }
             i++;
           }
-          if (tblRows.length > 0) {
+          if (tblRows.length >= 2) {
             const head = tblRows[0];
             const body = tblRows.slice(1);
-            out.push(`<div class="my-2 overflow-x-auto rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1c1c1e]"><table class="w-full text-left text-[11.5px] tabular-nums border-collapse"><thead><tr class="bg-[#f5f5f7] dark:bg-white/[0.06] border-b border-black/[0.08]">${head.map(c => `<th class="px-2.5 py-1.5 font-bold text-[#1d1d1f] dark:text-white whitespace-nowrap">${boldify(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr class="border-b border-black/[0.05] last:border-0">${r.map(c => `<td class="px-2.5 py-1.5 text-[#1d1d1f] dark:text-white/90 align-top">${boldify(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+            out.push(`<div class="my-2 overflow-x-auto rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1c1c1e]"><table class="w-full text-left text-[11.5px] tabular-nums border-collapse"><thead><tr class="bg-[#f5f5f7] dark:bg-white/[0.06] border-b border-black/[0.08]">${head.map(c => `<th class="px-2.5 py-1.5 font-bold text-[#1d1d1f] dark:text-white whitespace-nowrap">${boldify(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr class="border-b border-black/[0.05] last:border-0">${r.map((c, ci) => `<td class="px-2.5 py-1.5 text-[#1d1d1f] dark:text-white/90 align-top ${(ci === 0 && c.length <= 20) || /^[\d,₩￦.+\-()%]+$/.test(c) ? 'whitespace-nowrap font-medium' : ''}">${boldify(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
             continue;
           }
+          i = startIdx;
         }
         if (!t || t === '---') { out.push('<div class="h-1.5"></div>'); i++; continue; }
         let styled = boldify(t);
