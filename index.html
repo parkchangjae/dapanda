@@ -270,7 +270,9 @@
     body.dapanda-focus-mode nav[aria-label="하단 독"],
     body.dapanda-focus-mode #btnScrollTop { display: none !important; }
     body.dapanda-focus-mode main { max-width: 920px !important; padding-top: 2.25rem !important; }
-</style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 
 <style id="dapanda-premium-home-v3">
   /* Intentional information architecture: remove redundant widgets instead of hiding them. */
@@ -383,8 +385,11 @@
 
     <!-- ==================== VIEW: HOME (Modern Apple Bento Dashboard) ==================== -->
     <section id="viewHome" class="hidden space-y-5 lg:pb-16">
+      <!-- Apple TV-style Swipeable Hero Banner Carousel -->
+      <div id="homeHeroCarousel" class="relative space-y-2.5">
+        <div id="homeHeroTrack" class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-1 py-0.5 items-stretch">
       <!-- PROACTIVE AI STUDY DIRECTOR — CHATA AI 비서 통합 -->
-      <div id="dapandaBulletin" class="rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white p-4 sm:p-5 shadow-lg space-y-3">
+      <div id="dapandaBulletin" data-hero-slide="0" class="snap-center shrink-0 w-[94%] sm:w-[95%] rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white p-4 sm:p-5 shadow-lg flex flex-col justify-between gap-2.5">
         <div class="flex items-start justify-between gap-3">
           <div>
             <p class="text-[10px] font-black tracking-[0.2em] text-amber-300">AI STUDY DIRECTOR · 2027년 세무사 되기</p>
@@ -406,11 +411,7 @@
       
 
       <!-- 1. LIGHT SILICON PANORAMA HERO -->
-      <div class="grid grid-cols-1 gap-3 items-stretch">
-        <!-- Left: compact launch rail (declutter) -->
-        
-        <!-- Right (8 cols on desktop, 1st on mobile): Light Silicon Glass Telemetry Card -->
-        <div class="w-full rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm">
+        <div data-hero-slide="1" class="snap-center shrink-0 w-[94%] sm:w-[95%] rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-4 sm:p-5 flex flex-col justify-between gap-2.5 shadow-sm">
           <!-- Top Bar -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
@@ -482,10 +483,8 @@
           </div>
         </div>
 
-      </div>
-
       <!-- Promoted Home Quick Dock: 2027 CTA AI 조교 · 문제 사진 즉시 판독 -->
-      <div id="homeQuickTutorCard" class="rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:to-[#242429] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-sm border border-black/[0.08] dark:border-white/10 space-y-3">
+      <div id="homeQuickTutorCard" data-hero-slide="2" class="snap-center shrink-0 w-[94%] sm:w-[95%] rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:to-[#242429] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-sm border border-black/[0.08] dark:border-white/10 flex flex-col justify-between gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-2xl bg-[#007aff] text-white flex items-center justify-center text-sm shadow-sm">🎓</span>
@@ -510,6 +509,20 @@
         </form>
       </div>
 
+        </div>
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" id="btnHeroPrev" class="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.12] text-[#1d1d1f] dark:text-white text-xs font-bold flex items-center justify-center transition" aria-label="이전 배너">‹</button>
+          <div id="homeHeroDots" class="flex items-center gap-1.5">
+            <button type="button" data-hero-dot="0" class="h-1.5 w-6 rounded-full bg-[#1d1d1f] dark:bg-white transition-all" title="1. 오늘의 학습 진단 & 지시"></button>
+            <button type="button" data-hero-dot="1" class="h-1.5 w-1.5 rounded-full bg-black/20 dark:bg-white/25 transition-all" title="2. 2027 세무사 시험 현황"></button>
+            <button type="button" data-hero-dot="2" class="h-1.5 w-1.5 rounded-full bg-black/20 dark:bg-white/25 transition-all" title="3. 즉문즉답 AI 조교"></button>
+          </div>
+          <button type="button" id="btnHeroNext" class="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.12] text-[#1d1d1f] dark:text-white text-xs font-bold flex items-center justify-center transition" aria-label="다음 배너">›</button>
+          <button type="button" id="btnHeroAutoToggle" class="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.12] text-[#1d1d1f] dark:text-white text-[10px] font-bold flex items-center justify-center transition" title="자동 슬라이드 일시정지/재생" aria-label="자동 슬라이드 토글">⏸</button>
+          <span id="homeHeroLabel" class="text-[10.5px] font-semibold text-[#86868b] ml-1">1/3 · AI 지시관 (스와이프 · ‹ ›)</span>
+        </div>
+      </div>
+
       <!-- 진도 🐕 · 열품타 시간 자동 매칭 + 관리형 교시제 타임테이블 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <!-- Left (5 cols): 관리형 교시제 타임테이블 (요일 자동 09시/10시 · 100분 · 학원 시간표 우선) -->
@@ -521,6 +534,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span id="timetableSyncBadge" class="px-2 py-0.5 rounded-full bg-[#f5f5f7] text-[10.5px] font-semibold text-[#6e6e73]">요일 자동</span>
+              <button type="button" id="btnHomeOpenTimetableImport" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold transition" title="알림 탭에서 학원 강의 시간표 일괄 등록하기">🏫 학원 시간표 등록</button>
               <button type="button" id="btnToggleOnlineLectureMode" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold transition" title="인강생 업로드 시차 반영 (오전 실강→오후/저녁, 오후 실강→저녁, 저녁 실강→익일 오전)">🎧 인강 시차 ON</button>
               <button type="button" id="btnAiTimebox" class="px-2.5 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[11px] font-bold text-[#007aff] transition">AI 교시 배정</button>
               <button type="button" id="btnAiReplanNow" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-bold text-amber-800 dark:text-amber-300 transition" title="현재 시각 기준으로 남은 교시 AI 재편성">✨ 재편성</button>
@@ -11850,35 +11864,50 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
     document.getElementById('btnAiTimebox')?.addEventListener('click', async () => {
       const todayLectures = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) === 'lecture');
       const rawReviews = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) !== 'lecture');
-      const bundledReviews = [];
-      for (let ri = 0; ri < rawReviews.length; ri += 5) {
-        const chunk = rawReviews.slice(ri, ri + 5);
-        const subNames = [...new Set(chunk.map(r => getSubject(r.subjectId).name))].join('·');
-        bundledReviews.push(chunk.length === 1
-          ? `[복습+오답] ${subNames}: ${chunk[0].title} + 관련 단원 문제풀이`
-          : `[복습 묶음 ${chunk.length}건] ${subNames} 오답 집중 회수 + 백지복습`);
-      }
-      const ctaDefaults = [
-        '세법 · 부가·소·법 객관식 기출 + 핵심 조문 암기',
-        '재무회계 · K-IFRS 1118·1007호 실전 문제풀이',
-        '원가관리회계 · 5단계 종합·표준원가 계산 드릴',
-        '재정학 · 조세귀착·공공재 4단 와꾸 회독',
-        '상법 · 1·2·3차 개정 회사법 O/X 집중 점검'
-      ];
-      const pending = [...bundledReviews, ...state.tasks.filter(t => !t.done).map(t => `${getSubject(t.subjectId).name}: ${t.title}`)];
+
+      // 최근 7일 공부시간이 적고 오답이 많은 '부족 과목' 자동 랭킹 산출
+      const weekCutoff = typeof addDays === 'function' ? addDays(TODAY, -6) : TODAY;
+      const subScores = getAllSubjects().map(sub => {
+        const mins7d = (state.logs || []).filter(l => l.subjectId === sub.id && l.date >= weekCutoff).reduce((a, b) => a + Number(b.durationMinutes || 0), 0);
+        const wrongCnt = (state.reviews || []).filter(r => r.status === 'pending' && r.subjectId === sub.id && getReviewType(r) !== 'lecture').length;
+        return { sub, mins7d, wrongCnt, deficitScore: mins7d - wrongCnt * 25 };
+      }).sort((a, b) => a.deficitScore - b.deficitScore);
+
+      const defaultPlanBySub = {
+        fin: '재무회계(부족 보완) · K-IFRS 1118·1007호 본진도 + 객관식 10문',
+        cost: '원가관리회계(부족 보완) · 5단계 종합·표준·CVP 실전 풀이',
+        tax: '세법(부족 보완) · 부가·소·법 2027 개정 조문 + 기출 15문',
+        pub: '재정학(부족 보완) · 조세귀착·공공재 4단 와꾸 회독',
+        law: '상법(부족 보완) · 1·2·3차 개정 회사법 조문 O/X 집중'
+      };
+      const weakPlanBlocks = subScores.map(s => defaultPlanBySub[s.sub.id] || `${s.sub.name}(부족 보완) · 본진도 + 기출 문제풀이`);
+      const userTasks = (state.tasks || []).filter(t => !t.done).map(t => `${getSubject(t.subjectId).name}: ${t.title}`);
+
+      // 미니테스트 누적 오답은 100분 교시를 통째로 쓰지 않고, 단 1개 교시 앞 15분 워밍업으로만 압축 배치
+      const warmupPrefix = rawReviews.length > 0
+        ? `[⚡15분 스낵 오답 ${Math.min(3, rawReviews.length)}문] + [85분 본진도] `
+        : '';
+      const combinedPool = [...userTasks, ...weakPlanBlocks];
+      const pending = combinedPool.map((item, idx) => (idx === 0 && warmupPrefix ? warmupPrefix + item : item));
+
       const { locked } = applyTodayLecturesToPeriods(true);
       const open = state.periods.map((_, i) => i).filter(i => !locked.has(i));
-      if (!open.length || !pending.length) {
+      if (!open.length) {
         saveState();
         renderHomeTimetableAndTasks();
-        showToast(todayLectures.length ? `학원 강의 ${todayLectures.length}건을 우선 고정했습니다.` : '배정할 미완료 과제·복습이 없습니다.');
+        showToast(todayLectures.length ? `학원 강의 ${todayLectures.length}건으로 교시가 모두 배정되었습니다.` : '남은 빈 교시가 없습니다.');
         return;
       }
       const apiKey = String(state.geminiApiKey || '').trim();
       if (apiKey) {
         try {
           const openDesc = open.map(i => `${state.periods[i].name}(${state.periods[i].time})`).join(', ');
-          const res = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: `2027 세무사 수험생의 빈 교시 [${openDesc}]에 과제 [${pending.join(', ')}]를 인터리빙(계산형 재무·원가 ↔ 조문형 세법·상법·재정학을 교차 배치해 인출 효율 극대화) 원칙으로 ${open.length}개 문자열 배열로 배정하세요. JSON: {"focuses":[...]}` }] }], generationConfig: { response_mime_type: 'application/json', temperature: 0.2 } });
+          const weakNames = subScores.slice(0, 3).map(s => `${s.sub.name}(7일 ${s.mins7d}분·오답 ${s.wrongCnt}건)`).join(', ');
+          const res = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: `2027 세무사 수험생의 빈 교시 [${openDesc}]에 학습 블록을 배정하세요.
+[핵심 원칙]
+1) 학원 강의는 이미 고정됨. 남은 100분 교시는 '부족 과목(${weakNames}) 본진도'와 '수험생 할 일(${userTasks.join(', ') || '없음'})' 위주로 채우세요.
+2) 미니테스트 누적 오답(${rawReviews.length}건)으로 100분 교시를 낭비하지 마세요! 오답 복습은 오직 1개 교시 앞 '15분 워밍업'으로만 묶고 나머지 85분은 본진도로 채우세요.
+3) 계산형(재무·원가) ↔ 조문형(세법·상법·재정)을 교차 배치해 ${open.length}개 문자열 배열로 출력. JSON: {"focuses":[...]}` }] }], generationConfig: { response_mime_type: 'application/json', temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } } }, 15000, 3, false);
           if (res && res.ok) {
             const d = await res.json();
             const parsed = window.safeParseGeminiJson(d, {});
@@ -14263,6 +14292,94 @@ ${draftText}
         });
         document.addEventListener('click', (e) => { if (!weekCtx.contains(e.target)) weekCtx.classList.add('hidden'); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') weekCtx.classList.add('hidden'); });
+      })();
+
+      
+      // Apple TV Hero Carousel & Home Academy Timetable Shortcut
+      (function initHomeHeroCarousel() {
+        const track = document.getElementById('homeHeroTrack');
+        const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
+        const labelEl = document.getElementById('homeHeroLabel');
+        const titles = ['1/3 · AI 지시관', '2/3 · 시험 현황 · 경각심', '3/3 · 즉문즉답 AI 조교'];
+        if (track && dots.length) {
+          let currentIdx = 0;
+          const slides = () => Array.from(track.querySelectorAll('[data-hero-slide]'));
+          const updateDots = (idx) => {
+            currentIdx = Math.max(0, Math.min(dots.length - 1, idx));
+            dots.forEach((d, di) => {
+              d.className = di === currentIdx
+                ? 'h-1.5 w-6 rounded-full bg-[#1d1d1f] dark:bg-white transition-all'
+                : 'h-1.5 w-1.5 rounded-full bg-black/20 dark:bg-white/25 transition-all';
+            });
+            if (labelEl) labelEl.textContent = `${titles[currentIdx]} (좌우 스와이프)`;
+          };
+          const goSlide = (idx) => {
+            const list = slides();
+            const target = list[Math.max(0, Math.min(list.length - 1, idx))];
+            if (target) {
+              const left = Math.max(0, target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2);
+              track.scrollTo({ left, behavior: 'smooth' });
+              updateDots(idx);
+            }
+          };
+          dots.forEach((d, di) => d.addEventListener('click', () => goSlide(di)));
+          document.getElementById('btnHeroPrev')?.addEventListener('click', () => goSlide((currentIdx - 1 + dots.length) % dots.length));
+          document.getElementById('btnHeroNext')?.addEventListener('click', () => goSlide((currentIdx + 1) % dots.length));
+          let scrollT = null;
+          track.addEventListener('scroll', () => {
+            clearTimeout(scrollT);
+            scrollT = setTimeout(() => {
+              const center = track.scrollLeft + track.clientWidth / 2;
+              let best = 0, bestDist = Infinity;
+              slides().forEach((s, si) => {
+                const sc = s.offsetLeft + s.offsetWidth / 2;
+                const dist = Math.abs(sc - center);
+                if (dist < bestDist) { bestDist = dist; best = si; }
+              });
+              updateDots(best);
+            }, 60);
+          });
+
+          // Smart Auto-Advance every 6 seconds (pauses on hover, touch, or typing inside any banner)
+          let autoEnabled = true;
+          let isPaused = false;
+          const autoBtn = document.getElementById('btnHeroAutoToggle');
+          const carouselEl = document.getElementById('homeHeroCarousel');
+          const syncAutoBtn = () => {
+            if (autoBtn) autoBtn.textContent = autoEnabled ? '⏸' : '▶';
+          };
+          autoBtn?.addEventListener('click', () => {
+            autoEnabled = !autoEnabled;
+            syncAutoBtn();
+          });
+          carouselEl?.addEventListener('mouseenter', () => { isPaused = true; });
+          carouselEl?.addEventListener('mouseleave', () => { isPaused = false; });
+          carouselEl?.addEventListener('focusin', () => { isPaused = true; });
+          carouselEl?.addEventListener('focusout', () => {
+            setTimeout(() => {
+              if (carouselEl && !carouselEl.contains(document.activeElement)) isPaused = false;
+            }, 120);
+          });
+          setInterval(() => {
+            if (!autoEnabled || isPaused || document.hidden) return;
+            const viewHomeEl = document.getElementById('viewHome');
+            if (!viewHomeEl || viewHomeEl.classList.contains('hidden')) return;
+            goSlide((currentIdx + 1) % dots.length);
+          }, 6000);
+        }
+        document.getElementById('btnHomeOpenTimetableImport')?.addEventListener('click', () => {
+          if (typeof switchView === 'function') switchView('review');
+          setTimeout(() => {
+            const drawer = document.getElementById('aiBulkTimetableDrawer');
+            if (drawer) {
+              drawer.classList.remove('hidden');
+              drawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              document.getElementById('aiBulkTimetableInput')?.focus();
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }, 120);
+        });
       })();
 
       window.openCommandPalette = function() {
