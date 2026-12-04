@@ -559,6 +559,10 @@
             </div>
           </div>
           <div id="homePeriodList" class="space-y-1.5"></div>
+          <button type="button" id="btnQuickSnackWrongDrill" class="w-full px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 flex items-center justify-between gap-2 text-left transition">
+            <span class="text-[11px] font-bold text-amber-900 dark:text-amber-200 truncate">⚡ 자투리 15분 · 망각곡선 오답 회수함 <span id="snackWrongCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 text-[10px] tabular-nums">0건</span></span>
+            <span class="text-[10.5px] font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap shrink-0">식사 전후 바로 풀기 →</span>
+          </button>
           <div class="pt-2 border-t border-black/[0.06] space-y-2">
             <div class="flex items-center justify-between text-[11px]">
               <span class="font-bold text-[#1d1d1f]">오늘의 학습 블록 (승인된 계획)</span>
@@ -11662,21 +11666,33 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
           state.periods[i].mealAfter = s.mealAfter;
         }
       });
-      const seenFocus = new Set();
-      const rotDefaults = [
-        '세법 · 부가·소·법 객관식 기출 + 핵심 조문 암기',
-        '재무회계 · K-IFRS 1118·1007호 실전 문제풀이',
-        '원가관리회계 · 5단계 종합·표준원가 계산 드릴',
-        '재정학 · 조세귀착·공공재 4단 와꾸 회독',
-        '상법 · 1·2·3차 개정 회사법 O/X 집중 점검'
+      const rotPlans = [
+        { sub: 'fin', text: '재무회계 · K-IFRS 1118·1007호 본진도 + 객관식 10문' },
+        { sub: 'cost', text: '원가관리회계 · 5단계 종합·표준·CVP 실전 풀이' },
+        { sub: 'pub', text: '재정학 · 조세귀착·공공재 4단 와꾸 회독' },
+        { sub: 'law', text: '상법 · 1·2·3차 개정 회사법 O/X 집중 점검' },
+        { sub: 'tax', text: '세법 · 부가·소·법 2027 개정 조문 + 기출 15문' }
       ];
-      state.periods.forEach((p, idx) => {
+      const subUse = { fin: 0, cost: 0, tax: 0, pub: 0, law: 0 };
+      const getSub = (s) => (typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(String(s || '')) : 'tax');
+      state.periods.forEach((p) => {
+        if (!p) return;
+        if (p.status === 'done' || p.lectureAuto) {
+          const sid = getSub(p.focus);
+          subUse[sid] = (subUse[sid] || 0) + 1;
+        }
+      });
+      state.periods.forEach((p) => {
         if (!p || p.status === 'done' || p.lectureAuto) return;
         const f = String(p.focus || '').trim();
-        if (f.startsWith('[복습') && seenFocus.has(f)) {
-          p.focus = rotDefaults[idx % rotDefaults.length];
+        const sid = getSub(f);
+        const isLegacyReview = f.startsWith('[복습') || f.includes('문제풀이 Day');
+        if (isLegacyReview || (subUse[sid] || 0) >= 2) {
+          const pick = rotPlans.find(r => (subUse[r.sub] || 0) < 2) || rotPlans[0];
+          p.focus = pick.text;
+          subUse[pick.sub] = (subUse[pick.sub] || 0) + 1;
         } else if (f) {
-          seenFocus.add(f);
+          subUse[sid] = (subUse[sid] || 0) + 1;
         }
       });
     }
@@ -11813,6 +11829,11 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
             </button>${mealHtml}`;
         }).join('');
       }
+      const snackBadge = document.getElementById('snackWrongCountBadge');
+      if (snackBadge) {
+        const dueW = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate <= TODAY && getReviewType(r) !== 'lecture').length;
+        snackBadge.textContent = `${dueW}건 대기`;
+      }
       const tList = document.getElementById('homeTaskList');
       const tProg = document.getElementById('homeTaskProgress');
       if (tList) {
@@ -11878,68 +11899,134 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
 
     document.getElementById('btnAiTimebox')?.addEventListener('click', async () => {
       const todayLectures = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) === 'lecture');
-      const rawReviews = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) !== 'lecture');
-
-      // 최근 7일 공부시간이 적고 오답이 많은 '부족 과목' 자동 랭킹 산출
-      const weekCutoff = typeof addDays === 'function' ? addDays(TODAY, -6) : TODAY;
-      const subScores = getAllSubjects().map(sub => {
-        const mins7d = (state.logs || []).filter(l => l.subjectId === sub.id && l.date >= weekCutoff).reduce((a, b) => a + Number(b.durationMinutes || 0), 0);
-        const wrongCnt = (state.reviews || []).filter(r => r.status === 'pending' && r.subjectId === sub.id && getReviewType(r) !== 'lecture').length;
-        return { sub, mins7d, wrongCnt, deficitScore: mins7d - wrongCnt * 25 };
-      }).sort((a, b) => a.deficitScore - b.deficitScore);
-
-      const defaultPlanBySub = {
-        fin: '재무회계(부족 보완) · K-IFRS 1118·1007호 본진도 + 객관식 10문',
-        cost: '원가관리회계(부족 보완) · 5단계 종합·표준·CVP 실전 풀이',
-        tax: '세법(부족 보완) · 부가·소·법 2027 개정 조문 + 기출 15문',
-        pub: '재정학(부족 보완) · 조세귀착·공공재 4단 와꾸 회독',
-        law: '상법(부족 보완) · 1·2·3차 개정 회사법 조문 O/X 집중'
-      };
-      const weakPlanBlocks = subScores.map(s => defaultPlanBySub[s.sub.id] || `${s.sub.name}(부족 보완) · 본진도 + 기출 문제풀이`);
-      const userTasks = (state.tasks || []).filter(t => !t.done).map(t => `${getSubject(t.subjectId).name}: ${t.title}`);
-
-      // 미니테스트 누적 오답은 100분 교시를 통째로 쓰지 않고, 단 1개 교시 앞 15분 워밍업으로만 압축 배치
-      const warmupPrefix = rawReviews.length > 0
-        ? `[⚡15분 스낵 오답 ${Math.min(3, rawReviews.length)}문] + [85분 본진도] `
-        : '';
-      const combinedPool = [...userTasks, ...weakPlanBlocks];
-      const pending = combinedPool.map((item, idx) => (idx === 0 && warmupPrefix ? warmupPrefix + item : item));
+      const dueReviews = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate <= TODAY && getReviewType(r) !== 'lecture');
+      const dueBySub = {};
+      dueReviews.forEach(r => { dueBySub[r.subjectId] = (dueBySub[r.subjectId] || 0) + 1; });
 
       const { locked } = applyTodayLecturesToPeriods(true);
       const open = state.periods.map((_, i) => i).filter(i => !locked.has(i));
+
+      // 이미 배정(완료·학원강의)된 교시의 과목별 카운트 계산 -> 과목당 하루 최대 2교시 엄격 제한!
+      const subCount = { fin: 0, cost: 0, tax: 0, pub: 0, law: 0 };
+      const guessSub = (txt) => (typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(String(txt || '')) : 'tax');
+      state.periods.forEach((p, i) => {
+        if (locked.has(i)) {
+          const sid = guessSub(p.focus);
+          subCount[sid] = (subCount[sid] || 0) + 1;
+        }
+      });
+
+      // 최근 7일 공부시간이 적고 망각곡선 도래 복습이 많은 '주간 균형 + 망각 효율' 우선순위 산출
+      const weekCutoff = typeof addDays === 'function' ? addDays(TODAY, -6) : TODAY;
+      const subScores = getAllSubjects().map(sub => {
+        const mins7d = (state.logs || []).filter(l => l.subjectId === sub.id && l.date >= weekCutoff).reduce((a, b) => a + Number(b.durationMinutes || 0), 0);
+        const dueCnt = dueBySub[sub.id] || 0;
+        const already = subCount[sub.id] || 0;
+        return { sub, mins7d, dueCnt, already, priorityScore: mins7d - dueCnt * 20 + already * 180 };
+      }).sort((a, b) => a.priorityScore - b.priorityScore);
+
+      const defaultPlanBySub = {
+        fin: '재무회계 · K-IFRS 1118·1007호 본진도 + 객관식 10문',
+        cost: '원가관리회계 · 5단계 종합·표준·CVP 실전 풀이',
+        tax: '세법 · 부가·소·법 2027 개정 조문 + 기출 15문',
+        pub: '재정학 · 조세귀착·공공재 4단 와꾸 회독',
+        law: '상법 · 1·2·3차 개정 회사법 조문 O/X 집중'
+      };
+
+      const withCurveTag = (subId, label) => label;
+
+      // 과목당 최대 2교시 상한 + 계산/이론 교차 인터리빙 + 사용자 할 일 우선 반영된 안전 배정안 생성
+      const userTasks = (state.tasks || []).filter(t => !t.done).map(t => ({
+        subId: t.subjectId || guessSub(t.title),
+        label: `${getSubject(t.subjectId).name}: ${t.title}`
+      }));
+
+      const buildBalancedSlots = () => {
+        const tempCount = { ...subCount };
+        const chosen = [];
+        const pickSubjectSlot = (preferredSubId) => {
+          if (preferredSubId && (tempCount[preferredSubId] || 0) < 2) {
+            tempCount[preferredSubId] = (tempCount[preferredSubId] || 0) + 1;
+            return preferredSubId;
+          }
+          const cand = subScores.find(s => (tempCount[s.sub.id] || 0) < 2);
+          const sid = cand ? cand.sub.id : subScores[0].sub.id;
+          tempCount[sid] = (tempCount[sid] || 0) + 1;
+          return sid;
+        };
+        open.forEach((_, k) => {
+          const ut = userTasks[k];
+          if (ut && (tempCount[ut.subId] || 0) < 2) {
+            tempCount[ut.subId] = (tempCount[ut.subId] || 0) + 1;
+            chosen.push({ subId: ut.subId, text: withCurveTag(ut.subId, ut.label) });
+          } else {
+            // 계산형(fin/cost) ↔ 조문·이론형(tax/law/pub) 교차 시도
+            const prevSub = chosen.length ? chosen[chosen.length - 1].subId : null;
+            const prevIsCalc = prevSub === 'fin' || prevSub === 'cost';
+            const altCand = subScores.find(s => (tempCount[s.sub.id] || 0) < 2 && ((s.sub.id === 'fin' || s.sub.id === 'cost') !== prevIsCalc));
+            const sid = pickSubjectSlot(altCand ? altCand.sub.id : null);
+            chosen.push({ subId: sid, text: withCurveTag(sid, defaultPlanBySub[sid] || `${getSubject(sid).name} 본진도`) });
+          }
+        });
+        return chosen;
+      };
+
+      const balancedPlan = buildBalancedSlots();
+
       if (!open.length) {
         saveState();
         renderHomeTimetableAndTasks();
         showToast(todayLectures.length ? `학원 강의 ${todayLectures.length}건으로 교시가 모두 배정되었습니다.` : '남은 빈 교시가 없습니다.');
         return;
       }
+
       const apiKey = String(state.geminiApiKey || '').trim();
       if (apiKey) {
         try {
           const openDesc = open.map(i => `${state.periods[i].name}(${state.periods[i].time})`).join(', ');
-          const weakNames = subScores.slice(0, 3).map(s => `${s.sub.name}(7일 ${s.mins7d}분·오답 ${s.wrongCnt}건)`).join(', ');
-          const res = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: `2027 세무사 수험생의 빈 교시 [${openDesc}]에 학습 블록을 배정하세요.
-[핵심 원칙]
-1) 학원 강의는 이미 고정됨. 남은 100분 교시는 '부족 과목(${weakNames}) 본진도'와 '수험생 할 일(${userTasks.join(', ') || '없음'})' 위주로 채우세요.
-2) 미니테스트 누적 오답(${rawReviews.length}건)으로 100분 교시를 낭비하지 마세요! 오답 복습은 오직 1개 교시 앞 '15분 워밍업'으로만 묶고 나머지 85분은 본진도로 채우세요.
-3) 계산형(재무·원가) ↔ 조문형(세법·상법·재정)을 교차 배치해 ${open.length}개 문자열 배열로 출력. JSON: {"focuses":[...]}` }] }], generationConfig: { response_mime_type: 'application/json', temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } } }, 15000, 3, false);
+          const capList = Object.entries(subCount).map(([k, v]) => `${getSubject(k).name}:${v}교시`).join(', ');
+          const weekSummary = subScores.map(s => `${s.sub.name}(7일 ${s.mins7d}분·망각도래 ${s.dueCnt}건)`).join(', ');
+          const res = await callGeminiModel(apiKey, {
+            contents: [{ parts: [{ text: `2027 세무사 수험생의 빈 교시 [${openDesc}]에 학습 블록을 배정하세요.
+[절대 준수 4대 원칙]
+1) 한 과목 하루 최대 2교시 엄격 제한! 현재 배정 현황: [${capList}]. 이미 2교시인 과목은 절대 추가 배정하지 마세요.
+2) 일주일 5과목 균형 배분: [${weekSummary}] 중 7일간 적게 공부한 과목을 우선 배치하세요.
+3) 망각곡선 극대화: 과목별 도래한 망각복습을 100분 통째로 쓰지 말고, 해당 과목 교시 앞 '15분 인출 워밍업 + 85분 본진도' 형태로 결합하세요.
+4) 수험생 할 일: [${userTasks.map(u => u.label).join(', ') || '없음'}]
+${open.length}개 문자열 배열만 JSON 출력: {"focuses":[...]}` }] }],
+            generationConfig: { response_mime_type: 'application/json', temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } }
+          }, 15000, 3, false);
           if (res && res.ok) {
             const d = await res.json();
             const parsed = window.safeParseGeminiJson(d, {});
-            if (Array.isArray(parsed.focuses)) {
-              open.forEach((pIdx, k) => { if (parsed.focuses[k]) state.periods[pIdx].focus = String(parsed.focuses[k]); });
+            if (Array.isArray(parsed.focuses) && parsed.focuses.length > 0) {
+              // AI 결과에도 과목당 2교시 상한 하드 가드 적용
+              const aiCount = { ...subCount };
+              open.forEach((pIdx, k) => {
+                const rawFocus = String(parsed.focuses[k] || '').trim();
+                const sid = guessSub(rawFocus);
+                if (rawFocus && (aiCount[sid] || 0) < 2) {
+                  aiCount[sid] = (aiCount[sid] || 0) + 1;
+                  state.periods[pIdx].focus = rawFocus;
+                } else if (balancedPlan[k]) {
+                  state.periods[pIdx].focus = balancedPlan[k].text;
+                }
+              });
               saveState();
               renderHomeTimetableAndTasks();
-              showToast('학원 시간표 우선 고정 후 빈 교시 AI 편성을 완료했습니다!');
+              showToast('과목당 최대 2교시·주간 균형·망각곡선 AI 교시 배정을 완료했습니다!');
               return;
             }
           }
         } catch (e) {}
       }
-      open.forEach((pIdx, k) => { if (pending[k % pending.length]) state.periods[pIdx].focus = pending[k % pending.length]; });
+
+      open.forEach((pIdx, k) => {
+        if (balancedPlan[k]) state.periods[pIdx].focus = balancedPlan[k].text;
+      });
       saveState();
       renderHomeTimetableAndTasks();
-      showToast(todayLectures.length ? `학원 강의 ${todayLectures.length}건 우선 고정 및 자습 배정 완료!` : '교시 자동 배정을 완료했습니다.');
+      showToast('과목당 최대 2교시·주간 균형·망각곡선 교시 배정을 완료했습니다!');
     });
 
     // --- 3. 2027 Law Pack + Grounded AI Tutor (99.9% 정확도) ---
@@ -14585,6 +14672,12 @@ ${draftText}
         } finally {
           e.target.value = '';
         }
+      });
+
+      
+      document.getElementById('btnQuickSnackWrongDrill')?.addEventListener('click', () => {
+        if (typeof switchView === 'function') switchView('tutor');
+        window.switchTutorSubBoard?.('recall');
       });
 
       window.openCommandPalette = function() {
