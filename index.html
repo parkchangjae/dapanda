@@ -591,7 +591,7 @@
       <div class="w-full space-y-3.5">
           <!-- Horizontal Subject & Quick Filter Pill Strip -->
           <div class="rounded-2xl bg-white border border-black/[0.06] p-3 space-y-2.5 shadow-sm">
-            <div id="homeTopicList" class="flex flex-wrap items-center gap-1.5"></div>
+            <div id="homeTopicList" class="flex flex-nowrap overflow-x-auto items-center gap-1.5"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/[0.05]">
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-feed-sort="recent" class="feed-sort-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#1d1d1f] text-white">최신순</button>
@@ -4936,13 +4936,13 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         ? 'bg-[#1d1d1f] text-white font-semibold'
         : 'text-[#1d1d1f] hover:bg-black/[0.05] font-medium';
       const topicBtns = [
-        `<button type="button" data-topic="all" class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap text-left transition ${allBtnCls}">전체 과목</button>`
+        `<button type="button" data-topic="all" class="px-2.5 py-1 rounded-xl text-[11px] whitespace-nowrap shrink-0 text-left transition ${allBtnCls}">전체 과목</button>`
       ];
       getAllSubjects().forEach(sub => {
         const active = homeTopicFilter === sub.id;
         const subPendingCnt = state.reviews.filter(r => r.status === 'pending' && r.subjectId === sub.id).length;
         topicBtns.push(`
-          <button type="button" draggable="true" data-topic="${sub.id}" class="topic-drag-item group px-3 py-1.5 rounded-xl text-xs whitespace-nowrap text-left flex items-center justify-between gap-2 transition cursor-grab active:cursor-grabbing ${active ? 'bg-[#1d1d1f] text-white font-semibold' : 'text-[#1d1d1f] hover:bg-black/[0.05] font-medium'}">
+          <button type="button" draggable="true" data-topic="${sub.id}" class="topic-drag-item group px-2.5 py-1 rounded-xl text-[11px] whitespace-nowrap shrink-0 text-left flex items-center justify-between gap-1.5 transition cursor-grab active:cursor-grabbing ${active ? 'bg-[#1d1d1f] text-white font-semibold' : 'text-[#1d1d1f] hover:bg-black/[0.05] font-medium'}">
             <span class="flex items-center gap-2">
               <span class="text-[10px] opacity-35 group-hover:opacity-80 select-none">⋮⋮</span>
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${sub.color}"></span>
@@ -11955,15 +11955,21 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         contents: [{ parts }],
         tools: [{ google_search: {} }],
         generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 1024 } }
-      }, 20000, 2, false);
+      }, 45000, 4, false);
       if (!res || !res.ok) {
         if (res && (res.status === 401 || res.status === 403)) {
           throw new Error(`API 키 권한/유효성 오류 (HTTP ${res.status}). 설정에서 Gemini API 키를 확인해 주세요.`);
         }
         res = await callGeminiModel(apiKey, {
           contents: [{ parts }],
-          generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 1024 } }
-        }, 16000, 2, false);
+          generationConfig: { temperature: 0.05, thinkingConfig: { thinkingBudget: 512 } }
+        }, 40000, 5, false);
+      }
+      if (!res || !res.ok) {
+        res = await callGeminiModel(apiKey, {
+          contents: [{ parts }],
+          generationConfig: { temperature: 0.1 }
+        }, 35000, 5, false);
       }
       if (!res || !res.ok) {
         const hint = res?._dorErrorHint || (res?.status ? `HTTP ${res.status}` : '네트워크/시간 초과');
