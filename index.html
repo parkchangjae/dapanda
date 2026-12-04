@@ -302,15 +302,11 @@
           <span>PANDA AI</span>
           <span id="ambientOrbHint" class="hidden lg:inline text-[10px] text-amber-300 font-semibold tabular-nums"></span>
         </button>
-        <button type="button" id="btnToggleFocusMode" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/[0.05] hover:bg-[#007aff]/15 text-[#1d1d1f] hover:text-[#007aff] text-[11px] font-semibold transition whitespace-nowrap" title="집중 모드 전환 (F)">
-          <span>🎯</span>
-          <span class="hidden lg:inline">집중</span>
-        </button>
         <button type="button" id="btnPlannerHelp" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition" title="단축키 · 트랙패드 도움말 (?)" aria-label="도움말">?</button>
         <button type="button" id="btnToggleDarkMode" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="다크 모드 전환" aria-label="다크 모드 전환">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
-        <button type="button" id="btnHeaderSearch" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="기록 검색" aria-label="검색">
+        <button type="button" id="btnHeaderSearch" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="기록 검색 (⌘K: 명령 팔레트)" aria-label="검색">
           <i data-lucide="search" class="w-4 h-4"></i>
         </button>
         <button type="button" id="btnHeaderSettings" class="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-black/[0.05] flex items-center justify-center text-[#6e6e73] hover:text-[#1d1d1f] transition" title="마이페이지 · 동기화 설정" aria-label="마이페이지 및 설정">
@@ -368,7 +364,6 @@
             <p id="directorDiagnosisLine" class="mt-1 text-[11.5px] text-white/80 leading-relaxed">실제 순공·오답·복습 대기 데이터를 분석 중입니다...</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btnOpenTutorFromDirector" class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-amber-200 transition">AI 조교 →</button>
             <button type="button" id="btnRefreshBulletin" aria-label="학습 기록 다시 분석" title="학습 기록 다시 분석" class="rounded-full bg-white/10 hover:bg-white/20 w-8 h-8 flex items-center justify-center text-sm font-bold">↻</button>
           </div>
         </div>
@@ -461,6 +456,32 @@
 
       </div>
 
+      <!-- Promoted Home Quick Dock: 2027 CTA AI 조교 · 문제 사진 즉시 판독 -->
+      <div id="homeQuickTutorCard" class="rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:to-[#242429] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-sm border border-black/[0.08] dark:border-white/10 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-2xl bg-[#007aff] text-white flex items-center justify-center text-sm shadow-sm">🎓</span>
+            <div>
+              <h3 class="text-sm sm:text-[15px] font-bold tracking-tight flex items-center gap-2">
+                <span>즉문즉답 2027 세무사 AI 조교</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Pro 2단계 교차검증 · 통일 와꾸</span>
+              </h3>
+              <p class="text-[11px] text-[#6e6e73] dark:text-white/70">문제 사진 촬영·업로드 또는 세법·회계·재정·상법 질문을 바로 입력하세요</p>
+            </div>
+          </div>
+          <button type="button" id="btnHomeOpenFullTutor" class="px-3 py-1.5 rounded-xl bg-black/[0.05] dark:bg-white/10 hover:bg-black/[0.09] text-[#1d1d1f] dark:text-white text-[11px] font-semibold transition">AI 조교 전체 화면 →</button>
+        </div>
+        <form id="homeQuickTutorForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="homeQuickTutorInput" type="text" placeholder="궁금한 세법 조문·부가세 신탁·K-IFRS 1118호·상법 쟁점을 바로 물어보세요..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-white/10 text-[#1d1d1f] dark:text-white placeholder-[#86868b] text-xs sm:text-[13px] font-medium border border-black/[0.05] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007aff] transition" />
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="ctaTutorPhotoInput" class="px-3.5 py-2.5 rounded-2xl bg-[#1d1d1f] hover:bg-black text-white text-xs font-bold cursor-pointer transition flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm">
+              <span>📸 문제 사진 판독</span>
+            </label>
+            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold shadow-sm transition whitespace-nowrap">조교 질문하기</button>
+          </div>
+        </form>
+      </div>
+
       <!-- 진도 🐕 · 열품타 시간 자동 매칭 + 관리형 교시제 타임테이블 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <!-- Left (5 cols): 관리형 교시제 타임테이블 (요일 자동 09시/10시 · 100분 · 학원 시간표 우선) -->
@@ -472,6 +493,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span id="timetableSyncBadge" class="px-2 py-0.5 rounded-full bg-[#f5f5f7] text-[10.5px] font-semibold text-[#6e6e73]">요일 자동</span>
+              <button type="button" id="btnToggleOnlineLectureMode" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold transition" title="인강생 업로드 시차 반영 (오전 실강→오후/저녁, 오후 실강→저녁, 저녁 실강→익일 오전)">🎧 인강 시차 ON</button>
               <button type="button" id="btnAiTimebox" class="px-2.5 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[11px] font-bold text-[#007aff] transition">AI 교시 배정</button>
               <button type="button" id="btnAiReplanNow" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-bold text-amber-800 dark:text-amber-300 transition" title="현재 시각 기준으로 남은 교시 AI 재편성">✨ 재편성</button>
             </div>
@@ -1116,8 +1138,10 @@
                 <button type="button" data-feynman-preset="세법|법인세 부당행위계산부인|법인세법상 부당행위계산부인의 적용 요건(3억·5%)과 금전 대여 적정이자율 적용 순서를 백지 서술하세요." class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-800 font-semibold hover:bg-amber-500/20 transition">세법 · 부당행위</button>
                 <button type="button" data-feynman-preset="세법|부가세 간이과세 최신 기준|부가가치세법상 간이과세자 적용 기준금액(1억 400만 원)과 세금계산서 발급의무·납부의무면제 기준(4,800만 원)을 비교 서술하세요." class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-800 font-semibold hover:bg-amber-500/20 transition">세법 · 간이과세 1억400</button>
                 <button type="button" data-feynman-preset="재무회계|K-IFRS 1118호 &amp; 1016호 20A|K-IFRS 제1118호 손익계산서 5대 범주와 제1016호 문단 20A 시운전 시제품 매각대금 회계처리를 서술하세요." class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-800 font-semibold hover:bg-emerald-500/20 transition">재무 · 1118호/20A</button>
+                <button type="button" data-feynman-preset="재무회계|K-IFRS 1007호 현금흐름표 2027 개정|K-IFRS 제1118호와 연동된 제1007호 현금흐름표 개정(간접법 출발점 영업손익, 일반기업 이자·배당 분류 고정, 지분법손익·법인세 조정 제외)을 서술하세요." class="px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-800 font-semibold hover:bg-teal-500/20 transition">현금흐름 · 1007호 개정</button>
+                <button type="button" data-feynman-preset="세법|2026·2027 최신 개정세법 핵심|법인세율 1%p 환원, 자기주식 처분이익 익금불산입, 업무용승용차 700만 원 한도, 직업운동가 2% 원천징수 및 2027 시행예정 개정안을 비교 서술하세요." class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-800 font-semibold hover:bg-amber-500/20 transition">2026·2027 개정세법</button>
                 <button type="button" data-feynman-preset="재정학|초과부담·램지규칙·코즈정리|물품세 초과부담(DWL)이 세율 제곱에 비례하는 이유와 램지 규칙, 코즈 정리의 성립 요건을 서술하세요." class="px-2.5 py-1 rounded-full bg-pink-500/10 text-pink-800 font-semibold hover:bg-pink-500/20 transition">재정학 · DWL·램지·코즈</button>
-                <button type="button" data-feynman-preset="상법|제341조의4 자기주식·제398조 자기거래|상법 제341조의4 자기주식 1년 내 소각 의무 및 질권 제한과 제398조 이사 자기거래 승인 요건, 주주 충실의무를 서술하세요." class="px-2.5 py-1 rounded-full bg-[#007aff]/10 text-[#007aff] font-semibold hover:bg-[#007aff]/20 transition">상법 · 자기주식·충실의무</button>
+                <button type="button" data-feynman-preset="상법|1·2·3차 개정 상법 핵심 조문(2026~2027)|상법 제382조의3 주주 충실의무, 제341조의3·4 자기주식 미발행주식화 및 1년 내 소각 의무, 독립이사 1/3 확대, 감사위원 분리선출 2인 및 합산 3% 룰, 집중투표제 배제 금지, 전자주주총회 시행일을 비교 서술하세요." class="px-2.5 py-1 rounded-full bg-[#007aff]/10 text-[#007aff] font-semibold hover:bg-[#007aff]/20 transition">상법 · 1·2·3차 최신개정</button>
               </div>
 
               <div class="rounded-2xl bg-[#f5f5f7] p-4 space-y-1.5">
@@ -1729,7 +1753,8 @@
       <!-- Unified Strategy Snapshot (Merged from PANDA AI Ambient Panel) -->
       <div class="px-4 py-2.5 border-b border-black/[0.05] bg-[#f8f9fb] dark:bg-white/[0.04] space-y-2 shrink-0">
         <div id="ambientStrategyBox" class="text-[11px] text-[#1d1d1f] dark:text-white/90 leading-relaxed space-y-0.5"></div>
-        <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px]">
+          <button type="button" id="btnPandaProactiveBrief" class="py-1.5 px-2 rounded-xl bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] font-bold hover:opacity-90 transition">🎯 능동 지시</button>
           <button type="button" id="btnAmbientPopQuiz" class="py-1.5 px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-900 dark:text-amber-200 font-bold transition">⚡ 불시 검사</button>
           <button type="button" id="btnAmbientGoFeynman" class="py-1.5 px-2 rounded-xl bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[#007aff] font-bold transition">🧠 백지복습</button>
           <button type="button" id="btnDrawerAiTimebox" class="py-1.5 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 font-bold transition">🤖 교시 배정</button>
@@ -1744,6 +1769,13 @@
         </summary>
         <div class="mt-2 space-y-2">
           <div id="pandaMemoryList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+          <div class="pt-1.5 border-t border-black/[0.05] space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold text-rose-600 dark:text-rose-400">🧬 학습된 오답 DNA (딥러닝 약점)</span>
+              <button type="button" id="btnDrillErrorDna" class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-[10px] font-bold transition">✨ DNA 맞춤 O/X 3장</button>
+            </div>
+            <div id="pandaErrorDnaList" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
+          </div>
           <div class="flex gap-1.5">
             <input id="pandaMemoryInput" type="text" placeholder="기억할 패턴·선호 추가 (예: 오후 실강 후 5교시 복습)" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[#f5f5f7] dark:bg-white/10 text-[11px] text-[#1d1d1f] dark:text-white" />
             <button type="button" id="btnAddPandaMemory" class="px-2.5 py-1 rounded-lg bg-[#1d1d1f] text-white text-[10.5px] font-bold shrink-0">기억</button>
@@ -2328,7 +2360,7 @@
     let samHistory = Array.isArray(state.pandaChatHistory) ? state.pandaChatHistory : [];
 
 
-    const GEMINI_MODELS_FALLBACK = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-1.5-flash'];
+    const GEMINI_MODELS_FALLBACK = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-lite'];
     const WORKING_MODEL_KEY = 'dapanda_working_gemini_model_v2';
     let cachedGeminiModels = null;
 
@@ -2377,7 +2409,7 @@
           const list = (data.models || [])
             .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
             .map(m => String(m.name || '').replace(/^models\//, ''))
-            .filter(n => n && !/embedding|tts|live|audio|image|vision-001|aqa|robotics|computer/i.test(n));
+            .filter(n => n && !/1\.5|embedding|tts|live|audio|image|vision-001|aqa|robotics|computer/i.test(n));
           if (list.length > 0) {
             const score = n => {
               if (/^gemini-2\.5-flash$/i.test(n)) return 0;
@@ -2408,35 +2440,45 @@
       let lastRes = null;
       let lastErrMsg = '';
       for (const model of models) {
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-        try {
-          const reqBody = JSON.parse(JSON.stringify(bodyObj));
-          if (/gemini-2\.5/i.test(model)) {
-            reqBody.generationConfig = reqBody.generationConfig || {};
-            if (!reqBody.generationConfig.thinkingConfig) {
-              reqBody.generationConfig.thinkingConfig = { thinkingBudget: /pro/i.test(model) ? 4096 : 2048 };
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+          try {
+            const reqBody = JSON.parse(JSON.stringify(bodyObj));
+            if (/gemini-2\.5/i.test(model)) {
+              reqBody.generationConfig = reqBody.generationConfig || {};
+              if (!reqBody.generationConfig.thinkingConfig) {
+                reqBody.generationConfig.thinkingConfig = { thinkingBudget: /pro/i.test(model) ? 4096 : 2048 };
+              }
             }
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(reqBody),
+              signal: controller ? controller.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (res.ok) {
+              try { localStorage.setItem(WORKING_MODEL_KEY, model); } catch (e) {}
+              return res;
+            }
+            lastRes = res;
+            if (res.status === 404) {
+              try { localStorage.removeItem(WORKING_MODEL_KEY); } catch (e) {}
+              cachedGeminiModels = null;
+              break;
+            }
+            if (res.status === 401 || res.status === 403) return res;
+            if ((res.status === 429 || res.status === 503) && attempt === 0) {
+              await new Promise(r => setTimeout(r, 1100));
+              continue;
+            }
+            break;
+          } catch (err) {
+            if (timer) clearTimeout(timer);
+            lastErrMsg = err?.name === 'AbortError' ? '응답 시간 초과' : (err?.message || '네트워크 오류');
+            break;
           }
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(reqBody),
-            signal: controller ? controller.signal : undefined
-          });
-          if (timer) clearTimeout(timer);
-          if (res.ok) {
-            try { localStorage.setItem(WORKING_MODEL_KEY, model); } catch (e) {}
-            return res;
-          }
-          lastRes = res;
-          if (res.status === 401 || res.status === 403) break;
-          if (res.status === 429 || res.status === 503) {
-            await new Promise(r => setTimeout(r, 700));
-          }
-        } catch (err) {
-          if (timer) clearTimeout(timer);
-          lastErrMsg = err?.name === 'AbortError' ? '응답 시간 초과' : (err?.message || '네트워크 오류');
         }
         await new Promise(r => setTimeout(r, 250));
       }
@@ -2479,8 +2521,10 @@
     }
 
     function executePandaActions(rawText) {
+      const isArrayInput = Array.isArray(rawText);
+      const sourceText = isArrayInput ? rawText.map(a => `[[PANDA_ACTION:${JSON.stringify(a)}]]`).join(' ') : String(rawText || '');
       const executed = [];
-      const cleanText = String(rawText || '').replace(/\[\[PANDA_ACTION:(\{[\s\S]*?\})\]\]/g, (_, jsonStr) => {
+      const cleanText = sourceText.replace(/\[\[PANDA_ACTION:(\{[\s\S]*?\})\]\]/g, (_, jsonStr) => {
         try {
           const act = JSON.parse(jsonStr);
           const findSubId = name => {
@@ -2488,18 +2532,18 @@
             return found ? found.id : (typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(name || '') : 'tax');
           };
           if (act.type === 'add_log') {
-            const subId = findSubId(act.subject || '');
+            const subId = findSubId(act.subjectId || act.subject || '');
             const mins = Math.max(5, Math.min(720, Number(act.minutes) || 60));
             const dt = act.date === '오늘' ? TODAY : (act.date === '내일' ? addDays(TODAY, 1) : (act.date === '모레' ? addDays(TODAY, 2) : (act.date === '어제' ? addDays(TODAY, -1) : (normalizeYptDate(act.date) || TODAY))));
             state.logs.push({ id: `l-ai-${Date.now()}-${executed.length}`, date: dt, subjectId: subId, durationMinutes: mins, content: String(act.content || getSubject(subId).name), level: 3, reflection: '', source: 'panda-agent' });
             executed.push(`공부 기록 추가 (${getSubject(subId).name} ${mins}분)`);
           } else if (act.type === 'add_review') {
-            const subId = findSubId(act.subject || '');
+            const subId = findSubId(act.subjectId || act.subject || '');
             const dt = act.date === '오늘' ? TODAY : (act.date === '내일' ? addDays(TODAY, 1) : (act.date === '모레' ? addDays(TODAY, 2) : (normalizeYptDate(act.date) || addDays(TODAY, 1))));
             state.reviews.unshift({ id: `r-ai-${Date.now()}-${executed.length}`, logId: null, subjectId: subId, title: String(act.title || '복습 일정'), memo: 'PANDA AI 등록', nextReviewDate: dt, status: 'pending', reviewCount: 0, isSpaced: true, stepIndex: 0 });
             executed.push(`알림·복습 등록 (${dt} · ${act.title})`);
           } else if (act.type === 'add_task') {
-            const subId = findSubId(act.subject || '');
+            const subId = findSubId(act.subjectId || act.subject || '');
             if (!Array.isArray(state.tasks)) state.tasks = [];
             state.tasks.unshift({ id: `t-ai-${Date.now()}-${executed.length}`, subjectId: subId, title: String(act.title || 'AI 과제'), done: false });
             executed.push(`오늘 학습 블록 배정 (${act.title})`);
@@ -2529,7 +2573,7 @@
         renderAll();
         renderPandaMemoryUI();
       }
-      return { cleanText, executed };
+      return isArrayInput ? executed : { cleanText, executed };
     }
 
     async function callRealGeminiSam(userQuery) {
@@ -2539,7 +2583,9 @@
       const contextSummary = {
         today: TODAY,
         dday: `${state.ddayTitle} (${state.ddayDate})`,
+        studyMode: state.onlineLectureLagMode !== false ? '인강생(업로드 시차 반영: 오전실강->오후/저녁, 오후실강->저녁, 저녁실강->익일오전)' : '실강생(실시간 수강)',
         memory: state.pandaMemory,
+        errorDna: (state.ctaErrorDna || []).slice(0, 8),
         recentLogs: state.logs.slice(0, 15).map(l => ({ date: l.date, subject: getSubject(l.subjectId).name, mins: l.durationMinutes, content: l.content, level: l.level })),
         tasks: (state.tasks || []).slice(0, 8),
         books: state.bookRounds || [],
@@ -2549,6 +2595,9 @@
       const recentTurns = samHistory.slice(-6).map(m => `${m.role === 'user' ? '사용자' : 'PANDA'}: ${String(m.htmlBody || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220)}`).join('\n');
       const sys = `당신은 Pickle AI · Dot · Muse 수준의 자율 실행형 개인 AI 비서 'PANDA AI'입니다.
 대상은 '2027년 세무사(CTA) 합격'을 준비하는 성인 수험생(고등학생·재수생 아님)입니다.
+[2027 전 과목 딥러닝 룰팩 — 법령·회계·세무 질문 시 모델 기억보다 항상 최우선 적용]
+- ${(typeof CTA_VERIFIED_LAW_PACK !== 'undefined' ? CTA_VERIFIED_LAW_PACK : []).concat(state.customLawRules || []).join('\n- ')}
+[답변 와꾸 규칙] 문제풀이·조문·회계처리를 물을 때는 반드시 4단 와꾸([1] 3초 결론 → [2] '|' 파이프 표/분개/세무조정표 → [3] 1:1 정오 → [4] 함정·1줄 암기)로 답하세요.
 1) 장기 기억(memory)과 최근 대화(recentTurns), 실시간 학습 데이터를 바탕으로 연속성 있게 답하세요.
 2) 사용자가 공부 기록 추가, 복습/일정 등록, 오늘 과제 배정, 시간표 재편성, 선호/약점 기억을 요청하거나 대화 중 중요한 개인 학습 패턴이 파악되면 응답 맨 끝에 아래 액션 태그를 1~2개 포함해 앱에서 직접 실행하세요:
 - [[PANDA_ACTION:{"type":"add_log","subject":"과목명","minutes":60,"content":"내용","date":"${TODAY}"}]]
@@ -3001,34 +3050,78 @@ ${recentTurns}`;
       return `<div class="rounded-xl bg-[#007aff]/[0.06] px-3.5 py-3 space-y-2">${blocks.join('')}</div>`;
     }
 
-    const CTA_WAKKU_GUIDE = `[한국 세무사(CTA) 1차 전 과목 최신 법령·기준서 실전 와꾸 가이드]
+    const CTA_WAKKU_GUIDE = `[전 과목 통일 4단 실전 와꾸 규격 — 모든 문제풀이에 100% 일관 적용]
+어떤 문제(계산·말문제·사진·PDF)를 풀더라도 반드시 아래 4단 구조와 동일한 표 틀로만 작성해 수험생이 시험장에서 기계적으로 같은 와꾸를 재현할 수 있게 하세요.
+### [1] 정답 및 3초 결론
+- **정답: ○번** | **핵심 조문·기준서**: (정확한 법령·문단 번호)
+### [2] 실전 풀이 와꾸 (고정 '|' 표 · T계정 · 2단 세무조정표)
+- 계산문제: 아래 과목별 고정 '|' 표/T계정 틀을 그대로 사용해 숫자만 대입
+- 말문제: 반드시 \`선지 | 핵심 쟁점(주체·요건·기한) | O/X 및 조문 근거\` 3열 '|' 표로 작성
+### [3] ①~⑤ 선지 1:1 정오 판독
+- ①~⑤ 5개 선지 모두 각각 왜 옳고(O) 왜 틀렸는지(X) 1줄씩 빠짐없이 대조
+### [4] 출제자 함정 & 1줄 암기 코드
+
+[한국 세무사(CTA) 1차 전 과목 최신 법령·기준서 실전 와꾸 가이드]
 반드시 최신 개정 세법·K-IFRS·상법·판례를 적용하고 수험가 1타 강사 실전 풀이 도식을 작성한다. [서식 규칙] ① 바깥 테두리 네모 박스(┌─┐, └─┘, 줄 끝 │)는 절대 그리지 마세요. ② 재무·원가·세법·재정·상법 모든 과목의 표·비교표·정산표·T계정은 공백 띄어쓰기나 │/┼ 대신 반드시 통일된 '열1 | 열2 | 열3' (ASCII |) 표 형식으로만 작성하세요.
-- 재무회계(정윤돈 회계사 실전 해설 스타일 · K-IFRS 제1118호/제1016호 문단20A 등 최신 기준서 반영):
-  1) 재고자산(감모·평가): [운송·위탁·시용 창고/재고 가산차감 표] + [기말재고 분석(취득원가 vs NRV, 실지재고 vs 계속기록)] + [재고자산 T계정]
-  2) 정부보조금·감가상각·오류수정·확정급여·주식보상·법인세: [연도별 정산표(기초/증감/기말 또는 ×1년/×2년/×3년)] + [차) ... | 대) ... 분개박스] + *1·*2 주석 + ⇒ 최종 답
-  3) 금융자산/사채/리스/전환사채: 핵심 현가계산(*1·*2) + [차) ... | 대) ... 순액법 분개박스] + ⇒ 당기손익/자본 영향
-  4) 현금흐름표·주당이익(EPS)·지분법·연결(기타 주제 유추 적용): [간접법 가감표/T계정], [기본·희석EPS 분자/분모 정산표], [투자·내부거래 제거 분개표]
-- 원가관리회계 (반드시 강경태 세무사 기출해설 PDF 실전 와꾸를 그대로 따를 것 — 모든 표·T계정은 파이프(|) 구분 표로 작성):
-  1) 원가흐름·개별원가: [재고자산/선급·미지급비용] T계정 파이프 표(차변 항목 | 금액 | 대변 항목 | 금액)로 역산하고, 제조간접원가 배부차이는 [실제OH | 예정배부액 | 과대/과소배부] 비교 + [구분 | 예정배부액 | 비율 | 조정액] 비례배분 표 작성
-  2) 보조부문·ABC: 보조부문은 [구분 | 제조 P1 | 제조 P2 | 보조 S1 | 보조 S2] 표 + X·Y 연립방정식, ABC는 [비용항목 | 활동1 | 활동2 | 합계] → 원가동인수 → 배부율(@) 표 작성
-  3) 종합원가·공손: 반드시 '[1] 물량흐름(차변: 기초/당기착수 | 대변: 완성/기말/정상·비정상공손) & [2] 당기완성품환산량(재료원가|전환원가)' T계정 파이프 표를 먼저 쓰고, 아래에 '[3] 당기투입원가 | [4] 당기단가 | [5] 원가배분(기말재공품·정상공손 안분·비정상공손)' 표 작성 (투입량 역산 시 0%──검사시점──100% 선분 도식 포함)
-  4) 결합원가·부산물: [흐름도](분리점 → A/B/부산물) + [구분 | NRV | 배분비율 | 결합원가배분액 | 개별원가 | 총원가 | 단위당 원가] 표 + *1·*2 각주
-  5) 표준원가: 기본 3열 파이프 표(AQ×AP | AQ×SP | SQ×SP), 재료 구입·사용 분리 시 상단에 (AQp×AP | AQp×SP) 구입가격차이 별도 표기
-  6) CVP·초변동·불확실성(EVPI): 공손 포함 CVP는 [흐름도] + 매출액=변동원가+고정원가 등식, 불확실성은 [대안 | S1:정상 | S2:비정상 | 기대비용] 표 + EVPI 계산
-  7) 의사결정·제한된 자원·대체가격: 제한된 자원은 [구분 | A | B | C] 공헌이익/제약자원단위당 공헌이익/생산순위 표, 특별주문·외부구입·폐쇄는 [흐름도] + [관련항목 | 금액 | 계산내역] 증분이익 표, 대체가격은 [흐름도] + '@증분지출원가 + (총기회원가÷총대체수량)' 공식 적용
-- 세법(최신 개정세법 반영 · 법인/부가/소득/기타세법 전 범위):
-  1) 법인세: [2단 세무조정표](익금산입·손금불산입 과목|금액|처분 / 손금산입·익금불산입 과목|금액|처분) + 가·나·다 단계별 계산식(상각범위액·기업업무추진비(접대비)·기부금·대손충당금·가지급금 인정이자·부당행위 3억/5% 판정표)
-  2) 부가가치세: [구분 | 금액 | 비고(계산근거)] 표 (공통재화·면세전용·일괄공급 1/2차 안분·겸용주택 면적안분·간이과세 1억 400만 원·세금계산서 4,800만 원 기준·재고매입세액 정산)
-  3) 소득세:
-     - 금융소득: [자료 | 무조건분리 | 무조건종합 | 조건부종합 | 원천징수세액] 4열 표
-     - 근로·사업(임대): [항목 | 비과세 | 과세(총급여/수입금액) | 비고] 표 (직무발명 700만·출산지원금·종업원할인·간주임대료·소형주택 특례 반영)
-     - 연금소득: [구분 | 잔액 | 인출(연금수령 | 연금외수령)] 인출순서 표 + 연금수령한도·연금소득공제 표
-     - 퇴직·기타소득: [퇴직소득 5단계 계산표(근속연수공제→환산급여→환산산출세액)], [기타소득 필요경비 60%/80%·과세최저한 5만·분리과세 비교표]
-     - 양도소득: [양도가액→취득가액→양도차익→장특공제→과세표준] 정산표 + [그룹Ⅰ·Ⅱ 양도차손 1·2차 통산표]
+- 재무회계 (반드시 첨부된 해커스 정윤돈 회계사 2026 관세사·감평사·CPA·세무사1·2차 해설 PDF 실전 와꾸를 그대로 복제해 작성 — 모든 표·분개는 '|' 파이프 표로 작성, K-IFRS 제1118호/제1016호 문단20A 등 최신 기준서 반영):
+  1) 말문제(개념체계·재무제표표시·유무형·충당부채 등): 최상단 '[단원-주제], 난이도 : 하/중/상' 표기 후 '1) ... 2) ... *근거 ⇒ 영향' 번호형 1줄 직결 교정('선지 | 핵심 쟁점 | O/X 및 기준서 교정' 표 병행)
+  2) 재고자산·유형자산·투자부동산·정부보조금:
+     - 기말재고 귀속: '구분 | 1st In 창고 | 2nd My 재고 | 기말 B/S' 표(운송·시용·위탁·할부판별 후 '+/-' 조정) + '기초+당기매입-매출원가=기말' 재고자산 T계정
+     - 감가상각·재평가·손상·보조금: '구분 | ×1년 | ×2년 | ×3년' 연도별 정산표 + '차) 계정 | 금액 | 대) 계정 | 금액' 약식분개 표 + '*1·*2' 주석 + '⇒ 최종 영향'
+  3) 금융자산(FVPL·FVOCI·AC)·사채·리스·전환사채·법인세회계:
+     - 유효이자율법·할인발행·리스부채: '기초장부 | 유효이자(r) | 현금흐름(표시) | 상각액 | 기말장부' 연도별 상각표 + 핵심 현가계산('*1·*2')
+     - 약식분개: '차) 계정과목 | 금액 | 대) 계정과목 | 금액' 순액법/총액법 분개 표 + '⇒ 당기손익(I/S)·기타포괄손익(OCI)·자본 영향'
+  4) 주식기준보상·종업원급여(확정급여)·주당이익(EPS):
+     - 주식결제형/현금결제형 주식보상: '구분 | FV | 인원(확정/추정) | 부여개수 | 가득기간 | 기말 B/S(자본/부채) | 당기 I/S(보상원가)' 정산표 + 분개 표
+     - 확정급여제도(DBO·사외적립자산): '구분 | DBO | 사외적립자산 | 순확정급여부채(자산)' 정산표(기초→당기근무원가→순이자→보험수리적손익→기여금/지급→기말)
+     - 기본·희석EPS: '분자(당기순이익-우선주배당) ÷ 분모(가중평균유통보통주식수)' + 잠재적보통주 희석효과 순위표('증분이익 | 증분주식수 | 증분EPS | 희석여부')
+  5) 현금흐름표(직접·간접법)·지분법·합병·연결:
+     - 현금흐름표(2027 개정 K-IFRS 제1118호·제1007호): 간접법 출발점은 당기순손익이 아닌 반드시 '영업손익'! '항목 | 영업손익 출발 | 조정(±) | 현금흐름' 표 + 일반기업 '이자수취·배당수취=투자활동 / 이자지급·배당지급=재무활동' 고정(지분법손익·법인세비용은 영업손익 미포함이므로 간접법 조정 제외, 매출채권 이자수익은 영업손익에서 차감 후 투자활동 표시, 유형자산 처분손익은 영업손익 제거 후 대금 투자활동 유입)
+     - 지분법·연결: '취득대가 vs 순자산공정가치×지분율 → 영업권/염가매수차익' 산정 후 '지분법손익 = 피투자당기순손익×지분율 ± 공정가치차이 상각 ± 내부거래 미실현손익 제거'
+- 원가관리회계 (반드시 첨부된 강경태 세무사 2025·2026 기출해설 PDF 실전 와꾸를 그대로 복제해 작성 — 모든 표·T계정은 '|' 파이프 표로 작성):
+  1) 원가흐름·전환원가: '선급비용+미지급비용' T계정('차변(기초선급·지급액·기말미지급) | 금액 | 대변(기초미지급·발생액·기말선급) | 금액') + '재고자산(원재료+재공품+제품)' T계정('기초·매입·전환원가 | 매출원가·기말') + <해설>
+  2) 정상원가·배부차이: <별해> 실제원가계산 우선 검토 → '실제OH | 예정배부액 | 과대·과소배부' 박스 → '구분 | 제조간접원가 예정배부액 | 비율 | 조정액' (원가요소별 비례배분법) + '조정 전 원가 - 과대배부 = 최종 원가'
+  3) 종합원가·공손·증발: 반드시 '[1] 물량흐름(기초/당기 | 완성/공손/기말) | [2] 당기완성품환산량(재료원가 | 전환원가)' 표(0%──검사시점──100% 진척도 도식 포함) → '[3] 당기투입원가' → '[4] 당기단가(@)' → '[5] 원가배분' + '*1·*2' 각주
+  4) 결합원가·복수분리점: '[흐름도]'([1공정]→[2공정]→최종제품/부산물) → '구분 | NRV | 배분비율 | 결합원가배분액 | 개별원가 | 총제조원가 | 단위당 원가' 표('<2차분리점>' NRV 먼저 계산 후 '<1차분리점>', 배분은 '1차→2차' 순서)
+  5) 보조부문·ABC: 상호배분은 '구분 | 보조 S1 | 보조 S2 | 제조 P1 | 제조 P2' 표 + 'S1 = ..., S2 = ...' 연립방정식, ABC는 '[자료정리]'('항목 | 제품 A | 제품 B | 합계') → '(1) 활동별 배부율(@)' → '(2) 제품별 배부액'
+  6) 표준원가: 상단 구입시점 'AQp×AP | AQp×SP'(구입가격차이) + 하단 사용시점 'AQ×AP | AQ×SP | SQ×SP'(가격·능률차이 U/F) + 번호박스(①·②·③) 역산
+  7) CVP·초변동·제약자원·특별주문·대체가격·EVPI:
+     - 제약자원/특별주문: '구분 | 제품 A | 제품 B | 제품 C'(판매가격→변동원가→공헌이익→÷기계시간→기계시간당 공헌이익→생산순위) + '[증분이익]'('관련항목 | 금액 | 계산내역')
+     - 대체가격: '[흐름도]' + '최소대체가격 = @증분지출원가 + (총기회원가 ÷ 총대체수량)'
+     - 불확실성/EVPI: '대안 | S1:정상(1-p) | S2:비정상(p) | 기대비용' 표 + 'EVPI = 기존정보 기대비용 - 완전정보 기대비용'
+     - 매입대금 현금지출: '상품(전월/당월)' T계정 + 월별 지급률('전월분 × 비율 + 당월분 × 비율')
+- 세법 (반드시 첨부된 해커스 이훈엽 2627 객관식 세법 실전 해설 PDF 와꾸를 그대로 복제해 작성):
+  1) 부가가치세 계산: 반드시 '구분 | 금액 | 비고' 3열 표! (매출세액·과세사업·과세전환·재계산·공통매입세액·재고납부세액 → 합계 납부세액/공제액)
+  2) 소득세 계산:
+     - 금융소득/배당세액공제: '구분 | 이자소득 | 배당(G-up 비대상) | 배당(G-up 대상)' 표 → 'Gross-up: Min[대상배당, 금융소득-2천만]×11%' → '산출세액 Max[①, ②]' → '배당세액공제 Min[G-up, 한도]'
+     - 추계·근로·의료비·연금: 근로 '구분 | 월정액급여 | 총급여액' 표, 의료비 '구분 | 지출액 | 공제대상(일반/특정) | 공제율 | 공제액' 표, 연금 '구분 | 금액 | 의료비인출 | 일반인출' + '연금수령한도'
+     - 퇴직·양도: 양도는 반드시 '구분 | 금액 | 비고'('양도가액→취득가액(환산)→기타필요경비→양도차익→과세대상양도차익→장특공제→양도소득금액')
+  3) 법인세 계산:
+     - 의제배당: '구분 | 1차(10%) | 2차(2.5%)'('의제배당 대상(*1)' vs '비대상(*2)')
+     - 대손·퇴직충당금: '구분 | 기초 | 감소(대손) | 증가(설정) | 기말'('회사 / 세법 / 유보') 표
+     - 감가상각 시부인: '1. 세무조정' → '2. 회계(B) vs 세법(T)' → '3. 소득금액 순영향'
+     - 양도·부당행위·처분: 반드시 '익금산입(금액 | 소득처분) | 손금산입(금액 | 소득처분)' 2단 세무조정표
+     - 별장·토지등양도: '구분 | 각 사업연도 소득 | 토지 등 양도소득' 비교표
+  4) 세법 말문제(부가·소·법·국기법): '[선지 분석]' 형식으로 '선지 | 핵심 쟁점 | O/X 및 조문·판례 교정' 표 + 오답 선지의 틀린 단어를 정확한 현행 조문 표현으로 바로잡아 제시
   4) 국세기본법·국세징수법·국제조세·조세범처벌법(유추 적용): [부과제척기간(5/7/10/15년) vs 소멸시효(5년/5억↑10년) 표], [수정신고·경정청구·기한후신고 비교표], [성립→확정→징수(압류·매각·청산) 흐름도], [이전가격·조세범 포탈 요건 비교표]
-- 재정학(김판기 스타일 · 유추 적용): [소득효과 vs 대체효과], [공공재 사뮤엘슨/린달], [피구세 vs 코즈], [조세귀착 탄력성(Ed vs Es) 및 초과부담 삼각형 수식], [비용편익분석 NPV·B/C] 비교표 + 핵심 그래프 요약
+- 재정학 (반드시 첨부된 나무경영아카데미 김판기 교수 2024·2025 세무사 1차 문제+해설 PDF 실전 와꾸를 그대로 복제해 작성 — 모든 비교표·보수행렬은 '|' 파이프 표로 작성):
+  1) 시장균형·조세귀착·초과부담(DWL) 계산: 반드시 '(ⅰ) 조세 부과 전 균형(P*, Q*) → (ⅱ) 조세 부과 후 균형(Pd, Ps, Qt) → (ⅲ) 조세수입(T = t×Qt) · 초과부담(DWL = 1/2 × ΔP × ΔQ) · 비효율성계수(DWL/T)' 3단계 + 'Ed vs Es 탄력성 비율 귀착(ΔPd/ΔPs = Es/Ed)'
+  2) 공공재·외부성(피구세·코즈정리)·자연독점:
+     - 공공재 최적공급(사뮤엘슨 조건): '개별수요곡선 P1(Q), P2(Q) 수직(가격) 합산 → ΣMB = MC → 최적공급량 Q* 산출 → 린달균형(Q* 대입해 P1, P2 분담가격 결정)'
+     - 외부성·자연독점: '구분 | 한계사적편익/비용(MPB·MPC) | 한계사회적편익/비용(MSB·MSC) | 시장균형 vs 최적균형' + '피구세(t=MEC) vs 감산보조금', '한계비용가격설정(P=MC, 보조금 필요) vs 평균비용가격설정(P=AC, 자급자족)' 비교표
+  3) 노동공급·저축·위험·소득세의 경제적 효과:
+     - 반드시 '구분 | 소득효과(실질소득 변화) | 대체효과(상대가격·기회비용 변화) | 순효과(총효과)' 3열 '|' 표로 작성(임금률 상승, 이자율 변동, 정액세 vs 비례소득세 vs 소비세 비교)
+  4) 공공선택이론·비용편익분석·게임이론:
+     - 공공선택: '모형 | 핵심 가정 | 균형 결과 | 평가' 표(중위투표자 정리, 애로우 불가능성 정리, 니스카넨 관료예산극대화 vs 미그-빌레인저, 티부 모형)
+     - 게임이론/조세회피: '플레이어 A \ B | 전략 1 | 전략 2' 보수행렬('|' 표) + 우월전략·내시균형 밑줄/괄호 판정, 비용편익분석 'NPV · B/C비율 · IRR' 비교
+  5) 조세이론(누진도·최적과세·법인세·소비세)·공채·지방재정:
+     - '라므제이 역탄력성 법칙(t1/t2 = E2/E1)', '콜렛-헤이그(여가와 보완재 중과)', '도마-머스그레이브(위험부담 효과)', '리카도 대등정리(성립조건 vs 비성립 현실요인)' 핵심 수식 및 1줄 쟁점 교정
 - 선택과목(상법·민법·행정소송법 · 최신 개정 반영):
-  1) 상법: [원칙 vs 예외·한도 표] + [보통/특별/특수결의 요건표] + 제341조의4 자기주식 1년 내 소각 의무·질권 제한 반영
+  1) 상법(회사법 · 1·2·3차 개정 상법 및 최신 조문·판례 반영, 모든 표는 '|' 파이프 표로 작성):
+     - 주총·지배구조: '구분 | 보통결의 | 특별결의 | 특수결의' 요건표(출석·발행주식총수 비율) + '집중투표제(자산 2조↑ 상장사 정관 배제 금지, 2026.9.10 시행)' · '분리선출 감사위원(2인 이상, 2026.9.10 시행)' · '모든 감사위원 합산 3% 룰(2026.7.23 시행)' · '전자주총(2027.1.1 시행)' 비교표
+     - 자기주식(2026.3.6 시행 3차 개정): '쟁점 | 개정 전 | 2026.3.6 개정 후(제341조의3·4, 제529조의2)' 표 — 미발행주식화(의결권·배당·신주인수권 부인, 교환·상환사채·질권·분할신주 배정 금지) + 원칙 취득일 1년 내 소각 의무(기존 직접취득분 2027.9.5까지 유예)
+     - 이사회·충실의무: '제382조의3 이사의 회사 및 주주에 대한 충실의무·공평대우(2025.7.22 시행)' + '제398조 자기거래(사전 공개·이사 2/3↑ 승인)' + '제542조의8 독립이사(구 사외이사, 총수의 1/3↑, 2026.7.23 시행)'
+     - 자본·사채: [통상감자 vs 결손보전감자] · [이익준비금(자본금 1/2까지 1/10↑) vs 준비금 감액(1.5배 초과)] · [CB vs BW 비교표]
   2) 민법(총칙): [의사표시 하자(비진의·통정·착오·사기강박) 당사자/제3자 효력 비교표] + [소멸시효 기간·중단·정지 표]
   3) 행정소송법: [취소·무효·부작위 소송 비교표] + [소송요건(대상·원고·소의 이익·제소기간 90일/1년)] + [판결 효력(기속력·기판력)]
 
@@ -3102,6 +3195,65 @@ ${recentTurns}`;
 
     function openPasteMiniTestBox() {
       const boxId = `paste-${Date.now()}`;
+
+    const CTA_FEWSHOT_WAKKU = `[Few-Shot 실전 출력 예시 — 아래 표·계산 구조를 100% 그대로 모방]
+▶ 예시 A (강경태 원가관리회계 종합원가·공손):
+[1] 물량흐름 | 수량 | [2] 재료원가(0%) | 전환원가
+기초재공품 | 5,000 | - | -
+완성(기초분 50~100%) | 5,000 | 0 | 2,500
+완성(당기착수분) | 35,000 | 35,000 | 35,000
+기말재공품(0~60%) | 10,000 | 10,000 | 6,000
+합계(당기완성품환산량) | 50,000 | 45,000단위 | 43,500단위
+[3] 당기투입원가 | - | ￦90,000 | ￦195,750
+[4] 당기단가(@) | - | @2 | @4.5
+[5] 기말재공품 원가배분: 10,000단위 × 2 + 6,000단위 × 4.5 = ￦47,000
+
+▶ 예시 B (이훈엽 세법 부가세·법인세):
+구분 | 금액 | 비고
+매출세액 | 30,000,000 | 300,000,000 × 10%
+과세사업 매입세액 | 19,000,000 | 20,000,000 - 1,000,000(기업업무추진비)
+과세전환 매입세액 | 450,000 | 1,000,000 × (1 - 25% × 1) × 3억원/5억원
+납부세액 | 10,445,000 | (매출세액 - 공제매입세액)
+
+익금산입 금액 | 익금산입 처분 | 손금산입 금액 | 손금산입 처분
+100,000,000 | 상여 | 100,000,000 | △유보
+10,000,000 | 유보 | - | -
+
+▶ 예시 C (정윤돈 재무회계 유형자산·주식보상):
+[유형자산-재평가모형], 난이도 : 중
+구분 | ×1년 | ×2년
+기초장부금액 | 1,000,000 | 1,100,000
+감가상각비 | (100,000) | (120,000)
+재평가잉여금(OCI) | 200,000 | (180,000)
+기말장부금액 | 1,100,000 | 800,000
+
+차) 감가상각비 | 120,000 | 대) 감가상각누계액 | 120,000
+차) 재평가잉여금(OCI) | 180,000 | 대) 건물 | 180,000
+*1 재평가손실은 기존 재평가잉여금 한도 내에서 OCI 먼저 차감 ⇒ ×2년 당기손익 영향: -120,000
+
+▶ 예시 D (김판기 재정학 조세귀착·공공재·소득/대체효과):
+(ⅰ) 부과 전 균형: Qd = 100 - 2P = Qs = 3P ⇒ P* = 20, Q* = 60
+(ⅱ) 단위당 조세 t = 5 부과 후: Pd = Ps + 5, 100 - 2(Ps + 5) = 3Ps ⇒ Ps = 18, Pd = 23, Qt = 54
+(ⅲ) 조세수입 T = 5 × 54 = 270 | 초과부담 DWL = 1/2 × 5 × (60 - 54) = 15
+
+구분 | 소득효과 | 대체효과 | 순효과
+정액세 부과 | 여가 감소(노동↑) | 없음(0) | 노동공급 증가
+근로소득 비례세 | 여가 감소(노동↑) | 여가 증가(노동↓) | 불확실(탄력성 의존)
+
+▶ 예시 E (2027 개정 K-IFRS 제1118호 손익계산서 & 제1007호 현금흐름표 간접법 — 일반기업):
+항목 | 영업손익 출발 | 간접법 조정(±) | 현금흐름 활동 분류
+영업손익(제1118호 기준) | 500,000 | 출발점 | 영업활동
+유형자산 처분이익(영업범주 포함) | - | (30,000) 차감 | 투자활동(처분대금 유입)
+매출채권 이자수익(영업범주 포함) | - | (10,000) 차감 | 투자활동(이자수취 별도 표시)
+지분법손익(투자범주)·법인세비용 | - | 조정 없음(0) | 영업손익 미포함 항목
+투자부동산 임대료 수취액 | - | +20,000 별도 반영 | 영업활동(임대수익은 투자범주)
+이자지급·배당금지급 | - | - | 재무활동 현금유출
+
+▶ 예시 F (상법 회사법 1·2·3차 개정 반영):
+구분 | 개정 전 | 2026·2027 개정 후(조문·시행일)
+이사의 충실의무(제382조의3) | 회사에 대해서만 충실 | 회사 및 주주를 위하여 충실·전체 주주 공평대우(2025.7.22 시행)
+자기주식 처분·소각(제341조의3·4) | 보유기간 제한 없음 | 미발행주식화·질권/EB 금지·원칙 취득일 1년 내 소각(2026.3.6 시행)
+대규모 상장사 지배구조(제542조의7·12) | 사외이사 1/4·분리선출 1인 | 독립이사 1/3·합산 3% 확대(26.7.23)·집중투표 배제금지 및 분리선출 2인(26.9.10)·전자주총(27.1.1)`;
       appendSamMessage('sam', `
         <p class="font-bold text-[#1d1d1f]">아침 8시에 받은 문제지를 그대로 붙여넣으세요</p>
         <p class="text-[11px] text-[#6e6e73]">번호(1. 2. ...)와 ①~⑤ 선지가 있는 문제지 텍스트나 JSON을 넣으면 바로 풀 수 있는 시험지로 변환합니다.</p>
@@ -3394,6 +3546,7 @@ ${CTA_WAKKU_GUIDE}
         }
       }
       document.getElementById('samDrawer').classList.remove('hidden');
+      setTimeout(() => document.getElementById('samInput')?.focus(), 50);
       renderInlineIcons();
     }
 
@@ -3437,7 +3590,9 @@ ${CTA_WAKKU_GUIDE}
 규격: 재무회계(1), 원가관리회계(1), 세법학개론(1), 재정학(1), 상법 회사편(1) 총 5문항 (5지선다 ①~⑤).
 진도: Day ${info.day} (${info.scope}), 난이도: ${info.round}회독 ${info.mult}.
 최신 기준: K-IFRS 제1118호·제1016호 문단 20A, 간이과세 1억 400만 원, 상법 제341조의4, 재정학 '정액세'.
+[수험생 개인 오답 DNA 우선 반영]: ${(state.ctaErrorDna || []).slice(0, 5).join(' / ') || '전 과목 균형 출제'}
 ${CTA_WAKKU_GUIDE}
+${CTA_FEWSHOT_WAKKU}
 JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과목명","source":"기출/변형","question":"문제","choices":["① ...","② ...","③ ...","④ ...","⑤ ..."],"answerIndex":0,"wakku":"[실전 풀이 와꾸] 위 가이드에 따른 고정폭 줄바꿈(\n) 실전 도식","choiceNotes":"① 출제 의도·함정 ② 기준서·법령 근거 포함 구체적 풀이 서술 ③ ①~⑤ 선지별 정오 이유"}]`;
           const res = await callGeminiModel(state.geminiApiKey, {
               contents: [{ parts: [{ text: prompt }] }],
@@ -3664,11 +3819,14 @@ JSON 배열만 반환: [{"subjectId":"fin|cost|tax|pub|law","subjectName":"과�
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold" style="background:${state.darkMode ? (sub.darkBg || sub.tintBg) : sub.tintBg}; color:${state.darkMode ? (sub.darkText || sub.text) : sub.text}">${qi + 1}. ${escapeHtml(sub.name)}</span><span class="ml-1.5 px-2 py-0.5 rounded-md bg-black/[0.04] text-[10.5px] font-semibold text-[#6e6e73]">${isCalc ? "🧮 계산" : "💬 말문제"}</span>
               <div class="flex items-center gap-2">
+                <button type="button" data-quiz-hint="${qi}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#007aff]/10 text-[#007aff] hover:bg-[#007aff]/20 transition" title="정답 스포일러 없이 와꾸 뼈대 힌트 보기">💡 와꾸 힌트</button>
                 <button type="button" data-toggle-q-star="${qi}" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${q.isStarred ? 'bg-amber-400/20 text-amber-700' : 'bg-black/[0.04] text-[#86868b] hover:text-amber-600'}" title="찍었거나 헷갈린 문제 별표">${q.isStarred ? '★ 별표됨' : '☆ 별표'}</button>
                 <span class="text-[11px] text-[#86868b]">${escapeHtml(q.source || '')}</span>
               </div>
             </div>
             <p class="text-[15.5px] sm:text-base font-semibold text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
+            ${q._socraticHint ? `<div id="quizHintBox-${qi}" class="rounded-xl bg-[#f5f8ff] dark:bg-white/[0.06] border border-[#007aff]/20 px-3.5 py-2.5 text-xs text-[#1d1d1f] dark:text-white/90 leading-relaxed whitespace-pre-line"><span class="font-bold text-[#007aff]">💡 와꾸 뼈대 힌트 (정답 비공개)</span>
+${escapeHtml(q._socraticHint)}</div>` : `<div id="quizHintBox-${qi}" class="hidden rounded-xl bg-[#f5f8ff] dark:bg-white/[0.06] border border-[#007aff]/20 px-3.5 py-2.5 text-xs text-[#1d1d1f] dark:text-white/90 leading-relaxed whitespace-pre-line"></div>`}
             <div class="space-y-1.5">
               ${q.choices.map((ch, ci) => {
                 const checkedAttr = q.chosenIndex === ci ? 'checked' : '';
@@ -5172,7 +5330,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         const eventsHtml = dayLogs.map(log => renderCalendarEvent(log, false)).join('');
 
         return `
-          <div class="px-2.5 pt-3 pb-2 flex flex-col justify-between min-h-[340px] ${isToday ? 'bg-[#007aff]/[0.02]' : ''}">
+          <div data-date="${dStr}" class="px-2.5 pt-3 pb-2 flex flex-col justify-between min-h-[340px] ${isToday ? 'bg-[#007aff]/[0.02]' : ''}">
             <div>
               <div class="flex items-center justify-between mb-2.5 px-0.5">
                 <span class="text-xs font-medium ${isToday ? 'text-[#1d1d1f] font-bold' : (isSun || isHoliday) ? 'text-[#ff3b30]' : isSat ? 'text-[#007aff]' : 'text-[#86868b]'}">${dayNames[i]}</span>
@@ -6596,15 +6754,17 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         for (let attempt = 0; attempt < 2 && !batchOk; attempt++) {
           try {
             if (attempt > 0) await new Promise(r => setTimeout(r, 800));
-            const pass2Prompt = `다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 확인하고, 아래 가이드에 맞춰 실전 와꾸(wakku)와 비전공자도 한눈에 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
+            const lawRules = [...(window.CTA_VERIFIED_LAW_PACK || []), ...(state.customLawRules || [])].join('\n- ');
+            const pass2Prompt = `[2027 검증 법령·기준서 룰팩]\n- ${lawRules}\n\n다음 세무사 1차 문제 ${miniPayload.length}개에 대해 정답 번호(answerIndex 0~4)를 검증하고, 아래 가이드 및 Few-Shot 표 예시에 맞춰 실전 와꾸(wakku)와 비전공자도 한눈에 이해할 수 있는 초상세 해설(choiceNotes)을 작성하세요.
 ${CTA_WAKKU_GUIDE}
+${CTA_FEWSHOT_WAKKU}
 입력 문제:
 ${JSON.stringify(miniPayload)}
 JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸] ...","choiceNotes":"① 출제 의도·함정 ② 단계별 쉬운 풀이(최신 법령·기준서 근거) ③ ①~⑤ 모든 선지 1:1 정오 해설"}]`;
             const res2 = await callGeminiModel(apiKey, {
               contents: [{ parts: [{ text: pass2Prompt }] }],
-              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 24576, temperature: 0.1 }
-            });
+              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 24576, temperature: 0.1, thinkingConfig: { thinkingBudget: 1024 } }
+            }, 40000, 4, false);
             if (!res2 || !res2.ok) throw new Error(`API ${res2 ? res2.status : 'error'}`);
             const data2 = await res2.json();
             let r2 = data2.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
@@ -6666,8 +6826,13 @@ JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸]
         reader.onload = async ev => {
           showToast('1단계: PDF·이미지에서 1번~끝번 모든 문제를 추출하고 있습니다...');
           try {
-            const [meta, b64] = ev.target.result.split(',');
-            const mime = (meta.match(/data:(.*?);/) || [])[1] || file.type || 'application/pdf';
+            let dataUrl = ev.target.result;
+            const rawMime = ((dataUrl.split(',')[0] || '').match(/data:(.*?);/) || [])[1] || file.type || 'application/pdf';
+            if (/^image\//i.test(rawMime)) {
+              dataUrl = await compressImageForVision(dataUrl, 1600, 0.85);
+            }
+            const [meta, b64] = dataUrl.split(',');
+            const mime = (meta.match(/data:(.*?);/) || [])[1] || rawMime;
             const pass1Prompt = `첨부된 세무사 1차 시험지(PDF 또는 이미지)에서 1번부터 마지막 번호까지 **단 한 문제도 빠짐없이 전부** 추출하여 JSON 배열로 변환하세요.
 - 10문제, 15문제에서 절대 끊지 말고 파일 끝 문제(예: 25번, 40번)까지 모두 추출하세요.
 - 이번 1단계에서는 빠른 전체 추출을 위해 wakku와 choiceNotes는 비워두고 문제·선지·정답번호만 정확히 담으세요.
@@ -6676,8 +6841,8 @@ JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸]
 JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source":"8시 문제지","question":"문제 본문 전체","choices":["① ...","② ...","③ ...","④ ...","⑤ ..."],"answerIndex":0}]`;
             const res1 = await callGeminiModel(apiKey, {
               contents: [{ parts: [{ text: pass1Prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
-              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 65536, temperature: 0.1 }
-            });
+              generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 65536, temperature: 0.1, thinkingConfig: { thinkingBudget: 512 } }
+            }, 75000, 4, false);
             if (!res1 || !res1.ok) throw new Error(`API ${res1 ? res1.status : 'error'}`);
             const data1 = await res1.json();
             let rawText = data1.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '[]';
@@ -6825,6 +6990,42 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         if (jumpBtn) {
           const targetEl = document.querySelector(`#quizPaperContainer [data-wq-idx="${jumpBtn.dataset.jumpQ}"]`);
           if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const hintBtn = e.target.closest('[data-quiz-hint]');
+        if (hintBtn && currentWideQuiz) {
+          const qi = Number(hintBtn.dataset.quizHint);
+          const q = currentWideQuiz.items?.[qi];
+          const box = document.getElementById(`quizHintBox-${qi}`);
+          if (!q || !box) return;
+          if (q._socraticHint) {
+            box.classList.toggle('hidden');
+            return;
+          }
+          box.classList.remove('hidden');
+          box.textContent = '💡 와꾸 뼈대 힌트를 생성하는 중...';
+          (async () => {
+            try {
+              if (state.geminiApiKey && typeof callGeminiModel === 'function') {
+                const prompt = `당신은 세무사 1차 시험 코치입니다. 아래 문제의 정답 번호나 결론을 절대 말하지 말고, 수험생이 스스로 풀 수 있도록 ① 어떤 표/와꾸(열 제목 포함)를 먼저 그려야 하는지, ② 첫 1줄 출발 기준서·조문 포인트만 3줄 이내로 알려주세요.\n문제: ${q.question}\n선지: ${(q.choices || []).join(' / ')}`;
+                const res = await callGeminiModel(state.geminiApiKey, {
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: { maxOutputTokens: 512, temperature: 0.15 }
+                }, 15000, 2, false);
+                if (res && res.ok) {
+                  const data = await res.json();
+                  const txt = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+                  if (txt) {
+                    q._socraticHint = txt;
+                    box.innerHTML = `<span class="font-bold text-[#007aff]">💡 와꾸 뼈대 힌트 (정답 비공개)</span>\n${escapeHtml(txt)}`;
+                    return;
+                  }
+                }
+              }
+            } catch (_) {}
+            q._socraticHint = '1) 먼저 문제 유형(계산 vs 말문제)에 맞는 고정 "|" 표 뼈대를 그리세요.\n2) 단서 조항·적용 시점(2026·2027 개정 여부)부터 동그라미 치고 대입하세요.';
+            box.innerHTML = `<span class="font-bold text-[#007aff]">💡 와꾸 뼈대 힌트 (정답 비공개)</span>\n${q._socraticHint}`;
+          })();
           return;
         }
         const starBtn = e.target.closest('[data-toggle-q-star]');
@@ -8420,7 +8621,7 @@ ${CTA_WAKKU_GUIDE}`;
     let tpResetTimer = null;
     let tpPinchLockUntil = 0;
     window.addEventListener('wheel', e => {
-      const anyModalOpen = ['settingsModal', 'logModal', 'reminderModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'plannerHelpModal', 'dapandaCommandPalette'].some(mid => {
+      const anyModalOpen = ['settingsModal', 'logModal', 'reminderModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'plannerHelpModal', 'dapandaCommandPalette', 'dpCommandPalette'].some(mid => {
         const el = document.getElementById(mid);
         return el && !el.classList.contains('hidden');
       });
@@ -8546,7 +8747,7 @@ ${CTA_WAKKU_GUIDE}`;
       const tag0 = (document.activeElement?.tagName || '').toLowerCase();
       const inInput0 = ['input', 'textarea', 'select'].includes(tag0) || document.activeElement?.isContentEditable;
       if (!inInput0 && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        const anyM = ['settingsModal', 'logModal', 'reminderModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'dapandaCommandPalette'].some(id => {
+        const anyM = ['settingsModal', 'logModal', 'reminderModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'dapandaCommandPalette', 'dpCommandPalette'].some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
         });
@@ -8574,12 +8775,25 @@ ${CTA_WAKKU_GUIDE}`;
           }
         }
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (typeof window.openCommandPalette === 'function') window.openCommandPalette();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        const drawer = document.getElementById('samDrawer');
+        if (drawer && !drawer.classList.contains('hidden')) drawer.classList.add('hidden');
+        else if (typeof openSamDrawer === 'function') openSamDrawer();
+        return;
+      }
       if (!inInput0 && (e.metaKey || e.ctrlKey)) {
         const viewMap = { '1': 'home', '2': 'week', '3': 'review', '4': 'quiz', '5': 'flashcards', '6': 'stats', '7': 'tutor' };
         if (viewMap[e.key]) {
           e.preventDefault();
-          if (viewMap[e.key] === 'flashcards') { switchView('tutor'); }
+          if (viewMap[e.key] === 'flashcards') { switchView('tutor'); window.switchTutorSubBoard?.('recall'); }
           else if (viewMap[e.key] === 'quiz') { setQuizViewMode('test'); switchView('quiz'); }
+          else if (viewMap[e.key] === 'tutor') { switchView('tutor'); window.switchTutorSubBoard?.('tutor'); }
           else switchView(viewMap[e.key]);
           return;
         }
@@ -8589,7 +8803,8 @@ ${CTA_WAKKU_GUIDE}`;
           return;
         }
       }
-      if (state.activeView !== 'quiz' || quizViewMode !== 'flashcards') return;
+      const isRecallActive = state.activeView === 'tutor' && !document.getElementById('tutorSubRecall')?.classList.contains('hidden');
+      if (!isRecallActive) return;
       const tag = (document.activeElement?.tagName || '').toLowerCase();
       if (['input', 'textarea', 'select'].includes(tag)) return;
       if (e.code === 'Space') {
@@ -8630,7 +8845,7 @@ ${CTA_WAKKU_GUIDE}`;
       { id: 'fin-9', sub: 'fin', name: '충당부채·종업원급여·주식보상', kw: ['충당부채', '확정급여', '재측정', '주식보상', '주식선택권'] },
       { id: 'fin-10', sub: 'fin', name: '수익인식(1115호 5단계·변동대가)', kw: ['수익', '1115', '변동대가', '반품', '라이선스'] },
       { id: 'fin-11', sub: 'fin', name: '법인세회계·오류수정·보고기간후', kw: ['이연법인세', '일시적차이', '오류수정', '회계변경', '보고기간후'] },
-      { id: 'fin-12', sub: 'fin', name: '지분법·연결·환율·현금흐름·EPS', kw: ['지분법', '연결', '현금흐름', 'EPS', '주당이익', '환율'] },
+      { id: 'fin-12', sub: 'fin', name: '지분법·연결·환율·현금흐름(1007호)·EPS', kw: ['지분법', '연결', '현금흐름', '1007', '이자수취', 'EPS', '주당이익', '환율'] },
 
       // 원가관리회계 전 범위 (8단원)
       { id: 'cost-1', sub: 'cost', name: '개별원가·제조간접원가 배부', kw: ['개별원가', '정상원가', '예정배부', '배부차이'] },
@@ -10672,11 +10887,6 @@ ${CTA_WAKKU_GUIDE}`;
 
   </script>
 
-
-  <button id="dapandaFocusExit" type="button" class="fixed top-3 right-3 z-[95] items-center gap-2 rounded-full bg-[#1d1d1f]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl hover:bg-black" aria-label="집중 모드 종료">
-    <span>🎯</span><span>집중 모드 종료</span><kbd class="ml-1 rounded bg-white/15 px-1.5 py-0.5 text-[10px]">F · ESC</kbd>
-  </button>
-
   <!-- Planner Shortcut & Trackpad Help Modal (?) -->
   <div id="plannerHelpModal" class="hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="단축키 및 트랙패드 안내">
     <div class="bg-white dark:bg-[#1c1c1e] w-full max-w-lg rounded-3xl shadow-2xl border border-black/10 dark:border-white/10 p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
@@ -10693,10 +10903,11 @@ ${CTA_WAKKU_GUIDE}`;
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">커맨드 팔레트</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌘K · /</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">자연어 즉시 기록</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">"과목 60분"</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">이전·다음 일/주 이동</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌥← · ⌥→</kbd></div>
-          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">집중 모드 (화면 정리)</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">F</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">공부 기록 추가</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">A · N</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">일정·알림 / AI 조교</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">L · G</kbd></div>
-          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">홈·캘린더·알림·문제·합격·망각</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">1~6 / ⌘1~6</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">PANDA AI 서랍 열기/닫기</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌘J</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">플래시카드·O/X 고속 드릴</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">Space · O/X · 1~3</kbd></div>
+          <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">홈·캘린더·알림·문제·망각·합격·조교</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">⌘1~7</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">모달·드러워 닫기</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">ESC</kbd></div>
           <div class="flex justify-between gap-2"><span class="text-[#6e6e73]">이 도움말 열기</span><kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-bold">?</kbd></div>
         </div>
@@ -10706,9 +10917,6 @@ ${CTA_WAKKU_GUIDE}`;
           <p class="text-[11px] text-[#1d1d1f] dark:text-white/85 leading-relaxed">• <b>두 손가락 핀치 인/아웃</b>: 캘린더에서 월간 ↔ 주간 ↔ 일간 뷰 확대·축소</p>
           <p class="text-[11px] text-[#1d1d1f] dark:text-white/85 leading-relaxed">• <b>망각곡선 · O/X 키보드</b>: <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">Space</kbd> 정답, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">O/X</kbd> 판정, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">←/→</kbd> 이동, <kbd class="px-1 rounded bg-white dark:bg-white/10 font-bold">⌘Z</kbd> 되돌리기</p>
         </div>
-      </div>
-      <div class="rounded-2xl bg-[#007aff]/[0.07] p-3 text-[11px] text-[#1d1d1f] dark:text-white/90 leading-relaxed">
-        <b>💡 집중 모드(F)란?</b> 상단 메뉴, 왼쪽 사이드바, 하단 독을 모두 감추고 현재 보고 있는 공부 화면(대시보드·캘린더·문제풀이)에만 100% 몰입할 수 있는 모드입니다.
       </div>
     </div>
   </div>
@@ -10742,7 +10950,6 @@ ${CTA_WAKKU_GUIDE}`;
       { label: '문제 풀이', detail: '기출·모의 문제 학습', keys: 'quiz test 문제 시험', run: () => switchView('quiz') },
       { label: '전체 기록 검색', detail: '과목·공부 내용·강의 검색', keys: 'search 찾기 검색', run: () => { const b=document.getElementById('btnHeaderSearch'); if(b) b.click(); else document.getElementById('searchInput')?.focus(); } },
       { label: '새 공부 기록', detail: '공부 시간과 내용을 기록', keys: 'add log record 기록 추가', run: () => document.getElementById('btnHeaderAdd')?.click() },
-      { label: '집중 모드 전환', detail: '상단 내비게이션을 숨기고 현재 작업에 집중', keys: 'focus distraction free 집중 모드 몰입', run: () => window.DAPandaToggleFocusMode?.() },
       { label: '주간 학습 리뷰', detail: '최근 7일 공부 시간·과목 비중·전주 비교', keys: 'weekly review 주간 회고 분석 리포트', run: () => window.DAPandaOpenWeeklyReview?.() },
       { label: '오늘의 마감 회고', detail: '오늘의 성과·막힌 점·내일의 최우선 과제 기록', keys: 'daily reflection shutdown journal 회고 마감 일기', run: () => window.DAPandaOpenDailyReview?.() },
       { label: '망각곡선 · O/X · 오답', detail: 'O/X 지문 분석 · 빈칸 암기 · 백지복습', keys: 'flashcard anki fsrs ox 망각곡선 조문 오답', run: () => switchView('tutor') },
@@ -10783,13 +10990,13 @@ ${CTA_WAKKU_GUIDE}`;
     root.addEventListener('mousedown',e=>{if(e.target===root)close();});
     input.addEventListener('input',()=>{active=0;draw();});
     window.addEventListener('keydown',e=>{
-      if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k') { e.preventDefault(); e.stopImmediatePropagation(); if(root.classList.contains('hidden')) open(); else close(); return; }
+      if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k') { e.preventDefault(); e.stopImmediatePropagation(); const dpM = document.getElementById('dpCommandPalette'); if (dpM && !dpM.classList.contains('hidden')) dpM.classList.add('hidden'); else window.openCommandPalette?.(); return; }
       if (e.key==='/' && root.classList.contains('hidden') && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const t=e.target; const tag=(t?.tagName||'').toUpperCase();
-        if(tag!=='INPUT'&&tag!=='TEXTAREA'&&!t?.isContentEditable){e.preventDefault();open();}
+        if(tag!=='INPUT'&&tag!=='TEXTAREA'&&!t?.isContentEditable){e.preventDefault();window.openCommandPalette?.();}
       }
     }, true);
-    window.DAPandaOpenCommandPalette=open;
+    window.DAPandaOpenCommandPalette=() => window.openCommandPalette?.();
   })();
   </script>
 
@@ -10802,16 +11009,8 @@ ${CTA_WAKKU_GUIDE}`;
       const tag = (el?.tagName || '').toUpperCase();
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el?.isContentEditable;
     };
-    const set = enabled => {
-      document.body.classList.toggle('dapanda-focus-mode', !!enabled);
-      try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch (_) {}
-      if (exit) exit.setAttribute('aria-pressed', String(!!enabled));
-    };
-    const toggle = () => set(!document.body.classList.contains('dapanda-focus-mode'));
-    try { if (localStorage.getItem(KEY) === '1') set(true); } catch (_) {}
-    exit?.addEventListener('click', () => set(false));
-    window.DAPandaToggleFocusMode = toggle;
-    document.getElementById('btnToggleFocusMode')?.addEventListener('click', toggle);
+    document.body.classList.remove('dapanda-focus-mode');
+    try { localStorage.removeItem(KEY); } catch (_) {}
     const helpModal = document.getElementById('plannerHelpModal');
     const toggleHelp = force => {
       if (!helpModal) return;
@@ -10837,7 +11036,7 @@ ${CTA_WAKKU_GUIDE}`;
         return;
       }
       if (e.key === 'Escape' && document.body.classList.contains('dapanda-focus-mode')) {
-        const anyModal = ['settingsModal', 'logModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'dapandaCommandPalette'].some(id => {
+        const anyModal = ['settingsModal', 'logModal', 'captureModal', 'quizArchiveModal', 'samDrawer', 'qrReceiveModal', 'searchDrawer', 'dapandaCommandPalette', 'dpCommandPalette'].some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
         });
@@ -11025,21 +11224,33 @@ ${CTA_WAKKU_GUIDE}`;
       '[세법] 법인세 기업업무추진비(접대비): 기본한도 일반 1,200만 원 / 중소 3,600만 원, 건당 3만 원(경조사 20만 원) 초과 적격증빙 필수',
       '[세법] 법인세 수입배당금 익금불산입: 지분율 20% 미만 30%, 20~50% 80%, 50% 초과 100% (차입금이자 차감 폐지)',
       '[세법] 법인세 이월결손금 공제: 발생 후 15년 이내, 일반법인 각 사업연도 소득의 80% / 중소기업 100%',
+      '[세법·2627 이훈엽] 부가가치세법: 전자세금계산서 의무발급 개인사업자 기준 8천만 원 이상(다음 해 2기~), 발급일 다음 날까지 전송. 지연발급(2027.7.1. 이후) 다음 달 10일. 공시송달(국기법) 공고일부터 14일 경과 시 송달 효력.',
+      '[세법·2627 이훈엽] 소득세법: 2025.1.1. 이후 출산수당 전액 비과세. 내국인 직업운동가 원천징수세율 2027.1.1. 이후 지급분 3% → 2% 인하(외국인은 20%). 복식부기의무자 상표권 양도소득은 기타소득. 연금계좌 인출 한도 초과 시 연금수령분 먼저 인출 후 연금외수령분 인출.',
+      '[세법·2627 이훈엽] 법인세법: 자기주식 소각이익 익금불산입, 2027.1.1. 이후 자기주식 매각 처분이익도 익금불산입. 업무용승용차 감가상각·처분손실 연간 한도 700만 원 축소는 2027.1.1. 이후 신규취득·임차분부터 적용(기존분 800만 원). 직원·자녀 학자금 대여액은 업무무관가지급금 제외.',
       '[세법] 부가세 신탁 관련 납세의무(법 §3②·③, 영 §5의2): 원칙 수탁자(신탁재산별 별도 납세의무자). 예외(위탁자 납세의무): ① 위탁자 명의 공급, ② 위탁자 실질 지배·통제(사업비 조달의무 없는 개발신탁·정비사업 대행·특수관계인 지시공급·자본시장법 투자신탁). 위탁자 지위 이전 시 기존 위탁자가 납세의무자(영 §5의2③). 물적납세의무(법 §3의2): 위탁자 체납 시 수탁자가 신탁재산으로써 납부, 수탁자 체납 시 수익자가 지급받은 수익·귀속재산 한도로 제2차 납세의무',
-      '[재무] K-IFRS 제1118호(손익계산서): 영업·투자·재무·법인세·중단영업 범주 분류, 지분법 손익은 원칙적으로 투자범주',
+      '[재무] K-IFRS 제1118호(2027 의무적용·제1001호 대체): 손익계산서 5대 범주(영업·투자·재무·법인세·중단영업) 및 2대 중간합계(영업손익, 재무및법인세차감전손익). 지분법손익·투자부동산임대손익은 투자범주, 유형자산처분손익·매출채권이자수익은 영업범주.',
+      '[재무] K-IFRS 제1007호(현금흐름표 2027 개정): 간접법 출발점은 당기순손익이 아닌 영업손익! 일반기업 이자수취·배당수취는 투자활동, 이자지급·배당지급은 재무활동으로 고정(선택권 폐지). 영업손익에 미포함된 지분법손익·법인세비용은 간접법 조정 제외.',
+      '[세법·2026 시행] 법인세율 과세표준 구간별 1%p 환원(2억 이하 10% / 2억~200억 20% / 200억~3천억 22% / 3천억 초과 25%). 조건부·기한부 판매 손익귀속시기는 조건성취·기한도래 판매확정일(법인·소득령).',
+      '[세법·2027 개정안 대비] 2026 세제개편안(2027 시행 예정·국회 확정 여부 구분 필수): 인적용역 원천징수 3.3%→2.2%, 신용카드매출전표 세액공제 1.3%→1.2%(한도 1,000만→500만 원), 경조사비 손금한도 20만→30만 원, 추계신고 시 창업감면 배제안 — 출제 시 현행 확정법과 2027 시행예정안 적용시기 명시.',
       '[재무] K-IFRS 제1016호 문단 20A: 유형자산 시운전 시제품 매각수익·관련 원가는 취득원가 차감 금지, 당기손익(P/L) 인식',
-      '[상법] 제341조의4(자기주식): 취득 자기주식 원칙 1년 이내 소각 의무, 의결권·이익배당·신주인수권 부인, 질권 취득 원칙 금지',
+      '[상법·3차개정 2026.3.6 시행] 제341조의3·제341조의4·제529조의2·제530조의13(자기주식): 자기주식은 권리 없는 미발행주식(의결권·배당·신주인수권 부인, 교환·상환사채 발행 금지, 질권 설정 금지, 합병·분할신주 배정 금지). 신규 취득분 원칙 1년 이내 소각 의무(기존 직접취득분은 2027.9.5까지 1년 6개월 유예).',
+      '[상법·1차개정 2025.7.22 시행] 제382조의3(이사의 충실의무 등): 이사는 법령·정관에 따라 "회사 및 주주를 위하여" 직무 충실 수행, 총주주 이익 보호 및 전체 주주 이익 공평 대우 의무 명문화.',
+      '[상법·1·2차개정 2026.7.23 / 9.10 / 2027.1.1 시행] 독립이사(구 사외이사) 의무 선임 비율 이사 총수의 1/4 → 1/3 이상 확대(2026.7.23 시행). 자산 2조↑ 대규모 상장사 ① 모든 감사위원 선임·해임 시 최대주주·특수관계인 합산 3% 룰 확대(2026.7.23 시행), ② 정관으로 집중투표제 배제 금지(제542조의7③, 2026.9.10 시행), ③ 분리선출 감사위원 1인 → 2인 이상 확대(제542조의12, 2026.9.10 시행), ④ 전자주주총회 병행 개최 단계적 의무화(2027.1.1 시행).',
       '[상법] 제433~435조(정관변경): 주총 특별결의(출석 2/3↑ & 발행주식총수 1/3↑), 결의 성립 시 즉시 효력 발생(등기는 제3자 대항요건)',
       '[상법] 제438~446조(감자): 통상 감자는 특별결의+채권자보호절차, 결손보전감자는 보통결의+채권자보호절차 생략',
-      '[상법] 제398조·충실의무: 이사 자기거래는 이사회에 중요사실 사전 공개 후 이사 2/3 이상 승인 필수, 이사의 주주에 대한 충실의무 명문화',
-      '[상법] 제409조·제542조의12(감사·독립이사): 감사 선임 시 3% 초과분 의결권 제한(최대주주는 특수관계인 합산 3%), 상장사 독립이사 1/4↑',
+      '[상법] 제398조(자기거래): 이사·주요주주 등의 자기거래는 이사회에 중요사실 사전 공개 후 이사 2/3 이상 승인 + 거래내용·절차의 공정성 필수',
+      '[상법] 제409조(비상장·일반 감사): 감사 선임 시 발행주식총수 3% 초과분 의결권 제한(단, 대규모 상장사 감사위원은 특수관계인 합산 3%)',
       '[상법] 제460~462조의3(배당·준비금): 이익준비금 자본금 1/2까지 배당액 1/10↑ 적립, 자본금 1.5배 초과 준비금 감액 가능',
       '[상법] 제513~516조의2(CB·BW): CB는 전환 시 사채 소멸·분리양도 불가, BW는 사채 존속·분리형 가능',
       '[재정학] 초과부담(DWL) & 최적조세: 종량세 DWL은 세율 제곱(t²) 비례, 정액세는 대체효과 0·DWL 0, 램지 규칙은 수요탄력성 반비례',
       '[재정학] 조세귀착 & 자본화: 경제적 귀착은 비탄력적 쪽 부담 大, 완전비탄력적 토지 재산세는 소유자 100% 부담(전가 0)',
       '[재정학] 노동·저축: 근로소득세는 대체·소득효과 상충해 총효과 불확정, 이자소득세+이자공제 시 1기 차입자는 저축 감소 방향',
       '[재정학] 공공재·외부성·CBA: 공공재 사뮤엘슨 조건(ΣMRS=MRT), 코즈 정리는 재산권·거래비용0 시 효율 달성, 상호배타적 사업 규모 다르면 NPV 우선',
-      '[재정학] 사회보험·지방재정: 부과방식 수익률=인구성장률+실질임금상승률, 티부 가설(발로 하는 투표), 리카도 등가정리(국채=증세)'
+      '[재정학] 사회보험·지방재정: 부과방식 수익률=인구성장률+실질임금상승률, 티부 가설(발로 하는 투표), 리카도 등가정리(국채=증세)',
+      '[세법·국기/징수] 제척기간·시효·가산세: 부과제척기간 원칙 5년(무신고 7년·부정 10년·역외 7~15년), 소멸시효 5년(5억↑ 10년), 경정청구 법정신고기한 5년 이내, 무신고 20%(부정 40%)·과소 10%(부정 40%)·납부지연 1일 0.022%',
+      '[원가·강경태] 종합·결합·표준·제약자원: 종합원가 공손 검사시점(0%─검사─100%) 정상공손 완성/기말 안분 여부 판별, 복수분리점 2차→1차 NRV 역산 후 1차→2차 배분, 표준원가 구입시점(AQp×AP|AQp×SP) vs 사용시점 분리, 제약자원 1순위=제약요소 단위당 공헌이익',
+      '[민법·총칙] 의사표시·소멸시효: 비진의(원칙 유효·상대방 알았거나 알 수 있었을 때 무효), 통정허위(무효), 착오·사기강박(취소) 모두 선의의 제3자에게 대항 불가. 소멸시효 민사 10년·상사 5년·단기 3년(임금·공사)/1년(숙박·음식)',
+      '[행정소송법] 취소·무효·부작위: 취소소송 제소기간 처분 있음을 안 날 90일·있은 날 1년(정당한 사유 예외), 원고적격 법률상 이익, 처분청의 반복금지·재처분 의무(기속력), 공익상 사정판결(원고 패소·소송비용 피고 부담)'
     ];
 
     function ensureChataFields() {
@@ -11394,16 +11605,32 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
     }
 
     function applyTodayLecturesToPeriods(forceOverride = false) {
+      const onlineMode = state.onlineLectureLagMode !== false; // default ON for 인강생
       const todayLectures = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) === 'lecture');
+      const yesterdayStr = typeof addDays === 'function' ? addDays(TODAY, -1) : '';
+      const yesterdayEveningLectures = onlineMode && yesterdayStr
+        ? (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === yesterdayStr && getReviewType(r) === 'lecture' && /저녁|야간|19|20|21/.test(`${r.memo || ''} ${r.title || ''}`))
+        : [];
       const locked = new Set();
       state.periods.forEach((p, i) => {
         if (p.status === 'done') locked.add(i);
-        else if (!forceOverride && p.lectureAuto) p.focus = p.defaultFocus || p.focus;
+        else if (!forceOverride && p.lectureAuto) {
+          p.focus = p.defaultFocus || p.focus;
+          p.lectureAuto = false;
+        }
       });
-      if (!todayLectures.length) return { count: 0, locked };
+      const modeBtn = document.getElementById('btnToggleOnlineLectureMode');
+      if (modeBtn) {
+        modeBtn.textContent = onlineMode ? '🎧 인강 시차 ON' : '🏫 실강 실시간';
+        modeBtn.className = onlineMode
+          ? 'px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold transition'
+          : 'px-2 py-0.5 rounded-full bg-black/[0.06] text-[#6e6e73] text-[10.5px] font-semibold transition';
+      }
+      if (!todayLectures.length && !yesterdayEveningLectures.length) return { count: 0, locked };
 
       const allocateSlots = (lec, indices, tag) => {
-        const label = `[학원 ${tag}] ${getSubject(lec.subjectId).name} · ${lec.title}`;
+        const prefix = onlineMode ? '🎧 인강' : '🏫 실강';
+        const label = `[${prefix} · ${tag}] ${getSubject(lec.subjectId).name} · ${lec.title}`;
         let placed = 0;
         indices.forEach((idx, pos) => {
           if (state.periods[idx] && !locked.has(idx)) {
@@ -11417,6 +11644,12 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         return placed;
       };
 
+      // In 인강생 mode, yesterday's evening/night class uploads overnight -> morning 1~2교시
+      if (onlineMode && yesterdayEveningLectures.length) {
+        if (yesterdayEveningLectures.length === 1) allocateSlots(yesterdayEveningLectures[0], [0, 1], '전날저녁분');
+        else yesterdayEveningLectures.forEach((lec, k) => allocateSlots(lec, [k < 2 ? k : 0], '전날저녁분'));
+      }
+
       const morningNoTime = [];
       const afternoonNoTime = [];
       const eveningNoTime = [];
@@ -11427,8 +11660,14 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         const hm = txt.match(/(\d{1,2})\s*[:시]/);
         if (hm) {
           const h = Number(hm[1]);
-          const idx = h < 11 ? 0 : h < 13 ? 1 : h < 16 ? 2 : h < 18 ? 3 : h < 20 ? 4 : 5;
-          allocateSlots(lec, [idx], `${h}시`);
+          if (onlineMode) {
+            if (h < 13) morningNoTime.push(lec);      // 오전 실강 -> 오후/저녁 업로드
+            else if (h < 18) afternoonNoTime.push(lec); // 오후 실강 -> 저녁 업로드
+            else eveningNoTime.push(lec);               // 저녁 실강 -> 익일 오전 업로드 안내
+          } else {
+            const idx = h < 11 ? 0 : h < 13 ? 1 : h < 16 ? 2 : h < 18 ? 3 : h < 20 ? 4 : 5;
+            allocateSlots(lec, [idx], `${h}시`);
+          }
         } else if (/오전/.test(txt)) {
           morningNoTime.push(lec);
         } else if (/오후/.test(txt)) {
@@ -11440,21 +11679,36 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         }
       });
 
-      if (morningNoTime.length === 1) allocateSlots(morningNoTime[0], [0, 1], '오전');
-      else morningNoTime.forEach((lec, k) => allocateSlots(lec, [k < 2 ? k : 0], '오전'));
+      if (onlineMode) {
+        // 오전 실강(9~13시) -> 오후(3~4교시) 업로드 우선, 차있으면 저녁(5~6교시)
+        morningNoTime.forEach((lec, k) => {
+          const prefer = (!locked.has(2) && !locked.has(3)) ? [2, 3] : [4, 5];
+          if (morningNoTime.length === 1) allocateSlots(lec, prefer, '오전수업·오후업로드');
+          else allocateSlots(lec, [prefer[k % 2]], '오전수업·오후업로드');
+        });
+        // 오후 실강(14~18시) -> 저녁(5~6교시) 업로드
+        afternoonNoTime.forEach((lec, k) => {
+          if (afternoonNoTime.length === 1) allocateSlots(lec, [4, 5], '오후수업·저녁업로드');
+          else allocateSlots(lec, [4 + (k % 2)], '오후수업·저녁업로드');
+        });
+        // 오늘 저녁 실강(19~21시)은 밤늦게 업로드되므로 오늘 교시는 잠그지 않고 익일 오전으로 이월됨
+      } else {
+        if (morningNoTime.length === 1) allocateSlots(morningNoTime[0], [0, 1], '오전');
+        else morningNoTime.forEach((lec, k) => allocateSlots(lec, [k < 2 ? k : 0], '오전'));
 
-      if (afternoonNoTime.length === 1) allocateSlots(afternoonNoTime[0], [2, 3], '오후');
-      else afternoonNoTime.forEach((lec, k) => allocateSlots(lec, [k < 2 ? 2 + k : 2], '오후'));
+        if (afternoonNoTime.length === 1) allocateSlots(afternoonNoTime[0], [2, 3], '오후');
+        else afternoonNoTime.forEach((lec, k) => allocateSlots(lec, [k < 2 ? 2 + k : 2], '오후'));
 
-      if (eveningNoTime.length === 1) allocateSlots(eveningNoTime[0], [4, 5], '저녁');
-      else eveningNoTime.forEach((lec, k) => allocateSlots(lec, [k < 2 ? 4 + k : 4], '저녁'));
+        if (eveningNoTime.length === 1) allocateSlots(eveningNoTime[0], [4, 5], '저녁');
+        else eveningNoTime.forEach((lec, k) => allocateSlots(lec, [k < 2 ? 4 + k : 4], '저녁'));
+      }
 
       otherLectures.forEach(lec => {
         const alt = state.periods.findIndex((_, i) => !locked.has(i));
         if (alt >= 0) allocateSlots(lec, [alt], '강의');
       });
 
-      return { count: todayLectures.length, locked };
+      return { count: todayLectures.length + yesterdayEveningLectures.length, locked };
     }
 
     function renderHomeTimetableAndTasks() {
@@ -11590,8 +11844,8 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         ...(state.customLawRules || []).map((t, i) => ({ text: t, custom: true, idx: i }))
       ];
       el.innerHTML = all.map(item => `
-        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white text-[11px]">
-          <span class="text-[#1d1d1f]">${item.custom ? '📌 [내 고정] ' : '✓ [내장] '}${escapeHtml(item.text)}</span>
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#2c2c2e] text-[11px] border border-black/[0.04] dark:border-white/10">
+          <span class="text-[#1d1d1f] dark:text-white/90">${item.custom ? '📌 [내 고정] ' : '✓ [내장] '}${escapeHtml(item.text)}</span>
           ${item.custom ? `<button type="button" data-cta-del-rule="${item.idx}" class="text-rose-600 font-semibold shrink-0">삭제</button>` : ''}
         </div>`).join('');
     }
@@ -11627,7 +11881,7 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       const apiKey = String(state.geminiApiKey || '').trim();
       if (!apiKey) return null;
       const groundTruth = [...CTA_VERIFIED_LAW_PACK, ...(state.customLawRules || [])].join('\n- ');
-      const fullPrompt = `[절대 우선 검증 법령·기준서 룰팩 — 모델 학습 기억보다 항상 우선]\n- ${groundTruth}\n\n[검색·검증 지침] 국가법령정보센터(law.go.kr), 국세법령정보시스템(txsi.hometax.go.kr), 한국회계기준원(kasb.or.kr) 공식 조문을 검색해 조항·단서·예외까지 교차 확인하세요. 추측이나 조문 번호 날조를 금지합니다.\n\n${prompt}`;
+      const fullPrompt = `[절대 우선 검증 법령·기준서 룰팩 — 모델 학습 기억보다 항상 우선]\n- ${groundTruth}\n\n${CTA_WAKKU_GUIDE}\n\n${CTA_FEWSHOT_WAKKU}\n\n[수험생 개인 오답 DNA(주의 경고 필수)]\n- ${(state.ctaErrorDna || []).slice(0, 6).join(' / ') || '아직 누적된 오답 DNA 없음'}\n\n[검색·검증 지침] 국가법령정보센터(law.go.kr), 국세법령정보시스템(txsi.hometax.go.kr), 한국회계기준원(kasb.or.kr) 공식 조문을 검색해 조항·단서·예외까지 교차 확인하세요. 추측이나 조문 번호 날조를 금지합니다. 반드시 위 [전 과목 통일 4단 실전 와꾸 규격]을 그대로 따르세요.\n\n${prompt}`;
       const normalizedImg = imagePart?.inline_data
         ? { inlineData: { mimeType: imagePart.inline_data.mime_type || 'image/jpeg', data: imagePart.inline_data.data } }
         : imagePart;
@@ -11669,6 +11923,8 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
 [검증 기준 룰팩]
 - ${groundTruth}
 
+[필수 출력 규격: 위 와꾸 가이드의 ### [1]~[4] 4단 구조 + '|' 표 형식을 100% 일관되게 유지하세요]
+
 [1차 AI 분석 초안]
 ${draftText}
 
@@ -11702,20 +11958,42 @@ ${draftText}
 
     function formatTutorMarkdownHtml(raw) {
       const lines = escapeHtml(String(raw || '')).split('\n');
-      return lines.map(line => {
-        const t = line.trim();
-        if (!t || t === '---') return '<div class="h-1.5"></div>';
-        let styled = t.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-[#1d1d1f] dark:text-white">$1</strong>');
+      const out = [];
+      const boldify = s => s.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-[#1d1d1f] dark:text-white">$1</strong>');
+      let i = 0;
+      while (i < lines.length) {
+        const t = lines[i].trim();
+        if (t.includes('|') && t.split('|').length >= 2 && !/^#{1,4}\s+/.test(t)) {
+          const tblRows = [];
+          while (i < lines.length && lines[i].trim().includes('|')) {
+            const rt = lines[i].trim();
+            if (!/^\|?[\s:-]+(\|[\s:-]+)+\|?$/.test(rt)) {
+              const cells = rt.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+              tblRows.push(cells);
+            }
+            i++;
+          }
+          if (tblRows.length > 0) {
+            const head = tblRows[0];
+            const body = tblRows.slice(1);
+            out.push(`<div class="my-2 overflow-x-auto rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1c1c1e]"><table class="w-full text-left text-[11.5px] tabular-nums border-collapse"><thead><tr class="bg-[#f5f5f7] dark:bg-white/[0.06] border-b border-black/[0.08]">${head.map(c => `<th class="px-2.5 py-1.5 font-bold text-[#1d1d1f] dark:text-white whitespace-nowrap">${boldify(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr class="border-b border-black/[0.05] last:border-0">${r.map(c => `<td class="px-2.5 py-1.5 text-[#1d1d1f] dark:text-white/90 align-top">${boldify(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+            continue;
+          }
+        }
+        if (!t || t === '---') { out.push('<div class="h-1.5"></div>'); i++; continue; }
+        let styled = boldify(t);
         if (/^#{1,4}\s+/.test(t)) {
           styled = styled.replace(/^#{1,4}\s+/, '');
-          return `<h4 class="text-[13px] font-bold text-[#007aff] pt-2 pb-0.5 border-b border-black/[0.06]">${styled}</h4>`;
-        }
-        if (/^[*-]\s+/.test(t)) {
+          out.push(`<h4 class="text-[13px] font-bold text-[#007aff] pt-2 pb-0.5 border-b border-black/[0.06]">${styled}</h4>`);
+        } else if (/^[*-]\s+/.test(t)) {
           styled = styled.replace(/^[*-]\s+/, '');
-          return `<div class="pl-2.5 flex items-start gap-1.5"><span class="text-[#007aff] font-bold">•</span><span class="flex-1">${styled}</span></div>`;
+          out.push(`<div class="pl-2.5 flex items-start gap-1.5"><span class="text-[#007aff] font-bold">•</span><span class="flex-1">${styled}</span></div>`);
+        } else {
+          out.push(`<p>${styled}</p>`);
         }
-        return `<p>${styled}</p>`;
-      }).join('');
+        i++;
+      }
+      return out.join('');
     }
 
     function showTutorResult(result) {
@@ -12140,6 +12418,49 @@ ${draftText}
       if (strategyBox) strategyBox.innerHTML = buildAmbientStrategyHTML();
     };
     window.refreshPandaDrawerStrategy();
+    document.getElementById('btnPandaProactiveBrief')?.addEventListener('click', async () => {
+      const todayKey = toKey(new Date());
+      const todayTasks = (state.tasks || []).filter(t => !t.done);
+      const dueRevs = (state.reviews || []).filter(r => r.nextReviewDate <= todayKey);
+      const dnaList = (state.ctaErrorDna || []).slice(0, 3);
+      const lagLabel = state.onlineLectureLagMode !== false ? '인강 시차 ON (오전강의→오후/저녁 업로드)' : '실시간';
+      const prompt = `당신은 Pickle AI·Dots·Muse급 능동형 2027 세무사 전담 AI 지시관 PANDA AI입니다.
+현재 상태:
+- 오늘(${todayKey}) 미완료 과제: ${todayTasks.length}건 (${todayTasks.slice(0, 4).map(t => t.title).join(', ') || '없음'})
+- 오늘 복습 필요 오답: ${dueRevs.length}건
+- 오답 DNA: ${dnaList.join(' / ') || '없음'}
+- 수강 모드: ${lagLabel}
+
+수험생이 직접 묻기 전에 먼저 인지하고 오늘 당장 실행할 1~2개 미션을 JSON으로 지시하고 플래너에 자동 등록하세요.
+반드시 아래 JSON 형식으로만 응답:
+{"brief":"한눈에 보는 2줄 능동 브리핑(최신 K-IFRS 1118/1007호 또는 개정세법 1개 포인트 포함)","actions":[{"type":"add_task","title":"구체적 세무사 미션 제목","subjectId":"tax","minutes":60,"date":"${todayKey}"}]}`;
+      appendSamMessage('user', '🎯 PANDA AI, 오늘 상태 스캔해서 지금 할 일 능동 지시해줘');
+      const loadingBubble = appendSamMessage('sam', '<p class="text-[#86868b]">학습·오답·인강 시차를 스캔해 오늘 미션을 자동 배정하는 중...</p>');
+      try {
+        if (state.geminiApiKey) {
+          const res = await callGeminiModel(state.geminiApiKey, {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { response_mime_type: 'application/json', maxOutputTokens: 2048, temperature: 0.25 }
+          }, 25000, 3, false);
+          if (res && res.ok) {
+            const data = await res.json();
+            const parsed = window.safeParseGeminiJson ? window.safeParseGeminiJson(data, null) : null;
+            if (parsed && parsed.brief) {
+              if (loadingBubble) loadingBubble.remove();
+              const logs = Array.isArray(parsed.actions) ? executePandaActions(parsed.actions) : [];
+              if (window.logPandaActivity) window.logPandaActivity(`🎯 능동 지시 실행: ${logs.join(', ') || '브리핑 완료'}`);
+              appendSamMessage('sam', `<p class="font-bold text-[#1d1d1f] dark:text-white">🎯 PANDA AI 능동 지시 완료</p><p class="text-xs leading-relaxed">${escapeHtml(parsed.brief)}</p>${logs.length ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold mt-1">자동 반영: ${escapeHtml(logs.join(' · '))}</p>` : ''}`);
+              return;
+            }
+          }
+        }
+      } catch (_) {}
+      if (loadingBubble) loadingBubble.remove();
+      const fallbackTitle = dueRevs.length > 0 ? `누적 오답 ${Math.min(5, dueRevs.length)}문항 4단 와꾸 재풀이` : 'K-IFRS 1118·1007호 현금흐름표 개정 30분 핵심 복습';
+      const logs = executePandaActions([{ type: 'add_task', title: fallbackTitle, subjectId: 'fin', minutes: 40, date: todayKey }]);
+      if (window.logPandaActivity) window.logPandaActivity(`🎯 능동 지시(오프라인): ${logs.join(', ')}`);
+      appendSamMessage('sam', `<p class="font-bold text-[#1d1d1f] dark:text-white">🎯 PANDA AI 능동 지시</p><p class="text-xs">오늘 복습 대기 ${dueRevs.length}건과 ${lagLabel} 리듬을 반영해 <b>${escapeHtml(fallbackTitle)}</b> 미션을 오늘 할 일에 바로 등록했습니다.</p>`);
+    });
     document.getElementById('btnDrawerAiTimebox')?.addEventListener('click', () => {
       document.getElementById('samDrawer')?.classList.add('hidden');
       const tbBtn = document.getElementById('btnAiTimebox');
@@ -13370,6 +13691,432 @@ ${draftText}
       }
     });
   })();
+  </script>
+
+  <script>
+  (() => {
+    document.getElementById('btnToggleOnlineLectureMode')?.addEventListener('click', () => {
+      state.onlineLectureLagMode = (state.onlineLectureLagMode === false);
+      saveState();
+      if (typeof renderHomeTimetableAndTasks === 'function') renderHomeTimetableAndTasks();
+      window.logPandaActivity?.(state.onlineLectureLagMode ? '학원 시간표: 인강생 업로드 시차 모드 ON' : '학원 시간표: 실강 실시간 모드 전환');
+      showToast?.(state.onlineLectureLagMode
+        ? '🎧 인강 시차 모드 ON: 오전수업→오후/저녁, 오후수업→저녁, 저녁수업→익일 오전 자동 배정'
+        : '🏫 실강 실시간 모드: 오전→1~2교시, 오후→3~4교시, 저녁→5~6교시 즉시 배정');
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    document.getElementById('btnHomeOpenFullTutor')?.addEventListener('click', () => {
+      if (typeof switchView === 'function') switchView('tutor');
+      window.switchTutorSubBoard?.('qa');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('btnHomeGoDirector')?.addEventListener('click', () => {
+      if (typeof switchView === 'function') switchView('tutor');
+      window.switchTutorSubBoard?.('director');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('homeQuickTutorForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = (document.getElementById('homeQuickTutorInput')?.value || '').trim();
+      if (!q) return showToast?.('AI 조교에게 물어볼 내용을 입력해 주세요.');
+      if (typeof switchView === 'function') switchView('tutor');
+      window.switchTutorSubBoard?.('qa');
+      const targetInp = document.getElementById('ctaTutorInput');
+      if (targetInp) {
+        targetInp.value = q;
+        document.getElementById('homeQuickTutorInput').value = '';
+        document.getElementById('btnAskCtaTutor')?.click();
+      }
+    });
+    // When photo is uploaded from Home card via label[for="ctaTutorPhotoInput"], switch to tutor qa board automatically
+    document.getElementById('ctaTutorPhotoInput')?.addEventListener('change', () => {
+      if (state.activeView !== 'tutor') {
+        if (typeof switchView === 'function') switchView('tutor');
+        window.switchTutorSubBoard?.('qa');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    // 1. Unified Escape Key Close for iPad Magic Keyboard
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      ['dpTrackpadMenu', 'samDrawer', 'aiBulkTimetableDrawer', 'searchDrawer', 'appleMegaMenu', 'appleMegaBackdrop'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+    });
+
+    // 2. Trackpad Two-Finger Context Menu on #studyQueueList (진도 🐕)
+    const qList = document.getElementById('studyQueueList');
+    if (qList) {
+      qList.addEventListener('contextmenu', e => {
+        const row = e.target.closest('div, li');
+        const delBtn = row?.querySelector('[data-q-del]');
+        if (!delBtn) return;
+        e.preventDefault();
+        const qId = delBtn.dataset.qDel;
+        const item = (state.studyQueue || []).find(m => m.id === qId);
+        if (!item) return;
+        const ctxMenu = document.getElementById('dpTrackpadMenu');
+        if (!ctxMenu) return;
+        ctxMenu.innerHTML = `
+          <div class="px-2.5 py-1 text-[10px] font-bold text-[#86868b] border-b border-black/[0.06] mb-1 truncate">${escapeHtml(item.text)}</div>
+          <button type="button" data-qctx="ai" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-[#007aff] hover:text-white transition flex items-center gap-2">✨ AI에게 핵심 쟁점 3줄 요약</button>
+          <button type="button" data-qctx="timer" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-emerald-600 hover:text-white transition flex items-center gap-2">⏱️ 이 진도로 100분 타이머 시작</button>
+          <button type="button" data-qctx="task" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-amber-600 hover:text-white transition flex items-center gap-2">✅ 오늘 학습 블록에 배정</button>
+        `;
+        const x = Math.min(window.innerWidth - 230, Math.max(8, e.clientX));
+        const y = Math.min(window.innerHeight - 150, Math.max(8, e.clientY));
+        ctxMenu.style.left = x + 'px';
+        ctxMenu.style.top = y + 'px';
+        ctxMenu.classList.remove('hidden');
+        ctxMenu.onclick = ev => {
+          const b = ev.target.closest('[data-qctx]');
+          if (!b) return;
+          const act = b.dataset.qctx;
+          ctxMenu.classList.add('hidden');
+          if (act === 'ai') {
+            document.getElementById('btnOpenSam')?.click();
+            const inp = document.getElementById('samInput');
+            if (inp) {
+              inp.value = `2027 세무사 진도 "${item.text}"의 시험 출제 핵심 쟁점과 함정 포인트를 3줄로 요약해 주세요.`;
+              document.getElementById('samForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+            }
+          } else if (act === 'timer') {
+            const aIdx = Math.max(0, (state.periods || []).findIndex(p => p.status === 'active'));
+            if (state.periods?.[aIdx]) {
+              state.periods[aIdx].focus = item.text;
+              saveState();
+              renderHomeTimetableAndTasks?.();
+              window.updatePeriodTimerUI?.();
+            }
+            document.getElementById('btnPeriodTimerToggle')?.click();
+          } else if (act === 'task') {
+            if (!Array.isArray(state.tasks)) state.tasks = [];
+            state.tasks.unshift({ id: `t-q-${Date.now()}`, subjectId: item.subjectId || 'tax', title: item.text, done: false });
+            saveState();
+            renderHomeTimetableAndTasks?.();
+            window.logPandaActivity?.(`진도 대기열 → 오늘 학습 블록 배정 (${item.text})`);
+            showToast?.(`✅ "${item.text}"을(를) 오늘 학습 블록에 배정했습니다.`);
+          }
+        };
+      });
+    }
+  })();
+  </script>
+
+  <script>
+  (() => {
+    window.learnCtaErrorDna = function (items) {
+      if (typeof state === 'undefined' || !Array.isArray(items) || !items.length) return;
+      if (!Array.isArray(state.ctaErrorDna)) state.ctaErrorDna = [];
+      items.forEach(it => {
+        const sub = (typeof getSubject === 'function' ? getSubject(it.subjectId || 'tax').name : '세법');
+        const q = String(it.question || it.title || '').replace(/\s+/g, ' ').trim();
+        if (!q) return;
+        const snippet = `[${sub}] ${q.slice(0, 36)}`;
+        if (!state.ctaErrorDna.includes(snippet)) {
+          state.ctaErrorDna.unshift(snippet);
+        }
+      });
+      state.ctaErrorDna = state.ctaErrorDna.slice(0, 12);
+      if (typeof saveState === 'function') saveState();
+      window.logPandaActivity?.(`오답 DNA 딥러닝 프로파일 업데이트 (${state.ctaErrorDna.length}패턴)`);
+    };
+
+    // Auto-learn Error DNA whenever a quiz paper is graded
+    document.getElementById('quizPaperContainer')?.addEventListener('click', e => {
+      if (e.target.closest('#btnGradeWideQuiz')) {
+        setTimeout(() => {
+          if (typeof currentWideQuiz !== 'undefined' && currentWideQuiz?.items) {
+            const wrongs = currentWideQuiz.items.filter(q => !q.isCorrect || q.isStarred);
+            if (wrongs.length) window.learnCtaErrorDna(wrongs);
+          }
+        }, 200);
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    window.renderErrorDnaUI = function () {
+      const box = document.getElementById('pandaErrorDnaList');
+      if (!box || typeof state === 'undefined') return;
+      const arr = Array.isArray(state.ctaErrorDna) ? state.ctaErrorDna : [];
+      if (!arr.length) {
+        box.innerHTML = '<span class="text-[10px] text-[#86868b]">시험지 채점 시 틀리거나 별표(☆)한 패턴이 자동 누적됩니다.</span>';
+        return;
+      }
+      box.innerHTML = arr.map((d, i) => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 text-[10px]">
+          <span class="truncate max-w-[200px]">${escapeHtml(d)}</span>
+          <button type="button" data-del-dna="${i}" class="font-bold hover:text-rose-900">×</button>
+        </span>`).join('');
+    };
+    document.getElementById('pandaErrorDnaList')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-del-dna]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.delDna);
+      if (Array.isArray(state.ctaErrorDna)) {
+        state.ctaErrorDna.splice(idx, 1);
+        saveState();
+        window.renderErrorDnaUI();
+      }
+    });
+    document.getElementById('btnDrillErrorDna')?.addEventListener('click', () => {
+      const dna = (state.ctaErrorDna || []).slice(0, 5);
+      document.getElementById('samDrawer')?.classList.add('hidden');
+      if (typeof switchView === 'function') switchView('tutor');
+      window.switchTutorSubBoard?.('qa');
+      const inp = document.getElementById('ctaTutorInput');
+      if (inp) {
+        inp.value = dna.length
+          ? `내 오답 DNA(${dna.join(', ')})를 집중 겨냥한 함정 O/X 3문제 출제하고 통일 4단 와꾸로 해설해줘.`
+          : '2027 세무사 1차 최빈출 함정(부가세 신탁·법인세 승용차·원가 공손) O/X 3문제 출제해줘.';
+        document.getElementById('btnAskCtaTutor')?.click();
+      }
+    });
+    const _origMemUI = window.renderPandaMemoryUI;
+    if (typeof _origMemUI === 'function') {
+      window.renderPandaMemoryUI = function () {
+        _origMemUI();
+        window.renderErrorDnaUI();
+      };
+    }
+    const _origLearn = window.learnCtaErrorDna;
+    if (typeof _origLearn === 'function') {
+      window.learnCtaErrorDna = function (items) {
+        _origLearn(items);
+        window.renderErrorDnaUI();
+      };
+    }
+    window.renderErrorDnaUI();
+  })();
+  </script>
+
+  <!-- Apple Spotlight / Linear-style ⌘K Command Palette -->
+  <div id="dpCommandPalette" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[100] bg-black/30 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4">
+    <div class="w-full max-w-xl rounded-3xl bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-xl shadow-2xl border border-black/[0.08] dark:border-white/10 overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3.5 border-b border-black/[0.06] dark:border-white/10">
+        <span class="text-base">⌘</span>
+        <input id="dpCmdInput" type="text" placeholder="명령, 화면 이동, AI 조교 질문, 또는 오늘 할 일 즉시 입력..." class="flex-1 bg-transparent text-sm font-medium text-[#1d1d1f] dark:text-white placeholder-[#86868b] focus:outline-none">
+        <kbd class="px-1.5 py-0.5 rounded-md bg-black/[0.06] dark:bg-white/10 text-[10px] font-bold text-[#6e6e73] dark:text-white/70">ESC</kbd>
+      </div>
+      <div id="dpCmdList" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
+      <div class="px-4 py-2 border-t border-black/[0.05] dark:border-white/10 bg-[#fbfbfd] dark:bg-[#161617] flex items-center justify-between text-[10.5px] text-[#86868b]">
+        <span>↑↓ 이동 · Enter 실행 · Esc 닫기</span>
+        <span>iPad Magic Keyboard ⌘K</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initCommandPalette() {
+      const modal = document.getElementById('dpCommandPalette');
+      const input = document.getElementById('dpCmdInput');
+      const listEl = document.getElementById('dpCmdList');
+      if (!modal || !input || !listEl) return;
+
+      let activeIdx = 0;
+      let currentItems = [];
+
+      const staticActions = [
+        { icon: '🎯', label: 'PANDA AI 능동 지시 실행', hint: '오늘 할 일 자동 배정', run: () => { if (typeof openSamDrawer === 'function') openSamDrawer(); setTimeout(() => document.getElementById('btnPandaProactiveBrief')?.click(), 120); } },
+        { icon: '⚡', label: '불시 검사 1문항', hint: 'PANDA AI 서랍', run: () => { if (typeof openSamDrawer === 'function') openSamDrawer(); setTimeout(() => document.getElementById('btnAmbientPopQuiz')?.click(), 120); } },
+        { icon: '⏱️', label: '80:00 세무사 1차 실전 타이머 시작', hint: '문제풀이', run: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); if (typeof switchView === 'function') switchView('quiz'); setTimeout(() => document.getElementById('btnQuiz80mTimer')?.click(), 120); } },
+        { icon: '🏠', label: '홈 대시보드', hint: '⌘1', run: () => switchView('home') },
+        { icon: '📅', label: '주간 캘린더', hint: '⌘2', run: () => switchView('week') },
+        { icon: '🏫', label: '알림 · 학원 시간표', hint: '⌘3', run: () => switchView('review') },
+        { icon: '📝', label: '세무사 1차 문제풀이', hint: '⌘4', run: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); } },
+        { icon: '🧠', label: '망각곡선 · O/X · 오답', hint: '⌘5', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); } },
+        { icon: '📊', label: '합격관리 · 과락선 진단', hint: '⌘6', run: () => switchView('stats') },
+        { icon: '🤖', label: '2027 세무사 AI 조교 전체 화면', hint: '⌘7', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('tutor'); } },
+        { icon: '🎧', label: '인강 시차 모드 ON/OFF 전환', hint: '오전→오후/저녁', run: () => { if (typeof switchView === 'function') switchView('home'); setTimeout(() => document.getElementById('btnToggleOnlineLectureMode')?.click(), 100); } },
+        { icon: '📅', label: '주간 학습 리뷰 리포트', hint: '7일 분석', run: () => window.DAPandaOpenWeeklyReview?.() },
+        { icon: '🌆', label: '오늘 마감 정산 · 미완료 내일 자동 이월', hint: 'AI 코치', run: () => { if (typeof window.runPandaEveningClose === 'function') window.runPandaEveningClose(); } },
+        { icon: '🌙', label: '라이트 / 다크 모드 전환', hint: '테마', run: () => document.getElementById('btnThemeToggle')?.click() }
+      ];
+
+      function buildItems(q) {
+        const query = String(q || '').trim();
+        const items = [];
+        if (query) {
+          items.push({
+            icon: '🤖',
+            label: `AI 조교에게 바로 질문: "${query}"`,
+            hint: 'Enter',
+            run: () => {
+              switchView('tutor');
+              window.switchTutorSubBoard?.('tutor');
+              const inp = document.getElementById('ctaTutorInput');
+              if (inp) { inp.value = query; document.getElementById('btnSendCtaTutor')?.click(); }
+            }
+          });
+          items.push({
+            icon: '➕',
+            label: `오늘 할 일에 바로 등록: "${query}"`,
+            hint: '할 일',
+            run: () => {
+              const todayKey = typeof toKey === 'function' ? toKey(new Date()) : new Date().toISOString().slice(0, 10);
+              if (typeof executePandaActions === 'function') {
+                executePandaActions([{ type: 'add_task', title: query, subjectId: typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(query) : 'tax', minutes: 60, date: todayKey }]);
+              }
+              if (typeof showToast === 'function') showToast(`오늘 할 일 추가: ${query}`);
+            }
+          });
+        }
+        const matched = query
+          ? staticActions.filter(a => a.label.toLowerCase().includes(query.toLowerCase()) || a.hint.toLowerCase().includes(query.toLowerCase()))
+          : staticActions;
+        return items.concat(matched);
+      }
+
+      function renderList() {
+        currentItems = buildItems(input.value);
+        if (activeIdx >= currentItems.length) activeIdx = 0;
+        listEl.innerHTML = currentItems.map((it, i) => `
+          <button type="button" data-cmd-idx="${i}" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl text-left transition ${i === activeIdx ? 'bg-[#007aff] text-white' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1d1d1f] dark:text-white'}">
+            <span class="flex items-center gap-2.5 min-w-0 text-xs sm:text-[13px] font-semibold truncate">
+              <span>${it.icon}</span>
+              <span class="truncate">${typeof escapeHtml === 'function' ? escapeHtml(it.label) : it.label}</span>
+            </span>
+            <span class="text-[10.5px] font-bold shrink-0 ${i === activeIdx ? 'text-white/90' : 'text-[#86868b]'}">${typeof escapeHtml === 'function' ? escapeHtml(it.hint) : it.hint}</span>
+          </button>
+        `).join('') || '<p class="p-4 text-center text-xs text-[#86868b]">일치하는 명령이 없습니다.</p>';
+      }
+
+      function closePalette() {
+        modal.classList.add('hidden');
+        input.value = '';
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closePalette();
+        }
+      });
+
+      window.runPandaEveningClose = async function() {
+        if (typeof openSamDrawer === 'function') openSamDrawer();
+        const todayKey = typeof toKey === 'function' ? toKey(new Date()) : new Date().toISOString().slice(0, 10);
+        const tomorrowDate = new Date();
+        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        const tomorrowKey = typeof toKey === 'function' ? toKey(tomorrowDate) : tomorrowDate.toISOString().slice(0, 10);
+        const doneTasks = (state.tasks || []).filter(t => t.done);
+        const undoneTasks = (state.tasks || []).filter(t => !t.done);
+        let movedCount = 0;
+        undoneTasks.forEach(t => { t.date = tomorrowKey; movedCount++; });
+        if (movedCount > 0 && typeof saveState === 'function') saveState();
+        if (typeof renderAll === 'function') renderAll();
+        const todayMin = (state.logs || []).filter(l => l.date === todayKey).reduce((a, b) => a + Number(b.durationMinutes || 0), 0);
+        if (window.logPandaActivity) window.logPandaActivity(`🌆 마감 정산: 완료 ${doneTasks.length}건 · 내일 이월 ${movedCount}건 · 순공 ${todayMin}분`);
+        if (typeof appendSamMessage === 'function') {
+          appendSamMessage('user', '🌆 오늘 공부 마감 정산하고 미완료 과제는 내일로 자동 이월해줘');
+          const msg = `<p class="font-bold text-[#1d1d1f] dark:text-white">🌆 오늘 마감 정산 완료</p><p class="text-xs leading-relaxed">• 오늘 순공: <b>${Math.floor(todayMin/60)}시간 ${todayMin%60}분</b> (완료 ${doneTasks.length}건)<br>• 미완료 <b>${movedCount}건</b>을 내일(${tomorrowKey})로 안전하게 자동 이월했습니다.</p>`;
+          const loading = appendSamMessage('sam', msg + (state.geminiApiKey ? '<p class="text-[11px] text-[#86868b] mt-1">AI 관리선생님의 내일 1교시 첫 단추를 작성 중...</p>' : ''));
+          if (state.geminiApiKey && typeof callGeminiModel === 'function') {
+            try {
+              const res = await callGeminiModel(state.geminiApiKey, {
+                contents: [{ parts: [{ text: `2027 세무사 수험생 오늘 마감 정산: 순공 ${todayMin}분, 완료 ${doneTasks.length}건, 내일 이월 ${movedCount}건. 성인 수험생(고등학생·수능 금지) 톤으로 내일 1교시에 가장 먼저 뚫어야 할 핵심 1문장 코칭만 간결히 작성하세요.` }] }],
+                generationConfig: { maxOutputTokens: 256, temperature: 0.3 }
+              }, 15000, 2, false);
+              if (res && res.ok) {
+                const data = await res.json();
+                const txt = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+                if (txt && loading) {
+                  loading.innerHTML = msg + `<p class="text-xs text-[#007aff] font-semibold mt-1.5">▶ 내일 1교시 처방: ${typeof escapeHtml === 'function' ? escapeHtml(txt) : txt}</p>`;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+      };
+
+      
+      // iPad Trackpad two-finger contextmenu on Weekly/Monthly Calendar cells
+      (function initWeekTrackpadContext() {
+        const viewWeekEl = document.getElementById('viewWeek');
+        if (!viewWeekEl) return;
+        let weekCtx = document.getElementById('dpWeekTrackpadMenu');
+        if (!weekCtx) {
+          weekCtx = document.createElement('div');
+          weekCtx.id = 'dpWeekTrackpadMenu';
+          weekCtx.className = 'hidden fixed z-[120] min-w-[210px] rounded-2xl bg-white/95 dark:bg-[#2c2c2e]/95 backdrop-blur-xl shadow-2xl border border-black/[0.08] dark:border-white/10 p-1.5 text-xs';
+          weekCtx.innerHTML = `
+            <div id="dpWeekCtxTitle" class="px-2.5 py-1 text-[10.5px] font-bold text-[#86868b] border-b border-black/[0.05] dark:border-white/10 mb-1"></div>
+            <button type="button" data-wctx="add" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-[#007aff] hover:text-white text-[#1d1d1f] dark:text-white font-semibold transition">➕ 이 날에 할 일 추가</button>
+            <button type="button" data-wctx="ai" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-[#007aff] hover:text-white text-[#1d1d1f] dark:text-white font-semibold transition">🤖 PANDA AI 이 날 처방</button>
+            <button type="button" data-wctx="home" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-[#007aff] hover:text-white text-[#1d1d1f] dark:text-white font-semibold transition">🏠 이 날 홈 타임라인 보기</button>
+          `;
+          document.body.appendChild(weekCtx);
+        }
+        let targetDate = '';
+        viewWeekEl.addEventListener('contextmenu', (e) => {
+          const cell = e.target.closest('[data-date]');
+          if (!cell) return;
+          e.preventDefault();
+          targetDate = cell.dataset.date;
+          const titleEl = document.getElementById('dpWeekCtxTitle');
+          if (titleEl) titleEl.textContent = `📅 ${targetDate} 트랙패드 메뉴`;
+          weekCtx.style.left = Math.min(e.clientX, window.innerWidth - 225) + 'px';
+          weekCtx.style.top = Math.min(e.clientY, window.innerHeight - 150) + 'px';
+          weekCtx.classList.remove('hidden');
+        });
+        weekCtx.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-wctx]');
+          if (!btn || !targetDate) return;
+          const act = btn.dataset.wctx;
+          weekCtx.classList.add('hidden');
+          if (act === 'home') {
+            if (typeof state !== 'undefined') state.selectedDate = targetDate;
+            if (typeof switchView === 'function') switchView('home');
+            if (typeof renderAll === 'function') renderAll();
+          } else if (act === 'add') {
+            if (typeof state !== 'undefined') state.selectedDate = targetDate;
+            if (typeof switchView === 'function') switchView('home');
+            setTimeout(() => document.getElementById('quickTaskInput')?.focus(), 80);
+          } else if (act === 'ai') {
+            if (typeof openSamDrawer === 'function') openSamDrawer();
+            const inp = document.getElementById('samInput');
+            if (inp) { inp.value = `${targetDate} 일정과 밀린 복습을 점검해 우선순위 할 일 2개만 배정해줘`; document.getElementById('btnSendSam')?.click(); }
+          }
+        });
+        document.addEventListener('click', (e) => { if (!weekCtx.contains(e.target)) weekCtx.classList.add('hidden'); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') weekCtx.classList.add('hidden'); });
+      })();
+
+      window.openCommandPalette = function() {
+        modal.classList.remove('hidden');
+        activeIdx = 0;
+        renderList();
+        setTimeout(() => input.focus(), 20);
+      };
+
+      input.addEventListener('input', () => { activeIdx = 0; renderList(); });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, currentItems.length); renderList(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, currentItems.length)) % Math.max(1, currentItems.length); renderList(); }
+        else if (e.key === 'Enter' && currentItems[activeIdx]) { e.preventDefault(); const fn = currentItems[activeIdx].run; closePalette(); fn(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+      });
+
+      listEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cmd-idx]');
+        if (!btn) return;
+        const item = currentItems[Number(btn.dataset.cmdIdx)];
+        if (item) { closePalette(); item.run(); }
+      });
+
+      modal.addEventListener('click', (e) => { if (e.target === modal) closePalette(); });
+    })();
   </script>
 </body>
 </html>
