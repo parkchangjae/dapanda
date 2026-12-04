@@ -38,7 +38,7 @@
       background: linear-gradient(180deg, #f4f6fa 0%, #eef2f7 48%, #f8fafc 100%);
       color: #1d1d1f;
     }
-    #dapandaBulletin {
+    #dapandaBulletin, [data-clone-id="dapandaBulletin"] {
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       box-shadow: 0 18px 50px rgba(15, 23, 42, 0.28);
@@ -277,7 +277,7 @@
 <style id="dapanda-premium-home-v3">
   /* Intentional information architecture: remove redundant widgets instead of hiding them. */
   #viewHome { gap: .85rem !important; }
-  #viewHome #dapandaBulletin { padding: 1rem 1.1rem !important; border-radius: 1.25rem !important; box-shadow: 0 12px 30px rgba(15,23,42,.10) !important; }
+  #viewHome #dapandaBulletin, #viewHome [data-clone-id="dapandaBulletin"] { padding: 1rem 1.1rem !important; border-radius: 1.25rem !important; box-shadow: 0 12px 30px rgba(15,23,42,.10) !important; }
   #viewHome #bulletinList { margin-top: .65rem !important; }
   #viewHome #bulletinList > li { border-radius: .95rem !important; }
   #viewHome .w-full.rounded-3xl { border-radius: 1.25rem !important; }
@@ -285,7 +285,7 @@
   #viewHome button:focus-visible, #viewHome a:focus-visible, #viewHome input:focus-visible { outline: 2px solid #0a84ff; outline-offset: 3px; }
   #viewHome .rounded-2xl, #viewHome .rounded-3xl { transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
   @media (hover:hover) and (pointer:fine) { #viewHome button:hover { cursor: pointer; } #viewHome .rounded-2xl:hover { border-color: rgba(0,122,255,.18); } }
-  @media (max-width: 640px) { #viewHome { gap: .65rem !important; } #viewHome #dapandaBulletin { padding: .85rem !important; } #viewHome #bulletinList > li { padding: .65rem .7rem !important; } }
+  @media (max-width: 640px) { #viewHome { gap: .65rem !important; } #viewHome #dapandaBulletin, #viewHome [data-clone-id="dapandaBulletin"] { padding: .85rem !important; } #viewHome #bulletinList > li { padding: .65rem .7rem !important; } }
 </style>
 
 </head>
@@ -385,11 +385,12 @@
 
     <!-- ==================== VIEW: HOME (Modern Apple Bento Dashboard) ==================== -->
     <section id="viewHome" class="hidden space-y-5 lg:pb-16">
-      <!-- Apple TV-style Swipeable Hero Banner Carousel -->
+      <!-- Apple TV-style 120fps ProMotion Hero Banner Carousel -->
       <div id="homeHeroCarousel" class="relative space-y-2.5">
-        <div id="homeHeroTrack" class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-1 py-0.5 items-stretch">
+        <div id="homeHeroViewport" class="overflow-hidden py-0.5">
+          <div id="homeHeroTrack" class="flex gap-3.5 items-stretch will-change-transform" style="transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);">
       <!-- PROACTIVE AI STUDY DIRECTOR — CHATA AI 비서 통합 -->
-      <div id="dapandaBulletin" data-hero-slide="0" class="snap-center shrink-0 w-[94%] sm:w-[95%] rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white p-4 sm:p-5 shadow-lg flex flex-col justify-between gap-2.5">
+      <div id="dapandaBulletin" data-hero-slide="0" class="shrink-0 w-[94%] sm:w-[95%] min-h-[205px] sm:h-[220px] rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white p-4 sm:p-5 shadow-lg flex flex-col justify-between gap-2.5">
         <div class="flex items-start justify-between gap-3">
           <div>
             <p class="text-[10px] font-black tracking-[0.2em] text-amber-300">AI STUDY DIRECTOR · 2027년 세무사 되기</p>
@@ -411,7 +412,7 @@
       
 
       <!-- 1. LIGHT SILICON PANORAMA HERO -->
-        <div data-hero-slide="1" class="snap-center shrink-0 w-[94%] sm:w-[95%] rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-4 sm:p-5 flex flex-col justify-between gap-2.5 shadow-sm">
+        <div data-hero-slide="1" class="shrink-0 w-[94%] sm:w-[95%] min-h-[205px] sm:h-[220px] rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] border border-black/[0.08] p-4 sm:p-5 flex flex-col justify-between gap-2.5 shadow-sm">
           <!-- Top Bar -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
@@ -484,7 +485,7 @@
         </div>
 
       <!-- Promoted Home Quick Dock: 2027 CTA AI 조교 · 문제 사진 즉시 판독 -->
-      <div id="homeQuickTutorCard" data-hero-slide="2" class="snap-center shrink-0 w-[94%] sm:w-[95%] rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:to-[#242429] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-sm border border-black/[0.08] dark:border-white/10 flex flex-col justify-between gap-2.5">
+      <div id="homeQuickTutorCard" data-hero-slide="2" class="shrink-0 w-[94%] sm:w-[95%] min-h-[205px] sm:h-[220px] rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:to-[#242429] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-sm border border-black/[0.08] dark:border-white/10 flex flex-col justify-between gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-2xl bg-[#007aff] text-white flex items-center justify-center text-sm shadow-sm">🎓</span>
@@ -510,6 +511,7 @@
       </div>
 
         </div>
+        </div>
         <div class="flex items-center justify-center gap-3">
           <button type="button" id="btnHeroPrev" class="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.12] text-[#1d1d1f] dark:text-white text-xs font-bold flex items-center justify-center transition" aria-label="이전 배너">‹</button>
           <div id="homeHeroDots" class="flex items-center gap-1.5">
@@ -532,12 +534,12 @@
               <h3 class="text-sm font-bold text-[#1d1d1f]">관리형 교시제 타임테이블 (100분)</h3>
               <p class="text-[11px] text-[#86868b]">평일 09:00 · 주말 10:00 자동 전환 · 점심 12:40 / 저녁 17:40</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="timetableSyncBadge" class="px-2 py-0.5 rounded-full bg-[#f5f5f7] text-[10.5px] font-semibold text-[#6e6e73]">요일 자동</span>
-              <button type="button" id="btnHomeOpenTimetableImport" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold transition" title="알림 탭에서 학원 강의 시간표 일괄 등록하기">🏫 학원 시간표 등록</button>
-              <button type="button" id="btnToggleOnlineLectureMode" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold transition" title="인강생 업로드 시차 반영 (오전 실강→오후/저녁, 오후 실강→저녁, 저녁 실강→익일 오전)">🎧 인강 시차 ON</button>
-              <button type="button" id="btnAiTimebox" class="px-2.5 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[11px] font-bold text-[#007aff] transition">AI 교시 배정</button>
-              <button type="button" id="btnAiReplanNow" class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-bold text-amber-800 dark:text-amber-300 transition" title="현재 시각 기준으로 남은 교시 AI 재편성">✨ 재편성</button>
+            <div class="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar w-full pt-0.5">
+              <span id="timetableSyncBadge" class="px-2 py-0.5 rounded-full bg-[#f5f5f7] text-[10px] font-semibold text-[#6e6e73] whitespace-nowrap shrink-0">요일 자동</span>
+              <button type="button" id="btnHomeOpenTimetableImport" class="px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-[10px] font-bold whitespace-nowrap shrink-0 transition" title="학원 시간표 스크린샷·PDF·텍스트 일괄 등록">🏫 시간표</button>
+              <button type="button" id="btnToggleOnlineLectureMode" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold whitespace-nowrap shrink-0 transition" title="인강생 업로드 시차 반영 (오전 실강→오후/저녁, 오후 실강→저녁, 저녁 실강→익일 오전)">🎧 인강 ON</button>
+              <button type="button" id="btnAiTimebox" class="px-2 py-0.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10px] font-bold text-[#007aff] whitespace-nowrap shrink-0 transition">🤖 교시배정</button>
+              <button type="button" id="btnAiReplanNow" class="px-2 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-[10px] font-bold text-amber-800 whitespace-nowrap shrink-0 transition" title="지금 시각 기준 남은 교시만 재편성">✨ 재편성</button>
             </div>
           </div>
           <!-- Tiimo-style Live 100-Min Period Focus Timer -->
@@ -806,14 +808,27 @@
         </div>
       </div>
       <div id="aiBulkTimetableDrawer" class="hidden rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] p-4 space-y-2.5 border border-black/[0.06]">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-bold text-[#1d1d1f] dark:text-white">✨ AI 학원 시간표 일괄 등록 (카톡 공지 · 시간표 텍스트 붙여넣기)</p>
-          <button type="button" id="btnCloseBulkTimetable" class="text-xs text-[#86868b] hover:text-[#1d1d1f]">닫기</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs font-bold text-[#1d1d1f] dark:text-white">✨ AI 학원 시간표 관리 (사진 · PDF · 텍스트 · 기존 미리알림 연동)</p>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnSyncExistingLecturesToPeriods" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold transition">⚡ 기존 미리알림 강의 시간표 적용</button>
+            <button type="button" id="btnCloseBulkTimetable" class="text-xs text-[#86868b] hover:text-[#1d1d1f]">닫기</button>
+          </div>
         </div>
+        <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#48484a] dark:text-white/80 cursor-pointer select-none">
+          <input id="chkOverwriteLectures" type="checkbox" checked class="rounded border-black/20 text-[#007aff] focus:ring-[#007aff]" />
+          <span>🔄 새 시간표 등록 시 기존 예정된 학원 강의 덮어쓰기 (일정 변경·휴강·보강 시 권장)</span>
+        </label>
         <textarea id="aiBulkTimetableInput" rows="3" placeholder="예: 월/수/금 오전 법인세 실강, 화/목 오후 재무회계 객관식, 토 오전 원가관리회계 보강 (정확한 시간 없이 오전/오후만 적어도 자동 교시 배정됩니다)" class="w-full rounded-xl bg-white dark:bg-[#1c1c1e] p-3 text-xs text-[#1d1d1f] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007aff]"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10.5px] text-[#86868b]">오늘부터 향후 7일 일정으로 자동 생성됩니다.</span>
-          <button type="button" id="btnRunBulkTimetable" class="px-4 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold transition">AI로 일괄 등록</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label class="px-3 py-1.5 rounded-xl bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] text-xs font-bold cursor-pointer hover:opacity-90 transition inline-flex items-center gap-1.5">
+              <span>📷 시간표 사진·PDF 올리기</span>
+              <input id="aiBulkTimetableFileInput" type="file" accept="image/*,.pdf,application/pdf" class="hidden" />
+            </label>
+            <span id="aiBulkTimetableFileStatus" class="text-[10.5px] text-[#86868b]">스크린샷·PDF도 AI가 날짜·교시별 자동 인식</span>
+          </div>
+          <button type="button" id="btnRunBulkTimetable" class="px-4 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-bold transition">텍스트로 일괄 등록</button>
         </div>
       </div>
       <div id="reviewTypeFilterBar" class="flex items-center gap-1.5 overflow-x-auto"></div>
@@ -11621,7 +11636,7 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       const isWeekend = (dow === 0 || dow === 6);
       const badge = document.getElementById('timetableSyncBadge');
       if (badge) {
-        badge.textContent = `${dt.getMonth() + 1}/${dt.getDate()}(${wNames[dow]}) · ${isWeekend ? '주말 10시' : '평일 09시'}`;
+        badge.textContent = `${dt.getMonth() + 1}/${dt.getDate()}(${wNames[dow]})`;
       }
       const slots = isWeekend
         ? [
@@ -11683,10 +11698,10 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       });
       const modeBtn = document.getElementById('btnToggleOnlineLectureMode');
       if (modeBtn) {
-        modeBtn.textContent = onlineMode ? '🎧 인강 시차 ON' : '🏫 실강 실시간';
+        modeBtn.textContent = onlineMode ? '🎧 인강 ON' : '🏫 실강';
         modeBtn.className = onlineMode
-          ? 'px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold transition'
-          : 'px-2 py-0.5 rounded-full bg-black/[0.06] text-[#6e6e73] text-[10.5px] font-semibold transition';
+          ? 'px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold whitespace-nowrap shrink-0 transition'
+          : 'px-2 py-0.5 rounded-full bg-black/[0.06] text-[#6e6e73] text-[10px] font-semibold whitespace-nowrap shrink-0 transition';
       }
       if (!todayLectures.length && !yesterdayEveningLectures.length) return { count: 0, locked };
 
@@ -13858,6 +13873,11 @@ ${draftText}
           const parsed = window.safeParseGeminiJson(d, {});
           const items = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
           if (items.length) {
+            const overwrite = document.getElementById('chkOverwriteLectures')?.checked;
+            if (overwrite && Array.isArray(state.reviews)) {
+              const targetDates = new Set(items.map(it => normalizeYptDate(it.date) || TODAY));
+              state.reviews = state.reviews.filter(r => !(r.status === 'pending' && getReviewType(r) === 'lecture' && (targetDates.has(r.nextReviewDate) || r.nextReviewDate >= TODAY)));
+            }
             items.forEach((it, k) => {
               const slot = String(it.timeSlot || '오전').trim();
               const subId = ['fin', 'cost', 'tax', 'pub', 'law'].includes(it.subjectId) ? it.subjectId : (typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(it.title || '') : 'tax');
@@ -13874,6 +13894,7 @@ ${draftText}
                 stepIndex: 0
               });
             });
+            if (typeof applyTodayLecturesToPeriods === 'function') applyTodayLecturesToPeriods(true);
             saveState();
             renderAll();
             window.logPandaActivity?.(`AI 학원 시간표 ${items.length}건 일괄 등록`);
@@ -14295,76 +14316,158 @@ ${draftText}
       })();
 
       
-      // Apple TV Hero Carousel & Home Academy Timetable Shortcut
+      // Apple TV 120fps ProMotion GPU Hero Carousel & Home Academy Timetable Shortcut
       (function initHomeHeroCarousel() {
+        const viewport = document.getElementById('homeHeroViewport');
         const track = document.getElementById('homeHeroTrack');
         const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
         const labelEl = document.getElementById('homeHeroLabel');
         const titles = ['1/3 · AI 지시관', '2/3 · 시험 현황 · 경각심', '3/3 · 즉문즉답 AI 조교'];
-        if (track && dots.length) {
-          let currentIdx = 0;
-          const slides = () => Array.from(track.querySelectorAll('[data-hero-slide]'));
+        if (viewport && track && dots.length) {
+          let currentIdx = 0; // 0..2 real slide index
+          let trackPos = 1;   // 0=clonePrev, 1..3=real, 4=cloneNext
+          let isAnimating = false;
+          const realSlides = Array.from(track.querySelectorAll('[data-hero-slide]'));
+
+          const makeClone = (node, cloneTag) => {
+            const cl = node.cloneNode(true);
+            cl.removeAttribute('data-hero-slide');
+            cl.setAttribute('data-hero-clone', cloneTag);
+            cl.setAttribute('aria-hidden', 'true');
+            if (cl.id) { cl.setAttribute('data-clone-id', cl.id); cl.removeAttribute('id'); }
+            cl.querySelectorAll('[id]').forEach(el => {
+              el.setAttribute('data-clone-id', el.id);
+              el.removeAttribute('id');
+            });
+            return cl;
+          };
+
+          if (realSlides.length === 3 && !track.querySelector('[data-hero-clone]')) {
+            track.insertBefore(makeClone(realSlides[2], 'prev'), realSlides[0]);
+            track.appendChild(makeClone(realSlides[0], 'next'));
+          }
+
+          const allSlides = () => Array.from(track.children);
+
           const updateDots = (idx) => {
-            currentIdx = Math.max(0, Math.min(dots.length - 1, idx));
+            currentIdx = ((idx % dots.length) + dots.length) % dots.length;
             dots.forEach((d, di) => {
               d.className = di === currentIdx
-                ? 'h-1.5 w-6 rounded-full bg-[#1d1d1f] dark:bg-white transition-all'
-                : 'h-1.5 w-1.5 rounded-full bg-black/20 dark:bg-white/25 transition-all';
+                ? 'h-1.5 w-6 rounded-full bg-[#1d1d1f] dark:bg-white transition-all duration-300'
+                : 'h-1.5 w-1.5 rounded-full bg-black/20 dark:bg-white/25 transition-all duration-300';
             });
             if (labelEl) labelEl.textContent = `${titles[currentIdx]} (좌우 스와이프)`;
           };
-          const goSlide = (idx) => {
-            const list = slides();
-            const target = list[Math.max(0, Math.min(list.length - 1, idx))];
-            if (target) {
-              const left = Math.max(0, target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2);
-              track.scrollTo({ left, behavior: 'smooth' });
-              updateDots(idx);
-            }
+
+          const applyTransform = (pos, animate = true) => {
+            const list = allSlides();
+            const target = list[pos];
+            if (!target || viewport.clientWidth <= 0) return;
+            const offset = target.offsetLeft - (viewport.clientWidth - target.offsetWidth) / 2;
+            track.style.transition = animate ? 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+            track.style.transform = `translate3d(${-Math.round(offset)}px, 0, 0)`;
           };
-          dots.forEach((d, di) => d.addEventListener('click', () => goSlide(di)));
-          document.getElementById('btnHeroPrev')?.addEventListener('click', () => goSlide((currentIdx - 1 + dots.length) % dots.length));
-          document.getElementById('btnHeroNext')?.addEventListener('click', () => goSlide((currentIdx + 1) % dots.length));
-          let scrollT = null;
-          track.addEventListener('scroll', () => {
-            clearTimeout(scrollT);
-            scrollT = setTimeout(() => {
-              const center = track.scrollLeft + track.clientWidth / 2;
-              let best = 0, bestDist = Infinity;
-              slides().forEach((s, si) => {
-                const sc = s.offsetLeft + s.offsetWidth / 2;
-                const dist = Math.abs(sc - center);
-                if (dist < bestDist) { bestDist = dist; best = si; }
-              });
-              updateDots(best);
-            }, 60);
+
+          const syncCloneFromReal = (cloneEl, realEl) => {
+            if (!cloneEl || !realEl) return;
+            cloneEl.innerHTML = realEl.innerHTML;
+            cloneEl.querySelectorAll('[id]').forEach(el => {
+              el.setAttribute('data-clone-id', el.id);
+              el.removeAttribute('id');
+            });
+          };
+
+          const goSlide = (nextRealIdx) => {
+            if (isAnimating || viewport.clientWidth <= 0) return;
+            const list = allSlides();
+            if (nextRealIdx >= realSlides.length) {
+              syncCloneFromReal(list[4], realSlides[0]);
+              isAnimating = true;
+              trackPos = 4; // cloneNext
+              updateDots(0);
+              applyTransform(trackPos, true);
+              return;
+            }
+            if (nextRealIdx < 0) {
+              syncCloneFromReal(list[0], realSlides[realSlides.length - 1]);
+              isAnimating = true;
+              trackPos = 0; // clonePrev
+              updateDots(realSlides.length - 1);
+              applyTransform(trackPos, true);
+              return;
+            }
+            trackPos = nextRealIdx + 1;
+            updateDots(nextRealIdx);
+            applyTransform(trackPos, true);
+          };
+
+          track.addEventListener('transitionend', (e) => {
+            if (e.propertyName !== 'transform') return;
+            isAnimating = false;
+            if (trackPos === 4) {
+              trackPos = 1;
+              applyTransform(1, false);
+              void track.offsetHeight;
+            } else if (trackPos === 0) {
+              trackPos = 3;
+              applyTransform(3, false);
+              void track.offsetHeight;
+            }
           });
 
-          // Smart Auto-Advance every 6 seconds (pauses on hover, touch, or typing inside any banner)
+          if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => applyTransform(trackPos, false));
+            ro.observe(viewport);
+          }
+          requestAnimationFrame(() => applyTransform(trackPos, false));
+
+          dots.forEach((d, di) => d.addEventListener('click', () => { isAnimating = false; goSlide(di); }));
+          document.getElementById('btnHeroPrev')?.addEventListener('click', () => goSlide(currentIdx - 1));
+          document.getElementById('btnHeroNext')?.addEventListener('click', () => goSlide(currentIdx + 1));
+
+          // Trackpad two-finger horizontal swipe & Touch swipe support
+          let wheelLock = false;
+          viewport.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 18) {
+              e.preventDefault();
+              if (wheelLock) return;
+              wheelLock = true;
+              goSlide(e.deltaX > 0 ? currentIdx + 1 : currentIdx - 1);
+              setTimeout(() => { wheelLock = false; }, 520);
+            }
+          }, { passive: false });
+
+          let touchStartX = 0, touchStartY = 0;
+          viewport.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }, { passive: true });
+          viewport.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              goSlide(dx < 0 ? currentIdx + 1 : currentIdx - 1);
+            }
+          }, { passive: true });
+
+          // Smart Auto-Advance every 6 seconds (pauses on hover or typing)
           let autoEnabled = true;
           let isPaused = false;
           const autoBtn = document.getElementById('btnHeroAutoToggle');
           const carouselEl = document.getElementById('homeHeroCarousel');
-          const syncAutoBtn = () => {
-            if (autoBtn) autoBtn.textContent = autoEnabled ? '⏸' : '▶';
-          };
-          autoBtn?.addEventListener('click', () => {
-            autoEnabled = !autoEnabled;
-            syncAutoBtn();
-          });
+          const syncAutoBtn = () => { if (autoBtn) autoBtn.textContent = autoEnabled ? '⏸' : '▶'; };
+          autoBtn?.addEventListener('click', () => { autoEnabled = !autoEnabled; syncAutoBtn(); });
           carouselEl?.addEventListener('mouseenter', () => { isPaused = true; });
           carouselEl?.addEventListener('mouseleave', () => { isPaused = false; });
           carouselEl?.addEventListener('focusin', () => { isPaused = true; });
           carouselEl?.addEventListener('focusout', () => {
-            setTimeout(() => {
-              if (carouselEl && !carouselEl.contains(document.activeElement)) isPaused = false;
-            }, 120);
+            setTimeout(() => { if (carouselEl && !carouselEl.contains(document.activeElement)) isPaused = false; }, 120);
           });
           setInterval(() => {
             if (!autoEnabled || isPaused || document.hidden) return;
             const viewHomeEl = document.getElementById('viewHome');
             if (!viewHomeEl || viewHomeEl.classList.contains('hidden')) return;
-            goSlide((currentIdx + 1) % dots.length);
+            goSlide(currentIdx + 1);
           }, 6000);
         }
         document.getElementById('btnHomeOpenTimetableImport')?.addEventListener('click', () => {
@@ -14381,6 +14484,108 @@ ${draftText}
           }, 120);
         });
       })();
+
+      
+      
+      document.getElementById('btnSyncExistingLecturesToPeriods')?.addEventListener('click', () => {
+        const res = typeof applyTodayLecturesToPeriods === 'function' ? applyTodayLecturesToPeriods(true) : { count: 0 };
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderAll === 'function') renderAll();
+        const cnt = (state.periods || []).filter(p => p.lectureAuto).length;
+        if (window.logPandaActivity) window.logPandaActivity(`⚡ 기존 미리알림 강의 ${cnt}교시 반영`);
+        if (typeof showToast === 'function') {
+          showToast(cnt > 0 ? `기존 미리알림의 학원 강의가 오늘 ${cnt}개 교시에 즉시 반영되었습니다.` : '오늘/전날 저녁 예정된 학원 강의가 미리알림에 없습니다.');
+        }
+        if (typeof switchView === 'function' && cnt > 0) switchView('home');
+      });
+
+      // Screenshot / PDF upload for Academy Timetable Bulk Import
+      document.getElementById('aiBulkTimetableFileInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById('aiBulkTimetableFileStatus');
+        const apiKey = String(state.geminiApiKey || '').trim();
+        if (!apiKey) {
+          if (statusEl) statusEl.textContent = '설정에서 Gemini API 키를 먼저 등록해 주세요.';
+          e.target.value = '';
+          return;
+        }
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (statusEl) statusEl.textContent = `⏳ ${isPdf ? 'PDF' : '스크린샷'} 시간표 분석 중...`;
+        try {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onload = () => resolve(fr.result);
+            fr.onerror = reject;
+            fr.readAsDataURL(file);
+          });
+          let finalUrl = dataUrl;
+          if (!isPdf && typeof compressImageForVision === 'function') {
+            finalUrl = await compressImageForVision(dataUrl, 1400, 0.85);
+          }
+          const split = String(finalUrl || '').split(',');
+          const mime = isPdf ? 'application/pdf' : ((split[0].match(/data:(.*?);/) || [])[1] || 'image/jpeg');
+          const b64 = split[1];
+          if (!b64) throw new Error('파일 인코딩 실패');
+
+          const todayKey = typeof toKey === 'function' ? toKey(new Date()) : TODAY;
+          const prompt = `첨부된 세무사 학원 강의 시간표(${isPdf ? 'PDF' : '스크린샷'})를 분석해 오늘(${todayKey})부터 향후 14일 이내의 강의 일정을 JSON 배열로 추출하세요.
+- subjectId는 fin(재무회계), cost(원가관리회계), tax(세법), pub(재정학), law(상법) 중 1개.
+- slotHint는 시간대에 따라 반드시 "오전", "오후", "저녁" 중 1개를 title이나 memo에 포함하세요(예: "[오전 09:00] 객관식 세법").
+- JSON만 출력: {"lectures":[{"date":"YYYY-MM-DD","subjectId":"tax","title":"강의명","memo":"오전 09:00~13:00"}]}`;
+
+          const res = await callGeminiModel(apiKey, {
+            contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: b64 } }] }],
+            generationConfig: { response_mime_type: 'application/json', temperature: 0.1, thinkingConfig: { thinkingBudget: 1024 } }
+          }, 45000, 4, false);
+
+          if (!res || !res.ok) throw new Error(`API ${res ? res.status : 'error'}`);
+          const d = await res.json();
+          const parsed = window.safeParseGeminiJson ? window.safeParseGeminiJson(d, {}) : {};
+          const list = Array.isArray(parsed.lectures) ? parsed.lectures : (Array.isArray(parsed) ? parsed : []);
+          if (!list.length) throw new Error('시간표에서 강의 일정을 찾지 못했습니다.');
+
+          const overwrite = document.getElementById('chkOverwriteLectures')?.checked;
+          if (overwrite && Array.isArray(state.reviews)) {
+            const targetDates = new Set(list.map(lec => String(lec.date || todayKey).slice(0, 10)));
+            state.reviews = state.reviews.filter(r => !(r.status === 'pending' && getReviewType(r) === 'lecture' && (targetDates.has(r.nextReviewDate) || r.nextReviewDate >= todayKey)));
+          }
+          let added = 0;
+          list.forEach((lec, idx) => {
+            const dt = String(lec.date || todayKey).slice(0, 10);
+            const subId = lec.subjectId || (typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(lec.title || '') : 'tax');
+            const title = String(lec.title || '학원 강의').trim();
+            const memo = String(lec.memo || '시간표 자동등록').trim();
+            const exists = (state.reviews || []).some(r => r.nextReviewDate === dt && r.title === title && getReviewType(r) === 'lecture');
+            if (!exists) {
+              state.reviews.unshift({
+                id: `lec-file-${Date.now()}-${idx}`,
+                logId: null,
+                subjectId: subId,
+                type: 'lecture',
+                title,
+                memo: `[강의] ${memo}`,
+                nextReviewDate: dt,
+                status: 'pending',
+                reviewCount: 0,
+                isSpaced: false,
+                stepIndex: 0
+              });
+              added++;
+            }
+          });
+          if (typeof applyTodayLecturesToPeriods === 'function') applyTodayLecturesToPeriods(true);
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderAll === 'function') renderAll();
+          if (window.logPandaActivity) window.logPandaActivity(`🏫 시간표 파일 등록: ${added}건 추가`);
+          if (statusEl) statusEl.textContent = `✅ ${added}개 강의 일정이 등록·반영되었습니다!`;
+          if (typeof showToast === 'function') showToast(`학원 강의 ${added}건을 시간표에서 자동 등록했습니다.`);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `❌ ${err?.message || '인식 실패. 선명한 이미지나 PDF로 다시 시도해 주세요.'}`;
+        } finally {
+          e.target.value = '';
+        }
+      });
 
       window.openCommandPalette = function() {
         modal.classList.remove('hidden');
