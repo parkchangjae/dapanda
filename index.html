@@ -104,9 +104,37 @@
     }
 
     /* Apple Pro Dark Mode Overrides */
-    body.dark {
-      background-color: #0b0b0d;
-      color: #f5f5f7;
+    html.dark, body.dark {
+      background: #000000 !important;
+      background-image: none !important;
+      background-color: #000000 !important;
+      color: #f5f5f7 !important;
+      color-scheme: dark;
+    }
+    body.dark main, body.dark #viewHome, body.dark #viewWeek, body.dark #viewReview, body.dark #viewQuiz, body.dark #viewStats, body.dark #viewTutor {
+      background-color: transparent !important;
+    }
+    body.dark .bg-white\/90,
+    body.dark .bg-white\/70,
+    body.dark .bg-rose-50,
+    body.dark .bg-rose-50\/70,
+    body.dark .bg-amber-50,
+    body.dark .bg-emerald-50 {
+      background-color: #1c1c1e !important;
+    }
+    body.dark [class*="border-black"] {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    body.dark .bg-\[\#f8f9fb\],
+    body.dark .bg-slate-50,
+    body.dark .bg-indigo-50\/50,
+    body.dark .bg-emerald-500\/10 {
+      background-color: #1f1f23 !important;
+    }
+    body.dark input, body.dark select, body.dark textarea {
+      background-color: #2c2c2e !important;
+      color: #f5f5f7 !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
     }
     body.dark header {
       background-color: rgba(20, 20, 22, 0.85) !important;
@@ -3131,6 +3159,65 @@ ${recentTurns}`;
 ② 단계별 쉬운 풀이(최신 법령·기준서·판례 근거): "왜 이 숫자를 더하고 빼는지 / 왜 이 조문이 적용되는지" 누구나 단계별로 따라 계산하면 답이 나오도록 중간 산식과 법령·기준서 근거를 빠짐없이 서술.
 ③ ①~⑤ 모든 선지 1:1 정오 해설: 정답 선지는 왜 맞는지, 오답 선지는 어느 단어·숫자·요건이 틀렸는지 하나도 빠뜨리지 않고 모두 설명.`
 
+    const CTA_FEWSHOT_WAKKU = window.CTA_FEWSHOT_WAKKU = `[Few-Shot 실전 출력 예시 — 아래 표·계산 구조를 100% 그대로 모방]
+▶ 예시 A (강경태 원가관리회계 종합원가·공손):
+[1] 물량흐름 | 수량 | [2] 재료원가(0%) | 전환원가
+기초재공품 | 5,000 | - | -
+완성(기초분 50~100%) | 5,000 | 0 | 2,500
+완성(당기착수분) | 35,000 | 35,000 | 35,000
+기말재공품(0~60%) | 10,000 | 10,000 | 6,000
+합계(당기완성품환산량) | 50,000 | 45,000단위 | 43,500단위
+[3] 당기투입원가 | - | ￦90,000 | ￦195,750
+[4] 당기단가(@) | - | @2 | @4.5
+[5] 기말재공품 원가배분: 10,000단위 × 2 + 6,000단위 × 4.5 = ￦47,000
+
+▶ 예시 B (이훈엽 세법 부가세·법인세):
+구분 | 금액 | 비고
+매출세액 | 30,000,000 | 300,000,000 × 10%
+과세사업 매입세액 | 19,000,000 | 20,000,000 - 1,000,000(기업업무추진비)
+과세전환 매입세액 | 450,000 | 1,000,000 × (1 - 25% × 1) × 3억원/5억원
+납부세액 | 10,445,000 | (매출세액 - 공제매입세액)
+
+익금산입 금액 | 익금산입 처분 | 손금산입 금액 | 손금산입 처분
+100,000,000 | 상여 | 100,000,000 | △유보
+10,000,000 | 유보 | - | -
+
+▶ 예시 C (정윤돈 재무회계 유형자산·주식보상):
+[유형자산-재평가모형], 난이도 : 중
+구분 | ×1년 | ×2년
+기초장부금액 | 1,000,000 | 1,100,000
+감가상각비 | (100,000) | (120,000)
+재평가잉여금(OCI) | 200,000 | (180,000)
+기말장부금액 | 1,100,000 | 800,000
+
+차) 감가상각비 | 120,000 | 대) 감가상각누계액 | 120,000
+차) 재평가잉여금(OCI) | 180,000 | 대) 건물 | 180,000
+*1 재평가손실은 기존 재평가잉여금 한도 내에서 OCI 먼저 차감 ⇒ ×2년 당기손익 영향: -120,000
+
+▶ 예시 D (김판기 재정학 조세귀착·공공재·소득/대체효과):
+(ⅰ) 부과 전 균형: Qd = 100 - 2P = Qs = 3P ⇒ P* = 20, Q* = 60
+(ⅱ) 단위당 조세 t = 5 부과 후: Pd = Ps + 5, 100 - 2(Ps + 5) = 3Ps ⇒ Ps = 18, Pd = 23, Qt = 54
+(ⅲ) 조세수입 T = 5 × 54 = 270 | 초과부담 DWL = 1/2 × 5 × (60 - 54) = 15
+
+구분 | 소득효과 | 대체효과 | 순효과
+정액세 부과 | 여가 감소(노동↑) | 없음(0) | 노동공급 증가
+근로소득 비례세 | 여가 감소(노동↑) | 여가 증가(노동↓) | 불확실(탄력성 의존)
+
+▶ 예시 E (2027 개정 K-IFRS 제1118호 손익계산서 & 제1007호 현금흐름표 간접법 — 일반기업):
+항목 | 영업손익 출발 | 간접법 조정(±) | 현금흐름 활동 분류
+영업손익(제1118호 기준) | 500,000 | 출발점 | 영업활동
+유형자산 처분이익(영업범주 포함) | - | (30,000) 차감 | 투자활동(처분대금 유입)
+매출채권 이자수익(영업범주 포함) | - | (10,000) 차감 | 투자활동(이자수취 별도 표시)
+지분법손익(투자범주)·법인세비용 | - | 조정 없음(0) | 영업손익 미포함 항목
+투자부동산 임대료 수취액 | - | +20,000 별도 반영 | 영업활동(임대수익은 투자범주)
+이자지급·배당금지급 | - | - | 재무활동 현금유출
+
+▶ 예시 F (상법 회사법 1·2·3차 개정 반영):
+구분 | 개정 전 | 2026·2027 개정 후(조문·시행일)
+이사의 충실의무(제382조의3) | 회사에 대해서만 충실 | 회사 및 주주를 위하여 충실·전체 주주 공평대우(2025.7.22 시행)
+자기주식 처분·소각(제341조의3·4) | 보유기간 제한 없음 | 미발행주식화·질권/EB 금지·원칙 취득일 1년 내 소각(2026.3.6 시행)
+대규모 상장사 지배구조(제542조의7·12) | 사외이사 1/4·분리선출 1인 | 독립이사 1/3·합산 3% 확대(26.7.23)·집중투표 배제금지 및 분리선출 2인(26.9.10)·전자주총(27.1.1)`;
+
     let activeMiniTestSet = null;
 
 
@@ -3196,64 +3283,7 @@ ${recentTurns}`;
     function openPasteMiniTestBox() {
       const boxId = `paste-${Date.now()}`;
 
-    const CTA_FEWSHOT_WAKKU = `[Few-Shot 실전 출력 예시 — 아래 표·계산 구조를 100% 그대로 모방]
-▶ 예시 A (강경태 원가관리회계 종합원가·공손):
-[1] 물량흐름 | 수량 | [2] 재료원가(0%) | 전환원가
-기초재공품 | 5,000 | - | -
-완성(기초분 50~100%) | 5,000 | 0 | 2,500
-완성(당기착수분) | 35,000 | 35,000 | 35,000
-기말재공품(0~60%) | 10,000 | 10,000 | 6,000
-합계(당기완성품환산량) | 50,000 | 45,000단위 | 43,500단위
-[3] 당기투입원가 | - | ￦90,000 | ￦195,750
-[4] 당기단가(@) | - | @2 | @4.5
-[5] 기말재공품 원가배분: 10,000단위 × 2 + 6,000단위 × 4.5 = ￦47,000
 
-▶ 예시 B (이훈엽 세법 부가세·법인세):
-구분 | 금액 | 비고
-매출세액 | 30,000,000 | 300,000,000 × 10%
-과세사업 매입세액 | 19,000,000 | 20,000,000 - 1,000,000(기업업무추진비)
-과세전환 매입세액 | 450,000 | 1,000,000 × (1 - 25% × 1) × 3억원/5억원
-납부세액 | 10,445,000 | (매출세액 - 공제매입세액)
-
-익금산입 금액 | 익금산입 처분 | 손금산입 금액 | 손금산입 처분
-100,000,000 | 상여 | 100,000,000 | △유보
-10,000,000 | 유보 | - | -
-
-▶ 예시 C (정윤돈 재무회계 유형자산·주식보상):
-[유형자산-재평가모형], 난이도 : 중
-구분 | ×1년 | ×2년
-기초장부금액 | 1,000,000 | 1,100,000
-감가상각비 | (100,000) | (120,000)
-재평가잉여금(OCI) | 200,000 | (180,000)
-기말장부금액 | 1,100,000 | 800,000
-
-차) 감가상각비 | 120,000 | 대) 감가상각누계액 | 120,000
-차) 재평가잉여금(OCI) | 180,000 | 대) 건물 | 180,000
-*1 재평가손실은 기존 재평가잉여금 한도 내에서 OCI 먼저 차감 ⇒ ×2년 당기손익 영향: -120,000
-
-▶ 예시 D (김판기 재정학 조세귀착·공공재·소득/대체효과):
-(ⅰ) 부과 전 균형: Qd = 100 - 2P = Qs = 3P ⇒ P* = 20, Q* = 60
-(ⅱ) 단위당 조세 t = 5 부과 후: Pd = Ps + 5, 100 - 2(Ps + 5) = 3Ps ⇒ Ps = 18, Pd = 23, Qt = 54
-(ⅲ) 조세수입 T = 5 × 54 = 270 | 초과부담 DWL = 1/2 × 5 × (60 - 54) = 15
-
-구분 | 소득효과 | 대체효과 | 순효과
-정액세 부과 | 여가 감소(노동↑) | 없음(0) | 노동공급 증가
-근로소득 비례세 | 여가 감소(노동↑) | 여가 증가(노동↓) | 불확실(탄력성 의존)
-
-▶ 예시 E (2027 개정 K-IFRS 제1118호 손익계산서 & 제1007호 현금흐름표 간접법 — 일반기업):
-항목 | 영업손익 출발 | 간접법 조정(±) | 현금흐름 활동 분류
-영업손익(제1118호 기준) | 500,000 | 출발점 | 영업활동
-유형자산 처분이익(영업범주 포함) | - | (30,000) 차감 | 투자활동(처분대금 유입)
-매출채권 이자수익(영업범주 포함) | - | (10,000) 차감 | 투자활동(이자수취 별도 표시)
-지분법손익(투자범주)·법인세비용 | - | 조정 없음(0) | 영업손익 미포함 항목
-투자부동산 임대료 수취액 | - | +20,000 별도 반영 | 영업활동(임대수익은 투자범주)
-이자지급·배당금지급 | - | - | 재무활동 현금유출
-
-▶ 예시 F (상법 회사법 1·2·3차 개정 반영):
-구분 | 개정 전 | 2026·2027 개정 후(조문·시행일)
-이사의 충실의무(제382조의3) | 회사에 대해서만 충실 | 회사 및 주주를 위하여 충실·전체 주주 공평대우(2025.7.22 시행)
-자기주식 처분·소각(제341조의3·4) | 보유기간 제한 없음 | 미발행주식화·질권/EB 금지·원칙 취득일 1년 내 소각(2026.3.6 시행)
-대규모 상장사 지배구조(제542조의7·12) | 사외이사 1/4·분리선출 1인 | 독립이사 1/3·합산 3% 확대(26.7.23)·집중투표 배제금지 및 분리선출 2인(26.9.10)·전자주총(27.1.1)`;
       appendSamMessage('sam', `
         <p class="font-bold text-[#1d1d1f]">아침 8시에 받은 문제지를 그대로 붙여넣으세요</p>
         <p class="text-[11px] text-[#6e6e73]">번호(1. 2. ...)와 ①~⑤ 선지가 있는 문제지 텍스트나 JSON을 넣으면 바로 풀 수 있는 시험지로 변환합니다.</p>
@@ -8793,7 +8823,7 @@ ${CTA_WAKKU_GUIDE}`;
           e.preventDefault();
           if (viewMap[e.key] === 'flashcards') { switchView('tutor'); window.switchTutorSubBoard?.('recall'); }
           else if (viewMap[e.key] === 'quiz') { setQuizViewMode('test'); switchView('quiz'); }
-          else if (viewMap[e.key] === 'tutor') { switchView('tutor'); window.switchTutorSubBoard?.('tutor'); }
+          else if (viewMap[e.key] === 'tutor') { switchView('tutor'); window.switchTutorSubBoard?.('qa'); }
           else switchView(viewMap[e.key]);
           return;
         }
@@ -8803,7 +8833,7 @@ ${CTA_WAKKU_GUIDE}`;
           return;
         }
       }
-      const isRecallActive = state.activeView === 'tutor' && !document.getElementById('tutorSubRecall')?.classList.contains('hidden');
+      const isRecallActive = state.activeView === 'tutor' && !document.getElementById('tutorSubBoardRecall')?.classList.contains('hidden');
       if (!isRecallActive) return;
       const tag = (document.activeElement?.tagName || '').toLowerCase();
       if (['input', 'textarea', 'select'].includes(tag)) return;
@@ -11602,6 +11632,23 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
           state.periods[i].mealAfter = s.mealAfter;
         }
       });
+      const seenFocus = new Set();
+      const rotDefaults = [
+        '세법 · 부가·소·법 객관식 기출 + 핵심 조문 암기',
+        '재무회계 · K-IFRS 1118·1007호 실전 문제풀이',
+        '원가관리회계 · 5단계 종합·표준원가 계산 드릴',
+        '재정학 · 조세귀착·공공재 4단 와꾸 회독',
+        '상법 · 1·2·3차 개정 회사법 O/X 집중 점검'
+      ];
+      state.periods.forEach((p, idx) => {
+        if (!p || p.status === 'done' || p.lectureAuto) return;
+        const f = String(p.focus || '').trim();
+        if (f.startsWith('[복습') && seenFocus.has(f)) {
+          p.focus = rotDefaults[idx % rotDefaults.length];
+        } else if (f) {
+          seenFocus.add(f);
+        }
+      });
     }
 
     function applyTodayLecturesToPeriods(forceOverride = false) {
@@ -11635,7 +11682,7 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
         indices.forEach((idx, pos) => {
           if (state.periods[idx] && !locked.has(idx)) {
             if (!state.periods[idx].defaultFocus) state.periods[idx].defaultFocus = state.periods[idx].focus;
-            state.periods[idx].focus = pos === 0 ? label : `${label} (이어서)`;
+            state.periods[idx].focus = indices.length > 1 ? `${label} (${pos + 1}부)` : label;
             state.periods[idx].lectureAuto = true;
             locked.add(idx);
             placed++;
@@ -11718,14 +11765,14 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       if (pList) {
         pList.innerHTML = state.periods.map((p, idx) => {
           const stBadge = p.status === 'active'
-            ? '<span class="px-2 py-0.5 rounded-full bg-[#007aff] text-white text-[10px] font-bold">진행 중</span>'
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-[#007aff] text-white text-[10px] font-bold whitespace-nowrap shrink-0">진행 중</span>'
             : p.status === 'done'
-              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-bold">완료</span>'
-              : '<span class="px-2 py-0.5 rounded-full bg-black/[0.06] text-[#86868b] text-[10px] font-semibold">대기</span>';
-          const mealHtml = p.mealAfter ? `<div class="px-3 py-1 rounded-lg bg-[#f5f5f7] text-center text-[10.5px] font-semibold text-[#6e6e73]">${escapeHtml(p.mealAfter)}</div>` : '';
+              ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold whitespace-nowrap shrink-0">완료</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 text-[#6e6e73] dark:text-white/70 text-[10px] font-semibold whitespace-nowrap shrink-0">대기</span>';
+          const mealHtml = p.mealAfter ? `<div class="px-3 py-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.05] text-center text-[10.5px] font-semibold text-[#6e6e73] dark:text-white/70">${escapeHtml(p.mealAfter)}</div>` : '';
           return `
-            <button type="button" data-period-idx="${idx}" class="w-full text-left px-3 py-2 rounded-xl border ${p.status === 'active' ? 'border-[#007aff] bg-[#007aff]/[0.06]' : 'border-black/[0.06] bg-[#fbfbfd]'} flex items-center justify-between gap-2 transition">
-              <div class="min-w-0">
+            <button type="button" data-period-idx="${idx}" class="w-full text-left px-3 py-2 rounded-xl border ${p.status === 'active' ? 'border-[#007aff] bg-[#007aff]/[0.06]' : 'border-black/[0.06] bg-[#fbfbfd]'} flex items-center justify-between gap-2.5 transition">
+              <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 text-[11px]">
                   <span class="font-bold text-[#1d1d1f]">${escapeHtml(p.name)}</span>
                   <span class="font-mono text-[#86868b]">${escapeHtml(p.time)}</span>
@@ -11801,8 +11848,23 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
 
     document.getElementById('btnAiTimebox')?.addEventListener('click', async () => {
       const todayLectures = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) === 'lecture');
-      const todayReviews = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) !== 'lecture').map(r => `[복습] ${getSubject(r.subjectId).name}: ${r.title}`);
-      const pending = [...todayReviews, ...state.tasks.filter(t => !t.done).map(t => `${getSubject(t.subjectId).name}: ${t.title}`)];
+      const rawReviews = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) !== 'lecture');
+      const bundledReviews = [];
+      for (let ri = 0; ri < rawReviews.length; ri += 5) {
+        const chunk = rawReviews.slice(ri, ri + 5);
+        const subNames = [...new Set(chunk.map(r => getSubject(r.subjectId).name))].join('·');
+        bundledReviews.push(chunk.length === 1
+          ? `[복습+오답] ${subNames}: ${chunk[0].title} + 관련 단원 문제풀이`
+          : `[복습 묶음 ${chunk.length}건] ${subNames} 오답 집중 회수 + 백지복습`);
+      }
+      const ctaDefaults = [
+        '세법 · 부가·소·법 객관식 기출 + 핵심 조문 암기',
+        '재무회계 · K-IFRS 1118·1007호 실전 문제풀이',
+        '원가관리회계 · 5단계 종합·표준원가 계산 드릴',
+        '재정학 · 조세귀착·공공재 4단 와꾸 회독',
+        '상법 · 1·2·3차 개정 회사법 O/X 집중 점검'
+      ];
+      const pending = [...bundledReviews, ...state.tasks.filter(t => !t.done).map(t => `${getSubject(t.subjectId).name}: ${t.title}`)];
       const { locked } = applyTodayLecturesToPeriods(true);
       const open = state.periods.map((_, i) => i).filter(i => !locked.has(i));
       if (!open.length || !pending.length) {
@@ -12063,6 +12125,7 @@ ${draftText}
       reader.onerror = () => {
         clearInterval(progTimer);
         ans.textContent = '사진 파일을 읽지 못했습니다. PNG/JPG 이미지로 다시 시도해 주세요.';
+        e.target.value = '';
       };
       reader.onload = async () => {
         try {
@@ -12091,6 +12154,7 @@ ${draftText}
           ans.textContent = err?.message || '사진 분석 중 오류가 발생했습니다. 네트워크 또는 API 키를 확인해 주세요.';
         }
       };
+      e.target.value = '';
       reader.readAsDataURL(file);
       e.target.value = '';
     });
@@ -13938,11 +14002,11 @@ ${draftText}
         { icon: '📝', label: '세무사 1차 문제풀이', hint: '⌘4', run: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); } },
         { icon: '🧠', label: '망각곡선 · O/X · 오답', hint: '⌘5', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); } },
         { icon: '📊', label: '합격관리 · 과락선 진단', hint: '⌘6', run: () => switchView('stats') },
-        { icon: '🤖', label: '2027 세무사 AI 조교 전체 화면', hint: '⌘7', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('tutor'); } },
+        { icon: '🤖', label: '2027 세무사 AI 조교 전체 화면', hint: '⌘7', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('qa'); } },
         { icon: '🎧', label: '인강 시차 모드 ON/OFF 전환', hint: '오전→오후/저녁', run: () => { if (typeof switchView === 'function') switchView('home'); setTimeout(() => document.getElementById('btnToggleOnlineLectureMode')?.click(), 100); } },
         { icon: '📅', label: '주간 학습 리뷰 리포트', hint: '7일 분석', run: () => window.DAPandaOpenWeeklyReview?.() },
         { icon: '🌆', label: '오늘 마감 정산 · 미완료 내일 자동 이월', hint: 'AI 코치', run: () => { if (typeof window.runPandaEveningClose === 'function') window.runPandaEveningClose(); } },
-        { icon: '🌙', label: '라이트 / 다크 모드 전환', hint: '테마', run: () => document.getElementById('btnThemeToggle')?.click() }
+        { icon: '🌙', label: '라이트 / 다크 모드 전환', hint: '테마', run: () => document.getElementById('btnToggleDarkMode')?.click() }
       ];
 
       function buildItems(q) {
@@ -13955,9 +14019,9 @@ ${draftText}
             hint: 'Enter',
             run: () => {
               switchView('tutor');
-              window.switchTutorSubBoard?.('tutor');
+              window.switchTutorSubBoard?.('qa');
               const inp = document.getElementById('ctaTutorInput');
-              if (inp) { inp.value = query; document.getElementById('btnSendCtaTutor')?.click(); }
+              if (inp) { inp.value = query; document.getElementById('ctaTutorForm')?.requestSubmit(); }
             }
           });
           items.push({
