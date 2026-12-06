@@ -2724,48 +2724,67 @@ ${recentTurns}`;
       if (m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
       m = str.match(/(\d{1,2})[.\-/월\s]+(\d{1,2})/);
       if (m) {
-        const y = new Date().getFullYear();
-        return `${y}-${String(m[1]).padStart(2,'0')}-${String(m[2]).padStart(2,'0')}`;
+        const now = new Date();
+        let y = now.getFullYear();
+        const mon = Number(m[1]);
+        if (mon === 12 && (now.getMonth() + 1) === 1) y -= 1;
+        return `${y}-${String(mon).padStart(2,'0')}-${String(m[2]).padStart(2,'0')}`;
       }
       return null;
     }
 
+    function parseYptHmsToMinutes(hms) {
+      const m = String(hms || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!m) return null;
+      const h = Number(m[1]) || 0;
+      const min = Number(m[2]) || 0;
+      const sec = Number(m[3]) || 0;
+      const total = Math.round(h * 60 + min + sec / 60);
+      return total > 0 ? total : 0;
+    }
+
     async function callRealGeminiYeolpumta(dataUrl) {
       const apiKey = (state.geminiApiKey || '').trim();
-      if (!apiKey) return null;
+      if (!apiKey) return { error: 'API_KEY_MISSING' };
       try {
-        const fastUrl = await compressImageForVision(dataUrl, 1100, 0.78);
+        const fastUrl = await compressImageForVision(dataUrl, 1800, 0.90);
         const [meta, b64] = fastUrl.split(',');
         const mime = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
         const curYear = new Date().getFullYear();
         const prompt = `이 이미지는 열품타(열정품은타이머) 일간 공부 기록 스크린샷입니다.
 
-중요한 날짜 규칙:
-- 이미지 맨 꼭대기의 iPad/iPhone 시스템 상태바(시계, 요일, 배터리 옆에 있는 날짜)는 절대 읽지 마세요!
-- 반드시 열품타 앱 화면 내부의 공부 날짜 바(보통 상단 좌우 화살표 < > 사이에 적힌 '11. 20 (금)', '11월 23일 (월)', '2026.11.20' 등)만 읽어서 YYYY-MM-DD 형식으로 변환하세요. 연도가 없으면 ${curYear}년 기준입니다.
-- 시간이 0:00:00인 과목은 제외하고, 실제 공부한 과목명과 분 단위 정수 시간만 추출하세요.
+[가장 중요한 날짜 판독 규칙]
+1. 이미지 최상단 OS 상태바(예: '오전 1:34 12월 7일 월요일')의 날짜는 기기 현재 시각일 뿐이므로 **절대** study_date에 쓰지 마세요. (ipad_status_bar_date 필드에만 별도 기록)
+2. 반드시 주황색 열품타 상단 영역 내부에서 **큰 흰색 총시간(예: 10:04:07) 바로 위 중앙** 또는 좌우 화살표(< >) 사이에 적힌 **열품타 공부 날짜**(예: '12. 4 (금)', '12. 6 (일)', '11. 20 (금)')만 정확히 읽어 raw_date_text와 study_date(${curYear}-MM-DD)로 반환하세요.
+3. 왼쪽 열의 과목명과 **맨 오른쪽 끝 열**의 시:분:초(HH:MM:SS)를 1:1로 매칭하세요.
 
-응답은 오직 JSON 객체만 출력하세요:
-{"raw_date_text":"11. 20 (금)","study_date":"2026-11-20","items":[{"subject":"세법","duration_minutes":210}]}`;
+[시간 판독 규칙]
+- 시간이 0:00:00인 과목은 제외하고, 공부한 과목의 과목명(subject), 화면에 찍힌 시:분:초 문자열(raw_time_str, 예: "4:18:56"), 분 단위 환산 정수(duration_minutes)를 추출하세요.
+
+오직 JSON 객체만 출력하세요:
+{"ipad_status_bar_date":"12월 7일","raw_date_text":"12. 6 (일)","study_date":"${curYear}-12-06","total_time_str":"6:22:07","items":[{"subject":"세법","raw_time_str":"4:18:56","duration_minutes":259}]}`;
 
         const res = await callGeminiModel(apiKey, {
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
-            generationConfig: { response_mime_type: 'application/json', temperature: 0.1 }
-          });
-        if (!res.ok) throw new Error('Vision Error');
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+          generationConfig: { response_mime_type: 'application/json', temperature: 0.05, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 } }
+        }, 25000, 3, false);
+        if (!res || !res.ok) throw new Error(`Vision API ${res ? res.status : 'timeout'}`);
         const data = await res.json();
-        let rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '{}';
-        rawText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        const parsed = JSON.parse(rawText || '{}');
-        if (!Array.isArray(parsed.items) || parsed.items.length === 0) return null;
-        const normDate = normalizeYptDate(parsed.study_date) || normalizeYptDate(parsed.raw_date_text) || TODAY;
+        const rawText = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '{}';
+        const parsed = window.safeParseGeminiJson ? window.safeParseGeminiJson(data, {}) : JSON.parse(rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim() || '{}');
+        if (!Array.isArray(parsed.items) || parsed.items.length === 0) return { error: 'NO_ITEMS_FOUND' };
+        // Prefer raw_date_text inside YPT header (< M. D >) over model's guessed study_date so OS status bar never overrides it
+        const normDate = normalizeYptDate(parsed.raw_date_text) || normalizeYptDate(parsed.study_date) || TODAY;
         const mapped = parsed.items.map(it => {
+          const hmsMin = parseYptHmsToMinutes(it.raw_time_str);
+          const mins = hmsMin !== null ? hmsMin : (Number(it.duration_minutes) || 0);
           const matchedSub = getAllSubjects().find(sub => it.subject && (sub.name.includes(it.subject) || it.subject.includes(sub.name))) || getAllSubjects()[0];
-          return { subjectId: matchedSub.id, durationMinutes: Number(it.duration_minutes) || 30, content: `${it.subject} (열품타 자동 인식)` };
-        });
+          return { subjectId: matchedSub.id, durationMinutes: mins, content: `${it.subject} (열품타${it.raw_time_str ? ' ' + it.raw_time_str : ''})` };
+        }).filter(x => x.durationMinutes > 0);
+        if (mapped.length === 0) return { error: 'NO_ITEMS_FOUND' };
         return { date: normDate, rawDateText: parsed.raw_date_text || normDate, items: mapped };
       } catch (err) {
-        return null;
+        return { error: err?.message || 'VISION_ERROR' };
       }
     }
 
@@ -7393,23 +7412,18 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         const reader = new FileReader();
         reader.onload = ev => {
           const imgHtml = `<img src="${ev.target.result}" alt="열품타 캡처" class="max-h-36 rounded-lg object-contain" />`;
-          if (state.geminiApiKey) {
-            showToast('Gemini Vision AI가 열품타 이미지를 분석 중입니다...');
-            callRealGeminiYeolpumta(ev.target.result).then(res => {
-              if (res) handleSamYeolpumtaImage(imgHtml, res.date, res.items);
-              else handleSamYeolpumtaImage(imgHtml, TODAY, [
-                { subjectId: 'fin', durationMinutes: 203, content: '재무회계 (열품타 자동 기록)' },
-                { subjectId: 'tax', durationMinutes: 212, content: '세법 (열품타 자동 기록)' },
-                { subjectId: 'cost', durationMinutes: 192, content: '원가관리회계 (열품타 자동 기록)' }
-              ]);
-            });
-          } else {
-            handleSamYeolpumtaImage(imgHtml, TODAY, [
-              { subjectId: 'fin', durationMinutes: 203, content: '재무회계 (열품타 자동 기록)' },
-              { subjectId: 'tax', durationMinutes: 212, content: '세법 (열품타 자동 기록)' },
-              { subjectId: 'cost', durationMinutes: 192, content: '원가관리회계 (열품타 자동 기록)' }
-            ]);
+          if (!String(state.geminiApiKey || '').trim()) {
+            showToast('설정에서 Gemini API 키를 먼저 등록해 주세요.');
+            return;
           }
+          showToast('Gemini Vision AI가 열품타 이미지를 분석 중입니다...');
+          callRealGeminiYeolpumta(ev.target.result).then(res => {
+            if (res && !res.error && Array.isArray(res.items) && res.items.length > 0) {
+              handleSamYeolpumtaImage(imgHtml, res.date, res.items);
+            } else {
+              showToast(`열품타 이미지 분석 실패 (${res?.error || '인식 불가'}). 더 선명한 캡처로 다시 시도해 주세요.`);
+            }
+          });
         };
         reader.readAsDataURL(file);
         e.target.value = '';
@@ -8504,24 +8518,27 @@ ${CTA_WAKKU_GUIDE}`;
         const reader = new FileReader();
         reader.onload = async ev => {
           const imgHtml = `<img src="${ev.target.result}" alt="열품타 캡처" class="max-h-44 rounded-lg object-contain" />`;
-          if (state.geminiApiKey) {
-            showToast('Gemini AI가 이미지의 날짜와 과목·시간을 읽고 있습니다...');
-            const res = await callRealGeminiYeolpumta(ev.target.result);
-            if (res) {
-              const items = res.items.map(it => ({ subjectId: it.subjectId, durationMinutes: it.durationMinutes, content: it.content, reflection: '', level: 3 }));
-              runCaptureSimulation(imgHtml, items, res.date);
-              return;
-            }
-          } else {
-            showToast('API 키 미설정 상태라 데모 날짜·과목으로 표시됩니다. (설정에서 무료 키 입력 가능)');
+          if (!String(state.geminiApiKey || '').trim()) {
+            showToast('설정에서 Gemini API 키를 입력하면 열품타 날짜·시간을 자동 인식합니다. 아래에서 직접 입력할 수 있습니다.');
+            runCaptureSimulation(imgHtml, [
+              { subjectId: 'fin', durationMinutes: 60, content: '', reflection: '', level: 3 }
+            ], document.getElementById('captureTargetDate')?.value || TODAY);
+            return;
           }
+          showToast('Gemini AI가 열품타 내부 날짜와 과목·시간을 읽고 있습니다...');
+          const res = await callRealGeminiYeolpumta(ev.target.result);
+          if (res && !res.error && Array.isArray(res.items) && res.items.length > 0) {
+            const items = res.items.map(it => ({ subjectId: it.subjectId, durationMinutes: it.durationMinutes, content: it.content, reflection: '', level: 3 }));
+            runCaptureSimulation(imgHtml, items, res.date);
+            return;
+          }
+          showToast(`열품타 이미지 인식 실패 (${res?.error || '오류'}). 상단 날짜와 과목·시간을 직접 확인해 주세요.`);
           runCaptureSimulation(imgHtml, [
-            { subjectId: 'fin', durationMinutes: 202, content: '재무회계 진도 입력', reflection: '', level: 3 },
-            { subjectId: 'tax', durationMinutes: 211, content: '세법 진도 입력', reflection: '', level: 2 },
-            { subjectId: 'cost', durationMinutes: 192, content: '원가관리회계 문제풀이', reflection: '', level: 3 }
-          ], TODAY);
+            { subjectId: 'fin', durationMinutes: 60, content: '', reflection: '', level: 3 }
+          ], document.getElementById('captureTargetDate')?.value || TODAY);
         };
         reader.readAsDataURL(file);
+        e.target.value = '';
       });
 
       document.getElementById('btnSampleYptReal').addEventListener('click', () => {
