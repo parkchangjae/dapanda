@@ -3950,7 +3950,7 @@ ${escapeHtml(q._socraticHint)}</div>` : `<div id="quizHintBox-${qi}" class="hidd
               ${isArch ? `
                 <p class="font-bold ${q.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${q.isCorrect ? '✓ 정답' : `✗ 오답 (내 답: ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답: ${q.answerIndex + 1}번)`}</p>
                 ${renderWakkuHtml(q.wakku || '')}
-                <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
+                <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(cleanExplanationText(q.choiceNotes || ''))}</p>
               ` : ''}
             </div>
           </article>
@@ -5193,7 +5193,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                     <div class="mt-2 space-y-1.5">
                       ${choicesHtml ? `<div class="space-y-1">${choicesHtml}</div>` : ''}
                       ${w.memo ? renderWakkuHtml(w.memo) : ''}
-                      ${choiceNotes ? `<p class="whitespace-pre-wrap text-[11.5px] text-[#6e6e73] leading-relaxed">${escapeHtml(choiceNotes)}</p>` : ''}
+                      ${choiceNotes ? `<p class="whitespace-pre-wrap text-[11.5px] text-[#6e6e73] leading-relaxed">${escapeHtml(cleanExplanationText(choiceNotes))}</p>` : ''}
                     </div>
                   </details>
                 ` : (w.memo ? renderWakkuHtml(w.memo) : '')}
@@ -6849,6 +6849,7 @@ ${CTA_WAKKU_GUIDE}
 ${CTA_FEWSHOT_WAKKU}
 입력 문제:
 ${JSON.stringify(miniPayload)}
+수식 작성 시 LaTeX($...$, \\times, \\text{}, \\%) 및 백틱 기호는 절대 사용하지 말고 일반 기호(×, ÷, →, %, ₩)만 쓰세요.
 JSON 배열만 출력: [{"idx":0,"answerIndex":0,"wakku":"[실전 풀이 와꾸] ...","choiceNotes":"① 출제 의도·함정 ② 단계별 쉬운 풀이(최신 법령·기준서 근거) ③ ①~⑤ 모든 선지 1:1 정오 해설"}]`;
             const res2 = await callGeminiModel(apiKey, {
               contents: [{ parts: [{ text: pass2Prompt }] }],
@@ -7437,7 +7438,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
               <p class="font-bold text-[#1d1d1f]">${qi + 1}. [${escapeHtml(q.subjectName || getSubject(q.subjectId).name)}] ${q.isCorrect ? '<span class="text-emerald-600">✓ 정답</span>' : `<span class="text-rose-600">✗ 오답 (내 답 ${q.chosenIndex >= 0 ? q.chosenIndex + 1 : '미선택'} / 정답 ${q.answerIndex + 1})</span>`}</p>
               <p class="text-[#1d1d1f] leading-relaxed">${escapeHtml(q.question)}</p>
               ${renderWakkuHtml(q.wakku || '')}
-              ${q.choiceNotes ? `<p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(q.choiceNotes)}</p>` : ''}
+              ${q.choiceNotes ? `<p class="whitespace-pre-wrap text-[#6e6e73] leading-relaxed">${escapeHtml(cleanExplanationText(q.choiceNotes))}</p>` : ''}
             </div>
           `).join('');
           appendSamMessage('sam', `
@@ -7482,7 +7483,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             resBox.innerHTML = `
               <p class="font-bold ${isOk ? 'text-emerald-600' : 'text-rose-600'}">${isOk ? '✓ 정답!' : `✗ 오답 (정답: ${q.answerIndex + 1}번)`}</p>
               ${renderWakkuHtml(q.wakku || '')}
-              <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(q.choiceNotes || '')}</p>
+              <p class="whitespace-pre-wrap text-[13px] text-[#48484a] leading-relaxed">${escapeHtml(cleanExplanationText(q.choiceNotes || ''))}</p>
             `;
           });
           const savedResults = activeMiniTestSet.map((q, qi) => {
@@ -12251,7 +12252,9 @@ ${hasChoicesOrMedia
 ### [1] 핵심 개념 및 3초 요약
 ### [2] 한눈에 보는 비교·체계 표
 ### [3] 세무사 시험 빈출 쟁점 · OX 함정 포인트
-### [4] 1줄 암기 코드`}`;
+### [4] 1줄 암기 코드`}
+
+[표기 규칙] 수식·금액 작성 시 LaTeX($...$, \\times, \\div, \\text{}, \\%, \\rightarrow) 및 백틱 기호를 절대 사용하지 말고, 일반 유니코드 기호(×, ÷, →, %, ₩, ≤, ≥)로만 깔끔하게 작성하세요.`;
         const auditParts = [{ text: auditPrompt }];
         if (normalizedImg) auditParts.push(normalizedImg);
         let res2 = await callGeminiModel(apiKey, {
@@ -12281,10 +12284,41 @@ ${hasChoicesOrMedia
       return { text: draftText, sources, verifiedByPro: false };
     }
 
+    function cleanExplanationText(raw) {
+      let s = String(raw || '');
+      // 1) Convert common LaTeX commands to clean Unicode math/text symbols
+      s = s.replace(/\\(?:text|mathrm|mathbf|textbf|mathit|operatorname)\s*\{([^{}]*)\}/g, '$1');
+      s = s.replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '($1 ÷ $2)');
+      s = s.replace(/\\left\s*([(\[{|])/g, '$1').replace(/\\right\s*([)\]}|])/g, '$1');
+      s = s.replace(/\\times/g, '×').replace(/\\cdot/g, '·').replace(/\\div/g, '÷').replace(/\\pm/g, '±');
+      s = s.replace(/\\(?:rightarrow|to|longrightarrow)/g, '→').replace(/\\(?:Rightarrow|implies)/g, '⇒').replace(/\\leftarrow/g, '←');
+      s = s.replace(/\\(?:leq|le)/g, '≤').replace(/\\(?:geq|ge)/g, '≥').replace(/\\(?:neq|ne)/g, '≠').replace(/\\approx/g, '≈');
+      s = s.replace(/\\%/g, '%').replace(/\\&/g, '&').replace(/\^\{\\circ\}/g, '°').replace(/\\circ/g, '°');
+      // 2) Strip $$...$$ and LaTeX $...$ math wrappers per line while preserving standalone USD like $100
+      s = s.split('\n').map(line => {
+        let l = line.replace(/\$\$([^$]+?)\$\$/g, '$1');
+        // Replace paired $...$ when it looks like a math expression (contains =, +, -, ×, ÷, →, %, <, >, (, ), or starts with +,-,()
+        l = l.replace(/\$([^$\n]+?)\$/g, (m, inner) => {
+          if (/[=+×÷→⇒←≤≥≠≈%<>()\\]|^[+\-(]/.test(inner)) return inner.trim();
+          return m;
+        });
+        // Clean broken trailing/orphaned math $ around = or % or end of expression (e.g. "=$", "%$", "$+217,013 - 89,792 =$")
+        l = l.replace(/([=%×÷→+\-)])\s*\$/g, '$1');
+        l = l.replace(/\$\s*([+\-(])/g, '$1');
+        l = l.replace(/(^|[\s=:])\$([\d,]+\s*[×÷+\-=])/g, '$1$2');
+        return l;
+      }).join('\n');
+      return s;
+    }
+    window.cleanExplanationText = cleanExplanationText;
+
     function formatTutorMarkdownHtml(raw) {
-      const lines = escapeHtml(String(raw || '')).split('\n');
+      const lines = escapeHtml(cleanExplanationText(raw)).split('\n');
       const out = [];
-      const boldify = s => s.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-[#1d1d1f] dark:text-white">$1</strong>');
+      const boldify = s => s
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-[#1d1d1f] dark:text-white">$1</strong>')
+        .replace(/\*([^\s*][^*\n]*?[^\s*]|[^\s*])\*/g, '<em class="italic text-[#1d1d1f] dark:text-white/95">$1</em>')
+        .replace(/`([^`\n]+?)`/g, '<span class="px-1 py-0.5 rounded bg-black/[0.05] dark:bg-white/10 font-semibold text-[#1d1d1f] dark:text-white">$1</span>');
       let i = 0;
       while (i < lines.length) {
         const t = lines[i].trim();
