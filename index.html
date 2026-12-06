@@ -2529,11 +2529,16 @@
           const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
           try {
             const reqBody = JSON.parse(JSON.stringify(bodyObj));
-            if (/gemini-2\.5/i.test(model)) {
+            if (/gemini-(?:2\.5|3)/i.test(model)) {
               reqBody.generationConfig = reqBody.generationConfig || {};
               if (!reqBody.generationConfig.thinkingConfig) {
                 reqBody.generationConfig.thinkingConfig = { thinkingBudget: /pro/i.test(model) ? 4096 : 2048 };
               }
+              if (/2\.5-pro/i.test(model) && reqBody.generationConfig.thinkingConfig.thinkingBudget === 0) {
+                reqBody.generationConfig.thinkingConfig.thinkingBudget = 128;
+              }
+            } else if (reqBody.generationConfig && reqBody.generationConfig.thinkingConfig) {
+              delete reqBody.generationConfig.thinkingConfig;
             }
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
@@ -6376,7 +6381,10 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       container.classList.remove('hidden');
       footer.classList.remove('hidden');
 
-      container.innerHTML = parsedDraftItems.map((item, idx) => {
+      const statusBanner = window._yptLastStatus
+        ? `<div class="rounded-xl px-3 py-2 text-[11px] font-semibold ${window._yptLastStatus.ok ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' : 'bg-amber-500/15 text-amber-800 border border-amber-500/30'}">${escapeHtml(window._yptLastStatus.msg)}</div>`
+        : '';
+      container.innerHTML = statusBanner + parsedDraftItems.map((item, idx) => {
         const subOpts = getAllSubjects().map(s => `<option value="${s.id}" ${s.id === item.subjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
         return `
           <div class="rounded-xl bg-[#f5f5f7] p-3 space-y-2" data-draft-idx="${idx}">
@@ -8519,7 +8527,8 @@ ${CTA_WAKKU_GUIDE}`;
         reader.onload = async ev => {
           const imgHtml = `<img src="${ev.target.result}" alt="열품타 캡처" class="max-h-44 rounded-lg object-contain" />`;
           if (!String(state.geminiApiKey || '').trim()) {
-            showToast('설정에서 Gemini API 키를 입력하면 열품타 날짜·시간을 자동 인식합니다. 아래에서 직접 입력할 수 있습니다.');
+            window._yptLastStatus = { ok: false, msg: '⚠️ Gemini API 키가 등록되어 있지 않아 사진 자동 인식을 실행할 수 없습니다. 우측 상단 프로필(설정)에서 API 키를 입력해 주세요.' };
+            showToast('설정에서 Gemini API 키를 입력하면 열품타 날짜·시간을 자동 인식합니다.');
             runCaptureSimulation(imgHtml, [
               { subjectId: 'fin', durationMinutes: 60, content: '', reflection: '', level: 3 }
             ], document.getElementById('captureTargetDate')?.value || TODAY);
@@ -8528,11 +8537,13 @@ ${CTA_WAKKU_GUIDE}`;
           showToast('Gemini AI가 열품타 내부 날짜와 과목·시간을 읽고 있습니다...');
           const res = await callRealGeminiYeolpumta(ev.target.result);
           if (res && !res.error && Array.isArray(res.items) && res.items.length > 0) {
+            window._yptLastStatus = { ok: true, msg: `✅ 열품타 자동 인식 완료 (${res.rawDateText || res.date} · ${res.items.length}과목)` };
             const items = res.items.map(it => ({ subjectId: it.subjectId, durationMinutes: it.durationMinutes, content: it.content, reflection: '', level: 3 }));
             runCaptureSimulation(imgHtml, items, res.date);
             return;
           }
-          showToast(`열품타 이미지 인식 실패 (${res?.error || '오류'}). 상단 날짜와 과목·시간을 직접 확인해 주세요.`);
+          window._yptLastStatus = { ok: false, msg: `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — API 키·네트워크 상태를 확인하거나 아래에서 직접 수정해 주세요.` };
+          showToast(`열품타 이미지 인식 실패 (${res?.error || '오류'})`);
           runCaptureSimulation(imgHtml, [
             { subjectId: 'fin', durationMinutes: 60, content: '', reflection: '', level: 3 }
           ], document.getElementById('captureTargetDate')?.value || TODAY);
@@ -8542,6 +8553,7 @@ ${CTA_WAKKU_GUIDE}`;
       });
 
       document.getElementById('btnSampleYptReal').addEventListener('click', () => {
+        window._yptLastStatus = null;
         const mockHtml = buildYeolpumtaMockHtml('11. 20 (금)', '10:06:25', [
           { name: '재무회계', time: '3:22:40', zero: false },
           { name: '세법', time: '3:31:41', zero: false },
@@ -8557,6 +8569,7 @@ ${CTA_WAKKU_GUIDE}`;
       });
 
       document.getElementById('btnSampleYpt2').addEventListener('click', () => {
+        window._yptLastStatus = null;
         const mockHtml = buildYeolpumtaMockHtml('11. 23 (월)', '06:35:00', [
           { name: '세법', time: '3:30:00', zero: false },
           { name: '재무회계', time: '3:05:00', zero: false },
