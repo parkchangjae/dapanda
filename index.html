@@ -2565,9 +2565,12 @@
               break;
             }
             if (res.status === 401 || res.status === 403) return res;
-            if ((res.status === 429 || res.status === 503) && attempt < 2) {
-              const waitMs = res.status === 429 ? (2500 + attempt * 2000) : (1200 * (attempt + 1));
-              await new Promise(r => setTimeout(r, waitMs));
+            if (res.status === 429 && attempt === 0) {
+              await new Promise(r => setTimeout(r, 1800));
+              continue;
+            }
+            if (res.status === 503 && attempt < 2) {
+              await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
               continue;
             }
             break;
@@ -2783,7 +2786,7 @@ ${recentTurns}`;
       const apiKey = (state.geminiApiKey || '').trim();
       if (!apiKey) return { error: 'API_KEY_MISSING' };
       try {
-        const fastUrl = await compressImageForVision(dataUrl, 1800, 0.90);
+        const fastUrl = await compressImageForVision(dataUrl, 1400, 0.85);
         const [meta, b64] = fastUrl.split(',');
         const mime = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
         const curYear = new Date().getFullYear();
@@ -2803,7 +2806,7 @@ ${recentTurns}`;
         const res = await callGeminiModel(apiKey, {
           contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
           generationConfig: { response_mime_type: 'application/json', temperature: 0.05, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 } }
-        }, 25000, 3, false);
+        }, 45000, 4, false);
         if (!res || !res.ok) throw new Error(`Vision API ${res ? res.status : 'timeout'}`);
         const data = await res.json();
         const rawText = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '{}';
@@ -6443,7 +6446,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       footer.classList.remove('hidden');
 
       const statusBanner = window._yptLastStatus
-        ? `<div class="rounded-xl px-3 py-2 text-[11px] font-semibold ${window._yptLastStatus.ok ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' : 'bg-amber-500/15 text-amber-800 border border-amber-500/30'}">${escapeHtml(window._yptLastStatus.msg)}</div>`
+        ? `<div class="rounded-xl px-3 py-2 text-[11px] font-semibold flex items-center justify-between gap-2 ${window._yptLastStatus.ok ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' : 'bg-amber-500/15 text-amber-800 border border-amber-500/30'}"><span class="min-w-0 flex-1">${escapeHtml(window._yptLastStatus.msg)}</span>${(!window._yptLastStatus.ok && window._lastYptDataUrl) ? '<button type="button" id="btnRetryYptVision" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10.5px] font-bold hover:bg-amber-700 transition">↻ 다시 인식</button>' : ''}</div>`
         : '';
       container.innerHTML = statusBanner + parsedDraftItems.map((item, idx) => {
         const subOpts = getAllSubjects().map(s => `<option value="${s.id}" ${s.id === item.subjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
@@ -7079,6 +7082,23 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         };
         reader.readAsDataURL(file);
         e.target.value = '';
+      });
+
+      document.getElementById('parsedCardsContainer')?.addEventListener('click', async e => {
+        if (!e.target.closest('#btnRetryYptVision')) return;
+        const dataUrl = window._lastYptDataUrl;
+        if (!dataUrl) return;
+        const imgHtml = `<img src="${dataUrl}" alt="열품타 캡처" class="max-h-44 rounded-lg object-contain" />`;
+        showToast('Gemini AI가 열품타 이미지를 다시 인식하고 있습니다...');
+        const res = await callRealGeminiYeolpumta(dataUrl);
+        if (res && !res.error && Array.isArray(res.items) && res.items.length > 0) {
+          window._yptLastStatus = { ok: true, msg: `✅ 열품타 자동 인식 완료 (${res.rawDateText || res.date} · ${res.items.length}과목)` };
+          const items = res.items.map(it => ({ subjectId: it.subjectId, durationMinutes: it.durationMinutes, content: it.content, reflection: '', level: 3 }));
+          runCaptureSimulation(imgHtml, items, res.date);
+        } else {
+          window._yptLastStatus = { ok: false, msg: `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — 잠시 후 ↻ 다시 인식을 눌러주세요.` };
+          renderParsedCards();
+        }
       });
 
       document.getElementById('btnQuizParsePaste').addEventListener('click', () => {
@@ -8631,6 +8651,7 @@ ${CTA_WAKKU_GUIDE}`;
         if (!file) return;
         const reader = new FileReader();
         reader.onload = async ev => {
+          window._lastYptDataUrl = ev.target.result;
           const imgHtml = `<img src="${ev.target.result}" alt="열품타 캡처" class="max-h-44 rounded-lg object-contain" />`;
           if (!String(state.geminiApiKey || '').trim()) {
             window._yptLastStatus = { ok: false, msg: '⚠️ Gemini API 키가 등록되어 있지 않아 사진 자동 인식을 실행할 수 없습니다. 우측 상단 프로필(설정)에서 API 키를 입력해 주세요.' };
