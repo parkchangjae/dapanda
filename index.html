@@ -2830,7 +2830,7 @@ ${recentTurns}`;
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
-          if (img.height <= img.width * 1.45) {
+          if (img.height <= img.width * 1.15) {
             resolve([dataUrl]);
             return;
           }
@@ -2843,8 +2843,17 @@ ${recentTurns}`;
             c.getContext('2d').drawImage(img, 0, sy, img.width, sh, 0, 0, img.width, sh);
             return c.toDataURL('image/jpeg', 0.92);
           };
-          // Top 56% and Bottom 56% (12% overlap so boundary week is never cut off)
-          resolve([makeCrop(0, 0.56), makeCrop(0.44, 1.0)]);
+          // 4 overlapping horizontal bands (each ~3-4 weeks) so dense 14-week tables never skip cells
+          if (img.height > img.width * 1.25) {
+            resolve([
+              makeCrop(0.00, 0.31),
+              makeCrop(0.24, 0.55),
+              makeCrop(0.48, 0.78),
+              makeCrop(0.71, 1.00)
+            ]);
+          } else {
+            resolve([makeCrop(0, 0.56), makeCrop(0.44, 1.0)]);
+          }
         };
         img.onerror = () => resolve([dataUrl]);
         img.src = dataUrl;
@@ -2852,30 +2861,27 @@ ${recentTurns}`;
     }
 
     async function extractTimetableChunk(chunkDataUrl, apiKey, teacherFilter, excludeFilter, curYear) {
-      const fastChunk = await compressImageForVision(chunkDataUrl, 1500, 0.82);
+      const fastChunk = await compressImageForVision(chunkDataUrl, 1650, 0.90);
       const [meta, b64] = fastChunk.split(',');
       const mime = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
-      const prompt = `이 이미지는 세무사/회계사 학원 강의 시간표의 일부(또는 전체)입니다.
-보이는 모든 날짜 칸을 위에서 아래로, 왼쪽(월)에서 오른쪽(토)으로 빠짐없이 읽고 JSON 배열로 추출하세요. ('설날 연휴' 등 휴강 안내는 제외)
+      const prompt = `이 이미지는 세무사 학원 강의 시간표의 일부 구간입니다.
+표 안의 모든 주(행)와 모든 요일(월·화·수·목·금·토 6열 전체)을 1칸도 빠뜨리지 말고 순서대로 읽고 JSON 배열로 추출하세요. ('설날 연휴' 등 휴강 칸과 빈 칸만 제외)
 
-규칙:
-1. d (날짜): 반드시 YYYY-MM-DD 형식. 11~12월은 ${curYear}-MM-DD, 1~2월은 ${curYear + 1}-MM-DD.
-2. p (시간대): 표 맨 왼쪽 열의 행 라벨을 정확히 보고 반드시 "오전", "오후", "저녁" 중 하나를 적기 (예: 12월 7일 '오후' 행에 있는 강의면 "오후", '오전' 행이 비어 있으면 오후만 추출).
-3. s (과목): '재무회계'(중급회계 포함), '원가관리회계', '세법'(행정소송법 포함), '재정학', '상법' 중 1개.
-4. t (강의명): 칸에 적힌 강의명과 괄호 안 강사명을 그대로 간결히 적기 (예: "객관식 원가관리회계(강경태)").
-5. ${excludeFilter ? `제외 과목: '${excludeFilter}'가 포함된 강의는 무조건 제외.` : '제외 과목 없음.'}
-6. ${teacherFilter
-  ? `강사 필터: 괄호 안에 강사명이 적힌 강의는 '${teacherFilter}' 중 하나와 일치할 때만 추출하고 다른 강사는 제외. 단, 괄호 없이 과목명만 단독 적힌 강의(예: "객관식 세법", "객관식 중급회계")는 5번 제외 과목이 아니면 모두 포함.`
-  : '강사 필터 없음: 5번 제외 과목 외 모든 강의 추출.'}
-7. 응답은 오직 압축 JSON 배열만 출력: [{"d":"2026-12-07","p":"오후","s":"세법","t":"객관식 세법"}]`;
+[필수 정확도 규칙]
+1. 반드시 각 주의 '날짜' 행과 그 아래 '오전' / '오후' / '저녁' 행을 세로 열(월·화·수·목·금·토) 기준으로 정확히 짝지어 읽으세요. 특히 수요일(3열), 금요일(5열)에 있는 노란색/보라색/회색 칸도 절대 누락하지 마세요.
+2. d (날짜): 반드시 YYYY-MM-DD 형식. 11~12월은 ${curYear}-MM-DD, 1~3월은 ${curYear + 1}-MM-DD.
+3. p (시간대): 표 맨 왼쪽 열의 행 라벨을 보고 반드시 "오전", "오후", "저녁" 중 하나를 적기.
+4. s (과목): '재무회계'(중급회계 포함), '원가관리회계', '세법'(행정소송법·민법 포함), '재정학', '상법' 중 1개.
+5. t (강의명): 칸에 적힌 강의명과 괄호 안 강사명을 생략 없이 그대로 적기 (예: "객관식 세법", "객관식 원가관리회계(강경태)"). 필터링은 앱이 처리하므로 보이는 모든 강의를 빠짐없이 추출하세요.
+6. 응답은 오직 압축 JSON 배열만 출력: [{"d":"2026-12-02","p":"오후","s":"세법","t":"객관식 세법"}]`;
 
       const res = await callGeminiModel(apiKey, {
           contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
           generationConfig: {
             response_mime_type: 'application/json',
             maxOutputTokens: 16384,
-            temperature: 0.1,
-            thinkingConfig: { thinkingBudget: 0 }
+            temperature: 0.05,
+            thinkingConfig: { thinkingBudget: 1024 }
           }
         }, 45000, 4, false);
       if (!res || !res.ok) throw new Error(res?._dorErrorHint || `API ${res ? res.status : 'timeout'}`);
@@ -6476,7 +6482,11 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const list = document.getElementById('timetableDraftList');
       box.classList.remove('hidden');
 
-      list.innerHTML = timetableDraftItems.map((item, idx) => {
+      const rangeTxt = timetableDraftItems.length
+        ? `${timetableDraftItems[0].date} ~ ${timetableDraftItems[timetableDraftItems.length - 1].date}`
+        : '';
+      const summaryBanner = `<div class="px-2.5 py-1.5 rounded-lg bg-[#007aff]/10 text-[#007aff] text-[11px] font-bold flex items-center justify-between"><span>✓ 총 ${timetableDraftItems.length}개 강의 추출됨</span><span class="tabular-nums">${rangeTxt}</span></div>`;
+      list.innerHTML = summaryBanner + timetableDraftItems.map((item, idx) => {
         const subOpts = getAllSubjects().map(sub => `<option value="${sub.id}" ${sub.id === item.subjectId ? 'selected' : ''}>${escapeHtml(sub.name)}</option>`).join('');
         const curSlot = item.slot || (/저녁|야간/.test(item.title || '') ? '저녁' : (/오후/.test(item.title || '') ? '오후' : '오전'));
         const slotOpts = ['오전', '오후', '저녁'].map(sl => `<option value="${sl}" ${sl === curSlot ? 'selected' : ''}>${sl}</option>`).join('');
