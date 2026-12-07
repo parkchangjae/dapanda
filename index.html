@@ -2859,13 +2859,14 @@ ${recentTurns}`;
 
 규칙:
 1. d (날짜): 반드시 YYYY-MM-DD 형식. 11~12월은 ${curYear}-MM-DD, 1~2월은 ${curYear + 1}-MM-DD.
-2. s (과목): '재무회계'(중급회계 포함), '원가관리회계', '세법'(행정소송법 포함), '재정학', '상법' 중 1개.
-3. t (강의명): 칸에 적힌 강의명과 괄호 안 강사명을 그대로 간결히 적기 (예: "객관식 원가관리회계(강경태)").
-4. ${excludeFilter ? `제외 과목: '${excludeFilter}'가 포함된 강의는 무조건 제외.` : '제외 과목 없음.'}
-5. ${teacherFilter
-  ? `강사 필터: 괄호 안에 강사명이 적힌 강의는 '${teacherFilter}' 중 하나와 일치할 때만 추출하고 다른 강사는 제외. 단, 괄호 없이 과목명만 단독 적힌 강의(예: "객관식 세법", "객관식 중급회계")는 4번 제외 과목이 아니면 모두 포함.`
-  : '강사 필터 없음: 4번 제외 과목 외 모든 강의 추출.'}
-6. 응답은 오직 압축 JSON 배열만 출력: [{"d":"2026-12-03","s":"원가관리회계","t":"객관식 원가관리회계(강경태)"}]`;
+2. p (시간대): 표 맨 왼쪽 열의 행 라벨을 정확히 보고 반드시 "오전", "오후", "저녁" 중 하나를 적기 (예: 12월 7일 '오후' 행에 있는 강의면 "오후", '오전' 행이 비어 있으면 오후만 추출).
+3. s (과목): '재무회계'(중급회계 포함), '원가관리회계', '세법'(행정소송법 포함), '재정학', '상법' 중 1개.
+4. t (강의명): 칸에 적힌 강의명과 괄호 안 강사명을 그대로 간결히 적기 (예: "객관식 원가관리회계(강경태)").
+5. ${excludeFilter ? `제외 과목: '${excludeFilter}'가 포함된 강의는 무조건 제외.` : '제외 과목 없음.'}
+6. ${teacherFilter
+  ? `강사 필터: 괄호 안에 강사명이 적힌 강의는 '${teacherFilter}' 중 하나와 일치할 때만 추출하고 다른 강사는 제외. 단, 괄호 없이 과목명만 단독 적힌 강의(예: "객관식 세법", "객관식 중급회계")는 5번 제외 과목이 아니면 모두 포함.`
+  : '강사 필터 없음: 5번 제외 과목 외 모든 강의 추출.'}
+7. 응답은 오직 압축 JSON 배열만 출력: [{"d":"2026-12-07","p":"오후","s":"세법","t":"객관식 세법"}]`;
 
       const res = await callGeminiModel(apiKey, {
           contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
@@ -2913,7 +2914,9 @@ ${recentTurns}`;
           const rawSub = String(it.s || it.subject || '');
           const titleVal = String(it.t || it.title || '').trim();
           if (!titleVal) return;
-          const dedupKey = `${dateVal}::${titleVal.replace(/\s+/g, '')}`;
+          const rawSlot = String(it.p || it.period || it.slot || '').trim();
+          const slotVal = /저녁|야간/.test(rawSlot) ? '저녁' : (/오후/.test(rawSlot) ? '오후' : '오전');
+          const dedupKey = `${dateVal}::${slotVal}::${titleVal.replace(/\s+/g, '')}`;
           if (seen.has(dedupKey)) return;
           seen.add(dedupKey);
 
@@ -2925,6 +2928,7 @@ ${recentTurns}`;
 
           mapped.push({
             date: dateVal,
+            slot: slotVal,
             subjectId: matchedSub.id,
             title: titleVal
           });
@@ -6458,9 +6462,12 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
 
       list.innerHTML = timetableDraftItems.map((item, idx) => {
         const subOpts = getAllSubjects().map(sub => `<option value="${sub.id}" ${sub.id === item.subjectId ? 'selected' : ''}>${escapeHtml(sub.name)}</option>`).join('');
+        const curSlot = item.slot || (/저녁|야간/.test(item.title || '') ? '저녁' : (/오후/.test(item.title || '') ? '오후' : '오전'));
+        const slotOpts = ['오전', '오후', '저녁'].map(sl => `<option value="${sl}" ${sl === curSlot ? 'selected' : ''}>${sl}</option>`).join('');
         return `
-          <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl" data-tt-idx="${idx}">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-white p-2 rounded-xl" data-tt-idx="${idx}">
             <input type="date" value="${item.date}" class="tt-date px-2 py-1 rounded-lg bg-[#f5f5f7] text-[11px] font-semibold" />
+            <select class="tt-slot px-1.5 py-1 rounded-lg bg-[#f5f5f7] text-[11px] font-bold text-[#007aff]">${slotOpts}</select>
             <select class="tt-subject px-2 py-1 rounded-lg bg-[#f5f5f7] text-[11px] font-semibold">${subOpts}</select>
             <input type="text" value="${escapeHtml(item.title)}" class="tt-title flex-1 px-2 py-1 rounded-lg bg-[#f5f5f7] text-xs font-medium min-w-0" />
             <button type="button" data-remove-tt="${idx}" class="w-6 h-6 rounded-lg hover:bg-rose-50 text-[#86868b] hover:text-rose-500 text-xs font-bold shrink-0" aria-label="제외">✕</button>
@@ -8492,12 +8499,13 @@ ${CTA_WAKKU_GUIDE}`;
         let latestDate = null;
         rows.forEach((row, idx) => {
           const date = row.querySelector('.tt-date').value;
+          const slot = row.querySelector('.tt-slot')?.value || '오전';
           const subjectId = row.querySelector('.tt-subject').value;
           const title = row.querySelector('.tt-title').value.trim();
           if (date && title) {
             if (!earliestDate || date < earliestDate) earliestDate = date;
             if (!latestDate || date > latestDate) latestDate = date;
-            parsedRows.push({ date, subjectId, title, key: normKey(date, title), idx });
+            parsedRows.push({ date, slot, subjectId, title, key: normKey(date, title), idx });
           }
         });
         // Preserve done status for matching items, remove old timetable items in [earliestDate..latestDate] if overwrite is on
@@ -8530,7 +8538,8 @@ ${CTA_WAKKU_GUIDE}`;
             logId: null,
             subjectId: p.subjectId,
             title: p.title,
-            memo: '학원 시간표 연동',
+            slot: p.slot || '오전',
+            memo: `학원 시간표 연동 · ${p.slot || '오전'}`,
             nextReviewDate: p.date,
             status: doneKeys.has(p.key) ? 'done' : 'pending',
             reviewCount: 0,
@@ -12018,7 +12027,7 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       const todayLectures = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === TODAY && getReviewType(r) === 'lecture');
       const yesterdayStr = typeof addDays === 'function' ? addDays(TODAY, -1) : '';
       const yesterdayEveningLectures = onlineMode && yesterdayStr
-        ? (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === yesterdayStr && getReviewType(r) === 'lecture' && /저녁|야간|19|20|21/.test(`${r.memo || ''} ${r.title || ''}`))
+        ? (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === yesterdayStr && getReviewType(r) === 'lecture' && /저녁|야간|19|20|21/.test(`${r.slot || ''} ${r.memo || ''} ${r.title || ''}`))
         : [];
       const locked = new Set();
       state.periods.forEach((p, i) => {
@@ -15083,7 +15092,7 @@ ${hasChoicesOrMedia
           const combinedLecs = [
             ...yestEveLecs.map(r => ({ r, availMin: 9 * 60, timeNote: '전날저녁분 · 09:00~ 수강 가능' })),
             ...todayLecs.map(r => {
-              const txt = `${r.memo || ''} ${r.title || ''}`;
+              const txt = `${r.slot || ''} ${r.memo || ''} ${r.title || ''}`;
               if (/저녁|야간|19|20|21/.test(txt)) {
                 return { r, availMin: onlineMode ? 24 * 60 : 19 * 60, timeNote: onlineMode ? '오늘 저녁실강 → 내일 오전 업로드' : '19:00 실시간' };
               }
