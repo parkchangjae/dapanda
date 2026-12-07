@@ -2566,7 +2566,8 @@
             }
             if (res.status === 401 || res.status === 403) return res;
             if ((res.status === 429 || res.status === 503) && attempt < 2) {
-              await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+              const waitMs = res.status === 429 ? (2500 + attempt * 2000) : (1200 * (attempt + 1));
+              await new Promise(r => setTimeout(r, waitMs));
               continue;
             }
             break;
@@ -2829,7 +2830,7 @@ ${recentTurns}`;
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
-          if (img.height <= img.width * 1.15) {
+          if (img.height <= img.width * 1.45) {
             resolve([dataUrl]);
             return;
           }
@@ -2901,8 +2902,18 @@ ${recentTurns}`;
         const curYear = new Date().getFullYear();
         const chunks = await sliceTimetableImage(dataUrl);
         const chunkResults = [];
-        for (const ch of chunks) {
-          chunkResults.push(await extractTimetableChunk(ch, apiKey, teacherFilter, excludeFilter, curYear));
+        let partialErr = null;
+        for (let ci = 0; ci < chunks.length; ci++) {
+          if (ci > 0) await new Promise(r => setTimeout(r, 1500));
+          try {
+            chunkResults.push(await extractTimetableChunk(chunks[ci], apiKey, teacherFilter, excludeFilter, curYear));
+          } catch (ce) {
+            partialErr = ce;
+            if (chunkResults.length === 0) throw ce;
+          }
+        }
+        if (partialErr && typeof showToast === 'function') {
+          showToast(`상단 일정은 정상 추출됐습니다 (하단 일부 ${partialErr.message || '재시도 필요'}).`);
         }
         const combined = chunkResults.flat();
         if (combined.length === 0) return { ok: true, items: [] };
@@ -6449,11 +6460,16 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
     }
 
     function renderTimetableDrafts(items) {
+      const excludeRaw = (document.getElementById('ttExcludeFilter')?.value || '').trim();
+      const exKeywords = excludeRaw ? excludeRaw.split(/[,\s]+/).filter(Boolean) : [];
+      const afterExclude = exKeywords.length > 0
+        ? items.filter(it => !exKeywords.some(ek => (it.title || '').includes(ek)))
+        : items;
       const filterRaw = (document.getElementById('ttTeacherFilter')?.value || '').trim();
       const keywords = filterRaw ? filterRaw.split(/[,\s]+/).filter(Boolean) : [];
       const filtered = keywords.length > 0
-        ? items.filter(it => keywords.some(k => (it.title || '').includes(k)))
-        : items;
+        ? afterExclude.filter(it => keywords.some(k => (it.title || '').includes(k)))
+        : afterExclude;
 
       timetableDraftItems = filtered.length > 0 ? filtered : items;
       const box = document.getElementById('timetableParsedBox');
