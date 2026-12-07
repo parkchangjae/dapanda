@@ -1522,6 +1522,10 @@
 
           <div id="timetableParsedBox" class="hidden space-y-2 pt-1">
             <div id="timetableDraftList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+            <label class="flex items-center gap-2 px-1 py-1 text-[11px] font-medium text-[#6e6e73] cursor-pointer select-none">
+              <input id="ttOverwriteExisting" type="checkbox" checked class="rounded border-black/20 text-[#007aff]" />
+              <span>같은 기간의 기존 학원 시간표 덮어쓰기 (중복 자동 정리)</span>
+            </label>
             <button type="button" id="btnSaveTimetableBatch" class="w-full py-2 rounded-xl bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold transition">
               인식된 강의 일정 모두 달력에 넣기
             </button>
@@ -2636,7 +2640,30 @@
             executed.push(`알림·복습 등록 (${dt} · ${act.title})`);
           } else if (act.type === 'add_task') {
             const subId = findSubId(act.subjectId || act.subject || '');
-            if (!Array.isArray(state.tasks)) state.tasks = [];
+            if (Array.isArray(state.reviews) && state.reviews.length > 1) {
+        const revMap = new Map();
+        const deduped = [];
+        let changed = false;
+        state.reviews.forEach(r => {
+          if (!r || !r.nextReviewDate || !r.title) { if (r) deduped.push(r); return; }
+          const k = `${r.nextReviewDate}::${String(r.title).replace(/^🏫\s*학원\s*/g, '').replace(/\s+/g, '').toLowerCase()}`;
+          if (!revMap.has(k)) {
+            revMap.set(k, deduped.length);
+            deduped.push(r);
+          } else {
+            changed = true;
+            const prevIdx = revMap.get(k);
+            if (r.status === 'done' && deduped[prevIdx]?.status !== 'done') {
+              deduped[prevIdx] = r;
+            }
+          }
+        });
+        if (changed) {
+          state.reviews = deduped;
+          try { saveState(); } catch (_) {}
+        }
+      }
+      if (!Array.isArray(state.tasks)) state.tasks = [];
             state.tasks.unshift({ id: `t-ai-${Date.now()}-${executed.length}`, subjectId: subId, title: String(act.title || 'AI 과제'), done: false });
             executed.push(`오늘 학습 블록 배정 (${act.title})`);
           } else if (act.type === 'save_memory' && act.fact) {
@@ -8458,28 +8485,59 @@ ${CTA_WAKKU_GUIDE}`;
       });
       document.getElementById('btnSaveTimetableBatch').addEventListener('click', () => {
         const rows = document.querySelectorAll('#timetableDraftList [data-tt-idx]');
+        const overwrite = document.getElementById('ttOverwriteExisting')?.checked !== false;
+        const normKey = (d, t) => `${d}::${String(t || '').replace(/^🏫\s*학원\s*/g, '').replace(/\s+/g, '').toLowerCase()}`;
+        const parsedRows = [];
         let earliestDate = null;
-        let savedCnt = 0;
+        let latestDate = null;
         rows.forEach((row, idx) => {
           const date = row.querySelector('.tt-date').value;
           const subjectId = row.querySelector('.tt-subject').value;
           const title = row.querySelector('.tt-title').value.trim();
           if (date && title) {
             if (!earliestDate || date < earliestDate) earliestDate = date;
-            state.reviews.unshift({
-              id: `r-tt-${Date.now()}-${idx}`,
-              logId: null,
-              subjectId,
-              title,
-              memo: '학원 시간표 연동',
-              nextReviewDate: date,
-              status: 'pending',
-              reviewCount: 0,
-              isSpaced: false,
-              stepIndex: 0
-            });
-            savedCnt++;
+            if (!latestDate || date > latestDate) latestDate = date;
+            parsedRows.push({ date, subjectId, title, key: normKey(date, title), idx });
           }
+        });
+        // Preserve done status for matching items, remove old timetable items in [earliestDate..latestDate] if overwrite is on
+        const doneKeys = new Set();
+        (state.reviews || []).forEach(r => {
+          if (r && r.status === 'done') doneKeys.add(normKey(r.nextReviewDate, r.title));
+        });
+        const newKeys = new Set(parsedRows.map(p => p.key));
+        if (overwrite && earliestDate && latestDate) {
+          state.reviews = (state.reviews || []).filter(r => {
+            if (!r) return false;
+            const isTt = r.memo === '학원 시간표 연동' || String(r.id || '').startsWith('r-tt-') || String(r.title || '').includes('학원');
+            if (isTt && r.nextReviewDate >= earliestDate && r.nextReviewDate <= latestDate) {
+              // Keep only if it's already done AND still in newKeys (handled below), else replace
+              return false;
+            }
+            return !newKeys.has(normKey(r.nextReviewDate, r.title));
+          });
+        } else {
+          // Even without full range overwrite, deduplicate exact same date+title
+          state.reviews = (state.reviews || []).filter(r => r && !newKeys.has(normKey(r.nextReviewDate, r.title)));
+        }
+        let savedCnt = 0;
+        const seenInBatch = new Set();
+        parsedRows.forEach(p => {
+          if (seenInBatch.has(p.key)) return;
+          seenInBatch.add(p.key);
+          state.reviews.unshift({
+            id: `r-tt-${Date.now()}-${p.idx}`,
+            logId: null,
+            subjectId: p.subjectId,
+            title: p.title,
+            memo: '학원 시간표 연동',
+            nextReviewDate: p.date,
+            status: doneKeys.has(p.key) ? 'done' : 'pending',
+            reviewCount: 0,
+            isSpaced: false,
+            stepIndex: 0
+          });
+          savedCnt++;
         });
         if (earliestDate) {
           state.weekStart = getMondayOfWeek(earliestDate);
@@ -8490,7 +8548,7 @@ ${CTA_WAKKU_GUIDE}`;
         saveState();
         document.getElementById('logModal').classList.add('hidden');
         switchView('week');
-        showToast(earliestDate ? `${savedCnt}개 강의 등록 & 개강 D-Day(${earliestDate})가 자동 반영됐어요!` : `${savedCnt}개 강의 일정을 등록했습니다.`);
+        showToast(earliestDate ? `${savedCnt}개 강의 덮어쓰기 반영 & 개강 D-Day(${earliestDate}) 완료!` : `${savedCnt}개 강의 일정을 반영했습니다.`);
       });
 
       document.getElementById('btnCaptureWeeklyPng').addEventListener('click', captureWeeklyCalendar);
