@@ -2444,7 +2444,7 @@
     let samHistory = Array.isArray(state.pandaChatHistory) ? state.pandaChatHistory : [];
 
 
-    const GEMINI_MODELS_FALLBACK = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-lite'];
+    const GEMINI_MODELS_FALLBACK = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-2.0-flash'];
     const WORKING_MODEL_KEY = 'dapanda_working_gemini_model_v2';
     let cachedGeminiModels = null;
 
@@ -2497,10 +2497,13 @@
           if (list.length > 0) {
             const score = n => {
               if (/^gemini-2\.5-flash$/i.test(n)) return 0;
-              if (/^gemini-2\.0-flash$/i.test(n)) return 1;
-              if (/flash/i.test(n)) return 2;
-              if (/pro/i.test(n)) return 3;
-              return 4;
+              if (/^gemini-2\.5-flash-lite$/i.test(n)) return 1;
+              if (/^gemini-3/i.test(n) && /flash/i.test(n)) return 2;
+              if (/^gemini-2\.5-pro$/i.test(n)) return 3;
+              if (/flash/i.test(n) && !/2\.0/i.test(n)) return 4;
+              if (/pro/i.test(n)) return 5;
+              if (/2\.0/i.test(n)) return 6;
+              return 7;
             };
             list.sort((a, b) => score(a) - score(b));
             cachedGeminiModels = list;
@@ -2511,7 +2514,7 @@
       return GEMINI_MODELS_FALLBACK;
     }
 
-    async function callGeminiModel(apiKey, bodyObj, timeoutMs = 24000, maxModels = 2, preferPro = false) {
+    async function callGeminiModel(apiKey, bodyObj, timeoutMs = 28000, maxModels = 4, preferPro = false) {
       const allModels = await getAvailableGeminiModels(apiKey);
       let ordered = allModels;
       if (preferPro) {
@@ -2524,7 +2527,7 @@
       let lastRes = null;
       let lastErrMsg = '';
       for (const model of models) {
-        for (let attempt = 0; attempt < 2; attempt++) {
+        for (let attempt = 0; attempt < 3; attempt++) {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
           try {
@@ -2558,8 +2561,8 @@
               break;
             }
             if (res.status === 401 || res.status === 403) return res;
-            if ((res.status === 429 || res.status === 503) && attempt === 0) {
-              await new Promise(r => setTimeout(r, 1100));
+            if ((res.status === 429 || res.status === 503) && attempt < 2) {
+              await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
               continue;
             }
             break;
@@ -2842,12 +2845,13 @@ ${recentTurns}`;
           generationConfig: {
             response_mime_type: 'application/json',
             maxOutputTokens: 16384,
-            temperature: 0.1
+            temperature: 0.1,
+            thinkingConfig: { thinkingBudget: 0 }
           }
-        });
-      if (!res.ok) throw new Error(`API ${res.status}`);
+        }, 45000, 4, false);
+      if (!res || !res.ok) throw new Error(res?._dorErrorHint || `API ${res ? res.status : 'timeout'}`);
       const data = await res.json();
-      let rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      let rawText = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
       rawText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
 
       let parsed = [];
@@ -2868,9 +2872,10 @@ ${recentTurns}`;
         const excludeFilter = (document.getElementById('ttExcludeFilter')?.value || '').trim();
         const curYear = new Date().getFullYear();
         const chunks = await sliceTimetableImage(dataUrl);
-        const chunkResults = await Promise.all(
-          chunks.map(ch => extractTimetableChunk(ch, apiKey, teacherFilter, excludeFilter, curYear))
-        );
+        const chunkResults = [];
+        for (const ch of chunks) {
+          chunkResults.push(await extractTimetableChunk(ch, apiKey, teacherFilter, excludeFilter, curYear));
+        }
         const combined = chunkResults.flat();
         if (combined.length === 0) return { ok: true, items: [] };
 
