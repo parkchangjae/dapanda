@@ -12,6 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>if (typeof tailwind !== "undefined") tailwind.config = { darkMode: "class" };</script>
   <style>
@@ -491,7 +493,7 @@
   <header id="appTopHeader" class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-black/[0.06]">
     <div class="max-w-[1360px] 2xl:max-w-[1520px] mx-auto px-3 sm:px-7 h-16 flex items-center justify-between gap-2 lg:gap-4">
       <!-- Brand (Left) -->
-      <button type="button" id="btnBrandHome" class="flex items-center gap-2 shrink-0 min-w-0 text-left cursor-pointer hover:opacity-80 active:scale-[0.98] transition" title="홈으로 이동">
+      <button type="button" id="btnBrandHome" class="flex items-center gap-3 sm:gap-3.5 shrink-0 min-w-0 text-left cursor-pointer hover:opacity-80 active:scale-[0.98] transition" title="홈으로 이동">
         <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAABVCklEQVR42u29eZxcVZk+/rzn3KW2XpN0dggJCUjCEhbZAh0Qd5xx1I4r6jCOjqIwoH4Vl+lkxF1RXFBHEHUUNe2M30FBQSSJsiM7CUsSsm+9pLu61nvvOef9/XHuvVXV6bDMOL8J8+V+Pje1pKqr6p53fd7nfQ/w4vHi8eLx4vHi8eLx4vHi8eLx4vHi8f/WQS/k797f30+LFy9Of8PAwABWr15tiIhfqD+qv79fNP8mAFi/fj2vWrWKAfD/8xLb398vent7nWcTjt7eXqe/v1/8L/pNACD7+vrk/5MWoL+/X6xatQoADABkMhn86le/mrd9+/YjSrVaHgpoa8vuO/XUU7edcvLJg5FSyVtFX18fDQwM6EP9N7mui1tuuWXOk08+Ob9YLLZXq1V0dXWZKVNmbX7HO/q2EFGYrFtfX5/4S/ymF4QA9PX1yYGBAU1EuPbaa4998MEHLxgbL76iHgRHMSNDJAAQGIAUYiyT8Td2FNpuXrhwwa/+8R8veUBrA/T1ST5E3AMzE9kvrQURrv7Od07euHHjGwf3j7w8DMKjAcqDAQaDiKC00b7rbG1ra79zzqwZ13/mM5/5XRiGACBj4eH/zQIgAJgf/ehHi9atW9c/PDKyIlDa0UoBhpFeACIQkSApSAgHjiMhheTuzo6bjzt28ecvvfTSPzYL0/+0MAPAF77whWVPbdz4if2jo69mw4i0hjYGzJwuKjODAAkiCCHgSgddnR23v+Too1ZdfvnltzYJFP+vEoBES6SU+uJ/vPjipzZu+my1GhS00RBCKNZGsDGktSFmDWZACAHHcdiRksmRhgFHCAHf8zFr5sxrL/vHiz9+9NFHD/f29jrr1q1TzxaITZs2Lb0+Q0NDvH59H69aRbx69WoBABP/v6+v7xktTPK5t99++6yf/vSnq3bs3v2eSGmw1iASyhgjjNGktSZjtF18EpBCsBCCAWINJgKJjO9j9uzZV33/e9/5GBEFsTsx/1sEgAAIItLvfNc7r9y9Z++l1WoNwnUVa+1EQYggqKMe1BEFISIVgY2BkBKu5yGTySCXycHLZOC4jmaAXNcT3V2dm5edctq7Lr7s4juahYCZxdq1awUAnHPOOeq/Krhr166Vy5cvZwCpQCSf96Urv3Te/fc98MP9Y8XZkdIsQcZoLcOgjlqthlqthjAMoI01Uo504Pk+MpkMfM+H67kg6ehIafi+J6d2df3+s1d85k2LFi0a/89YgkNVABwppXrLW9589fYdu96vtVFSCBmqiOq1GorjRVQqZURhCDYGPOEnkxDIZDJoa2tDW1sbMtkcpOsqZna6OjqjRUctvODKL3/5F6tXr/bWr1+vJmrOzp07546PV+crVZ9vDI5SKppKQnYbY9odx+lUSu0CQbtS7hJCDknp7AL0xilTpjw5Y8aMfc1/a82aNc7Q0BCvWLFCf/CDH7z06S1briyWKxDSUay1U69VUR4volQqoVarwWo+QNalgWLT7zgOstksCm0F5PIFuK4PA4601u5hc+Y+uPo73z6HurtLbKWAX7ACkPjId7/73Zdv3LT5c1qbSAjhBmEd5XIJY6OjqAcBJAkIKUGwFyvxl2BAG41IKTAbZLJZdHZ2or2tHa7na2aIQj6P7q6ut/3yl6t/DgBbtmw5ulgsnRFF6lQmPhmgoz3XzfmeByEbWZdhBhsDx3Fi80xgZhjDCIIAYRQWBeExEs6fPce5tb09f8fhhx8+CgDvvvDCr2zdsuXDlWrFSCkRhZEol8sYGx1FpVJJF1kIASFEuvhNlgXGGAgh0dZWQEdHB7xMBoCIjDHu9Ok9/3bjr2940xve8IbnFePQobj4n/nMZ864+eab7yjX6sp3PRmGIY2XxjA6OgoAcB0XgghgBhOlQXBiCTh+rI1BWK+DGWhrb0NnRycAmFotFHPmzMZFH/zAqgVHzD/NMF6Wy+UcKSWMMVA2hTRSSpMsSGxeQUQwNjBjYwyMMWBjoI0RNmZxIISEUgr1WnVfNpsZ+NW//fvU//jNDW8ZHh7Wbe0FwQwaLxYxOrofYJvSOo4TLwiBBNlbIoBwgCCoSCGby6Krqwt+JgcwIhDco486+v0/+tEPvvt8At1DzQIIZuZXvOIVf963b9+JmWxWRyqSpVIJY2NjECTgOBIca70gAgkx0Qfb01htBQCtNYqlcURRhKMWHYW+vrfwWWedTT0908BsEAQhpBTadV2WUgopJQkhKDG/1LIIVuCYEZ9WCAwbGG3Y2IOjKBJEJDzXQxDUsW3bNnPrrX8QN99yM3bs3A4RYxmu56aLTYKSoA8kCJhgBdIFYyAMQvi+h64pU+H7GQ6CgNva2sY/9cnLj3rlK1851N/fT88lKJSHkvZv2LDB7Nmz5/VPPfXUpUSkAZa1ag1jxTFIEnAdBwBBSgeOtKmekBJy4kkCIl08QqVSQXtbG97x9nfh/3zscpxyyinkupKN0ZqI2Pd98n1feJ4nPM8j13XIde3fdx0J6Ug40gqfI+0COVJCShGfEo4QkFKQdISQUgrHkSQEWBml2TB3dXXLl576Upx11lnQSmPT5s1QSiGbyYKkgBD2dyW/R8g0lW35bVZICI7jIAwCMBiu65EQQtdqtdzGjU+pJ5988g8A5LZt28wLyQJIKaU+++yzb929a9e52XxeKxU5Y2NjiMIIruumAZEUEkKK2EQKkBDpD2EGDGsQgKBeR7Vaxdm9vXj3uy/EEUcciWq1DADwfQ+O48BxHLuAUsb+1waRoikIs1o48VLFwSezjQ3YwBjrpxN/bYyG0talhKFCGIYQQsD3fWzYsAE/+MG1uOuuu5HNZpDN+nEqa11IYgXs5zc5NuYYKzCxJQjQ0dGBTDbP9Xod+Xxu5KYbf7Ng6tSp46m5OtQtQH9/v1i3bp35/ve/f/gf/vCHL2ljXMdxqFqpUr1WTxdfSpkuWEPznVRLSFhNchwX5XIJbe1tuPiSf8S73vW3yObyqNdr8H0P2WwGvufBc114ngs3FgTXlalGTzyTWKBxSnvKJGizz8n4sX2PjAVWQDr2uzIzyuUyuru7cc4552Lu3LnYsOFxlEvjKOQL1gXI5PWJNYiFnuK/SQIgWCEFoJSC5/lERCYMw8LDDz/050ceeeTx3t5e59mswKHiAuS2bdtMoVD4q+3bt/dJKTUDolatJqbBLnhs8oVw4tvkghNIAEISpBQojo1j6dKl+NjHL8exS45FtVqF6zqNhfc8uK4L13WaFlykprdx4WNLc8DiNyL11lsc8HxqteJ4JRFWpRSCIMCRRx6JM844A3v37sXTT29GPl+YVOCsgIkmq5SaTSilYoVwTBSF5Ln+6KZNG2/ctm2bSOoMh7QAJF909uzZH9yzZ89JfsY3WisR1IMmLbRpn6BE4wWEJHsKghASbBjVSg2vf/3f4H3vex+ymSyiKEIul4PnefDThXdTS9K8+MmFl1KmCycmcQfNCzvxMZrS0hYXMolQCCFQr9eRzWZx9tlnQzoOHn300VRAiSj+zQd+hg0QG6koM8N1PY7CUHieq/fu3XON1vpZ8QDnELEA2nVdFIvFo7XWAIi0sllMs0aJ2MQLES98HANIKaF1BKMZ73nP3+Occ85BrVaD67rp4jtuw9Rbq9Hw+ZNpdPMiPgvyl57NzxERjDEtQqDjx4g1OHm+Xq8jDEO85c1vwdw5c3HNNddAaw3f9wGGzQi4kd7GoASMEAAzpHRhtAIzCwZQLlcXBEHQTkTPig4eCgJAADgMQ++UU06ZY4wBmKn54rVoDtngKLlNTCCzwPvf/w9YuvRElEpl5HJZZDKZVJscx4FM4wdriq1JntxsNy/8MwlB8+I3L3zz/dYfK+JsH/Y3NP3GUqmE0047DblcDt/97ncRhRH8XMb+DUEAW+yDYndCxgaFQgBaKxjWBAaiKOj87ne/Ox3A+MqVK58xEDyUCBMUBIHTrFEULwgExZG5tL4wzpktcMMQJPG+974Pxx9/AiqVSrr4vu/DS4I917UpnSQ4Sdol6KA+u9nqtFogMakpn+w1ydkaUNrHrmNdkR/j/JlMBoVCAdVqFccccwwu+cdLkMn4iMIIwpEpTgBB4PhEi5UisAEMGzDDqVarmedaaj10JICIEu1JTAMd4GfthRBC2FRLM/7uPX+HY489FrVaHfl8Ll38A/29aPLziTsRky7+ZAv8TP5/svdMLhwEKQnSEXHm4dr4JBaEfD6Per2OI+Ydgff8/d+DQNBKH2CRCA0BSGxLkn4ys+7o6AhfKALA8VorIcRYrP3cCKImBlNAQgCJoghvf8fbcOyS41CtVpHLWZPfbPYbgA01+X1xUM2lA/J/HHShn49AHCgYNmNx4tQ2+d6+76NQKCAIAixYsADvetc7oaKoxZVwA/NufQx76Zi5dPjhhw8DwMqVK/mFYAGElFJnMplNsRRzk7jbRYcAIECwF7JSKeN15/8VTn3paajV6sjl8gcuvuOkaJ1d/GfX+MnOycKW5yIUz+QWUsBHSsgUh2hYg3w+jyAIcNxxx6HvjW9CrVyxv75p0Rk8MRBliwl4e88777yx5xLEHhIC0NvbS8YYTJky5QEhBLTW1t8lxRErAXFWIDE+Po7TTjsN5738ZahWK8hkfHievXiu56Wa70hh4VXhpIv/bKb9YNF/4/9tvt8c9T+bpZj4f2kmI6xlcgVZ2DmOCZrdQa1Ww5lnnonzzjsPxbGxRhFsQvAJAMYYY7RBLpd7WAih4zT/0LcAy5cvNwCwePHi3/u+jyAIpBSyRcrB1mRWaxUsWLAAfX0rbJTs+/B9Lw343CZ4V6SAysGDuGdb/GTRAdHikpK/8cxCcLAAc8J3kgKOFNYCNFmBbDaLXC6Her2O888/H0uWLMH4+DgECDCxADAjiiIAsLcETJvW8ydmRm9vL70ggsC4akVf/OIX/9ze3v5UGIZERKY5lwYxIhXB9zN4xzsuQMbLwJEuMr5lyiTQruu6jYg7NfvPzVwffPEJk1nSiajcgULwDPFD4t1IgMjCvBYydpqCQisEnueBmfGWt7wFHR0dqNfr1iAaW4eIoghExEEQSCGEXrr0uN83K9YLIgvo7e2VRKSmTZs2AItvGyklVKjSUKBaqeJNb3wTZs+aDaV1mucnEX8zuneApovnv/hJccniKHwQCKO1UDSZEEzqHtIyM+LMRqTZSeIOvFiws9ksCEB3dzfe/OY3IwxDqxgAgiBIMAcThiG6p3Tf//nPf/4pAM+pHHzICEAircuXL/+h53lhrVaTUkpoo8GwBZTTTjsVy5YtQ71WQ3bC4ruuawsoLWYe6cUWEM8Y4B0c+DHPAALhGd+f5OcTK4oNNFAe8BoZ4xOuK+ElOIHvI5fLIQpDnLh0Kc466ywUi0UIIVCr1SCEQBAELKWkoxYe9b0wDNHb2/ucYP5DjRAipZT6uOOO+7/btm37646ODqW1dpRS6Jk+HZ/81KfQVmiD53rI5XIpgOIlgZ8jm6J9mWrXs0X9jdwawCTB38EFgA4QkkZgFpdwG7l5ejYeIy0j2+cBZh2TSzS01ggChXrdkkWr1SqCIECtVsPnPv957N69G0opZDIZUyqVaHrP9B0bNjx6DBFV0ZIovkCAoL6+Pmit6bzzzrsik8moSqVCjuOgND6O151/PqZN7QFBpEBPov3NZv/5p3RNi/wXbBlp/Sh6BggETbECYqSzUXJ2XaclM5BSorOzE29/29swNjYKKQlBUGMpJZ14wvFfJKJKrP38QrQAACCFEHrZsmU/Wb9+/duVUmrp0qXOp/9pJZRSyGWzyOfzLZpveQKJ9mPSqPsZA7Jnwf0PJjjWArTGB61FoZigYhi2d8FMYgE4fr45n0f8Gg2tDaLIkkkSK1Aul5DL5fGNb34Tv73pN9pxXTFn9uzHH3300ROJKDrgS71QLEBMDmFjjPj0pz/9ic7OznIYhs473/VuJmEpYWm61xztS0oDKnpWJs/kBZ3J7k/+HIGZmsz/s71XA9AA+CCvaf6OSTzArVwC2YoR+H4W9Xod77zgAnR0dhKY6fTTT/8IEQV9fX30fGyZPNQEYN26ddzX1yc+/vGPjx1xxBHD55338tecd94rOKiHopBvFHma6VwtZeLmcm4Tu/aZLMBz1/zmRednWXw+4LnJBKR1rbjJdVDTczTh7xiEYYhCoaD9TFZu2rT5e3/847qvv/GNb3zebW/yEHQBWL9+PQGgn/3sZ9sLhc6LwjDyMxkP2WyWJqZ8ky2+IGFtGz2zADxbBvBsMOoza/7BHnOyrAeJFw6MI+wttSB/zIxKtcpHHnmkeMMb3nT5dddd+/TKlSvFwMDA84pknENRAAYGBmjVqlX6tNPO+FrGzxVApH3fk82mvznPPkDzqVmH6DksFqdMm6SO3/zaVko4nsHnU5Pm80H8fRO6CW55fcLhTEmgzBCCYIyAEJxyIl3Pg6cUvCiiMAxRrVauYuaTAITPtz3skIsBVq9eLVesWKHvuOOOlznSfXsYhTqT8aXvTdD8VPsliGT8U0TTT6ImLaPUdyeLZgMzOiA1m0xIGsGZSRfKvheTmH0zSbDX9Dzs54IT32+/M7OI/17ikkSMQiIObJGyl90YLcz4vgCgC/m2Y2666eaLiMg83zU91ASA4gvujI6OXclE8HwfvuceYPZlE9I3aU5DrZpq4shaKQWllL2vNVSkoLWeJEfng1gLSnP8iZYg0fRmIVOq8feNMdDKQCvdahVazD6ny9IKRSdUOFs9dF0XrkUJKYoio7X6xFNPPTVt5cqV/HwmoxxSLqC/v1+uWLFC/fa3N7/P97PHaaO172VbTH+K8iUmP7lNV52bXIAdGsHGwDAjk8kgm/HiwolOq3EAUK1WYYyBjHsBm13B5BnzxICw2aRbroKtUuZhDCMMFYgAz3ehlUGpVILW9jskYXtrTYHS72BrIgwiAyEYjpTQsRVQSokwDHXezXc/9dTGK1atWvW+1atXy+elcYfCwcy0cuVKuvDCCzsefPChJ1w3My1fyHEhnxcJsbPVCsTVtvgCEtnFFsSWPxezB7RmeJ6LfD6HLVu2Ye3atXjooYcwMjIC1/Mw74h5OKe3F2eeeQaICLVarSXGSLTv4N/bTMj5rXbn8zns2LEDN954Ex544AGM7B+F6zqYc/hh6D27F2cvOwvZbNa2vDUJQeviMAgcz8GwFkUnjSZRhCAIULfNL1wpl1kphe7uzhPOOOOMRxNX+oKxAAMDA2LVqlX6xBNP/nAul+9hQHme53ieN6HAQ9YnWkIwkngnjf2osfhKKXR0dKFYHMM3v/ktrP7lLzEyMpJSzImB29auwY9+/GOcfuqp+PSnP4WjjzoKlUqlqQM4KQgdvBZgzTnBGJ2yfK6++mr8y7/8C/YNDqdkVDYG0bo/4vqfXo8lxyzGhz70Ibz61a/GeLEIYwdfNOKKpGIYxwBskjI0WrABYwy01qSUMlIpOTg88lUiesULygIwswDADzzwwIJdu3Y/4kjXz7cVKJ/PUy6bnVDtsxWzSeHdpgzAKI3u7m7cddc9+NSnP4VNmzaho7MLru/F6hoHQcJ2+44Wi2jPF/CNr38NZ599FiqVaqNj9xlgXWsBksWXiKIIF19yCX79m1+ju2tq6+fF7t0wo1IqIwxDXHDBO/DJT34KbAzCKIQQsiX1I5jUHSRxhda2/T1SClEYIggCVKtVlEolzcxSs37la175ylueixUQh4j2ExHxzl17Pp3N5rKu5xrf88htyfUbXLoU4hUp/BebBKv5yeLfeOON+NsLL8SuPXswffoMOFLCaG17+GBPFccHU7q7obTGRR+6GI89th7ZbAa2R6Fh3ieCQI2swSSVLFx62WX4zY2/xexZcyFdFyqe+5N0EGttYLRBoVBAd3c3rrvuh7joootgjIHnenbSSSzH1gPJhquL3V7abiZaiaWZTAZCCI7q0eeY2Vm/fj0f8haAmQUR8R//ePdLimMjDwrpOG3tecpnc5Rp0n5rARq9dw2uYMKyt4f1g9244YYbcNmHP4xsoWAJFco0RVmtOBzFi+y4DsbHx3H0oqPw8+t/EkfgjIMRQmxaaaC1Rj6fxze+8Q187gtfwIyZs6HCsCmz5xYH3/zYcRwMDQ3hnHPOwXe/851YSDRkbAmS75q6m1iYtFKItIZSClEUJbEASqWSFkJIKbBi+fLlA2vWrHGeaeyNOBS0HwCPjQ1/zPeynuc67DouyQnan6RDSZQsiGKK6IGLf+vvb8VHPvpRFAoFeI4EawUSNoom4pRempwUL7CJFDrb2/HoI4/g+ut/jkzGh1I61fZG6oYUvDHGZhcbN27Cd777L5g6ZRp0FIEPSBpMfLamj0op9PT0YM2aNfjIRz+KbDYHIgFO/YDFClI0UzQIJbKp7yCxBJlMBgC4VK5+PJ5XdOj2BjKzWLJkCd91110LK+Xa1Vprkc1lRKPg40xg99JBu3iMMWhvb8ejjz6K97///fEF8cBsWpC8pDMnxdlBqRUhsi1YUkps3boNr//rv4bnubAk5Ylpn9VtHTOTvvWtb+Guu+9GoVCwWEK8dhMtFLhVaAGLT7QVCrj/gQdQqVTwmte8CrVqLc5wuAnSan0nAwfwDLTWIggCI6WcvX3bjrsuvPDdm1avXi0PBhH/j1qAlSvXCgA8OLj/g67reY4j9YFIn2ghWE7GrmEGfD+LoaEhXHbZZQhVBC/jNfiEzwPjZ2Zks1ls27YVd999N3zfbwGKmjMAY2yKOTw8gptvuQW5fD6NGxrfkBvIfyw3k9WEIq0wtacH3//+9/H9a36A7u5OGB1Zy5e6O06nhqRWcEIHUlw1ZMdxUK6WL415Fodeaxgz06pV56g777yzOwjq7wjCgB3HlYnpl+LAduhECFqrZJRy6T72sY9h67ZtKBTaYBSnUGrSQeu6DvyMD8eVdjQL0QGmmgGY2OT/6U+3N0HD3OIKAOuLfd/Hww8/jF27dluhS+oHHFt7ApgYQgp4vm/5ft7khtcYG7xe8ZnPYO0f/4SOzs5YoBI3gBTzmKz/oKkFTUZRxAQ698477z+SiEycaR06ArB27VoJgEZHR/8642e6CdDSFSQn9MQnZI6DxataKxQKefzgB9fitjW3oau7C1GoJlTP7GSvarWKO++4HXffeSd2bN8Gx3FTd6zB0HFmYJjheh4ef+IJBEFgW895sjjAutf1jz2GUEWpejfDu8yAFAIqUnjogQfwyEMPY++ePXBdtxVyZotXJ4MwLv/4JzAyMgLPd21DKACOlyuFCibpOIoFgKR0dD6fd4vFkRXx9T7kBMAA4Eq1+latNUtHkjwoZ19MAstav5/PF/DII4/gqquuQkdnJ8JQtWD6WhsQCVRrVax/bD0+8YnLccVnP4fdu3Zj544dcOPJYJjgSx1HYmhoCGPFIqRMOn5xAHMHADY9vbmlTz/h6zMzBAkYDTz5xJP44Acvxve/fw2qlRr27tkF13MPKPEqpZDL5bBp00Z86UtfRj6XS9vC6AC4eLLeyXTghQjDEGEUvIWZneXLl+tDBgmMS5bm/vvvn/XEE08uY0eQ57uiOcCbzFcf+FiA2eCKK65AqVJGZ2cntFIt8QLDwPNcPLHhCZz7snPx2Ss+CwB47LHH8POfXY+p06alo99aSrwkUC6XMV4sorOjo6Vkm3YGEUGpCEODw3ahY0Fq/juu62LTpo2YP38+vvnNqwAA99//AL773asxrWd6Szt5IgxBEKCzsxOrVw/gbW99G449dgkqlWp8XZrQSRzcJUgphVKKjeElt99++1FnnXXW+jjlNv/jFiA2/9i6devZnudliaCTsWyNpomJwVsjfSKy/rKtrYCbb74Za9etQ6FQQBiGUEqnFT+lFMBApVyFiiLkMlls274dTz75JMBWIUZHRwECjI7BmmT2Hxi21l6L/TMfUL8nMKJIoVqtgsGN98ZWxBadIlTKJTAz7rrrLtxxxx0YGRmyn71/1A6OmKQaSUSoVMu49gfXprB0Mp6ukV5MbGKJYfCGS9C+79P+sbGzD+YGnP8hAUguTm/ct8fN0jt5yMot0zmJbA593XXX2XRMqWSA44SL4aE0Pg4AuPnmW3DlV78CrRVuuOHXAIDxYhFdXV12YHM8iSOJ1G0VMQ3RDuABtqZgdvGoSZOTETBEAps3b8IVV1yB6T09uOnGGwEAxeIY2jvaJ+3z01qhrdCO225bg63btmPG9OkIw7rVWeaDsv4mugOtNcIwWgbgO8l1/x8XgJUrV+p//ud/RhSpk4kY2WyGJjJsWmvyrYwaYyyU+uijj+Kee+5BPpeHjjRABCbTkjkwM+pBPTWt3/jGN1u+S71eh0kgX9Pg9LMxEELA87yYPJKY/cbFN8YyiTIZ32p8IgSxkAoh7DzjuF5w0003tXx2EAQtr0eTcgOA53kYGhrC7bffjgve8TbUalVIKRpg9AFk1gMCZRFFEXSklsZuV/2PB4EJZWlkZKQjisIjwjCAUkoYY6CNbiFt6Lg5Qk8wz1pruK6LNWvWYHy8DCGc1vk5KWRCqYkFANdt9OF7ngdBtogzcSInATBaI5vLoq1QSEbHplU/bhrG4LoupkyZAqPUpHlK8tlSyqb2dS8dcMEx8NQguiTTz5wU4bvvz/fGSj+5dXwGAgvZ62jm3HnnndOS6/8/bQEIAD98331HKKWnsFEwmQxppaAjBeVEEEQ2dWpeGBZgwWBpf2QYhrjnnnvhum6DQpWmjo1AUgiZamzSWJFctDrQ8tp0NA0RlNaYNnUa2tvb0u7bJGFsWACrvUfMn99C3kjjmHSMC9l5hPHkr+T7h2GYgl5sDkRshRDI5/PYvOlplMsVSDuz+ACX0Vh4PsAdGMNMJNtKpfpMAIMTZwb9dwsAcX8/YcMGwuAgYR2wfsUK0Q+o0nhlJoMQGa1DZhkywzEGwhiQMSAdN4UaBjkakA6kQzBSwvU97N+/H5s3b0o7Z5OOGmpquSYQkpGvQjQ6ihKroLSCIAnf9+NBU5ya7nK5jMWLFyOXL2BsdNTOKE7j0MYFj6IIxy5ZnFTiWuIPKWx/H0BwXBfZXNbyAsAQVQGttLVEsTWYTABAwPj4OIrj4+hob0fTXkiTxA6cWqmYa0hEZBzXoSCo9wDAxB3J/uICwP39Yu3atWL5unVMgCa73Vnj+JUD+D5+1DPdYGgYXqjgl8pwIwWnHsLJ1CByOSBfALd70LkcyPcBaaUfOoLDwPDgIIqjo3BlrOHiQERMEMFz3bjAQshms8gXChCCoCKF0ridJpoMYrDcQYYgQiaTwfLly1PNbJBCGoGgEBLVah0nnLAU8484AvsGB+Fl/JSQIqUEFQrxPEOBXD4P3/ctVzDS8Ri7LLQ2rQBPEyUtEY56vd6UjmICMJUMiJiIUzAAMlJCSJemA627nPzFBID7+wXWrhVYt06TbUk2EATKFTByz92H8+p/fwnv3LWIB0cOR6U8l7WexRdfNjMsVyBVKKTSEJxu/QPjuDB+Bqa9EzyjB2bODPD8BaAFR8LMnQOxYD7qXgbDYQgPDIc1BHNT1cy6kITa1dXVjV27dsJ1XRQK7ZBSoFItI1IReqZNg+/7Tegdo1arY9GiRTj11FNRrVTgSKdlYgnHzaAU4wDTp/fg1a9+Na659gdoz+YsOSSeZpbJZpHxM2BjkMnmkS8UoJTG8NAwCoV8PAAiaA0EJ1gB2bRnwcEEgCfMK25gCzYAhSHnLw4EcV+fxMAAp4uey6H229uOqPxs4Gy5feu5PLh7Kf3NioWdQT1DygDsAJLsKeKqnJ8j5ASMsJE3mMFKwdTqMCNbwI89BhMGUEYDrgfd0QGzYB6mLlyItwcKdxFjp5AAAe3CQDSlgkLYiLmrqyudtJHL5yCFxPDwEADC7DlzAZDVTGZIITA+Po43velN6OrsxOjYKBzptETnlNTnGHZqSbWKN73pDfj1b34DDYp9fSPumDlrFrZu3QIhJPK5PGq1KqrVKo4+alFctWzNBCZG9/l8HrlstomgMnGRm844kE6CZc1M0ACgx/9iAhAvvKGBAQ3PxdB9jxzlXPWt15oN618fvOc9p0wJIzujLuMD+XagZ5ZBW94glwf8DOA4ZEgQSSmQct/jaZjM1v9HCiYKgSACBQFQq4Mr40BpHGrrTrSvfwLf8lzsNwq36yr+zfVwR0ZgVLroYhNblNgaOA4WLjoKDz38IKb1zIDnedi6dRuWLFmCtrYOVCrleCSsQHG8iOOOPQ5/8zevR6Vahee5DQIqtTI07EW3NLCFCxfi3e+6AN+8+rvomT4DWikIaYV84VFHY++ePdizczva23LYtXM78vkcZs85DLUwgPTcBhM5ngjKsSuqBXXMmjMbHZ2dqNZqLZB1ChzZDSug2J4mfmyMAWtDmgjGiBHAbm71nxYA7u8XWLWKaWBAI5/HyBVffrX87e/eQytWvLZ9vOwjkwGmToPpnqpFVyebfE6IbIbY8wRcT8B1QUI2pV2UVszSrhiwJfFrDaEMoA1grEAgqAFBAC8IwLUqdHEM3eNj+KuxUfxVrYwHK2VcrxRuLuQx7rrohtWsMAwxc+YsaK2waeNGMDMWLjwKi5csQbVag+NYjY2iCFJK/J+PfhT5XBbVWgDXkSkNrbn83Nz547ouarUa3vWud+GhRx7DfX++H1Omdqfz/YQUOPOss3D/vffisUceRS6XwykvPQ2G0JKVpLdxQCeERKQUlhx7LHzPQ6lcgiBxgNYni62NpZvZ1FlBac1KaWIYnpbrGQXsNrT/GUoYrQHkOYBCoYB9l370jc5tay5u27HrbFdp8PQe0GHzFKb2ELI5wbkMUSYDOA7gOoiH8Mdr3EyOMMm+eK1FcpNyrOO9AZseawNWCohCoB4A1Qp0cRRidBhiaB8wuh+PGY1vtrfh9o4OdHoePM+H47poa2tHGFp/29HZjnq9BobVfKUURsdG8alPfALnvexcRJGC4zh4Lu2BibmVUmJ0dAwXXXwxtu3Yga7OzjS69zwPrpSolCvIF/IIlYaKK4gNarmtRKIJSq5UKrjqa1/H4mOOQaVSST+v2cwnNPF6FEDVFeq1GirVKsrlMteDgDTrkbPPOG3BggULihNbx+i5aL1YtcowgB3X/etpbddcd0X71i0vI8eFOfwII+bPZ0yZKpDLEXyvZdEZdrgTpaT5+COTVMowGCZmSXHj+eb7hnEAM9MwYLQVCBUBQR1cqcCMjoF374CzeztQqeDb7W24tmcaCvGsHelI+L7dn8ewhiAB6bgIgjrKpTIuv/zjOO9l5yIMIziOfMahEpOBMPHcfgwODuKSSy/Dlm3bMHXqVAs2xdbDcTxorZpYRQbJWMTmOoIUEvvHRnH6qafii5//AsZjOLuJ+ZOCZlopBFGEehgiCkLUqokAVDQbLQ3MHe98+1uXxbmhec6UMO7rk3T11WYNs/OVnYOfab/uhz9o2z+8gI4+WuPklzIWLpQ0rUegvZ2QywK+B7huGuAR2zweBnGLfNPCxdpNiZYnOczE2+b7aU3ItNCyWBDIdSE8D+Q6MDqCqlZw+sgIIkG4t1CAB4CkTElVdmMGB6VyCVEY4Z8+/Smcs7wXtVo9pZ0/W1NIsxBYjSUEQYi2tja87Nxz8fDDj2Ljpo1oa2trAmZMGlM0ahxNgV+s+WEUgbXGyn/qR3t7O4IgaNH+ZkFIaOIq0giiEPUwQD0IUA/qRkgpPCl/88tfrr6pv79frlu37rlVA7mvT9LAgN54551HHtv78jVT/+9/fCKX8QV6z9Y47gTJM2dK6uwEclnAlQ3Ziv03lLLaGUVA2HQbqvh2wuMomvB82LgfNf2/iuzf1hrQCjAaFJtQSAnKZiCzeZCXQVlKXLBnD44vF1HSBiaMoFQEE79+37596OrswtevvBJnLVuG8fFybJITGeXWiLrpbJjh1n5AACiVKshksrjqa1fiVS9/BXbu3AmlVMw5TN5j4rStVasZQKQUhoaGcPGHLsbChQtRKpVS4Zn8+yhopaGTKmhkmcJRFJE2GplMJq4CLX9utPBk8bfc9PulHZ/69O+6HnusB4uOjPiYJS5N6wG6uoFsDnAcu5HpAZwqM+GMtTbV6olke27V8KTckbwOPAHpbARK8SZBgNbgKAQqJWDPLvDWLaiMDMNUSvhDz1T0z5uHKcKF4/mIVIhypYLlvcvxkY98BG1tBdSqNWSzWSBGD33ffV6ZkR3oZMvRhm0pmYhQyOfxrz/9Ka659ho4rovOzs6D5vHGGIyPj6NereGyyy7FW9/6NowMDzfVDSaa/wYtPAwj1Op1VGtVVKpVVKtVrtVq5EhZXr70jAVHnnDk4GSt485kPp9WrdIjf7pnMf7xkltyD9w7VU2fqeSUKS5yeSCTBaSN5MGxfzewpr2hOq1ng0oTP0bTApsDSXkti954PYPs57UIR8NlUBSBwxBkDAwxBBjj0sXikSJe2VnEDbkCMqOjOGzePLz3ve/Da177WtSqVRTHisjn8wCAQiFry8TjJYyNjaJcLqNcrqBeryGKrO92HBfZrB3lWii0IZfLoqOjA7lc8l6bVkZRhH1DQ3jLm9+M4449Ft/+ztV4/Ikn4LgOfM9P9iNEFEWoVqsIgwDzj5iPD33oQzjzzDMxNDgYg01qAvO3cSqlESmNKAoRRiFCq/mIosi4risdIW4+8oQjB/v6+qTdie0ZcABmJhBhmLm9cvpZv+q4/+6p9UxeF5gdGzpYRgpra94TGjUbA9IaULpVENg0IvoGlTZdPE4EKKXK8oH7XDW/F0kgaRrCkwqWjt1ECGidtlMzCBXW+ODWHZh77GIU+leh98QT0V7IY9/evfA9L138XC6HX/3qP/CTn12P3bt3oVYPEsJ4uoEjTay9xxW8QiGPww8/HK999avwV697HXTZaqojJfbt24d58+bh61d+DXfccQduufX32LJlC8rlMoyxLOSXHH00zl1+Ds455xz4voe9e/dCNIFDDbcBaMMwSfSvIoQqQj2KEIQhgsAWmcIoJFc66Ozs+h4AHHPMMfTsQNCKFYKk1E++/g1f67r/voX7has6AMewgVQROKyDgwAkpV1IEnFqFu+ArXSTtpuGeW6J4htRPsGATRNlGk017WYrEb+fml2B0bY2n2QEWsdYQWjTRLvXChwiFJVBd97DJVu3Y+SJx7HrpJMwum07crkcRMaSJtraCvjFL36Bd//tuzF91hxMnToVnV3d6RTyFA6Ov2LSnRNEEaqVCob378fGjRtx3Q+uxac++Un09/djeGgYUtpiUzLYcdmyZVi2bBmKxSLK5TKYGblMBp3tHSACxsbHURyNrAVJhlZwvFkIGpdWm0bwZyuLgd2+NggQBpEmCGG03vBXf/Wa2w7GBWgRgMTvb/v6t5aFX/zChXujQPsy4yjDNo2JQlAYAHHRBI5jCRjMduFNAto0NJ85TvHQuqUKDjYsKaE7JT86Zv40xwwMjtNGnRI4yGhAReAwAsIAFKnUSDgkIA1jFITDOrvR9uWvIj84jOr73gvE9XjDDCkF/vCHPyCTyWLatGlwXQcAx7k6IxJRM16V7lGsIgUwI5Px0DN1KlQY4mc/+zk+8pGPwvO8eA9jhud5qFar2BMzgl3HQUehAENAKAT21OvQzBAyvq6GwdKBtnw1q3hhaI1gEhBqjVDZ5lB71hGGtm08m81Se3vhi0Sk43kBz0wKHRgYAFwXxV/+2yewdw9KwmPNBm0QdofuRADqNXvhHMemMok2JguuTerXibkl1qTmfxJ2a+rf0QCEUguBlviBm10Ks43+k6qXijOEMLRZAgDNQF1r+ARUlIKY1gOvZzpmf+97MIUswvd/ACaog10HxjBOPfVU/Pgn/4pqtQISEvV6HY7nxJs4inSnjgYFTEMri74pHYK1QWl8HKeccgryuSzGiuO2/Juwg41BvVaD77mouS6Qy0NWA3hbt6Nt42b4mzdDjgwDKrRCkMkhmDYNtXnzUJ4/D7XpPVCW5AjWtqk1jBTCMECtFqBeCxDUAy2EkIb1w31v+Ovr+/v7xYoVbz5oh7DTHPjt+92aBVv/9p3njbNmkHQE2yYJY4yVwHod8DybvycNmk3ROx0QySMd1tDcGnUAIoiJaGDDAqSBZno/EQpLpETMH2Bt3QBpDTYabAxcQdivNUoMIIwQ1Grw5x2GzHEnoPsLn8foUS+BedUrYOp1jI4V8YY3vAFf/epXMbx3H7qnTUVNRRBBvB9g0qHTaO9Mv59hBmvrEqq1Gj7wgQ+0gEgMhtYKURBgf7GIzNSp6CyW0TVwA9pvuw3Z7TvgwEAWCkB7J5CNA21TBDY9DbV2HerSRXnuXAye/lLsPX4JagRQpQKlDIIwRL1eR70eIIoizmQy6OmecjERKav9B28SdprYombwpz98sxoecmuQipkdn2x3OjODwxCoVS3Qoy1BozGEpVEn48akhtScJzP7Dsw+Ca12lVqFYOLLm7stuMn/x2kgaW3rBlqnm0d3SInHdQQRRSiNDMM/ch74uJegfc9u1D/6UQQvWQw1ewZqlTJ6ZszA5z73ObzxTW9CLp+D47lW+4mgk73/0q/JTXGtrTls3vgULvrgh/CKl78Mo8VSOi8gihRqlQrGYyxi+o+vx9ybb0F2926Iri5g9ixg+jSgcwq40AZkfJBwgbhu4iiFQrmEwr49mPar/8CMW3+Px192LrYfuQC6VIKKIgRRhKBej3K5nJvzvS+//vXn//G5zAeQADBv2zb80ff53YWOz+3f+NRhNeGwBkSWCN1CIiMIjueBsjmQ47bi9UlUEkO8VlHSOejWUggBpsb9eJtPK+XN4z6a+/2psTkSY+JQ9oaQEHMjC9E6BYw4qCMI6+Agwigb7GSDBZ6P9vmHA12dkBkPeOh+lLZsgXjDG8Bao1qt4eSTT0a1WsXvfnsj2trarSClJp/T9mw2bAsv8X4+T2/ehN7l5+CHP7wO1Vo9bkrRCMMQlWIRYwT465/Aks9/AYf99rfwiEGzZ4F7ZgCdHaC2diBXAGUzgOvaQFuIuHwuwYU8MH0GxJy5yBeLmLVmDXS5gm2z5yCoVREFgZKO47quc+eFf3vBBYsXL6a+vj6zatWqZ8QvRH9/v1gFGFOvT60PDh43BoMSGRHGZi40BsVIxeibAhttizhkT8A0VkdYC8AkLOwqhQWLHCeuEbiA6wGeG99ves51ASd5Pr4fv48cx1qcVGBEvGk0pUyg1jSzMYtPE6OTGQYGWgI0sh88OgZ0dSFzxEL4f7gF+uc/g8pmYKII+/btw8qVK/G2t70D27dtQb1eQ71eR1CvI6wHacBVr9dRq9VQq9exdctmnHLyKfj5z3+OKEbhdLw1bGV8HCUp0HHnPVjy4cswdcN6mGlTwO3tdqFdCcr4gJex18GxFVMWMt4aTsSKZJtDmQhm/gJ4S0/CKXffhZN+dxMqxIa1cTzP3X7qySesICK9fv16fi7zAp3FGyxHbPv3r3sJKuPtBjBBXMoxDGxng3kkLaavdbrQjSgt1lgp7DQLGS+QkGApQPEGjfYXiANjglTDuVH8ac7vtW6qDsYQsyDAUIwwEiDYUsaSFrImLIEIyIGQJ8K+ahXehg2Yns0CM2dC9kxFdttmVL/+NeDcc6Hb25GJIoyPj+M73/0uAOD663+Czu7udGCDDXw5nT62f/8wzn3Zefjxj38C38+gVqvFJegItXIJ4wAKd92HI/7PJ+AHVZiODossSBkrgwd4Ptj3QL5rtV3ImFCKxrg7soOCiDUoDMBSghYswIl/uoN3dnRiy2ln7FiY9V+/dOnSXc91QBQAONMGv00AMP7Iw7NktQohJEcw8EAowkAykAUQao0M7GAlJG3Xku1CO451DdKxgiAlkAxwlHHwJGTT4k8MDJsifcF2Lk4C9DhO7OstAEVSNuoAmgAogCWgk4sm4o7c5siCwSTwULGE6UTQQ0OgnhkQU7rh5grQO7Yj+s1NcC54B0RQB8MSMb/57W8jk83gB9deA8+zexMkpFFrBap497svxJe/ciWMMahWqyCyjN96tYqxegB3z27MXbkKTrUE3VaAYAOSAuy6IN8DZzKAnwF5HiAdW9gS1DTvKCYjkonBrhAI66BaFSCC6Zlqzr35Flk8/PAbjvjUxx58rK/PW7JiRfhcIWyRlgfCYCYpBV+AFQh1AONgeGzTHRPv0A2jwFrZIF56QCYLyuWAfB7IZ22NIJuzkHHGjyXcAzynUSp2JeDEpxQgp/HY+r5YkBwJllbA7PucFtdgz/hx4h4ojdHjCVsShoAg3mE0DELoQh5iWjeoqwtuLgdJhOA3N6BeHEe1FiCKNMJIYbxYxBe//BV84YtfRjbrY3x8DKVSEcWindP/+c9/AV+96ipUajXUalVorVCr1VAulTAyuh+Vcgmzv/ltZHZsg8llbeVT2tiHXBfwfUt49fzY7SW/v6n1K5mFYDgtfaNWB2o1cKUMr7NL5j3PHPaTn1605yOXf3zJL38Zruntf85EHydpFqrt2QfWGj4IWSIMQcMBwQFDxXCvrpSs9LV3gHIFcK4NlM1aCyBjkz/RzHNj4jE3j+jhhgtJx7FhIvOWWjpxKJ2bI+OFjrOMeOEnFopMTOXNCxdZjjCqI4iOKZBCQG/ZBskGTsaHZEA9+ADUY+sRHrUIXCrBz2bhSIn9wyO48MK/w5lnLsM3vvF13H//n3Hi0qX4wAcuwpJjj8fgvkFLJwOglJ3VUyoWsV9FmH33fZjyx9uh8zkIbUBeHNx5PuD7gJ+NT9/GRYkgT+yHjFvHEUZALQDqdYvHVO3p5XNkhgbN9Jtu/PzOr359/ZzLLvl1Auw9qwAkd7y2/FQd4/JdALYQoRsEbRiKGVEYoL5nDzzPMmso4wNZD3AmBGOESZsUkhyeJ2L/CX7AsalOawUxiSJt3Y7jBDZpZZE4NovcRA7REUhZMIiZMa4UBo1CiQQepAjHDA2i7f6HMPWkk4Ep3SDPhXAdiDBA9c93I5x3GFSkkFEKruvGPQI7MX36DHz5K1/D/rFRtBXyCOsBtm/bDiduTDHGxI2gZRRLRagwwtzf3QJSEVh6cSpsg2IrABkgk7FW0rfBX5L2tbjKhBGlFBDEix/U7f0gAAcBTK1CCszy6c0m+7PV3x9nXgKi/c9lcHQDCq5UxwnWrRaYkQFhEIxFIIRsMFitAZoxe/o0UD5nJVXF0yucxFS1MNvtcMNmUKiZ5ZMWc0zjPdxorqTmWkJaB6DGe2LiKFQEjiKgVgMFNcsOCkOYuOMWDGwzGttJYLnr4JQ5szDl1FOB2fOAuGqXDGUK1z+K8Ve8CmEYIhOFyGaz8DMZEBG2bN2CHdt3IIwizJo9CzOnz4DrujERI0K9VrMkjGoV40Zh1san0PXEE1COhIz7FqwL9MG+D/Kt7+dMBuS5sWtoSoObgTFjLMIZxJpfq4GDOhBXP00QgOuBqEmpujc8On33irde0S7EP/CKFQeFgFMBSGKA3JSpNS0d1A3DI8J0GDwRp1FjhjHGGgtcH/lc1l78asVirYl/lk4cqXIDCk67FUyTFYilmvUELIHTaJeaysQcb49mBaeJT2DitFQroB6CahWgWgPXa9BBCKMU2BgUiHGScFBkjTaSqNdD7H3gIbRt3on83LkWuDJsCUu7dkMqBc12i7odu3Zhz67d2LV7F/bu2QsVBiAw/EwWs2fPxowZM5ErFFDI5dA1pRsChCAIoIkx84EHQKUiWMjYTVkB4CTy92NB8Pw0FoJoXvymADlS8eIn2h/axY8isAotFqEiMEOOVys6+8CDf7f733/zDXr9ax6PUV5z8Bhg+XJg3To4sw/b6uXykMUxGhQCBQBdDFRBGGYDj4BpnoSOQsj9+0HKANl8gwImYh4gm7h8OomWN7U1c5zeEbeWi3nCcKVmU8hx+7XlGShAG5DRVhsCW6nUoT1NZNkxZWNQY0ZWSFwXadyzex9eLYZx6jG2BGyU3ZbOAMDgMDBegejuQlchj0J7O8AMpRV837c9grGFClWEUrmEQkc7Ojs7kclmUa1UUNIK/sh+zHjsMejEgjkWzIHrgXwvDpBj85/4/sbs28ZvN2ytbLP2B3UgskJgwhAcBGBl6WOsFSnH4cLWbU7l6u98GlK+FRs2iGezAAYAprziFesHf/bjaDrI3UWCR1jRFBDGATxNwKsdD0ob1MsV+CDIegD4PoSXsTmplM3jLVsrfAla1zxwKYkBTQO0obgXMMXbjdUcbhISNsa+JrYgrKwWmDACq8jO6IvpUVob1A1jN2tsZYFOEN7U2YVTFh0JZ+FCIIwsgsgMDQKXSwiGBk3JkaTrNero7MKJS0/E6aefHhd8VMraFVKmGzeWSiWMjY2hUipxRWsze/Mmmd23D4oITty3CEeCPA+czcSZUgbkZ60CxWlza/AcWzkVAmEArtVA1Rq4VgPqdVvECgKYuPhltLbIJOCM6brxNmzo2/OvP7+C3ta3/pmsgIO4d69j2Sk7MlOnbMfmTQuWSMG/Z0kjMJjDjLkkMdUAdQG4KkJUKUGHAYTrQiYoXTq9MyFUilgMTGzdeQLTh9Ppd41dsKmpLGya5vJTC1OY4iCQ2YC1scUfqwGWLqURN0owJBFmkcR8EJa6Dk5vywNdXWDpAGEFiCIYBiIQVBRC1KqiHkRAvaZq9bocGR6mxqRSJx4nY2f+h5HlGKpImSAITFCrO+S5cuaWp4GgDsN2AygIAjsx8pnJ2hgql7NFHy9mUscdymkAnBBcggColIFSCVyrAPUauBYLQFiPuRjxbAK2vQERHNO5d5cz/ouBD4Lo/Vi14aDMVocAXg1IkjJ6+g1vutd5+OH5JaXNmUTiNwCGIbCUGWUYZBlQNieE1AoUShghbXomYhatiEvEMXsocQWUzGNt3hm+lQKSkh4m5Qs0NWOkxCFu0MEMW3xeGzv/NzQadTYYM0AZjCeJ8WhUR3n3IM6OCHNOcCCkgAkVFIAADC0dZIR4iI05znF9p1YPUKfQOFIYKSSI7BibuOeO43GtAoDwXE8YgXqHie7p3rljmdJGkkHq20lKm+7l80A+B7S1A4WcdQExB6DBbIoR0DAEqlVgfBwol4FqFVyrgZNYIIrAWtmytNHWCoBhiERR1WEe39DHxlxORGMHywgcAOjr7yesWoUpJ536u7b773/r7h1bqQLCqRAIYKDjCxQahgMDA8A1AJGBIdW0V0+z5jeA3oONWk/zhpQbQPEcXW6ag9MEGUwgkHJTydgYtj6XAcUGETNCZowzsJcM9jIhSwI5AqJyBWr3ENyCDxWFCJlRBxsnmxWLdux8n3vGS4Pq3pEPMpvzmTCDSAjNBibm8xPDDrJ0HTiCQMD2fMa/YcaCuVe98s77eiq12u2hNsaNud8kBchxwPk8uLMTmDYN1DPdCoLjWuVJOA1BYIO+KCbflMrgcsmSXatVcK0ODmrW/CtlY5i4UGUSYjZYRIDu3Ldnyo6PfOxVAH6+dvlyaWHTydLAlSs1Vq1C+8cv+13l4T+XjhkfLtxeC/mRekBTSOCoeKlsDz8D0Gm6atDYr8/Or9HpNLuDbdvXDHMcuFECteyodeB741k93DoqNRnuaBhQYESxWc8KxkxITBeEl5LEIikxvTMPr6cTZv9+qDBAHUAQC9RwtZ5/3Vln3Qvg78fGxrrvuu+B06vlymnVIJzPRIdprV3HcbQQcpvjisd6urvvXb582V1EVAGA3e/9h7/vKY5TDFSLZL4v53OgGTNAC+aDZs8F2tut9pO0QXIU2gXXFtPgegiMj4PGRoFSEahW4sWvgoN6nAHYCmg6iTyedaiZoEgiKo6yeWTDhfC8ny+f0A/QIgBExLy6TxLRYPSvP/renP27PnLK40+o8ZLr3F6p4SQNeEyoE+AkDR8w8dTd5DFAZKdn6GS6l+GWFadJ2eitrCFu2vIlhQabu2XBTQBZY9GTBotk8etgVACMM2MfARuMwVLXxYKZM+B0dYCDGsx4EbVIoQygAsBxXBSmdCpmFgMrVzqdnZ37AdwYn894XPWqV/n7f/vbSJz/+mO5VEK8YbltMunsBBYtBC09ATh8PrhQsBXOBNiKYpeZuM9aHVQcB/bvBxdHgVKz9sc4h4osCcVwGu8oACbeYcAAoghDztbNZw6Njs6ifH73ZMFgAzNef4y1tO9451fV049/cPrYfm9Zrsxm7zDVy3VkQYhg3ZNgAMLYIlzCmGVqGuHY6uMPWPamXDf1+xPm6R60YaWZLYRGxxmzdU0KhACMKgMVMEaYUSTGQiIMBzXsGx3F4XNmAWGEcGwUFTYoEVBlUHs2i54TlgZEZFb3rdbMTAMDA2LatGk0NDTEK1asSIcFrl69mpLn169fz5esWhUw4AwWi0eaMIAURFIQhO+BCnkb0G3bARQrQNYHCm1xp7QEi5hwqiJgfBy8bx+wZycwMgKUxsGVMhCF4CAGfpKNqGKUVrGBSrQ/dgMMoghQ+aGhXPlTVywHcH1C/DloYwivXi1pxQod3nHbh921t35l3w03qHU79kl/uETTtAazLa36ADxiy1WI528nVTdiajHmPGHRWwFDOqDp44Ax6xO3cGtpI2SY+FOYCQoMW8hilJmxP0YzBwWwLJvF8Z2d0NJBR3s7SCuM79yBbZU6HoXhvUbTzCOPLl2w8fEFRDT0fPbfS15b2TY0K3jdqzZlNjySheuxJ0DGcRBJBzrJehzXZk+FPES+DSKfh5wyFdTdbQWiUgXt2wseGQSXSxbYqtUsp1ApmDAARzbFVcxQWiNgAxU7+Ag2pbUnq07hOvrVr75u4U3/ceEaZuecCXFAS9WIVqzQvHq1pGUv+6q+Y93U6UJ8fN7q1Vg/NGZgWAgAIRgFIhgWcMBIduxrcHeaefw0AdhJoOEJkX2TreCm17S+l9IpHhxLSlIjsdQAtuYfjBoMyiCMAYiI8IQA1tfr+BffQ9fsmTDVOoLdw6iFAcbYoBxXj6mjYzOAYevBnvvmi1ixQgDQ4zf8clF7tZwNmE1kjKgpg0otQp2tpoIYEoQsLDAl2cB3JHLZHEQ2BydbgHAkhFLQQc0utlaAMRCOl/p9o7nF9Ot48RsuwF4nQ0JUTADs3beMjXEmo4YfUDakFSs09/VJOuPsy/mxhx89Mpe/at/3fjB114aNnBUuRSbhqRt4THBiRRbNRp+RooFxrwnITG7Q44pPAwegpl02WoQhbqIkbph921sLw9bvRXEwVwNhHIQSgAoxDiMXkVa4Y+du9ELCIUZQqaAcMcYYKAFGCldkpk55kITgfsBZNUnE/GyHu23HFFOvYjczD0cKRWMnkUWwQpqFrRrmIeEbmy/1aMJ4uQq3VEbO2Q8n3gamHkWQBLjCtqppFVkLEPt9xQYhM8J08Skdds2pGwAFAJyh4bm77rtvJoAdE+OASevGNDBghWDJ8dcz85oFOwa/52+6+vya0hoEGcSYvoKBA0uUFOks62blprT0SwfZ05rQuh8PT7D8zTzcROPTke5IGo+tKwgB1OOArgigBqAsBPazwWX5dvjEKA4NIesIVIII+xkYAaEMRdMK7ehYuPAu3HwTlvf2YtW6dc995QfjrhtHztwXaTxhmMtEqMEGpQRAMZAlS8IchoZkgox9dsUYdADo0Qq+tiTQYa0ww3GRcz0QAB2Fth3MGERsEBpjY7LU79sYgGMrYGk1TBowmXo1E9y89igAO7ChFRQ6KE5MAwOaV/d7RLTHmbfgK5WubtprFMZgQSF7AiVwepab/q8KRhUGFRhUwKgwoxI/13za5zi9X2FGmVvfb/8uUIZBBRbYqaTP2c8dhw32xgCMgVAEoIgQOA4qmrFPRZjqOPCJUK0GGIsU9sFgVDAbQIipU+onv/+9twDA2uXLzfMafRvfjteD0k5teD8INWIoAhJyjSTCKAwCAvaCsZ8Y+wnYzYxHWWMMwKgBxrTBdq0xToQu346YC2p12/+nDQJj4e06GEFsXWzsk5h/algAC8gZrtVQ2f70YQCwdnDweUwJ61sZMa8kAE/8+WtXlSr70FYDOARTDgwP1gUIECQaO+HSJNk8T8gODkwD0/bPZs5vAyaOHxs0AA9uinxDMAIm1GBQj7XfdTzsZuBk6cLXBvvrAVwwKsZgiBn7mFECmbyQsn3mrLVTjj9+Wx8gV61a9by2YF++HAbrALlo4WNBPk8YHpRJXJMhAQWgBDs5rEh2AOY4A1PYYA80thHjJWBsA8Ml67pe5fsY1REq9RBt0k5CVZoRMCMEW7fSxH3iSa+oTclDFQFsZk1KCXvGuTBEvJKIpO8PFqbPfCADQhXGjAMoxoWiUpMVSLSx0nT/wOfse5q1t/ksxRpfgsE4TPy3m+9PfD2avodBFUAtrklEvoeqVpjlADNcBwYaVaNRZI1BMPYTIWSNjqnTcdR5L/8aK4W+vr7nPw3TTlChw97/nkfyPTMe74RgR0jtATBk4MT+PyDCbjLY7ghscCV2SIHHGJhNAnvB2MwGewk4wnWwXYV4uhbAERIBM8raoMwW26gCqIMQxKm5buT+cRZFTe4RiNjARPo/NyZueW+vWLVunZmyaNEtYw8+1DtSK3E99rsBCB44TQVlk+bThAieJsECqbXV7oAQoXVH3qYiWXpSagEUgBBW2zQIBc/DViJ4SqPd9QFhQbaKMRg2jP0AqiRUgcjpPOYlt53+uX++pR8QK54DjWpya9kniCjafNnHPyu2bf9JeXBnKJ2MJG1QJgMlGJuEwB9zeYSO5TzcqzVyUcjdinlERaIdAgGAHSrCPCbMkg7KhlFlRpRav3iLXHC6VzqB493PWq+niWMEaXs5q8/bAljzZv3hka957a+z06cbBywN2YCrlvjt1FebVEIrqYYTKvHjxpn4/dbnqy3vxSTvs/9fA1CD9YN1AGESaccUdd+VcNvbsCMI0U2AZoOS0agYxigzRgCUBDFMRFPmHh4d1/eWSzmKaGV//39+Ju7AgF7d1ycXfvvKn+Z6zx5Y2D7FgwoiJjIEQkRAiRkmDBDWaijVqzwchnqziujKqC7uFWSkFOgAYzoRakS4xyg8zAZbwdgHK7TF2JrWY7cXxemvTtvVGouvCIjAopzLMaZNfQgAhnp6nv+UsH5AfMZ1zS3nvuKObevWnb4nCozWWlrJ46bN2LhlU7bGWMXEMhDoGfrUDmwKay4XN3jenKLDlMJaTASWEnAcntrdiScjRU8ODeJkL4sTHYmpzFCGMcIa+0AYDoNo6szZ7uzXvPZDr7v2e99a3dcn/9Pa3wQIrSSilczOY2+78Dsjt9164Z59O1EFcwBhdsJwAMJ2sDCA0EIgO3/B2D1SjGLbjiNez0b7USQjo5EBoR1AGwjZONayrVwMH4APwAXDiy2vTOMwijERoC4El40iXnBk6fWbNh5ORKMTAa7nRB9e2ddHqwYGcMTLX/V5tX37r0ubN3GNKN5U0bQEaQdDctMCUfPITZ4AGVMD40fz69HaUErcaEhxhC1BC8cBua5pz2XFsJB4emSfmeU4IiMFakJilA20IFThGBMG5og5h7ltved+8XU/vOZba3p7nXMGBhT+iwcRcdwCH8J1/27rJ6+4rXDL7z6+f+vmJWOlopylNMYIOCGbRamrc2zKooU3rLj44s+PvPKVu7+0rPcX3kOPvCowrPMk5EzN8AiQbDU8jF2rHy+0A0BCwMRK17SfSeoSI2YqAvrksWKh8v73vxHANROrgs9569jVfX1yxb//u773be/6xdCtv1/x9HgxClTkaqWaxri0QrfNqb9oig0mM0B0kJIhxfbFbsTI8UTweNGlBEkHrueBpNDt2azMHLN4z5pHHpoR7txJndmsmuFn0UlEHjNro4UjHJE77DC0n3rGl8/+4b/8n9VRJFc0cKW/yJFYglWAYWZn93U/OW7szruOHCuOdRpoPWfB0bvmffiDj9D0Gbth0vGvHa869th7p2x4fNEx0jO+ikRS3xBguGBkIZCNLUAmhuTd2BI05p9ZKDiMA+NdYP0KknLj8cc+9Nr1jy3lKCL6z4yLX3/MMdw/MCBO+fG177/7jW8+nu++56i99UoUGe3q0BIwOaZqc8uWJs2EkKbgkBruAURpMGKS55MSc7KTmIjvSxHP2HcgHQnpeEaATWcu77iLj394+eqfvFxdcsmplQcfuSozPDI/E4XwiOE6LlBohzN7zsNdy8/+zLGXXfJv/caIvr/w4ieWAACvtnN5FIAH4rNxfGEV+gB5TH8/b9iwgYioeMGPvvfyR/7pc/fN2DM0LedIA6UFM5AH4LZWVpqsrg0MqSldVmDUYIGoIZKynpH82Oj+Y2d94AMn0FVXPdzX1ycHYnf3vDaPTmDEfU89tWDbJ1b+R+WBBxYPVSs6FIDRSnJkS5SWqdOQx0Z3Ezdm61Bj8SleeLtVKmx7VLpDuBObeNtjSFKwEIIFkRGAKHieyE/tAS866jenfu/qtxPReKxR+UdWfvatanDfMgPOuq63rWvxMbce9t6/u5WITD8gVk2ojP13HMxMWLmSmjdsWt7Tw1i92jT74t7eXmfdunXqnPPP/9uj7r3/B0dWKroeBpKjKK4fmCbNZ2QAeKBY+xNNtllRGKfGYxC4S0p8pT2jPum4zq2Lj//OtnVrPqDPPtvBunXqeQtAsxCMMnc+/bfv+0r41FN/Vx3cg3IYQoMVG0ZcMbb1P9bJcN24t55ilkRTckhkBcAKBttiOthulS6ZyW4qJazUSF/YAorp6IA3Z869HSeedOWij374FxzUwf39YuUqYBUOToX+SwR8/w0HAcDx113Xcdg/rdp+frHUVtQRizAgFYWQccpthQDw0tNCykkcoAFUQCgDeFhIaA/49tRuPnqsTMUZM0uP/PznR/WcfPKeJBh83tPCadUqw/39gojGIMV7nvjad/7Nu+fOj3k7d57llUqOrlcRRiEiHe+4xZZDRIJAMd+LkjnulJR0GUl3hhCWW+RISVIQHMeF6/og34P2PdQ9z3gdHZvzM+eu6TjpxH+f9w/vudn88AfxRBpGsi8eM9Pa5Svl2nWrsBjgab29tPyiixgrVhg69BY/mZ/E7+nokN/QoToPQLtwUPIZvlEItEHYZPobFcBGRdbEKfEYGBXp4C5BuCbv44FMhp5SRVUYGm676Ctf6QPwjeVxMEj/JdNGlvcD38fIDb9bsufW359R37PrVFMcPz6sVOZSEHY7MI7Qdr6AAzs5O4xU2gRpmz9d1LW25AhwCZ6vhJQjfi5fRS631/GyW7wpnVu8np4NXccu3Tj1lcs3E1E0ccAVXsBHopHM3D5tzpwt7xkvd53keNhmFJGKQNUqAjaQoDjws3GBG6eGiAWiCIbrevgZCKdmPVw5rRNvZmD107u16wj5ksVLHn74oQdOTOIU+q9+8dictgZSvg+u19sHf/vbafW9I7Pq+/b4le3bIbq7p/j5XG708Sd35Lu62Mn7kJ1T4Ezr4XoQ7c0fMduYjo7R+aedFgIYF7ms5iBM5+e2XLC+PjnQ14fn2gf/AjlExvNM94IFt525ffs5H8gW9JNhKIsC8AM7kMLEmICMG3ed2JBqEOowyLs+fiUEar7Ams4OrJk9A695cAMoiqDZmOnTZ4q/f8/7zv7MZ/r/1NfXJ+kvJsHxXkFr163Dqng09F/i7/YDYnlvrwCWY/lFixnr1zNWrWL6C0fuh8KRROcr3ve+Mzf/+te3fUlpZ0xp2g+mIhvIShXVMEjRkST14zgVdHwfv2BGNevi99kMsPAwnLJ1N7bu2AvXcWAA5Tius/yc5Vff/LvfXQRmh/47TRpWrqSBxYupb2AAAwCmDR5DWA4MbdjAANDX+OVAspHBypXp/rD/Gxf52Y7e3l7nT3/8o3rja8//+mH333fxW6Wrn66HTkUQ9psQPFZCWSlwjAD6IHhSYosjcSMbzMt5+IXnI7PwMLyuUsWah56EIyVsi4IwkVLijJNOeuqO++5bTET6v23buMTHHPAfk/EsBgYa959lqNH/9mM5gHXMdOUZL7vlE/f++ZIbSdHy7k5EQYAeymLI9zFlrIyqNqgIYB8Ij8JgWGt8KO/jEuFi6LBZOL9SwdqHnoIjRNPG2ExgxjzDXTGaXCG8eBxq0SDFE1izHz/l1IefePD+BXOndHGbkEIzYz8Y9XoIzzBCMhhXGouUwcWCMDdfwC0ze3BxaQxPbtsNSY1aSTyqz7DS4su95zzy4bW3LSUiFi9e8UMNDSDu7e2VRFQdP2HpZzbncnTv8H5+fHgUu0dGofcX4dfq0CrEYBjiBGZ8pKcTuw+fhbe05fGaLdvSxdcTYXltzIJMhs+aM+dPRGTW9PbKFy/4IZoSxrhG7syXLN7ZSTCzM55e4Lt8tO/xUb7LHa7Dl7oOj0/v5g/Pn8tOLpfWg0TD/TJZEI1dKRmA+ti8+czf/OZywLYBvHi1D+FgEAAuePWrP7wgl+M5nozmZjyel/F4qufwuY7DnM1x/xFzGURMAMv4Fk0nEbEkYpCIXuJ6/PAb3niL43no7+9/0fq/EKzAhns2TDlp7tzRmQLmCN8zC3yX21zBK6XD5bZ2XtDWxjJefExY/MQaCCm0C+hfLD15nP9073zYPZ1fFIBD3goADojwN2ef/c3DMy4f7rnRAt/lDlfwRY7DtUyOT8vnU+0/YPEBlkIYAOFVh89j/tQ/vyUB0V68ui+AIzHTV//zPx+1ZPq0cI4U+gjf4xmu5OMcybulx9d0dDNIsDNh8SWIYesi0VVz57B+73s/ByKsiV3Li8cL55BSSrzipJN+M1OAD/fdYIHvcpcr+ArpcJDJ8VmFPANgN7EEJAyAaArA1y+Yz/wP//AJOC7W/DfsFv/i8f+PFaDvf/ZLx52/cEH9MIC7AN0uEfVIEQ2QiB7I5aKjMxnbKAREDsBvzeX5rhNPGuePfeydALD6WfaIfPE4lAPC2BVsueaac370utfdf9nChfzGzk4+I5Ph1/sZviOb40fb2vnrbe38lZ5pfOvSE8eDt1/wLf797xcBeEbNfxEJfKFYgpjBlC8UUP7p6tNG/vD7kwfHRheVokCUhdg5y5iu2ZpzbVO7H8Oll95EixbuAP/vKJW/eMTH6ucRvTMgn0uq9/8BhZXZKCQgHMYAAAAASUVORK5CYII=" alt="Da Panda 로고" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-contain shrink-0" />
         <div class="flex items-baseline gap-1.5 min-w-0">
           <h1 class="text-[18px] sm:text-[20px] font-bold tracking-tight text-[#1d1d1f] dark:text-white whitespace-nowrap leading-none">Da Panda <span class="hidden 2xl:inline text-[12px] font-semibold opacity-75">· 2027 세무사</span></h1>
@@ -500,13 +502,13 @@
       </button>
 
       <!-- Apple.com Style Horizontal Navigation (iPad & Desktop) -->
-      <nav id="appleTopNav" class="hidden md:flex items-center justify-center gap-0.5 lg:gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1" aria-label="주 메뉴">
-        <button type="button" data-top-nav="home" class="top-nav-btn shrink-0 px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">홈</button>
-        <button type="button" data-top-nav="calendar" class="top-nav-btn shrink-0 px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">캘린더</button>
-        <button type="button" data-top-nav="review" class="top-nav-btn shrink-0 relative px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">알림</button>
-        <button type="button" data-top-nav="quiz" class="top-nav-btn shrink-0 px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">문제풀이</button>
-        <button type="button" data-top-nav="stats" class="top-nav-btn shrink-0 px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">합격관리</button>
-        <button type="button" data-top-nav="tutor" class="top-nav-btn shrink-0 inline-flex items-center gap-1 px-2 py-1 text-[12px] font-medium text-[#1d1d1f]/80 hover:text-[#1d1d1f] transition whitespace-nowrap">
+      <nav id="appleTopNav" class="hidden md:flex items-center justify-evenly gap-2 lg:gap-5 xl:gap-7 px-3 lg:px-8 overflow-x-auto no-scrollbar min-w-0 flex-1" aria-label="주 메뉴">
+        <button type="button" data-top-nav="home" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">홈</button>
+        <button type="button" data-top-nav="calendar" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">캘린더</button>
+        <button type="button" data-top-nav="review" class="top-nav-btn shrink-0 relative px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">알림</button>
+        <button type="button" data-top-nav="quiz" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">문제풀이</button>
+        <button type="button" data-top-nav="stats" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">합격관리</button>
+        <button type="button" data-top-nav="tutor" class="top-nav-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">
           <span>망각곡선 · O/X · 오답</span>
           <span id="headerFsrsDueBadge" class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold tabular-nums">0</span>
         </button>
@@ -586,19 +588,19 @@
         <div id="homeHeroViewport" class="relative overflow-hidden">
           <div id="homeHeroTrack" class="flex gap-3.5 items-stretch will-change-transform" style="transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);">
       <!-- PROACTIVE AI STUDY DIRECTOR — CHATA AI 비서 통합 -->
-      <div id="dapandaBulletin" data-hero-slide="0" class="shrink-0 w-[96%] sm:w-[95%] min-h-[300px] sm:h-[388px] overflow-hidden rounded-3xl border border-black/[0.08] dark:border-amber-400/30 bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1d1d1f] dark:to-[#2c2c2e] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-none flex flex-col justify-between gap-2.5 sm:gap-2">
+      <div id="dapandaBulletin" data-hero-slide="0" class="shrink-0 w-[96%] sm:w-[95%] min-h-[300px] sm:h-[468px] overflow-hidden rounded-3xl border border-black/[0.08] dark:border-amber-400/30 bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1d1d1f] dark:to-[#2c2c2e] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-none flex flex-col justify-between gap-2.5 sm:gap-2">
         <div class="flex items-start justify-between gap-2.5 sm:gap-3 shrink-0">
           <div class="min-w-0 flex-1">
             <p class="text-[10px] font-black tracking-[0.16em] sm:tracking-[0.2em] text-amber-700 dark:text-amber-300 truncate">DAILY BRIEFING · 2027년 세무사 되기</p>
             <h2 class="mt-1 text-base sm:text-lg font-bold text-[#1d1d1f] dark:text-white">오늘의 브리핑 <span id="bulletinLiveTag" class="ml-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 align-middle">LIVE</span></h2>
-            <p id="directorDiagnosisLine" class="mt-1 text-[11.5px] text-[#48484a] dark:text-white/80 leading-snug truncate">실제 순공·오답·복습 대기 데이터를 분석 중입니다...</p>
+            <p id="directorDiagnosisLine" class="mt-1 text-[11.5px] text-[#48484a] dark:text-white/80 leading-relaxed">실제 순공·오답·복습 대기 데이터를 분석 중입니다...</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btnRefreshBulletin" aria-label="오늘의 브리핑 새로고침" title="오늘의 브리핑 새로고침" class="rounded-full bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.12] dark:hover:bg-white/20 text-[#1d1d1f] dark:text-white w-8 h-8 flex items-center justify-center text-sm font-bold">↻</button>
           </div>
         </div>
-        <div id="heroWeatherWrap" class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-2.5 items-stretch sm:h-[90px] shrink-0">
-          <div id="heroWeatherCard" class="sm:col-span-7 h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-3.5 py-2 flex items-center justify-between gap-3">
+        <div id="heroWeatherWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-stretch sm:h-[90px] shrink-0">
+          <div id="heroWeatherCard" class="h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-3 py-2 flex items-center justify-between gap-2">
             <div class="shrink-0 pr-3 border-r border-black/[0.06] dark:border-white/10 flex flex-col items-center justify-center">
               <p class="text-[10px] font-bold text-[#86868b]">창원시</p>
               <p id="heroWeatherTemp" class="text-xl font-black text-[#1d1d1f] dark:text-white tabular-nums leading-tight">--°</p>
@@ -606,11 +608,76 @@
             </div>
             <div id="heroWeatherHourly" class="flex-1 grid grid-cols-5 gap-1 text-center tabular-nums items-center"></div>
           </div>
-          <div class="sm:col-span-5 h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-3.5 py-2 flex items-center">
+          <div class="h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-3 py-2 flex items-center">
             <div id="heroWeatherWeekly" class="w-full grid grid-cols-5 gap-1 text-center tabular-nums items-center"></div>
           </div>
         </div>
-        <div id="bulletinList" class="shrink-0 min-h-[148px] sm:min-h-[126px] flex flex-col justify-center"></div>
+        <!-- ①②③④ 2x2 라이브 텔레메트리 그리드 (탭 숨김 없이 4개 모두 상시 표시 · 문장 잘림 없음) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-h-0">
+          <!-- 1) 글로벌 타임존 & 집중 사운드 -->
+          <div class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 px-3 py-2 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold text-[#1d1d1f] dark:text-white">🌍 글로벌 타임 & 집중 사운드</span>
+              <span id="focusAudioStatus" class="text-[10px] font-bold text-[#86868b]">대기</span>
+            </div>
+            <div id="globalTimezoneStrip" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] font-semibold text-[#48484a] dark:text-white/80 tabular-nums">
+              <span>서울 --:--</span><span>런던 --:--</span><span>뉴욕 --:--</span><span>LA --:--</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-focus-sound="cabin" class="focus-sound-btn px-2 py-1 rounded-lg bg-white dark:bg-white/10 border border-black/[0.07] dark:border-white/10 text-[10.5px] font-bold text-[#1d1d1f] dark:text-white hover:border-[#007aff]/50 transition">✈️ 기내음</button>
+              <button type="button" data-focus-sound="rain" class="focus-sound-btn px-2 py-1 rounded-lg bg-white dark:bg-white/10 border border-black/[0.07] dark:border-white/10 text-[10.5px] font-bold text-[#1d1d1f] dark:text-white hover:border-[#007aff]/50 transition">🌧️ 빗소리</button>
+              <button type="button" data-focus-sound="fire" class="focus-sound-btn px-2 py-1 rounded-lg bg-white dark:bg-white/10 border border-black/[0.07] dark:border-white/10 text-[10.5px] font-bold text-[#1d1d1f] dark:text-white hover:border-[#007aff]/50 transition">🔥 장작</button>
+            </div>
+          </div>
+
+          <!-- 2) ISS 92분 실시간 궤도 -->
+          <div id="heroDeckIss" class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 px-3 py-2 flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold text-[#1d1d1f] dark:text-white">🛰️ 국제우주정거장(ISS) 실시간 궤도</span>
+              <span id="issOrbitPct" class="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 font-black text-[10px] text-[#007aff] tabular-nums">0%</span>
+            </div>
+            <p id="issPosLine" class="text-[10.5px] font-bold text-[#1d1d1f] dark:text-white tabular-nums leading-snug">위도 -- · 경도 -- · 고도 418km · 27,580km/h</p>
+            <p id="issOrbitSub" class="text-[10px] text-[#6e6e73] dark:text-white/70 tabular-nums leading-snug">지구 1공전 92분 = 1블록 집중 타이머</p>
+          </div>
+
+          <!-- 3) F1 캘린더 24서킷 피트월 라이브 -->
+          <div id="heroDeckF1" class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 px-3 py-2 flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold text-[#dc0000] dark:text-[#ff453a]">🏎️ F1 캘린더 24서킷 라이브</span>
+              <div class="flex items-center gap-1">
+                <button type="button" id="btnF1Prev" class="w-5 h-5 rounded bg-white dark:bg-white/10 border border-black/[0.08] dark:border-white/15 text-[10px] font-bold text-[#1d1d1f] dark:text-white flex items-center justify-center hover:border-[#dc0000]/50" title="이전 서킷">‹</button>
+                <span id="f1RoundBadge" class="text-[9.5px] font-bold text-[#48484a] dark:text-white/80 tabular-nums px-1">R01/24</span>
+                <button type="button" id="btnF1Next" class="w-5 h-5 rounded bg-white dark:bg-white/10 border border-black/[0.08] dark:border-white/15 text-[10px] font-bold text-[#1d1d1f] dark:text-white flex items-center justify-center hover:border-[#dc0000]/50" title="다음 서킷">›</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2.5">
+              <svg viewBox="0 0 120 38" class="w-24 h-9 shrink-0">
+                <path id="f1TrackPath" d="M 14 28 L 88 28 C 106 28 110 10 92 10 L 48 10 C 34 10 30 19 18 19 C 6 19 4 28 14 28 Z" fill="none" stroke="rgba(120,120,128,0.35)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle id="f1CarDot" cx="14" cy="28" r="3.6" fill="#dc0000"/>
+              </svg>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <p id="f1TelemetryLine" class="text-[10.5px] font-bold text-[#1d1d1f] dark:text-white tabular-nums leading-snug">🇦🇺 멜버른 (5.28km) · 🔴 SOFT</p>
+                <p id="f1LapTimer" class="text-[10px] text-[#6e6e73] dark:text-white/70 tabular-nums leading-snug">LAP 1 · 랩 타임 00:00 · 오늘 0m</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4) 글로벌 마켓 & 세무·경제 데스크 -->
+          <div id="heroDeckMkt" class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 px-3 py-2 flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold text-[#1d1d1f] dark:text-white">📈 글로벌 마켓 & 환율 데스크</span>
+              <span id="mktFxLine" class="text-[10px] font-bold text-[#007aff] tabular-nums">USD 1,430 · 100JPY 952</span>
+            </div>
+            <div id="mktMidMetrics" class="grid grid-cols-3 gap-1.5 text-[9.5px] tabular-nums">
+              <div class="rounded-lg bg-white dark:bg-white/10 px-2 py-1 flex items-center justify-between"><span class="text-[#86868b] font-semibold">EUR/KRW</span><span id="mktEurVal" class="font-bold text-[#1d1d1f] dark:text-white">1,512</span></div>
+              <div class="rounded-lg bg-white dark:bg-white/10 px-2 py-1 flex items-center justify-between"><span class="text-[#86868b] font-semibold">한·미 금리</span><span class="font-bold text-[#1d1d1f] dark:text-white">3.0·4.5%</span></div>
+              <div class="rounded-lg bg-white dark:bg-white/10 px-2 py-1 flex items-center justify-between"><span class="text-[#86868b] font-semibold">BTC/USD</span><span id="mktBtcVal" class="font-bold text-[#dc0000] dark:text-[#ff453a]">--</span></div>
+            </div>
+            <div id="mktSessionsLine" class="flex flex-wrap items-center gap-1.5 text-[9.5px] font-bold text-[#1d1d1f] dark:text-white tabular-nums">
+              <span>KRX --</span><span>TSE --</span><span>LSE --</span><span>NYSE --</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Structured/Sunsama-style today blocks (AI suggested) -->
@@ -620,81 +687,92 @@
 
       
 
-      <!-- 1. LIGHT SILICON PANORAMA HERO -->
-        <div data-hero-slide="1" class="shrink-0 w-[96%] sm:w-[95%] min-h-[300px] sm:h-[388px] overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:via-[#1c1c1e] dark:to-[#242429] border border-black/[0.08] dark:border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-2.5 shadow-none">
+      <!-- 1. LIGHT SILICON PANORAMA HERO (Re-architected Clean Layout) -->
+        <div data-hero-slide="1" class="shrink-0 w-[96%] sm:w-[95%] min-h-[300px] sm:h-[468px] overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:via-[#1c1c1e] dark:to-[#242429] border border-black/[0.08] dark:border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-2 shadow-none">
           <!-- Top Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-sm">🐼</span>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs sm:text-[13px] font-bold text-[#1d1d1f]">2027 제64회 세무사 시험 현황 · 경각심 모니터</span>
-                <span id="ctaUrgencyBadge" class="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 text-[10.5px] font-bold tabular-nums">1차 2027.04.24 · 2차 2027.07.24</span>
-                <button type="button" id="btnHomeAskSam" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10.5px] font-semibold text-[#007aff] transition">PANDA AI 전략 대화 →</button>
-              </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-sm shrink-0">🐼</span>
+              <span class="text-xs sm:text-[13px] font-bold text-[#1d1d1f] dark:text-white">2027 제64회 세무사 시험 현황 · 경각심 모니터</span>
+              <span id="ctaUrgencyBadge" class="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-300 text-[10.5px] font-bold tabular-nums">1차 2027.04.24 · 2차 2027.07.24</span>
             </div>
-            
+            <button type="button" id="btnHomeAskSam" class="px-2.5 py-1 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[10.5px] font-semibold text-[#007aff] transition shrink-0">PANDA AI 전략 대화 →</button>
           </div>
 
-          <!-- 4-Core Parallel Telemetry Grid (Jensen Huang + Elon Musk) -->
-          <div class="space-y-2.5">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <button type="button" id="btnHeroToday" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 공부</p>
-                  <span class="text-[10px] text-[#86868b] opacity-0 group-hover:opacity-100 transition">일간 ›</span>
-                </div>
-                <p id="heroTodayTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#1d1d1f] mt-0.5">0m</p>
-              </button>
-              <button type="button" id="btnHeroWeek" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-[#007aff]/35 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">이번 주 페이스</p>
-                  <span class="text-[10px] text-[#007aff] opacity-0 group-hover:opacity-100 transition">주간 ›</span>
-                </div>
-                <p id="heroWeekTime" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#007aff] mt-0.5">0m</p>
-              </button>
-              <button type="button" id="btnHeroWrong" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-rose-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">남은 오답</p>
-                  <span class="text-[10px] text-rose-500 opacity-0 group-hover:opacity-100 transition">오답 풀기 ›</span>
-                </div>
-                <p id="heroWrongCount" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-rose-600 mt-0.5">0개</p>
-              </button>
-              <button type="button" id="btnHeroDue" class="text-left rounded-2xl bg-white border border-black/[0.06] hover:border-emerald-400/50 hover:shadow-sm active:scale-[0.98] px-3.5 py-2.5 shadow-sm transition cursor-pointer group">
-                <div class="flex items-center justify-between">
-                  <p class="text-[10.5px] font-semibold text-[#86868b]">오늘 알림·강의</p>
-                  <span class="text-[10px] text-emerald-600 opacity-0 group-hover:opacity-100 transition">알림 ›</span>
-                </div>
-                <p id="heroDueCount" class="text-lg sm:text-xl font-bold tabular-nums tracking-tight text-emerald-600 mt-0.5">0건</p>
-              </button>
-            </div>
-            <p id="homeSamOneLiner" class="text-xs sm:text-[13px] text-[#6e6e73] leading-relaxed px-0.5"></p>
-            <div id="cta2027ScheduleStrip" class="rounded-2xl bg-white/90 border border-rose-500/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-bold text-[10px]">큐넷 공식일정</span>
-                <span id="cta1stCountdown" class="font-bold text-[#1d1d1f] tabular-nums">1차 2027.04.24 (D-141)</span>
-                <span class="text-[#86868b]">·</span>
-                <span id="cta2ndCountdown" class="font-bold text-[#007aff] tabular-nums">2차 2027.07.24 (D-232)</span>
-                <span class="text-[#86868b]">·</span>
-                <span id="ctaWeekendsLeft" class="font-semibold text-rose-600 tabular-nums">남은 주말 20회</span>
+          <!-- 4-Core Parallel Telemetry Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+            <button type="button" id="btnHeroToday" class="text-left rounded-2xl bg-white dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 hover:border-[#007aff]/35 px-3 py-2 shadow-sm transition cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-semibold text-[#86868b]">오늘 공부</p>
+                <span class="text-[9.5px] text-[#86868b] opacity-0 group-hover:opacity-100 transition">일간 ›</span>
               </div>
-              <span id="ctaRegAlert" class="text-[10.5px] font-semibold text-[#6e6e73]">1차 접수 2027.03.22~26 · 2차 접수 06.14~18</span>
-            </div>
-            
-            <!-- 오늘의 학습 성과 섹션 제거됨 (사용자 요청) -->
+              <p id="heroTodayTime" class="text-base sm:text-lg font-bold tabular-nums tracking-tight text-[#1d1d1f] dark:text-white mt-0.5">0m</p>
+            </button>
+            <button type="button" id="btnHeroWeek" class="text-left rounded-2xl bg-white dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 hover:border-[#007aff]/35 px-3 py-2 shadow-sm transition cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-semibold text-[#86868b]">이번 주 페이스</p>
+                <span class="text-[9.5px] text-[#007aff] opacity-0 group-hover:opacity-100 transition">주간 ›</span>
+              </div>
+              <p id="heroWeekTime" class="text-base sm:text-lg font-bold tabular-nums tracking-tight text-[#007aff] mt-0.5">0m</p>
+            </button>
+            <button type="button" id="btnHeroWrong" class="text-left rounded-2xl bg-white dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 hover:border-rose-400/50 px-3 py-2 shadow-sm transition cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-semibold text-[#86868b]">남은 오답</p>
+                <span class="text-[9.5px] text-rose-500 opacity-0 group-hover:opacity-100 transition">오답 풀기 ›</span>
+              </div>
+              <p id="heroWrongCount" class="text-base sm:text-lg font-bold tabular-nums tracking-tight text-rose-600 mt-0.5">0개</p>
+            </button>
+            <button type="button" id="btnHeroDue" class="text-left rounded-2xl bg-white dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/10 hover:border-emerald-400/50 px-3 py-2 shadow-sm transition cursor-pointer group">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-semibold text-[#86868b]">오늘 알림·강의</p>
+                <span class="text-[9.5px] text-emerald-600 opacity-0 group-hover:opacity-100 transition">알림 ›</span>
+              </div>
+              <p id="heroDueCount" class="text-base sm:text-lg font-bold tabular-nums tracking-tight text-emerald-600 mt-0.5">0건</p>
+            </button>
           </div>
+
+          <!-- ② D-136 수험 로드맵 & 잔여 가용 시간 바 + 공식일정 -->
+          <div class="rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-rose-500/20 px-3 py-1.5 space-y-1 shrink-0">
+            <div id="cta2027ScheduleStrip" class="flex flex-wrap items-center justify-between gap-1.5 text-[10.5px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold text-[9.5px]">큐넷 공식일정</span>
+                <span id="cta1stCountdown" class="font-bold text-[#1d1d1f] dark:text-white tabular-nums">1차 2027.04.24</span>
+                <span class="text-[#86868b]">·</span>
+                <span id="cta2ndCountdown" class="font-bold text-[#007aff] tabular-nums">2차 2027.07.24</span>
+                <span class="text-[#86868b]">·</span>
+                <span id="ctaWeekendsLeft" class="font-semibold text-rose-600 tabular-nums">남은 주말</span>
+              </div>
+              <span id="ctaAvailHoursBadge" class="font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">잔여 가용 --h (일 8h 기준)</span>
+            </div>
+            <div class="space-y-1">
+              <div class="relative h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/10 overflow-hidden">
+                <div id="ctaRoadmapProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#dc0000] via-[#ff5a1f] to-[#007aff] transition-all duration-500" style="width: 24%;"></div>
+              </div>
+              <div class="flex items-center justify-between text-[9.5px] font-semibold text-[#6e6e73] dark:text-white/60 tabular-nums">
+                <span class="text-[#dc0000] font-bold">● 12월 심화</span>
+                <span>1~2월 기출·객관식</span>
+                <span id="ctaRegAlert">3/22 원서접수</span>
+                <span>4월 파이널</span>
+                <span class="font-bold text-[#1d1d1f] dark:text-white">4/24 1차</span>
+              </div>
+            </div>
+            <p id="homeSamOneLiner" class="text-[11px] text-[#6e6e73] dark:text-white/70 leading-snug"></p>
+          </div>
+
+          <div id="bulletinList" class="shrink-0 min-h-[148px] sm:min-h-[146px] flex flex-col justify-center"></div>
 
           <!-- Clean Light Command Memo Bar -->
-          <div class="space-y-1.5">
-            <form id="homeQuickMemoForm" class="flex items-center gap-2 p-1.5 rounded-2xl bg-[#f5f5f7] border border-black/[0.05] focus-within:bg-white focus-within:border-[#007aff]/40 transition">
-              <input id="homeQuickMemoInput" type="text" placeholder="예: 세법 90분 · 또는 메모 한 줄" enterkeyhint="done" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-transparent text-xs font-medium text-[#1d1d1f] focus:outline-none" />
-              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shrink-0 transition">기록</button>
+          <div class="shrink-0">
+            <form id="homeQuickMemoForm" class="flex items-center gap-2 p-1 rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 focus-within:bg-white focus-within:border-[#007aff]/40 transition">
+              <input id="homeQuickMemoInput" type="text" placeholder="예: 세법 90분 · 또는 메모 한 줄" enterkeyhint="done" class="flex-1 min-w-0 px-3 py-1 rounded-xl bg-transparent text-xs font-medium text-[#1d1d1f] dark:text-white focus:outline-none" />
+              <button type="submit" class="px-3.5 py-1 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shrink-0 transition">기록</button>
             </form>
             <div id="homeQuickMemoList" class="hidden space-y-1"></div>
           </div>
         </div>
 
       <!-- Promoted Home Quick Dock: 2027 CTA AI 조교 · 문제 사진 즉시 판독 -->
-      <div id="homeQuickTutorCard" data-hero-slide="2" class="shrink-0 w-[96%] sm:w-[95%] min-h-[300px] sm:h-[388px] overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:to-[#242429] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-none border border-black/[0.08] dark:border-white/10 flex flex-col justify-between gap-2.5">
+      <div id="homeQuickTutorCard" data-hero-slide="2" class="shrink-0 w-[96%] sm:w-[95%] min-h-[300px] sm:h-[468px] overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#fbfbfd] to-[#f0f7ff] dark:from-[#1c1c1e] dark:to-[#242429] text-[#1d1d1f] dark:text-white p-4 sm:p-5 shadow-none border border-black/[0.08] dark:border-white/10 flex flex-col justify-between gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-2xl bg-[#007aff] text-white flex items-center justify-center text-sm shadow-sm">🎓</span>
@@ -708,16 +786,20 @@
           </div>
           <button type="button" id="btnHomeOpenFullTutor" class="px-3 py-1.5 rounded-xl bg-black/[0.05] dark:bg-white/10 hover:bg-black/[0.09] text-[#1d1d1f] dark:text-white text-[11px] font-semibold transition">AI 조교 전체 화면 →</button>
         </div>
-        <div class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-3.5 py-2.5 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-[10.5px] font-bold text-[#86868b] truncate">⚽ 실시간 스포츠 뉴스 TOP 3</p>
+        <div id="globalFlightRadarBox" class="rounded-2xl bg-[#f8f9fb] dark:bg-[#0d0e13] border border-black/[0.07] dark:border-white/12 px-3.5 py-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-[#dc0000]/10 text-[#dc0000] dark:text-[#ff453a] text-[10px] font-bold whitespace-nowrap">✈️ LIVE FLIGHT RADAR</span>
+              <span id="flightRadarTicker" class="text-[11.5px] font-bold text-[#111111] dark:text-white tabular-nums leading-snug">KE017 ICN → LAX (13시간 비행) · 대기 중</span>
+            </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="btnOpenSportsSettings" class="px-2 py-0.5 rounded-lg bg-white dark:bg-white/10 hover:bg-black/[0.05] text-[#1d1d1f] dark:text-white text-[10px] font-bold transition">⚙️ 리그·팀 설정</button>
-              <button type="button" id="btnRefreshHeroNews" class="px-2 py-0.5 rounded-lg bg-white dark:bg-white/10 hover:bg-black/[0.05] text-[#1d1d1f] dark:text-white text-[10px] font-bold transition">↻ 새로고침</button>
+              <button type="button" id="btnFlightLaunchLax" class="px-2.5 py-0.5 rounded-lg bg-[#dc0000] hover:bg-[#b80000] text-white text-[10.5px] font-bold whitespace-nowrap">🛫 지금 LAX 13h 출발</button>
+              <select id="flightRouteSelect" aria-label="비행 노선 선택" class="px-2 py-0.5 rounded-lg bg-white dark:bg-white/10 border border-black/[0.08] dark:border-white/15 text-[#1d1d1f] dark:text-white text-[10.5px] font-bold cursor-pointer focus:outline-none">
+              </select>
             </div>
           </div>
-          <div id="heroNewsList" class="space-y-1 text-xs">
-            <p class="text-[11px] text-[#86868b]">⏳ 실시간 뉴스를 불러오는 중...</p>
+          <div class="relative w-full h-[180px] sm:h-[216px] rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/10 bg-[#e5ebf1] dark:bg-[#0b0d13]">
+            <div id="globalFlightRadarMap" class="w-full h-full z-[1]"></div>
           </div>
         </div>
         <form id="homeQuickTutorForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -2257,7 +2339,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.logs) && Array.isArray(parsed.reviews)) {
-            if (parsed.ddayDate === '2027-05-08') parsed.ddayDate = '2027-04-24';
+            if (parsed.ddayDate === '2027-05-08' || (parsed.ddayDate && parsed.ddayDate <= TODAY)) parsed.ddayDate = '2027-04-24';
             if (parsed.ddayTitle === '2027 세무사(CTA) 합격') parsed.ddayTitle = '2027 제64회 세무사 1차';
             const subNameMap = { '재무회계': 'fin', '원가관리회계': 'cost', '세법': 'tax', '재정학': 'pub', '상법': 'law' };
             parsed.logs = parsed.logs.filter(Boolean).map(l => ({
@@ -2602,7 +2684,7 @@
       const dt = parseISO(TODAY);
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const datePart = `${months[dt.getMonth()]} ${dt.getDate()}`;
-      const targetStr = state.ddayDate || addDays(TODAY, 7);
+      const targetStr = (state.ddayDate && state.ddayDate > TODAY) ? state.ddayDate : '2027-04-24';
       const diffMs = parseISO(targetStr) - parseISO(TODAY);
       const diffDays = Math.round(diffMs / 86400000);
       const dLabel = diffDays === 0 ? 'D-Day' : (diffDays > 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`);
@@ -2638,7 +2720,7 @@
       if (kInp) kInp.value = state.geminiApiKey || '';
       if (kStat) { kStat.textContent = state.geminiApiKey ? '연결됨 (실제 AI)' : '미설정 (데모 모드)'; kStat.className = state.geminiApiKey ? 'text-[10.5px] font-bold text-emerald-600' : 'text-[10.5px] font-bold text-[#86868b]'; }
       { const _el = document.getElementById('sDdayDate'); if (_el) _el.value = state.ddayDate || addDays(TODAY, 7); }
-      document.getElementById('settingsSubjectBadges').innerHTML = getAllSubjects().map(sub =>
+      const _ssb = document.getElementById('settingsSubjectBadges'); if (_ssb) _ssb.innerHTML = getAllSubjects().map(sub =>
         `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold" style="background:${sub.tintBg}; color:${sub.text}"><span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color}"></span>${escapeHtml(sub.name)}</span>`
       ).join('');
     }
@@ -3878,8 +3960,8 @@ ${CTA_WAKKU_GUIDE}
       modal.classList.remove('hidden');
       setTimeout(() => field.focus(), 30);
       const close = () => { modal.classList.add('hidden'); form.onsubmit = null; };
-      document.getElementById('dpInputCancelBtn').onclick = close;
-      document.getElementById('dpInputCancelBtn2').onclick = close;
+      { const _el = document.getElementById('dpInputCancelBtn'); if (_el) _el.onclick = close; }
+      { const _el = document.getElementById('dpInputCancelBtn2'); if (_el) _el.onclick = close; }
       modal.onclick = (ev) => { if (ev.target === modal) close(); };
       form.onsubmit = (ev) => {
         ev.preventDefault();
@@ -4825,7 +4907,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       }
       const noticeListEl = ((() => null)());
       if (noticeListEl) {
-        const targetExamDate = state.ddayDate || '2027-04-24';
+        const targetExamDate = (state.ddayDate && state.ddayDate > TODAY) ? state.ddayDate : '2027-04-24';
         const dLeft = Math.max(0, Math.ceil((new Date(targetExamDate + 'T00:00:00+09:00').getTime() - new Date(TODAY + 'T00:00:00+09:00').getTime()) / 86400000));
         const t3Arr = (state.top3Priorities && Array.isArray(state.top3Priorities[TODAY])) ? state.top3Priorities[TODAY] : [];
         const t3Open = t3Arr.filter(x => x && !x.done);
@@ -4870,7 +4952,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       }
       const insight = ((() => null)());
       if (insight) {
-        const targetExamDate = state.ddayDate || '2027-04-24';
+        const targetExamDate = (state.ddayDate && state.ddayDate > TODAY) ? state.ddayDate : '2027-04-24';
         const dLeft = Math.max(1, Math.ceil((new Date(targetExamDate + 'T00:00:00+09:00').getTime() - new Date(TODAY + 'T00:00:00+09:00').getTime()) / 86400000));
         const projHrs = Math.round((todayMins * dLeft) / 60);
         insight.textContent = todayMins <= 0
@@ -5087,8 +5169,9 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const dueCnt = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate <= today).length;
       const streak = typeof getStudyStreak === 'function' ? getStudyStreak() : 0;
       let ddayTxt = '';
-      if (state.ddayDate) {
-        const diff = Math.ceil((new Date(state.ddayDate + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+      const _effDday = (state.ddayDate && state.ddayDate > today) ? state.ddayDate : '2027-04-24';
+      if (_effDday) {
+        const diff = Math.ceil((new Date(_effDday + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
         ddayTxt = diff >= 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
       }
       const hour = new Date().getHours();
@@ -5141,7 +5224,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       }
       // filter user-dismissed tags for today
       try {
-        const dk = 'dapanda_bulletin_dismiss_' + (typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10));
+        const dk = 'dapanda_bulletin_dismiss_' + (typeof TODAY !== 'undefined' ? TODAY : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date())));
         const dismissed = JSON.parse(localStorage.getItem(dk) || '[]');
         if (Array.isArray(dismissed) && dismissed.length) {
           const filtered = posts.filter(p => !dismissed.includes(p.tag));
@@ -5178,7 +5261,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const el = ((() => null)());
       if (!el) return;
       const hour = new Date().getHours();
-      const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
+      const today = typeof TODAY !== 'undefined' ? TODAY : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()));
       const mins = (state.logs || []).filter(l => l.date === today).reduce((a,b) => a + Number(b.durationMinutes||0), 0);
       let dismissed = false;
       try { dismissed = localStorage.getItem('dapanda_morning_dismiss_' + today) === '1'; } catch(_){}
@@ -5200,7 +5283,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const el = ((() => null)());
       if (!el) return;
       const hour = new Date().getHours();
-      const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
+      const today = typeof TODAY !== 'undefined' ? TODAY : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()));
       const mins = (state.logs || []).filter(l => l.date === today).reduce((a,b) => a + Number(b.durationMinutes||0), 0);
       let dismissed = false;
       try { dismissed = localStorage.getItem('dapanda_evening_dismiss_' + today) === '1'; } catch(_){}
@@ -6208,7 +6291,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const totalWeek = days.reduce((a, b) => a + b.mins, 0);
       { const _el = document.getElementById('statsWeekAvg'); if (_el) _el.textContent = `일 평균 ${formatShortTime(totalWeek / 7)}`; }
 
-      document.getElementById('statsBarChart').innerHTML = days.map(d => {
+      const _sbc = document.getElementById('statsBarChart'); if (_sbc) _sbc.innerHTML = days.map(d => {
         const pct = Math.round((d.mins / maxM) * 100);
         const isToday = d.dStr === TODAY;
         return `
@@ -6610,7 +6693,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const cardsContainer = document.getElementById('parsedCardsContainer');
       const footer = document.getElementById('parsedSaveFooter');
 
-      if (detectedDate) document.getElementById('captureTargetDate').value = detectedDate;
+      { const _el = document.getElementById('captureTargetDate'); if (detectedDate && _el) _el.value = detectedDate; }
       previewBox.classList.remove('hidden');
       previewContent.innerHTML = previewHtml;
       scanOverlay.classList.remove('hidden');
@@ -6621,9 +6704,9 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       const delayMs = state.geminiApiKey ? 0 : 450;
       window.__scanTimer = setTimeout(() => {
         scanOverlay.classList.add('hidden');
-        parsedDraftItems = (typeof applyStudyQueueToYptDrafts === 'function') ? applyStudyQueueToYptDrafts(extractedItems, document.getElementById('captureTargetDate').value || TODAY) : extractedItems;
+        parsedDraftItems = (typeof applyStudyQueueToYptDrafts === 'function') ? applyStudyQueueToYptDrafts(extractedItems, (document.getElementById('captureTargetDate')?.value || TODAY)) : extractedItems;
         renderParsedCards();
-        showToast(`${document.getElementById('captureTargetDate').value} 날짜로 과목·시간을 추출했습니다`);
+        showToast(`${document.getElementById('captureTargetDate')?.value || TODAY} 날짜로 과목·시간을 추출했습니다`);
       }, delayMs);
     }
 
@@ -7056,10 +7139,10 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         renderAll();
       });
 
-      document.getElementById('btnHourMinus')?.addEventListener('click', () => setModalMinutes((Number(document.getElementById('fDurationTotal').value) || 0) - 60));
-      document.getElementById('btnHourPlus')?.addEventListener('click', () => setModalMinutes((Number(document.getElementById('fDurationTotal').value) || 0) + 60));
-      document.getElementById('btnMinMinus')?.addEventListener('click', () => setModalMinutes((Number(document.getElementById('fDurationTotal').value) || 0) - 1));
-      document.getElementById('btnMinPlus')?.addEventListener('click', () => setModalMinutes((Number(document.getElementById('fDurationTotal').value) || 0) + 1));
+      document.getElementById('btnHourMinus')?.addEventListener('click', () => setModalMinutes((Number((document.getElementById('fDurationTotal')?.value || 60)) || 0) - 60));
+      document.getElementById('btnHourPlus')?.addEventListener('click', () => setModalMinutes((Number((document.getElementById('fDurationTotal')?.value || 60)) || 0) + 60));
+      document.getElementById('btnMinMinus')?.addEventListener('click', () => setModalMinutes((Number((document.getElementById('fDurationTotal')?.value || 60)) || 0) - 1));
+      document.getElementById('btnMinPlus')?.addEventListener('click', () => setModalMinutes((Number((document.getElementById('fDurationTotal')?.value || 60)) || 0) + 1));
       document.querySelectorAll('.time-preset-btn').forEach(btn => {
         btn.addEventListener('click', () => setModalMinutes(Number(btn.dataset.presetMin)));
       });
@@ -7297,7 +7380,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
       });
 
       document.getElementById('btnQuizParsePaste')?.addEventListener('click', () => {
-        const raw = document.getElementById('quizPasteInput').value;
+        const raw = (document.getElementById('quizPasteInput')?.value || '');
         const items = parsePastedMiniTestText(raw);
         if (items.length === 0) { showToast('번호(1.)와 ①~⑤ 선지 형식을 확인해 주세요.'); return; }
         const info = getMiniTestScheduleInfo(state.miniTestDay || 5, state.miniTestRound || 1);
@@ -7729,7 +7812,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         const parseBtn = e.target.closest('[data-parse-pasted]');
         if (parseBtn) {
           const boxId = parseBtn.dataset.parsePasted;
-          const raw = document.getElementById(`${boxId}-txt`).value;
+          const raw = (document.getElementById(`${boxId}-txt`)?.value || '');
           const items = parsePastedMiniTestText(raw);
           if (items.length === 0) {
             showToast('문항 형식을 인식하지 못했습니다. 번호(1.)와 ①~⑤ 선지를 확인해 주세요.');
@@ -8128,15 +8211,15 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
       });
       document.getElementById('ddayForm')?.addEventListener('submit', e => {
         e.preventDefault();
-        state.ddayTitle = document.getElementById('sDdayTitle').value.trim() || '목표';
-        state.ddayDate = document.getElementById('sDdayDate').value || addDays(TODAY, 7);
+        state.ddayTitle = (document.getElementById('sDdayTitle')?.value || '').trim() || '목표';
+        state.ddayDate = (document.getElementById('sDdayDate')?.value || '') || addDays(TODAY, 7);
         saveState();
         renderHeaderDday();
         showToast('D-Day가 업데이트되었습니다.');
       });
       document.getElementById('addSubjectForm')?.addEventListener('submit', e => {
         e.preventDefault();
-        const name = document.getElementById('sNewSubjectName').value.trim();
+        const name = (document.getElementById('sNewSubjectName')?.value || '').trim();
         if (!name) return;
         const palette = [
           { color: '#6366F1', tintBg: 'rgba(99,102,241,0.12)', text: '#4338CA' },
@@ -8179,13 +8262,13 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         openSamDrawer();
       });
       document.getElementById('btnSaveGeminiKey')?.addEventListener('click', () => {
-        state.geminiApiKey = document.getElementById('sGeminiApiKey').value.trim();
+        state.geminiApiKey = (document.getElementById('sGeminiApiKey')?.value || '').trim();
         saveState();
         renderSettingsModal();
         showToast(state.geminiApiKey ? 'Gemini API 키를 저장했습니다. 이제 실제 AI가 작동합니다!' : 'API 키를 비웠습니다 (데모 모드).');
       });
       document.getElementById('btnSaveGithubToken')?.addEventListener('click', async () => {
-        const tok = document.getElementById('sGithubToken').value.trim();
+        const tok = (document.getElementById('sGithubToken')?.value || '').trim();
         if (!tok) {
           showToast('GitHub 개인 토큰을 입력해 주세요.');
           return;
@@ -8562,14 +8645,14 @@ ${CTA_WAKKU_GUIDE}`;
       });
       document.getElementById('logForm')?.addEventListener('submit', e => {
         e.preventDefault();
-        const id = document.getElementById('fLogId').value;
-        const date = document.getElementById('fDate').value;
-        const subjectId = document.getElementById('fSubject').value;
-        const content = document.getElementById('fContent').value.trim();
-        const durationMinutes = Number(document.getElementById('fDurationTotal').value) || 60;
-        const level = Number(document.querySelector('input[name="fLevel"]:checked').value);
-        const reflection = document.getElementById('fReflection').value.trim();
-        const addReview = document.getElementById('fAddReview').checked || level <= 2;
+        const id = (document.getElementById('fLogId')?.value || '');
+        const date = (document.getElementById('fDate')?.value || TODAY);
+        const subjectId = (document.getElementById('fSubject')?.value || 'fin');
+        const content = (document.getElementById('fContent')?.value || '').trim();
+        const durationMinutes = Number((document.getElementById('fDurationTotal')?.value || 60)) || 60;
+        const level = Number(document.querySelector('input[name="fLevel"]:checked')?.value || 3);
+        const reflection = (document.getElementById('fReflection')?.value || '').trim();
+        const addReview = Boolean(document.getElementById('fAddReview')?.checked) || level <= 2;
 
         if (id) {
           const existing = state.logs.find(l => l.id === id);
@@ -8610,11 +8693,11 @@ ${CTA_WAKKU_GUIDE}`;
 
       document.getElementById('reminderForm')?.addEventListener('submit', e => {
         e.preventDefault();
-        const editId = document.getElementById('rEditId').value;
-        const date = document.getElementById('rDate').value || TODAY;
-        const subjectId = document.getElementById('rSubject').value;
-        const title = document.getElementById('rTitle').value.trim();
-        const memo = document.getElementById('rMemo').value.trim();
+        const editId = (document.getElementById('rEditId')?.value || '');
+        const date = (document.getElementById('rDate')?.value || '') || TODAY;
+        const subjectId = (document.getElementById('rSubject')?.value || 'fin');
+        const title = (document.getElementById('rTitle')?.value || '').trim();
+        const memo = (document.getElementById('rMemo')?.value || '').trim();
 
         if (editId) {
           const existing = state.reviews.find(r => r.id === editId);
@@ -8623,7 +8706,7 @@ ${CTA_WAKKU_GUIDE}`;
             existing.subjectId = subjectId;
             existing.title = title;
             existing.memo = memo;
-            existing.isSpaced = document.getElementById('rIsSpaced').checked;
+            existing.isSpaced = Boolean(document.getElementById('rIsSpaced')?.checked);
           }
           showToast('일정이 수정되었습니다.');
         } else {
@@ -8636,7 +8719,7 @@ ${CTA_WAKKU_GUIDE}`;
             nextReviewDate: date,
             status: 'pending',
             reviewCount: 0,
-            isSpaced: document.getElementById('rIsSpaced').checked,
+            isSpaced: Boolean(document.getElementById('rIsSpaced')?.checked),
             stepIndex: 0
           });
           showToast('주간 캘린더에 일정을 추가했습니다.');
@@ -8650,7 +8733,7 @@ ${CTA_WAKKU_GUIDE}`;
       });
 
       document.getElementById('btnDeleteReminderModal')?.addEventListener('click', () => {
-        const editId = document.getElementById('rEditId').value;
+        const editId = (document.getElementById('rEditId')?.value || '');
         if (editId) {
           const targetRev = state.reviews.find(r => r.id === editId);
           if (targetRev && targetRev.isQuizWrong && targetRev.fullQuestion) {
@@ -8668,7 +8751,7 @@ ${CTA_WAKKU_GUIDE}`;
       });
 
       document.getElementById('btnDeleteLogModal')?.addEventListener('click', () => {
-        const id = document.getElementById('fLogId').value;
+        const id = (document.getElementById('fLogId')?.value || '');
         if (id) {
           state.logs = state.logs.filter(l => l.id !== id);
           saveState();
@@ -8904,7 +8987,7 @@ ${CTA_WAKKU_GUIDE}`;
       });
 
       document.getElementById('btnSaveParsedLogs')?.addEventListener('click', () => {
-        const targetDate = document.getElementById('captureTargetDate').value || TODAY;
+        const targetDate = (document.getElementById('captureTargetDate')?.value || TODAY);
         const cards = document.querySelectorAll('#parsedCardsContainer [data-draft-idx]');
         let count = 0;
         cards.forEach(card => {
@@ -8947,8 +9030,8 @@ ${CTA_WAKKU_GUIDE}`;
       document.getElementById('btnCancelAddBook')?.addEventListener('click', () => document.getElementById('addBookForm')?.classList.add('hidden'));
       document.getElementById('addBookForm')?.addEventListener('submit', e => {
         e.preventDefault();
-        const subjectId = document.getElementById('bSubject').value;
-        const title = document.getElementById('bTitle').value.trim();
+        const subjectId = (document.getElementById('bSubject')?.value || 'fin');
+        const title = (document.getElementById('bTitle')?.value || '').trim();
         if (!title) return;
         if (!state.bookRounds) state.bookRounds = [];
         state.bookRounds.unshift({ id: `bk-${Date.now()}`, subjectId, title, rounds: 1, lastDate: TODAY });
@@ -8963,13 +9046,13 @@ ${CTA_WAKKU_GUIDE}`;
       document.getElementById('btnCancelAddMock')?.addEventListener('click', () => document.getElementById('addMockForm')?.classList.add('hidden'));
       document.getElementById('addMockForm')?.addEventListener('submit', e => {
         e.preventDefault();
-        const title = document.getElementById('mExamTitle').value.trim();
-        const date = document.getElementById('mExamDate').value || TODAY;
+        const title = (document.getElementById('mExamTitle')?.value || '').trim();
+        const date = (document.getElementById('mExamDate')?.value || '') || TODAY;
         const scores = {
-          tax: Number(document.getElementById('mScoreTax').value) || 0,
-          acc: Number(document.getElementById('mScoreAcc').value) || 0,
-          pub: Number(document.getElementById('mScorePub').value) || 0,
-          law: Number(document.getElementById('mScoreLaw').value) || 0
+          tax: Number((document.getElementById('mScoreTax')?.value || 0)) || 0,
+          acc: Number((document.getElementById('mScoreAcc')?.value || 0)) || 0,
+          pub: Number((document.getElementById('mScorePub')?.value || 0)) || 0,
+          law: Number((document.getElementById('mScoreLaw')?.value || 0)) || 0
         };
         if (!state.mockExams) state.mockExams = [];
         state.mockExams.unshift({ id: `mk-${Date.now()}`, title, date, scores });
@@ -10337,11 +10420,11 @@ ${CTA_WAKKU_GUIDE}`;
 
     document.getElementById('flashAddForm')?.addEventListener('submit', e => {
       e.preventDefault();
-      const sub = document.getElementById('flashInputSub').value;
+      const sub = (document.getElementById('flashInputSub')?.value || 'tax');
       const unitId = document.getElementById('flashInputUnit')?.value || '';
-      const tag = document.getElementById('flashInputTag').value.trim() || '직접 추가';
-      const front = document.getElementById('flashInputFront').value.trim();
-      const back = document.getElementById('flashInputBack').value.trim();
+      const tag = (document.getElementById('flashInputTag')?.value || '').trim() || '직접 추가';
+      const front = (document.getElementById('flashInputFront')?.value || '').trim();
+      const back = (document.getElementById('flashInputBack')?.value || '').trim();
       if (!front) return;
       const editId = document.getElementById('flashEditId')?.value || '';
       if (editId) {
@@ -10469,7 +10552,7 @@ ${CTA_WAKKU_GUIDE}`;
           { const _el = document.getElementById('flashEditId'); if (_el) _el.value = card.id; }
           { const _el = document.getElementById('flashInputSub'); if (_el) _el.value = card.sub || 'tax'; }
           syncFlashUnitOptions();
-          if (card.unitId) document.getElementById('flashInputUnit').value = card.unitId;
+          { const _el = document.getElementById('flashInputUnit'); if (card.unitId && _el) _el.value = card.unitId; }
           { const _el = document.getElementById('flashInputTag'); if (_el) _el.value = card.tag || ''; }
           { const _el = document.getElementById('flashInputFront'); if (_el) _el.value = card.front || ''; }
           { const _el = document.getElementById('flashInputBack'); if (_el) _el.value = card.back || ''; }
@@ -10624,7 +10707,7 @@ ${CTA_WAKKU_GUIDE}`;
     });
     ((() => null)())?.addEventListener('click', () => {
       try {
-        const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
+        const today = typeof TODAY !== 'undefined' ? TODAY : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()));
         localStorage.setItem('dapanda_morning_dismiss_' + today, '1');
       } catch(_){}
       ((() => null)())?.classList.add('hidden');
@@ -10635,7 +10718,7 @@ ${CTA_WAKKU_GUIDE}`;
     });
     ((() => null)())?.addEventListener('click', () => {
       try {
-        const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
+        const today = typeof TODAY !== 'undefined' ? TODAY : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()));
         localStorage.setItem('dapanda_evening_dismiss_' + today, '1');
       } catch(_){}
       ((() => null)())?.classList.add('hidden');
@@ -10661,7 +10744,7 @@ ${CTA_WAKKU_GUIDE}`;
       if (done) {
         e.preventDefault();
         const tag = done.getAttribute('data-bulletin-complete');
-        const today = typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10);
+        const today = typeof TODAY !== 'undefined' ? TODAY : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()));
         const key = 'dapanda_bulletin_done_' + today;
         try {
           const arr = JSON.parse(localStorage.getItem(key) || '[]');
@@ -10677,7 +10760,7 @@ ${CTA_WAKKU_GUIDE}`;
         e.preventDefault();
         const tag = dis.getAttribute('data-bulletin-dismiss');
         try {
-          const dk = 'dapanda_bulletin_dismiss_' + (typeof TODAY !== 'undefined' ? TODAY : new Date().toISOString().slice(0,10));
+          const dk = 'dapanda_bulletin_dismiss_' + (typeof TODAY !== 'undefined' ? TODAY : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date())));
           const arr = JSON.parse(localStorage.getItem(dk) || '[]');
           if (!arr.includes(tag)) arr.push(tag);
           localStorage.setItem(dk, JSON.stringify(arr));
@@ -11460,7 +11543,7 @@ ${CTA_WAKKU_GUIDE}`;
 
         const cleanupHash = () => history.replaceState(null, '', location.pathname + location.search);
 
-        document.getElementById('btnQrMerge').onclick = () => {
+        if (document.getElementById('btnQrMerge')) document.getElementById('btnQrMerge').onclick = () => {
           const existLogIds = new Set((state.logs || []).map(x => x.id));
           (incoming.logs || []).forEach(l => { if (!existLogIds.has(l.id)) state.logs.push(l); });
           const existQIds = new Set((state.studyQueue || []).map(x => x.id));
@@ -11476,7 +11559,7 @@ ${CTA_WAKKU_GUIDE}`;
           if (typeof showToast === 'function') showToast('✅ QR 데이터를 기존 기록과 병합했습니다!');
         };
 
-        document.getElementById('btnQrOverwrite').onclick = () => {
+        if (document.getElementById('btnQrOverwrite')) document.getElementById('btnQrOverwrite').onclick = () => {
           if (Array.isArray(incoming.logs)) state.logs = incoming.logs;
           if (Array.isArray(incoming.reviews)) state.reviews = incoming.reviews;
           if (Array.isArray(incoming.studyQueue)) state.studyQueue = incoming.studyQueue;
@@ -11490,7 +11573,7 @@ ${CTA_WAKKU_GUIDE}`;
           if (typeof showToast === 'function') showToast('✅ QR 데이터로 기기를 동기화했습니다!');
         };
 
-        document.getElementById('btnQrCancel').onclick = () => {
+        if (document.getElementById('btnQrCancel')) document.getElementById('btnQrCancel').onclick = () => {
           modal.classList.add('hidden');
           cleanupHash();
         };
@@ -11931,8 +12014,9 @@ ${CTA_WAKKU_GUIDE}`;
         });
       }
       const overload = todayMins >= 660;
-      const d1 = Math.max(0, Math.ceil((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000));
-      const fingerprint = `${TODAY}|${Math.floor(todayMins / 15)}|${planDone}/${planTotal}|${wrongCnt}|${fsrsDue}|${dueReviews}|${failRisks.join(',')}`;
+      const _examDate = (state.ddayDate && state.ddayDate > TODAY) ? state.ddayDate : '2027-04-24';
+      const d1 = Math.max(0, Math.ceil((parseISO(_examDate) - parseISO(TODAY)) / 86400000));
+      const fingerprint = `${TODAY}|${d1}|${Math.floor(todayMins / 15)}|${planDone}/${planTotal}|${wrongCnt}|${fsrsDue}|${dueReviews}|${failRisks.join(',')}`;
       return { todayMins, planTotal, planDone, planRate, dueReviews, wrongCnt, fsrsDue, failRisks, overload, d1, fingerprint };
     }
 
@@ -12016,7 +12100,8 @@ ${CTA_WAKKU_GUIDE}`;
       const fsrsBadge = document.getElementById('headerFsrsDueBadge');
       if (fsrsBadge) fsrsBadge.textContent = String(tel.fsrsDue);
 
-      const plan = (state.directorCache && state.directorCache.fingerprint === tel.fingerprint && state.directorCache.plan)
+      const _staleD0 = tel.d1 > 0 && /D-0\b/.test(state.directorCache?.plan?.diagnosis || '');
+      const plan = (state.directorCache && state.directorCache.fingerprint === tel.fingerprint && state.directorCache.plan && !_staleD0)
         ? state.directorCache.plan
         : buildLocalDirectorPlan(tel);
 
@@ -12426,7 +12511,7 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
       const inp = document.getElementById('homeTaskTitle');
       const title = (inp?.value || '').trim();
       if (!title) return;
-      state.tasks.unshift({ id: `t-${Date.now()}`, subjectId: document.getElementById('homeTaskSub').value, title, done: false });
+      state.tasks.unshift({ id: `t-${Date.now()}`, subjectId: (document.getElementById('homeTaskSub')?.value || 'fin'), title, done: false });
       inp.value = '';
       saveState();
       renderHomeTimetableAndTasks();
@@ -13077,9 +13162,9 @@ ${hasChoicesOrMedia
 
     document.getElementById('ctaErrorLogForm')?.addEventListener('submit', async e => {
       e.preventDefault();
-      const subj = document.getElementById('ctaErrSubject').value;
-      const topic = document.getElementById('ctaErrTopic').value.trim();
-      const reason = document.getElementById('ctaErrReason').value.trim();
+      const subj = (document.getElementById('ctaErrSubject')?.value || 'tax');
+      const topic = (document.getElementById('ctaErrTopic')?.value || '').trim();
+      const reason = (document.getElementById('ctaErrReason')?.value || '').trim();
       if (!topic || !reason) return showToast('단원명과 틀린 이유를 모두 입력해 주세요.');
       let qTxt = `${topic} — ${reason} 부분을 틀리지 않기 위한 핵심 요건과 풀이 절차를 백지 서술하세요.`;
       const apiKey = String(state.geminiApiKey || '').trim();
@@ -13164,7 +13249,7 @@ ${hasChoicesOrMedia
       }
       fb.textContent = 'AI 채점관이 답안을 채점·첨삭 중입니다...';
       try {
-        const q = document.getElementById('ctaRecallQuestion').textContent;
+        const q = (document.getElementById('ctaRecallQuestion')?.textContent || '');
         const res = await callGeminiModel(apiKey, { contents: [{ parts: [{ text: `2027 세무사 2차 시험 채점관으로서 다음 답안을 채점하세요.\n문제: ${q}\n답안: ${ans}\nJSON: {"score":"0~100","feedback":"핵심 득점 포인트와 누락된 요건 2~3줄"}` }] }], generationConfig: { response_mime_type: 'application/json', temperature: 0.2 } });
         if (res && res.ok) {
           const d = await res.json();
@@ -14009,7 +14094,7 @@ ${hasChoicesOrMedia
       if (typeof _origRenderUQ === 'function') _origRenderUQ();
       const badge = document.getElementById('fsrsQueueCountBadge');
       if (badge) {
-        const d1 = Math.max(1, Math.ceil((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000));
+        const d1 = Math.max(1, Math.ceil((parseISO((state.ddayDate && state.ddayDate > TODAY) ? state.ddayDate : '2027-04-24') - parseISO(TODAY)) / 86400000));
         const totalCards = (typeof ensureFlashcards === 'function' ? ensureFlashcards().length : 0) + (state.fsrsItems || []).length;
         const dailyPace = Math.max(5, Math.ceil(totalCards / Math.min(30, d1)));
         badge.textContent = `${badge.textContent} · 하루 권장 ${dailyPace}건`;
@@ -14874,7 +14959,7 @@ ${hasChoicesOrMedia
             label: `오늘 할 일에 바로 등록: "${query}"`,
             hint: '할 일',
             run: () => {
-              const todayKey = typeof toKey === 'function' ? toKey(new Date()) : new Date().toISOString().slice(0, 10);
+              const todayKey = typeof toKey === 'function' ? toKey(new Date()) : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()));
               if (typeof executePandaActions === 'function') {
                 executePandaActions([{ type: 'add_task', title: query, subjectId: typeof detectCtaSubjectId === 'function' ? detectCtaSubjectId(query) : 'tax', minutes: 60, date: todayKey }]);
               }
@@ -14915,10 +15000,10 @@ ${hasChoicesOrMedia
 
       window.runPandaEveningClose = async function() {
         if (typeof openSamDrawer === 'function') openSamDrawer();
-        const todayKey = typeof toKey === 'function' ? toKey(new Date()) : new Date().toISOString().slice(0, 10);
+        const todayKey = typeof toKey === 'function' ? toKey(new Date()) : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date()));
         const tomorrowDate = new Date();
         tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-        const tomorrowKey = typeof toKey === 'function' ? toKey(tomorrowDate) : tomorrowDate.toISOString().slice(0, 10);
+        const tomorrowKey = typeof toKey === 'function' ? toKey(tomorrowDate) : ((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(tomorrowDate));
         const doneTasks = (state.tasks || []).filter(t => t.done);
         const undoneTasks = (state.tasks || []).filter(t => !t.done);
         let movedCount = 0;
@@ -17013,7 +17098,7 @@ ${hasChoicesOrMedia
       : 'px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 text-[#48484a] dark:text-zinc-300 text-[10.5px] font-semibold hover:bg-black/[0.12] transition';
 
     const cardHtml = `
-      <div class="w-full h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/12 px-3.5 py-2.5 flex flex-col justify-between gap-1.5">
+      <div class="w-full h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/12 px-3.5 py-2.5 flex flex-col justify-between gap-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] font-bold text-[#1d1d1f] dark:text-white mr-1">⚖️ 숫자·분수 드릴</span>
@@ -17031,12 +17116,9 @@ ${hasChoicesOrMedia
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <p class="text-[13.5px] sm:text-[14px] font-bold text-[#111111] dark:text-white leading-snug truncate" title="${escapeHtml(item.q)}">${escapeHtml(item.q)}</p>
-            <p class="mt-0.5 min-h-[20px] text-[12px] font-semibold ${answered ? (isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#dc0000] dark:text-[#ff6961]') : 'text-[#6e6e73] dark:text-zinc-400'} leading-snug truncate" title="${escapeHtml(item.note)}">${answered ? `${isCorrect ? '✓ 정답!' : '✗ 오답 ·'} ${escapeHtml(item.note)}` : '보기 3개 중 하나를 선택하면 근거 조문이 바로 표시됩니다.'}</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div class="w-full space-y-1.5">
+          <p class="w-full text-[13.5px] sm:text-[14px] font-bold text-[#111111] dark:text-white leading-snug">${escapeHtml(item.q)}</p>
+          <div class="flex flex-wrap items-center gap-1.5">
             ${item.choices.map((ch, ci) => {
               let btnStyle = 'bg-white dark:bg-[#1c1c22] border-black/[0.12] dark:border-white/15 text-[#111111] dark:text-white hover:border-[#dc0000]';
               if (answered) {
@@ -17044,10 +17126,11 @@ ${hasChoicesOrMedia
                 else if (ci === st.picked) btnStyle = 'bg-[#dc0000] border-[#dc0000] text-white';
                 else btnStyle = 'bg-white/50 dark:bg-white/5 border-black/[0.06] text-[#86868b] opacity-60';
               }
-              return `<button type="button" data-nd-choice="${ci}" ${answered ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border text-[12px] font-bold tabular-nums whitespace-nowrap ${btnStyle}">${escapeHtml(ch)}</button>`;
+              return `<button type="button" data-nd-choice="${ci}" ${answered ? 'disabled' : ''} class="px-3 py-1 rounded-lg border text-[12px] font-bold tabular-nums ${btnStyle}">${escapeHtml(ch)}</button>`;
             }).join('')}
-            <button type="button" data-nd-next="1" class="px-3 py-1.5 rounded-lg ${answered ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111]' : 'bg-black/[0.06] dark:bg-white/10 text-[#48484a] dark:text-zinc-300'} text-[12px] font-bold whitespace-nowrap">다음 →</button>
+            <button type="button" data-nd-next="1" class="px-3 py-1 rounded-lg ${answered ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111]' : 'bg-black/[0.06] dark:bg-white/10 text-[#48484a] dark:text-zinc-300'} text-[12px] font-bold whitespace-nowrap">다음 →</button>
           </div>
+          <p class="w-full min-h-[22px] text-[12px] font-semibold ${answered ? (isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#dc0000] dark:text-[#ff6961]') : 'text-[#6e6e73] dark:text-zinc-400'} leading-snug">${answered ? `${isCorrect ? '✓ 정답!' : '✗ 오답 ·'} ${escapeHtml(item.note)}` : '보기 3개 중 하나를 선택하면 근거 조문 전체가 아래에 표시됩니다.'}</p>
         </div>
       </div>`;
     listEl.innerHTML = cardHtml;
@@ -17237,5 +17320,551 @@ ${hasChoicesOrMedia
 })();
 </script>
 
+
+<script>
+(function initRealGlobalFlightRadar() {
+  const HUBS = {
+    ICN: { name: '서울(인천)', lat: 37.4602, lon: 126.4407 },
+    NRT: { name: '도쿄(나리타)', lat: 35.7720, lon: 140.3929 },
+    KIX: { name: '오사카(간사이)', lat: 34.4347, lon: 135.2441 },
+    CTS: { name: '삿포로(홋카이도)', lat: 42.7752, lon: 141.6923 },
+    FUK: { name: '후쿠오카', lat: 33.5859, lon: 130.4510 },
+    PVG: { name: '상하이(푸둥)', lat: 31.1443, lon: 121.8083 },
+    SYD: { name: '시드니(호주)', lat: -33.9399, lon: 151.1753 },
+    LAX: { name: '로스앤젤레스(LA)', lat: 33.9416, lon: 241.5915 }, // Pacific-east longitude (-118.4085 + 360)
+    JFK: { name: '뉴욕(JFK)', lat: 40.6413, lon: -73.7781 },
+    LHR: { name: '런던(히드로)', lat: 51.4700, lon: -0.4543 },
+    CDG: { name: '파리(샤를드골)', lat: 49.0097, lon: 2.5479 },
+    DXB: { name: '두바이', lat: 25.2532, lon: 55.3657 },
+    SIN: { name: '싱가포르', lat: 1.3644, lon: 103.9915 }
+  };
+
+  // Real schedules anchored to KST wall-clock time (or custom live launch!)
+  const FLIGHTS = [
+    { id: 'icnlax13', code: 'KE017', from: 'ICN', to: 'LAX', durMin: 780, depHourKst: 14, depMinKst: 30, label: '🇺🇸 인천 → LA (13h)', pacific: true },
+    { id: 'icnnrt',   code: 'KE703', from: 'ICN', to: 'NRT', durMin: 145, depHourKst: 10, depMinKst: 10, label: '🇯🇵 인천 → 도쿄(나리타) (2h 25m)', pacific: false },
+    { id: 'icnkix',   code: 'KE723', from: 'ICN', to: 'KIX', durMin: 110, depHourKst: 9,  depMinKst: 35, label: '🇯🇵 인천 → 오사카(간사이) (1h 50m)', pacific: false },
+    { id: 'icncts',   code: 'KE765', from: 'ICN', to: 'CTS', durMin: 165, depHourKst: 10, depMinKst: 5,  label: '🇯🇵 인천 → 삿포로(홋카이도) (2h 45m)', pacific: false },
+    { id: 'icnfuk',   code: 'KE787', from: 'ICN', to: 'FUK', durMin: 80,  depHourKst: 9,  depMinKst: 15, label: '🇯🇵 인천 → 후쿠오카 (1h 20m)', pacific: false },
+    { id: 'icnpvg',   code: 'KE895', from: 'ICN', to: 'PVG', durMin: 125, depHourKst: 9,  depMinKst: 5,  label: '🇨🇳 인천 → 상하이(푸둥) (2h 5m)', pacific: false },
+    { id: 'icnsyd',   code: 'KE401', from: 'ICN', to: 'SYD', durMin: 615, depHourKst: 18, depMinKst: 50, label: '🇦🇺 인천 → 시드니(호주) (10h 15m)', pacific: false },
+    { id: 'laxicn13', code: 'KE012', from: 'LAX', to: 'ICN', durMin: 790, depHourKst: 15, depMinKst: 50, label: '🇰🇷 LA → 인천 (13h 10m)', pacific: true },
+    { id: 'icnjfk',   code: 'KE081', from: 'ICN', to: 'JFK', durMin: 840, depHourKst: 10, depMinKst: 0,  label: '🇺🇸 인천 → 뉴욕 (14h)', pacific: true, altLonTo: 286.2219 },
+    { id: 'icnlhr',   code: 'KE907', from: 'ICN', to: 'LHR', durMin: 860, depHourKst: 12, depMinKst: 20, label: '🇬🇧 인천 → 런던 (14h 20m)', pacific: false },
+    { id: 'icncdg',   code: 'AF267', from: 'ICN', to: 'CDG', durMin: 850, depHourKst: 9,  depMinKst: 30, label: '🇫🇷 인천 → 파리 (14h 10m)', pacific: false },
+    { id: 'icndxb',   code: 'EK323', from: 'ICN', to: 'DXB', durMin: 580, depHourKst: 23, depMinKst: 50, label: '🇦🇪 인천 → 두바이 (9h 40m)', pacific: false },
+    { id: 'icnsin',   code: 'SQ607', from: 'ICN', to: 'SIN', durMin: 385, depHourKst: 9,  depMinKst: 0,  label: '🇸🇬 인천 → 싱가포르 (6h 25m)', pacific: false }
+  ];
+
+  const STORAGE_KEY = 'dapanda_live_flight_launch_v1';
+  let activeIdx = 0;
+  let map = null;
+  let tileLayer = null;
+  let lastThemeDark = null;
+  let routeLine = null;
+  let progressLine = null;
+  let planeMarker = null;
+  let originMarker = null;
+  let destMarker = null;
+
+  function toRad(d) { return d * Math.PI / 180; }
+  function toDeg(r) { return r * 180 / Math.PI; }
+
+  // Spherical Great-Circle interpolation
+  function getGreatCirclePoint(lat1, lon1, lat2, lon2, f) {
+    const phi1 = toRad(lat1), lam1 = toRad(lon1);
+    const phi2 = toRad(lat2), lam2 = toRad(lon2);
+    const d = 2 * Math.asin(Math.sqrt(
+      Math.pow(Math.sin((phi2 - phi1) / 2), 2) +
+      Math.cos(phi1) * Math.cos(phi2) * Math.pow(Math.sin((lam2 - lam1) / 2), 2)
+    ));
+    if (d < 1e-6) return [lat1, lon1, 0];
+    const A = Math.sin((1 - f) * d) / Math.sin(d);
+    const B = Math.sin(f * d) / Math.sin(d);
+    const x = A * Math.cos(phi1) * Math.cos(lam1) + B * Math.cos(phi2) * Math.cos(lam2);
+    const y = A * Math.cos(phi1) * Math.sin(lam1) + B * Math.cos(phi2) * Math.sin(lam2);
+    const z = A * Math.sin(phi1) + B * Math.sin(phi2);
+    const lat = toDeg(Math.atan2(z, Math.sqrt(x * x + y * y)));
+    let lon = toDeg(Math.atan2(y, x));
+    // Keep continuous longitude for Pacific-crossing routes
+    if (lon1 > 100 && lon2 > 180 && lon < 0) lon += 360;
+    if (lon1 > 180 && lon2 > 100 && lon < 0) lon += 360;
+
+    // Bearing
+    const yB = Math.sin(lam2 - lam1) * Math.cos(phi2);
+    const xB = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(lam2 - lam1);
+    const bearing = (toDeg(Math.atan2(yB, xB)) + 360) % 360;
+    return [lat, lon, bearing];
+  }
+
+  function getFlightTiming(flight) {
+    const nowMs = Date.now();
+    // Check if user launched a custom real-time flight from right now
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && saved.flightId === flight.id && saved.depMs) {
+        const durMs = flight.durMin * 60000;
+        const elapsedMs = nowMs - saved.depMs;
+        if (elapsedMs >= 0 && elapsedMs <= durMs) {
+          return { depMs: saved.depMs, arrMs: saved.depMs + durMs, elapsedMs, remMs: durMs - elapsedMs, frac: elapsedMs / durMs, isCustom: true };
+        }
+      }
+    } catch {}
+
+    // Otherwise anchor to real daily KST schedule (yesterday or today's active leg)
+    const now = new Date(nowMs);
+    const durMs = flight.durMin * 60000;
+    for (let dayOffset = 0; dayOffset >= -1; dayOffset--) {
+      const dep = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, flight.depHourKst, flight.depMinKst, 0, 0);
+      const depMs = dep.getTime();
+      const arrMs = depMs + durMs;
+      if (nowMs >= depMs && nowMs <= arrMs) {
+        return { depMs, arrMs, elapsedMs: nowMs - depMs, remMs: arrMs - nowMs, frac: (nowMs - depMs) / durMs, isCustom: false };
+      }
+    }
+    // Next upcoming departure today or tomorrow
+    let nextDep = new Date(now.getFullYear(), now.getMonth(), now.getDate(), flight.depHourKst, flight.depMinKst, 0, 0);
+    if (nextDep.getTime() < nowMs) nextDep.setDate(nextDep.getDate() + 1);
+    return { depMs: nextDep.getTime(), arrMs: nextDep.getTime() + durMs, elapsedMs: 0, remMs: durMs, frac: 0, upcoming: true, isCustom: false };
+  }
+
+  function fmtHMS(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
+
+  function fmtClock(ms) {
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function ensureMap() {
+    const container = document.getElementById('globalFlightRadarMap');
+    if (!container || typeof L === 'undefined') return false;
+    const isDark = document.documentElement.classList.contains('dark') || document.body.classList.contains('dark');
+    if (!map) {
+      map = L.map(container, {
+        zoomControl: true,
+        attributionControl: false,
+        worldCopyJump: false,
+        minZoom: 1,
+        maxZoom: 7
+      }).setView([38, 182], 2);
+    }
+    if (lastThemeDark !== isDark) {
+      lastThemeDark = isDark;
+      if (tileLayer) map.removeLayer(tileLayer);
+      const tileUrl = isDark
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+      tileLayer = L.tileLayer(tileUrl, { maxZoom: 18 }).addTo(map);
+    }
+    return true;
+  }
+
+  function renderFlight(fitBoundsNow) {
+    if (!ensureMap()) return;
+    const f = FLIGHTS[activeIdx % FLIGHTS.length];
+    const a = HUBS[f.from];
+    const b = HUBS[f.to];
+    const lat1 = a.lat, lon1 = a.lon;
+    const lat2 = b.lat, lon2 = f.altLonTo || b.lon;
+    const timing = getFlightTiming(f);
+
+    // Build Great-Circle path points
+    const pts = [];
+    const N = 48;
+    for (let i = 0; i <= N; i++) {
+      const [plat, plon] = getGreatCirclePoint(lat1, lon1, lat2, lon2, i / N);
+      pts.push([plat, plon]);
+    }
+    const [curLat, curLon, bearing] = getGreatCirclePoint(lat1, lon1, lat2, lon2, timing.frac);
+    const flownPts = [];
+    const flownSteps = Math.max(1, Math.round(timing.frac * N));
+    for (let i = 0; i <= flownSteps; i++) {
+      const [plat, plon] = getGreatCirclePoint(lat1, lon1, lat2, lon2, (i / flownSteps) * timing.frac);
+      flownPts.push([plat, plon]);
+    }
+
+    if (routeLine) map.removeLayer(routeLine);
+    if (progressLine) map.removeLayer(progressLine);
+    if (originMarker) map.removeLayer(originMarker);
+    if (destMarker) map.removeLayer(destMarker);
+    if (planeMarker) map.removeLayer(planeMarker);
+
+    routeLine = L.polyline(pts, { color: lastThemeDark ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.28)', weight: 1.6, dashArray: '4 5' }).addTo(map);
+    progressLine = L.polyline(flownPts, { color: lastThemeDark ? '#facc15' : '#dc0000', weight: 2.5 }).addTo(map);
+
+    originMarker = L.circleMarker([lat1, lon1], { radius: 4, color: '#dc0000', fillColor: '#dc0000', fillOpacity: 1 }).bindTooltip(`${f.from} ${a.name}`).addTo(map);
+    destMarker = L.circleMarker([lat2, lon2], { radius: 4, color: '#111111', fillColor: '#facc15', fillOpacity: 1, weight: 1.5 }).bindTooltip(`${f.to} ${b.name}`).addTo(map);
+
+    const planeSvg = `<div style="transform: rotate(${Math.round(bearing - 90)}deg); width:22px; height:22px; display:flex; align-items:center; justify-content:center; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.45));">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="${lastThemeDark ? '#facc15' : '#dc0000'}">
+        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)"/>
+      </svg>
+    </div>`;
+    const icon = L.divIcon({ className: '', html: planeSvg, iconSize: [22, 22], iconAnchor: [11, 11] });
+    planeMarker = L.marker([curLat, curLon], { icon }).addTo(map);
+
+    if (fitBoundsNow) {
+      map.invalidateSize();
+      map.fitBounds(L.latLngBounds(pts), { padding: [22, 32], maxZoom: 5 });
+    }
+
+    const ticker = document.getElementById('flightRadarTicker');
+    if (ticker) {
+      const pct = (timing.frac * 100).toFixed(1);
+      if (timing.upcoming) {
+        ticker.textContent = `${f.code} ${f.from} → ${f.to} · ${fmtClock(timing.depMs)} 출발 예정 (${Math.round(f.durMin / 60)}h ${f.durMin % 60}m 비행 · 도착 ${fmtClock(timing.arrMs)})`;
+      } else {
+        ticker.textContent = `${f.code} ${f.from} → ${f.to} · 경과 ${fmtHMS(timing.elapsedMs)} · 잔여 ${fmtHMS(timing.remMs)} (${pct}%) · 도착 ${fmtClock(timing.arrMs)}`;
+      }
+    }
+  }
+
+  const routeSelectEl = document.getElementById('flightRouteSelect');
+  const launchBtnEl = document.getElementById('btnFlightLaunchLax');
+  function syncLaunchButtonLabel() {
+    if (!launchBtnEl) return;
+    const f = FLIGHTS[activeIdx % FLIGHTS.length];
+    const h = Math.floor(f.durMin / 60), m = f.durMin % 60;
+    const durStr = m ? `${h}h${String(m).padStart(2, '0')}m` : `${h}h`;
+    launchBtnEl.textContent = `🛫 지금 ${f.to} ${durStr} 출발`;
+  }
+  if (routeSelectEl) {
+    routeSelectEl.innerHTML = FLIGHTS.map((f, idx) => `<option value="${idx}">${f.label}</option>`).join('');
+    routeSelectEl.value = String(activeIdx);
+    routeSelectEl.addEventListener('change', () => {
+      activeIdx = Math.max(0, Math.min(FLIGHTS.length - 1, Number(routeSelectEl.value) || 0));
+      syncLaunchButtonLabel();
+      renderFlight(true);
+    });
+  }
+  syncLaunchButtonLabel();
+
+  launchBtnEl?.addEventListener('click', () => {
+    const f = FLIGHTS[activeIdx % FLIGHTS.length];
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ flightId: f.id, depMs: Date.now() }));
+    } catch {}
+    renderFlight(true);
+    if (typeof showToast === 'function') showToast(`🛫 지금 ${HUBS[f.from].name}(${f.from})에서 ${HUBS[f.to].name}(${f.to})행 실시간 비행이 출발했습니다!`);
+  });
+
+  setTimeout(() => renderFlight(true), 350);
+  setInterval(() => renderFlight(false), 1000);
+  window.addEventListener('resize', () => { if (map) { map.invalidateSize(); renderFlight(false); } });
+  const _slideTrack = document.getElementById('homeHeroTrack');
+  if (_slideTrack && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => { setTimeout(() => { if (map) { map.invalidateSize(); renderFlight(true); } }, 400); }).observe(_slideTrack, { attributes: true, attributeFilter: ['style'] });
+  }
+  // Re-fit when Slide 2 becomes visible
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-hero-next], [data-hero-prev], [data-hero-dot]')) {
+      setTimeout(() => { if (map) { map.invalidateSize(); renderFlight(true); } }, 380);
+    }
+  });
+})();
+</script>
+
+<script>
+(function initHeroSlide1TelemetryDeck() {
+  // 1. ② D-136 수험 로드맵 & 잔여 가용 시간 계산기
+  function updateRoadmapAndHours() {
+    const startMs = new Date('2026-09-01T00:00:00+09:00').getTime();
+    const examMs = new Date('2027-04-24T09:30:00+09:00').getTime();
+    const nowMs = Date.now();
+    const pct = Math.max(4, Math.min(99, Math.round(((nowMs - startMs) / (examMs - startMs)) * 100)));
+    const bar = document.getElementById('ctaRoadmapProgressBar');
+    if (bar) bar.style.width = `${pct}%`;
+
+    const daysLeft = Math.max(1, Math.ceil((examMs - nowMs) / 86400000));
+    let dailyTargetMin = 480;
+    try {
+      if (typeof state !== 'undefined' && state.dailyGoalMinutes) dailyTargetMin = Math.max(120, Number(state.dailyGoalMinutes) || 480);
+    } catch {}
+    const dailyHrs = +(dailyTargetMin / 60).toFixed(1);
+    const totalAvailHrs = Math.round(daysLeft * dailyHrs);
+    const badge = document.getElementById('ctaAvailHoursBadge');
+    if (badge) badge.textContent = `잔여 가용 ${totalAvailHrs.toLocaleString()}h (일 ${dailyHrs}h 기준)`;
+  }
+
+  // 2. 글로벌 타임존 시계 (서울 · 런던 · 뉴욕 · LA)
+  function updateTimezones() {
+    const el = document.getElementById('globalTimezoneStrip');
+    if (!el) return;
+    const now = new Date();
+    const fmtZ = (tz) => {
+      try {
+        return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+      } catch { return '--:--'; }
+    };
+    el.innerHTML = `<span>서울 ${fmtZ('Asia/Seoul')}</span><span>런던 ${fmtZ('Europe/London')}</span><span>뉴욕 ${fmtZ('America/New_York')}</span><span>LA ${fmtZ('America/Los_Angeles')}</span>`;
+  }
+
+  // 3. Web Audio API 집중 사운드 (기내음 · 빗소리 · 장작)
+  let audioCtx = null;
+  let activeSoundType = null;
+  let activeNodes = [];
+
+  function stopFocusSound() {
+    activeNodes.forEach(n => { try { n.stop?.(); n.disconnect?.(); } catch {} });
+    activeNodes = [];
+    activeSoundType = null;
+    document.querySelectorAll('.focus-sound-btn').forEach(b => {
+      b.classList.remove('bg-[#1d1d1f]', 'text-white', 'dark:bg-[#007aff]');
+      b.classList.add('bg-white', 'text-[#1d1d1f]');
+    });
+    const st = document.getElementById('focusAudioStatus');
+    if (st) { st.textContent = '대기'; st.className = 'text-[9.5px] font-bold text-[#86868b]'; }
+  }
+
+  function startFocusSound(type) {
+    if (activeSoundType === type) { stopFocusSound(); return; }
+    stopFocusSound();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const bufSize = audioCtx.sampleRate * 3;
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (type === 'cabin') {
+          lastOut = (lastOut + 0.02 * white) / 1.02;
+          data[i] = lastOut * 3.2;
+        } else if (type === 'rain') {
+          data[i] = white * 0.45;
+        } else {
+          lastOut = (lastOut + 0.04 * white) / 1.04;
+          const crackle = Math.random() > 0.9985 ? (Math.random() * 2 - 1) * 0.9 : 0;
+          data[i] = lastOut * 2.2 + crackle;
+        }
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      if (type === 'cabin') {
+        filter.type = 'lowpass'; filter.frequency.value = 240;
+      } else if (type === 'rain') {
+        filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 0.7;
+      } else {
+        filter.type = 'lowpass'; filter.frequency.value = 620;
+      }
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.22;
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start();
+      activeNodes = [src, filter, gain];
+      activeSoundType = type;
+
+      const btn = document.querySelector(`.focus-sound-btn[data-focus-sound="${type}"]`);
+      if (btn) {
+        btn.classList.remove('bg-white', 'text-[#1d1d1f]');
+        btn.classList.add('bg-[#1d1d1f]', 'text-white', 'dark:bg-[#007aff]');
+      }
+      const st = document.getElementById('focusAudioStatus');
+      const labels = { cabin: '기내음 ON', rain: '빗소리 ON', fire: '장작 ON' };
+      if (st) { st.textContent = labels[type] || 'ON'; st.className = 'text-[9.5px] font-bold text-[#007aff]'; }
+    } catch {}
+  }
+
+  document.querySelectorAll('.focus-sound-btn').forEach(btn => {
+    btn.addEventListener('click', () => startFocusSound(btn.dataset.focusSound));
+  });
+
+  // 4a. ISS 92분 실시간 궤도 (wheretheiss.at 실측 + 케플러 주기 폴백)
+  let lastIssData = null;
+  async function fetchIssLive() {
+    try {
+      const res = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+      if (res.ok) lastIssData = await res.json();
+    } catch {}
+  }
+  function updateIssTick() {
+    const periodSec = 92.68 * 60;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const orbitFrac = (nowSec % periodSec) / periodSec;
+    const pct = Math.round(orbitFrac * 100);
+    const pctEl = document.getElementById('issOrbitPct');
+    if (pctEl) pctEl.textContent = `${pct}%`;
+
+    const posEl = document.getElementById('issPosLine');
+    if (posEl) {
+      if (lastIssData && typeof lastIssData.latitude === 'number') {
+        const lat = lastIssData.latitude.toFixed(2);
+        const lon = lastIssData.longitude.toFixed(2);
+        const alt = Math.round(lastIssData.altitude || 418);
+        const vel = Math.round(lastIssData.velocity || 27580).toLocaleString();
+        posEl.textContent = `위도 ${lat}° · 경도 ${lon}° · 고도 ${alt}km · ${vel}km/h`;
+      } else {
+        const angle = orbitFrac * Math.PI * 2;
+        const lat = (51.64 * Math.sin(angle)).toFixed(2);
+        const lon = (((orbitFrac * 360 + (nowSec / 240)) % 360) - 180).toFixed(2);
+        posEl.textContent = `위도 ${lat}° · 경도 ${lon}° · 고도 418km · 27,580km/h`;
+      }
+    }
+    const subEl = document.getElementById('issOrbitSub');
+    if (subEl) {
+      const remMin = Math.ceil((1 - orbitFrac) * 92.68);
+      subEl.textContent = `지구 1공전 92분 = 1블록 · 다음 공전 완료까지 ${remMin}분`;
+    }
+  }
+
+  // 4b. F1 캘린더 24서킷 피트월 트랙
+  const F1_CIRCUITS = [
+    { r: 'R01', name: '🇦🇺 멜버른(호주)', km: '5.28km', lap: 78, d: 'M 18 29 C 35 32 78 30 98 25 C 110 21 106 9 88 9 C 70 9 62 17 44 15 C 26 13 14 7 10 15 C 7 22 10 27 18 29 Z' },
+    { r: 'R02', name: '🇨🇳 상하이(중국)', km: '5.45km', lap: 94, d: 'M 20 28 C 12 22 12 10 24 8 C 36 6 38 18 26 19 C 40 22 72 10 96 10 C 110 10 110 28 94 29 L 28 30 Z' },
+    { r: 'R03', name: '🇯🇵 스즈카(일본)', km: '5.81km', lap: 90, d: 'M 14 26 C 8 18 18 8 34 12 L 66 25 C 82 31 108 28 108 16 C 108 7 88 8 74 16 L 44 26 C 30 31 19 31 14 26 Z' },
+    { r: 'R04', name: '🇧🇭 사키르(바레인)', km: '5.41km', lap: 91, d: 'M 16 30 L 92 30 C 106 30 106 18 92 16 L 68 15 L 74 8 L 34 8 C 20 8 18 18 28 21 L 14 23 C 10 25 11 30 16 30 Z' },
+    { r: 'R05', name: '🇸🇦 제다(사우디)', km: '6.17km', lap: 89, d: 'M 12 22 C 28 28 48 16 68 22 C 88 28 106 25 108 17 C 109 10 94 9 76 13 C 56 17 34 8 16 12 C 8 14 7 20 12 22 Z' },
+    { r: 'R06', name: '🇺🇸 마이애미(미국)', km: '5.41km', lap: 89, d: 'M 14 28 L 88 28 C 104 28 108 18 96 14 L 58 14 C 48 14 44 8 30 9 C 16 10 10 18 14 28 Z' },
+    { r: 'R07', name: '🇨🇦 몬트리올(캐나다)', km: '4.36km', lap: 73, d: 'M 14 26 L 94 26 C 106 26 108 16 96 14 L 68 15 L 48 10 L 20 12 C 10 14 8 24 14 26 Z' },
+    { r: 'R08', name: '🇲🇨 모나코(몬테카를로)', km: '3.34km', lap: 72, d: 'M 14 28 L 46 28 C 56 28 54 16 66 16 L 98 16 C 108 16 108 8 92 8 L 40 9 C 24 10 10 18 14 28 Z' },
+    { r: 'R09', name: '🇪🇸 바르셀로나(스페인)', km: '4.66km', lap: 75, d: 'M 16 29 L 86 29 C 104 29 108 16 94 12 C 80 8 68 18 54 12 C 38 6 14 12 12 22 Z' },
+    { r: 'R10', name: '🇦🇹 레드불링(오스트리아)', km: '4.32km', lap: 66, d: 'M 16 28 L 82 28 C 102 28 106 14 90 10 L 42 8 C 26 8 14 16 16 28 Z' },
+    { r: 'R11', name: '🇬🇧 실버스톤(영국)', km: '5.89km', lap: 87, d: 'M 18 28 L 68 28 L 88 18 C 104 12 96 6 76 9 L 44 10 L 24 16 C 10 20 10 28 18 28 Z' },
+    { r: 'R12', name: '🇧🇪 스파(벨기에)', km: '7.00km', lap: 105, d: 'M 14 27 L 48 27 C 60 27 64 12 80 10 C 98 8 108 16 98 24 C 86 32 54 20 34 14 C 20 10 10 18 14 27 Z' },
+    { r: 'R13', name: '🇭🇺 헝가로링(헝가리)', km: '4.38km', lap: 77, d: 'M 16 28 L 86 28 C 104 28 104 14 88 12 C 72 10 66 20 50 14 C 34 8 14 12 16 28 Z' },
+    { r: 'R14', name: '🇳🇱 잔트보르트(네덜란드)', km: '4.26km', lap: 71, d: 'M 16 27 C 38 31 80 30 98 22 C 110 16 98 8 80 10 C 60 12 50 20 32 16 C 18 13 10 21 16 27 Z' },
+    { r: 'R15', name: '🇮🇹 몬자(이탈리아)', km: '5.79km', lap: 81, d: 'M 14 28 L 88 28 C 106 28 110 10 92 10 L 48 10 C 34 10 30 19 18 19 C 6 19 4 28 14 28 Z' },
+    { r: 'R16', name: '🇪🇸 마드리드(스페인)', km: '5.47km', lap: 84, d: 'M 18 29 L 76 29 C 98 29 108 18 96 11 C 84 5 64 11 48 14 L 22 14 C 10 14 10 29 18 29 Z' },
+    { r: 'R17', name: '🇦🇿 바쿠(아제르바이잔)', km: '6.00km', lap: 102, d: 'M 12 28 L 98 28 L 98 14 L 54 14 L 46 8 L 22 10 L 12 18 Z' },
+    { r: 'R18', name: '🇸🇬 싱가포르(마리나베이)', km: '4.94km', lap: 92, d: 'M 14 28 L 88 28 L 102 18 L 86 10 L 44 10 L 28 18 L 14 18 Z' },
+    { r: 'R19', name: '🇺🇸 오스틴(미국)', km: '5.51km', lap: 95, d: 'M 14 28 L 90 28 C 106 28 104 16 88 14 L 62 18 L 46 8 L 20 12 C 10 15 10 25 14 28 Z' },
+    { r: 'R20', name: '🇲🇽 멕시코시티(멕시코)', km: '4.30km', lap: 77, d: 'M 16 28 L 92 28 C 106 28 104 14 88 12 L 54 12 L 38 18 L 16 14 Z' },
+    { r: 'R21', name: '🇧🇷 인터라고스(브라질)', km: '4.31km', lap: 71, d: 'M 18 28 L 86 28 C 104 28 104 12 86 10 C 66 8 56 18 40 14 C 24 10 12 18 18 28 Z' },
+    { r: 'R22', name: '🇺🇸 라스베이거스(미국)', km: '6.20km', lap: 93, d: 'M 14 27 L 98 27 C 108 27 108 14 96 12 L 38 12 L 22 16 C 10 19 10 27 14 27 Z' },
+    { r: 'R23', name: '🇶🇦 루사일(카타르)', km: '5.42km', lap: 83, d: 'M 16 28 L 86 28 C 104 28 106 14 90 10 C 70 6 52 14 34 12 C 18 10 10 20 16 28 Z' },
+    { r: 'R24', name: '🇦🇪 야스 마리나(아부다비)', km: '5.28km', lap: 84, d: 'M 14 28 L 90 28 L 104 18 L 86 10 L 42 10 C 26 10 14 16 14 28 Z' }
+  ];
+  let f1CircuitIdx = new Date().getDate() % F1_CIRCUITS.length;
+  const f1StartMs = Date.now();
+  function syncF1CircuitPath() {
+    const c = F1_CIRCUITS[f1CircuitIdx];
+    const pathEl = document.getElementById('f1TrackPath');
+    if (pathEl && pathEl.getAttribute('d') !== c.d) pathEl.setAttribute('d', c.d);
+    const badge = document.getElementById('f1RoundBadge');
+    if (badge) badge.textContent = `${c.r}/24`;
+  }
+  document.getElementById('btnF1Prev')?.addEventListener('click', () => {
+    f1CircuitIdx = (f1CircuitIdx - 1 + F1_CIRCUITS.length) % F1_CIRCUITS.length;
+    syncF1CircuitPath();
+    updateF1Tick();
+  });
+  document.getElementById('btnF1Next')?.addEventListener('click', () => {
+    f1CircuitIdx = (f1CircuitIdx + 1) % F1_CIRCUITS.length;
+    syncF1CircuitPath();
+    updateF1Tick();
+  });
+  function updateF1Tick() {
+    syncF1CircuitPath();
+    const c = F1_CIRCUITS[f1CircuitIdx];
+    const pathEl = document.getElementById('f1TrackPath');
+    const dotEl = document.getElementById('f1CarDot');
+    let lapNum = 1, secInLap = 0;
+    if (pathEl && dotEl && typeof pathEl.getTotalLength === 'function') {
+      const len = pathEl.getTotalLength();
+      const lapSec = c.lap;
+      const elapsed = (Date.now() - f1StartMs) / 1000;
+      const pt = pathEl.getPointAtLength(((elapsed % lapSec) / lapSec) * len);
+      dotEl.setAttribute('cx', pt.x.toFixed(1));
+      dotEl.setAttribute('cy', pt.y.toFixed(1));
+      lapNum = Math.floor(elapsed / lapSec) + 1;
+      secInLap = Math.floor(elapsed % lapSec);
+    }
+    let todayMin = 0;
+    try {
+      if (typeof state !== 'undefined' && typeof TODAY !== 'undefined') {
+        todayMin = (state.logs || []).filter(l => l.date === TODAY).reduce((a, b) => a + (Number(b.durationMinutes) || 0), 0);
+      }
+    } catch {}
+    const comp = todayMin >= 100 ? '⚪ HARD' : (todayMin >= 50 ? '🟡 MEDIUM' : '🔴 SOFT');
+    const telEl = document.getElementById('f1TelemetryLine');
+    if (telEl) telEl.textContent = `${c.name} (${c.km}) · ${comp}`;
+    const timerEl = document.getElementById('f1LapTimer');
+    if (timerEl) timerEl.textContent = `LAP ${lapNum} · 랩 타임 ${String(Math.floor(secInLap / 60)).padStart(2,'0')}:${String(secInLap % 60).padStart(2,'0')} · 오늘 ${todayMin}m`;
+  }
+
+  // 4c. 글로벌 마켓 데스크 & 환율
+  let fxRateText = 'USD 1,430 · 100JPY 952';
+  async function fetchFxLive() {
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      if (res.ok) {
+        const d = await res.json();
+        const krw = d?.rates?.KRW;
+        const jpy = d?.rates?.JPY;
+        const eur = d?.rates?.EUR;
+        if (krw && jpy) {
+          fxRateText = `USD ${Math.round(krw).toLocaleString()} · 100JPY ${Math.round((krw / jpy) * 100).toLocaleString()}`;
+        }
+        if (krw && eur) {
+          const eurEl = document.getElementById('mktEurVal');
+          if (eurEl) eurEl.textContent = Math.round(krw / eur).toLocaleString();
+        }
+      }
+    } catch {}
+    try {
+      const bRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+      if (bRes.ok) {
+        const bd = await bRes.json();
+        const btc = bd?.bitcoin?.usd;
+        if (btc) {
+          const btcEl = document.getElementById('mktBtcVal');
+          if (btcEl) btcEl.textContent = `$${Math.round(btc / 1000)}k`;
+        }
+      }
+    } catch {}
+  }
+  function updateMarketTick() {
+    const now = new Date();
+    const kstMin = ((now.getUTCHours() + 9) % 24) * 60 + now.getUTCMinutes();
+    const day = new Date(now.getTime() + 9 * 3600000).getUTCDay();
+    const isWeekday = day >= 1 && day <= 5;
+    const krxOpen = isWeekday && kstMin >= 540 && kstMin <= 930;
+    const tseOpen = isWeekday && kstMin >= 540 && kstMin <= 900;
+    const lseOpen = isWeekday && (kstMin >= 1020 || kstMin <= 90);
+    const nyseOpen = isWeekday && (kstMin >= 1410 || kstMin <= 360);
+    const tag = (name, on) => `<span class="px-1.5 py-0.5 rounded ${on ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-black/[0.05] dark:bg-white/10 text-[#86868b]'}">${name} ${on ? 'OPEN' : 'CLS'}</span>`;
+    const mktEl = document.getElementById('mktSessionsLine');
+    if (mktEl) mktEl.innerHTML = tag('KRX', krxOpen) + tag('TSE', tseOpen) + tag('LSE', lseOpen) + tag('NYSE', nyseOpen);
+    const fxEl = document.getElementById('mktFxLine');
+    if (fxEl) fxEl.textContent = fxRateText;
+  }
+
+  updateRoadmapAndHours();
+  updateTimezones();
+  updateIssTick();
+  updateF1Tick();
+  updateMarketTick();
+  fetchIssLive();
+  fetchFxLive();
+
+  setInterval(() => {
+    updateTimezones();
+    updateIssTick();
+    updateF1Tick();
+    updateMarketTick();
+  }, 1000);
+  setInterval(fetchIssLive, 15000);
+  setInterval(updateRoadmapAndHours, 60000);
+})();
+</script>
 </body>
+
 </html>
