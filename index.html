@@ -934,7 +934,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-feed-filter="all" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.05] text-[#1d1d1f]">전체</button>
-                <button type="button" data-feed-filter="weak" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">헷갈림</button>
+                <button type="button" data-feed-filter="review" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">누적복습</button>
                 <button type="button" data-feed-filter="reflection" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">회고메모</button>
                 <span id="homeFeedCount" class="ml-1 text-[11px] font-medium text-[#86868b] tabular-nums whitespace-nowrap shrink-0">0개의 기록</span>
               </div>
@@ -1929,31 +1929,13 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-[#86868b] mb-1">이해도</label>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="fLevel" value="3" class="peer hidden" checked />
-              <div class="py-2 text-center rounded-xl bg-[#f5f5f7] text-xs font-semibold text-[#6e6e73] peer-checked:bg-[#1d1d1f] peer-checked:text-white transition">완벽 이해</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="fLevel" value="2" class="peer hidden" />
-              <div class="py-2 text-center rounded-xl bg-[#f5f5f7] text-xs font-semibold text-[#6e6e73] peer-checked:bg-amber-500 peer-checked:text-white transition">조금 헷갈림</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="fLevel" value="1" class="peer hidden" />
-              <div class="py-2 text-center rounded-xl bg-[#f5f5f7] text-xs font-semibold text-[#6e6e73] peer-checked:bg-rose-500 peer-checked:text-white transition">복습 필요</div>
-            </label>
-          </div>
-        </div>
-
-        <div>
           <label class="block text-[11px] font-semibold text-[#86868b] mb-1">한 줄 회고 (선택)</label>
           <textarea id="fReflection" rows="2" placeholder="내일 다시 볼 포인트" class="w-full px-3 py-2 rounded-xl bg-[#f5f5f7] text-xs focus:outline-none focus:ring-2 focus:ring-[#007aff]"></textarea>
         </div>
 
         <label class="flex items-center gap-2 text-xs font-medium text-[#1d1d1f] cursor-pointer">
-          <input id="fAddReview" type="checkbox" class="w-4 h-4 rounded text-[#007aff]" />
-          <span>미리 알림(복습 큐)에도 함께 등록하기</span>
+          <input id="fAddReview" type="checkbox" checked class="w-4 h-4 rounded text-[#007aff]" />
+          <span>누적 복습 큐에 자동 등록 (1·3·7·14·30일 주기)</span>
         </label>
 
         <div class="flex items-center gap-2 pt-1">
@@ -2392,7 +2374,7 @@
       <div class="px-4 py-2 border-b border-black/[0.05] bg-white dark:bg-[#1c1c1e] flex gap-1.5 overflow-x-auto shrink-0">
         <button type="button" data-sam-cmd="brief" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">오늘 브리핑</button>
         <button type="button" data-sam-cmd="weakness" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">약점·과락 분석</button>
-        <button type="button" data-sam-cmd="confused" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">헷갈린 개념</button>
+        <button type="button" data-sam-cmd="confused" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">누적 복습 큐</button>
         <button type="button" data-sam-cmd="quiz" class="sam-cmd-btn px-3 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-[#007aff]/10 hover:text-[#007aff] text-[11px] font-semibold text-[#1d1d1f] whitespace-nowrap transition">1분 O/X 퀴즈</button>
         <button type="button" id="btnSamBrainDump" class="px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap transition">🧠 브레인 덤프</button>
         <button type="button" id="btnSamWeeklyReview" class="px-3 py-1.5 rounded-full bg-[#007aff]/10 hover:bg-[#007aff]/20 text-[11px] font-bold text-[#007aff] whitespace-nowrap transition">📅 주간 리뷰</button>
@@ -4088,7 +4070,7 @@ ${CTA_WAKKU_GUIDE}
           <p class="font-bold text-[#1d1d1f]">안녕하세요, PANDA AI입니다. 오늘의 학습 브리핑이에요.</p>
           <p>• 이번 주 누적 순공: <strong>${formatShortTime(weekMins)}</strong> (최다 과목: ${escapeHtml(topSubStr)})</p>
           <p>• 오늘 처리할 미리 알림·복습: <strong>${todayRems.length}건</strong> ${todayRems[0] ? `(우선: ${escapeHtml(todayRems[0].title)})` : ''}</p>
-          <p>• 헷갈림/복습 필요로 남은 기록이 총 <strong>${confusedLogs.length}건</strong> 있습니다. 시작 전 1개만 먼저 훑어보시겠어요?</p>
+          <p>• 누적 복습 큐에 대기 중인 항목이 총 <strong>${pendingRems.length}건</strong> 있습니다. 오늘 분량부터 차근차근 회수해 보세요.</p>
         `;
       }
 
@@ -4120,16 +4102,16 @@ ${CTA_WAKKU_GUIDE}
         `;
       }
 
-      // 3) Confused concepts
+      // 3) Cumulative review queue
       if (q.includes('헷갈') || q.includes('복습') || q === 'confused') {
-        if (confusedLogs.length === 0) {
-          return '<p>현재 헷갈림·복습 필요로 표시된 공부 로그가 없습니다. 아주 순조롭게 진행 중이시네요!</p>';
+        if (pendingRems.length === 0) {
+          return '<p>현재 누적 복습 큐에 대기 중인 항목이 없습니다. 새 공부 기록을 저장하면 자동으로 추가됩니다!</p>';
         }
-        const itemsHtml = confusedLogs.slice(0, 4).map(l => {
-          const sub = getSubject(l.subjectId);
-          return `<p>• <strong>[${escapeHtml(sub.name)}]</strong> ${escapeHtml(l.content)}${l.reflection ? ` — <span class="text-[#6e6e73]">${escapeHtml(l.reflection)}</span>` : ''}</p>`;
+        const itemsHtml = pendingRems.slice(0, 5).map(r => {
+          const sub = getSubject(r.subjectId);
+          return `<p>• <strong>[${escapeHtml(sub.name)}]</strong> ${escapeHtml(r.title)} <span class="text-[#6e6e73]">(${r.nextReviewDate})</span></p>`;
         }).join('');
-        return `<p class="font-bold text-[#1d1d1f]">최근 헷갈렸던 개념 ${confusedLogs.length}건 중 주요 항목이에요.</p>${itemsHtml}`;
+        return `<p class="font-bold text-[#1d1d1f]">누적 복습 큐 대기 항목 ${pendingRems.length}건 중 우선 복습 대상이에요.</p>${itemsHtml}`;
       }
 
       // 4) 1-minute CTA Quiz
@@ -5571,7 +5553,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
             : dueItems.length > 0
               ? `복습 ${dueItems.length}건이 신규 진도보다 우선입니다. 회독 품질이 점수를 만듭니다.`
               : '일일 계약 통과. 약한 과목 40분 드릴로 균형을 맞추세요.';
-        oneLiner.innerHTML = `${tip}${lastConfused ? ` · 최근 약점 <strong>${escapeHtml(getSubject(lastConfused.subjectId).name)}</strong>` : ''}${dueItems.length ? ` · 알림 <strong>${dueItems.length}</strong>` : ''}`;
+        oneLiner.innerHTML = `${tip}${dueItems.length ? ` · 오늘 누적 복습 <strong>${dueItems.length}건</strong>` : ''}`;
       }
       const dueBox = ((() => null)());
       if (dueBox) {
@@ -5833,7 +5815,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       // Center Column: Filtered & Sorted Reddit-style Post Stream
       let posts = [...state.logs];
       if (homeTopicFilter !== 'all') posts = posts.filter(l => l.subjectId === homeTopicFilter);
-      if (homeFeedFilter === 'weak') posts = posts.filter(l => l.level <= 2);
+      if (homeFeedFilter === 'review') posts = posts.filter(l => state.reviews.some(r => r.logId === l.id));
       else if (homeFeedFilter === 'reflection') posts = posts.filter(l => l.reflection && l.reflection.trim());
 
       if (homeFeedSort === 'duration') {
@@ -5847,10 +5829,10 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       if (posts.length === 0) {
         feedBox.innerHTML = '<div class="rounded-2xl border border-dashed border-black/10 p-8 text-center text-xs text-[#86868b]">조건에 맞는 공부 기록이 없습니다.</div>';
       } else {
-        const lvlMap = { 3: '완벽 이해', 2: '조금 헷갈림', 1: '복습 필요' };
         feedBox.innerHTML = posts.map(log => {
           const sub = getSubject(log.subjectId);
           const likes = log.likes || 0;
+          const hasReview = state.reviews.some(r => r.logId === log.id);
           return `
             <article class="rounded-2xl border border-black/[0.07] bg-white p-4 hover:border-black/15 transition space-y-2.5">
               <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -5862,7 +5844,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
                   ${log.source === 'capture' ? '<span>· 열품타</span>' : (log.source === 'study-room' ? '<span>· 3D 독서실</span>' : '')}
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums" style="background:${sub.tintBg}; color:${sub.text}">
-                  ${formatShortTime(log.durationMinutes)} · ${lvlMap[log.level] || '완료'}
+                  ${formatShortTime(log.durationMinutes)}${hasReview ? ' · 누적 복습' : ''}
                 </span>
               </div>
 
@@ -6644,12 +6626,9 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         { const _el = document.getElementById('fContent'); if (_el) _el.value = isEditLog ? opts.log.content : (opts.content || ''); }
         setModalMinutes(isEditLog ? Number(opts.log.durationMinutes) : 150);
 
-        const lvl = isEditLog ? String(opts.log.level) : '3';
-        const radio = document.querySelector(`input[name="fLevel"][value="${lvl}"]`);
-        if (radio) radio.checked = true;
-
         { const _el = document.getElementById('fReflection'); if (_el) _el.value = isEditLog ? (opts.log.reflection || '') : ''; }
-        { const _el = document.getElementById('fAddReview'); if (_el) _el.checked = false; }
+        const hasLinkedReview = isEditLog ? state.reviews.some(r => r.logId === opts.log.id) : true;
+        { const _el = document.getElementById('fAddReview'); if (_el) _el.checked = hasLinkedReview; }
         deleteLogBtn.classList.toggle('hidden', !isEditLog);
       }
 
@@ -6967,13 +6946,9 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
               </div>
             </div>
             <input type="text" value="${escapeHtml(item.content)}" placeholder="공부한 단원/문제 입력" class="draft-content w-full px-3 py-1.5 rounded-lg bg-white text-xs font-semibold" />
-            <div class="flex gap-2">
+            <div class="flex gap-2 items-center">
               <input type="text" value="${escapeHtml(item.reflection)}" placeholder="한 줄 회고 (선택)" class="draft-reflection flex-1 px-3 py-1.5 rounded-lg bg-white text-xs" />
-              <select class="draft-level px-2 py-1.5 rounded-lg bg-white text-xs font-semibold">
-                <option value="3" ${item.level === 3 ? 'selected' : ''}>이해</option>
-                <option value="2" ${item.level === 2 ? 'selected' : ''}>헷갈림</option>
-                <option value="1" ${item.level === 1 ? 'selected' : ''}>복습필요</option>
-              </select>
+              <span class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-700 text-[11px] font-semibold whitespace-nowrap">🔄 누적 복습 자동 등록</span>
             </div>
           </div>
         `;
@@ -7100,8 +7075,9 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
             const sub = matchedSub || allSubs[0] || { id: 'sub-1', name: '집중 공부' };
             const cleanContent = txt.replace(/^(\+공부|!로그)\s*/, '').replace(minMatch[0], '').replace(/오늘|어제/g, '').trim() || sub.name;
             if (!Array.isArray(state.logs)) state.logs = [];
+            const newQuickId = `l-nl-${Date.now()}`;
             state.logs.push({
-              id: `l-nl-${Date.now()}`,
+              id: newQuickId,
               date: targetDate,
               subjectId: sub.id,
               durationMinutes: mins,
@@ -7110,10 +7086,22 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
               reflection: '',
               source: 'quick-nl'
             });
+            state.reviews.unshift({
+              id: `r-nl-${Date.now()}`,
+              logId: newQuickId,
+              subjectId: sub.id,
+              title: cleanContent,
+              memo: '빠른 입력 · 누적 복습 자동 등록',
+              nextReviewDate: addDays(targetDate, 1),
+              status: 'pending',
+              reviewCount: 0,
+              isSpaced: true,
+              stepIndex: 0
+            });
             inp.value = '';
             saveState();
             renderAll();
-            showToast(`⚡ ${sub.name} ${mins}분 집중 기록을 바로 추가했습니다.`);
+            showToast(`⚡ ${sub.name} ${mins}분 기록 및 누적 복습 큐에 등록했습니다.`);
             return;
           }
         }
@@ -7253,7 +7241,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         else if (act === 'feynman') document.querySelector('#globalEliteProtocols [data-protocol="feynman"]')?.click();
         else if (act === 'weak' && btn.dataset.coachSub && typeof openLogModal === 'function') openLogModal({ date: TODAY, subjectId: btn.dataset.coachSub });
         else if (act === 'room') switchView('tutor');
-        else if (act === 'quiz') { if (typeof setQuizViewMode === 'function') switchView('tutor'); }
+        else if (act === 'quiz') { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); }
         else if (act === 'shutdown') window.DAPandaOpenDailyReview?.();
       });
       const q50Btn = ((() => null)());
@@ -8904,9 +8892,8 @@ ${CTA_WAKKU_GUIDE}`;
         const subjectId = (document.getElementById('fSubject')?.value || 'fin');
         const content = (document.getElementById('fContent')?.value || '').trim();
         const durationMinutes = Number((document.getElementById('fDurationTotal')?.value || 60)) || 60;
-        const level = Number(document.querySelector('input[name="fLevel"]:checked')?.value || 3);
         const reflection = (document.getElementById('fReflection')?.value || '').trim();
-        const addReview = Boolean(document.getElementById('fAddReview')?.checked) || level <= 2;
+        const addReview = Boolean(document.getElementById('fAddReview')?.checked);
 
         if (id) {
           const existing = state.logs.find(l => l.id === id);
@@ -8915,28 +8902,43 @@ ${CTA_WAKKU_GUIDE}`;
             existing.subjectId = subjectId;
             existing.content = content;
             existing.durationMinutes = durationMinutes;
-            existing.level = level;
             existing.reflection = reflection;
+            if (addReview && !state.reviews.some(r => r.logId === id)) {
+              state.reviews.unshift({
+                id: `r-${Date.now()}`,
+                logId: id,
+                subjectId,
+                title: content,
+                memo: reflection || '누적 복습 큐 자동 등록',
+                nextReviewDate: addDays(date, 1),
+                status: 'pending',
+                reviewCount: 0,
+                isSpaced: true,
+                stepIndex: 0
+              });
+            } else if (!addReview) {
+              state.reviews = state.reviews.filter(r => r.logId !== id);
+            }
           }
           showToast('수정되었습니다.');
         } else {
           const newId = `l-${Date.now()}`;
-          state.logs.push({ id: newId, date, subjectId, durationMinutes, content, level, reflection, source: 'manual' });
+          state.logs.push({ id: newId, date, subjectId, durationMinutes, content, level: 3, reflection, source: 'manual' });
           if (addReview) {
             state.reviews.unshift({
               id: `r-${Date.now()}`,
               logId: newId,
               subjectId,
               title: content,
-              memo: reflection || '복습 필요로 등록됨',
-              nextReviewDate: addDays(TODAY, 1),
+              memo: reflection || '누적 복습 큐 자동 등록',
+              nextReviewDate: addDays(date, 1),
               status: 'pending',
               reviewCount: 0,
               isSpaced: true,
               stepIndex: 0
             });
           }
-          showToast('저장되었습니다.');
+          showToast(addReview ? '저장 및 누적 복습 큐에 등록되었습니다.' : '저장되었습니다.');
         }
 
         state.weekStart = getMondayOfWeek(date);
@@ -9008,6 +9010,7 @@ ${CTA_WAKKU_GUIDE}`;
         const id = (document.getElementById('fLogId')?.value || '');
         if (id) {
           state.logs = state.logs.filter(l => l.id !== id);
+          state.reviews = state.reviews.filter(r => r.logId !== id);
           saveState();
           document.getElementById('logModal')?.classList.add('hidden');
           renderAll();
@@ -9249,24 +9252,21 @@ ${CTA_WAKKU_GUIDE}`;
           const durationMinutes = Number(card.querySelector('.draft-minutes').value) || 30;
           const content = card.querySelector('.draft-content').value.trim() || '공부 내용 미입력';
           const reflection = card.querySelector('.draft-reflection').value.trim();
-          const level = Number(card.querySelector('.draft-level').value);
           const logId = `l-${Date.now()}-${count}`;
 
-          state.logs.push({ id: logId, date: targetDate, subjectId, durationMinutes, content, level, reflection, source: 'capture' });
-          if (level <= 2) {
-            state.reviews.unshift({
-              id: `r-${Date.now()}-${count}`,
-              logId,
-              subjectId,
-              title: content,
-              memo: reflection || '열품타 기록에서 복습 필요로 체크됨',
-              nextReviewDate: addDays(TODAY, 1),
-              status: 'pending',
-              reviewCount: 0,
-              isSpaced: true,
-              stepIndex: 0
-            });
-          }
+          state.logs.push({ id: logId, date: targetDate, subjectId, durationMinutes, content, level: 3, reflection, source: 'capture' });
+          state.reviews.unshift({
+            id: `r-${Date.now()}-${count}`,
+            logId,
+            subjectId,
+            title: content,
+            memo: reflection || '열품타 기록 · 누적 복습 자동 등록',
+            nextReviewDate: addDays(targetDate, 1),
+            status: 'pending',
+            reviewCount: 0,
+            isSpaced: true,
+            stepIndex: 0
+          });
           count++;
         });
         if (typeof consumeStudyQueueForSubjects === 'function') {
