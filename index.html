@@ -763,7 +763,7 @@
                 <span class="text-[#86868b]">·</span>
                 <span id="ctaWeekendsLeft" class="font-semibold text-rose-600 tabular-nums">남은 주말</span>
               </div>
-              <div class="flex items-center gap-1.5"><span id="ctaRoadmapPctBadge" class="px-1.5 py-0.5 rounded bg-[#007aff]/10 text-[#007aff] font-black text-[10px] tabular-nums">진행률 6%</span><span id="ctaAvailHoursBadge" class="font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">잔여 가용 --h (일 8h 기준)</span></div>
+              <div class="flex items-center gap-1.5"><span id="ctaRoadmapPctBadge" class="px-1.5 py-0.5 rounded bg-[#007aff]/10 text-[#007aff] font-black text-[10px] tabular-nums">진행률 6%</span></div>
             </div>
             <div class="space-y-1">
               <div class="relative h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/10 overflow-hidden">
@@ -865,6 +865,7 @@
               <button type="button" data-owl-sub="fin" class="owl-sub-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] transition">재무회계</button>
               <button type="button" data-owl-sub="pub" class="owl-sub-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] transition">재정학</button>
             </div>
+            <button type="button" id="btnHomeOpenFormulaSheet" class="px-2.5 py-1 rounded-full bg-emerald-500/12 hover:bg-emerald-500/20 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 transition" title="재무·세법·원가 공식 정리표">📐 공식표</button>
             <button type="button" id="btnOwlShuffle" class="px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-white/[0.06] hover:bg-black/[0.07] text-[11px] font-semibold text-[#1d1d1f] dark:text-white transition" title="순서 섞기">🔀 셔플</button>
             <span id="owlCounterBadge" class="px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-white/[0.06] text-[11px] font-bold tabular-nums text-[#6e6e73] dark:text-zinc-300">1 / 873 · 0/0</span>
           </div>
@@ -1344,6 +1345,7 @@
             <span>8시 문제지 · PDF</span>
           </button>
           <button type="button" id="btnQuiz80mTimer" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-bold tabular-nums transition whitespace-nowrap" title="세무사 1차 실전 80분 타이머 시작/정지">⏱️ 80:00 실전</button>
+          <button type="button" id="btnOpenFormulaSheet" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition whitespace-nowrap" title="재무회계·세법·원가관리회계 전 범위 공식 정리표">📐 공식 정리표</button>
           <button type="button" id="btnQuizAutoGenerate" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-sm transition whitespace-nowrap">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span>오늘자 새 시험지 출제</span>
@@ -11640,7 +11642,50 @@ ${CTA_WAKKU_GUIDE}`;
   </script>
 
   <!-- Planner Shortcut & Trackpad Help Modal (?) -->
-  <div id="plannerHelpModal" class="hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="단축키 및 트랙패드 안내">
+  
+  <!-- 📐 재무회계 · 세법 · 원가관리회계 전 범위 계산 공식 정리표 모달 -->
+  <div id="formulaSheetModal" class="hidden fixed inset-0 z-[115] bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#1c1c1e] border border-black/[0.08] dark:border-white/10 shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-black/[0.07] dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 shrink-0 bg-[#fbfbfd] dark:bg-[#161618]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-black tracking-wide">2027 CTA 전 범위</span>
+            <h3 class="text-base sm:text-lg font-bold tracking-tight text-[#1d1d1f] dark:text-white">📐 계산 공식 정리표</h3>
+          </div>
+          <p class="text-[11px] text-[#86868b] mt-0.5">재무회계(K-IFRS 1118호·1007호 개정 포함) · 세법 · 원가관리회계 핵심 산식과 함정 포인트</p>
+        </div>
+        <button type="button" id="btnCloseFormulaSheet" class="px-3 py-1.5 rounded-xl bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.1] dark:hover:bg-white/20 text-xs font-bold text-[#1d1d1f] dark:text-white transition">닫기 ✕</button>
+      </div>
+
+      <!-- Subject Tabs + Search + Chapter Filter -->
+      <div class="px-4 sm:px-6 py-3 border-b border-black/[0.06] dark:border-white/10 space-y-2.5 shrink-0 bg-white dark:bg-[#1c1c1e]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="formulaSubjectTabs" class="inline-flex items-center gap-1 bg-[#f5f5f7] dark:bg-white/[0.06] p-1 rounded-2xl">
+              <button type="button" data-f-sub="fin" class="formula-sub-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] transition">재무회계</button>
+              <button type="button" data-f-sub="tax" class="formula-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6e6e73] dark:text-zinc-400 transition">세법</button>
+              <button type="button" data-f-sub="cost" class="formula-sub-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-[#6e6e73] dark:text-zinc-400 transition">원가관리회계</button>
+            </div>
+            <div id="formulaCoreToggleBar" class="inline-flex items-center gap-1 bg-[#f5f5f7] dark:bg-white/[0.06] p-1 rounded-2xl">
+              <button type="button" data-f-core="all" class="formula-core-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#007aff] text-white transition">전체 공식</button>
+              <button type="button" data-f-core="core" class="formula-core-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#6e6e73] dark:text-zinc-400 transition">핵심만</button>
+            </div>
+            <span id="formulaCountBadge" class="px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[11px] font-bold tabular-nums text-[#6e6e73] dark:text-zinc-300">0개</span>
+          </div>
+          <div class="relative flex-1 lg:max-w-xs">
+            <input id="formulaSearchInput" type="search" placeholder="공식명·기준서·세목·키워드 검색..." class="w-full px-3.5 py-1.5 rounded-xl bg-[#f5f5f7] dark:bg-white/10 text-xs text-[#1d1d1f] dark:text-white placeholder-[#86868b] border border-black/[0.06] dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-[#007aff]" />
+          </div>
+        </div>
+        <div id="formulaChapterBar" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <!-- Formula Cards Grid -->
+      <div id="formulaSheetBody" class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3.5 bg-[#f8f9fb] dark:bg-[#111113]"></div>
+    </div>
+  </div>
+
+<div id="plannerHelpModal" class="hidden fixed inset-0 z-[110] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="단축키 및 트랙패드 안내">
     <div class="bg-white dark:bg-[#141418] w-full max-w-2xl rounded-3xl shadow-2xl border border-black/10 dark:border-white/15 p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-black/[0.08] dark:border-white/10 pb-3">
         <div>
@@ -17666,15 +17711,6 @@ ${hasChoicesOrMedia
     const pctBadge = document.getElementById('ctaRoadmapPctBadge');
     if (pctBadge) pctBadge.textContent = `진행률 ${pct}%`;
 
-    const daysLeft = Math.max(1, Math.ceil((examMs - nowMs) / 86400000));
-    let dailyTargetMin = 480;
-    try {
-      if (typeof state !== 'undefined' && state.dailyGoalMinutes) dailyTargetMin = Math.max(120, Number(state.dailyGoalMinutes) || 480);
-    } catch {}
-    const dailyHrs = +(dailyTargetMin / 60).toFixed(1);
-    const totalAvailHrs = Math.round(daysLeft * dailyHrs);
-    const badge = document.getElementById('ctaAvailHoursBadge');
-    if (badge) badge.textContent = `잔여 가용 ${totalAvailHrs.toLocaleString()}h (일 ${dailyHrs}h 기준)`;
   }
 
   // 2. 글로벌 타임존 시계 (서울 · 런던 · 뉴욕 · LA)
@@ -23808,7 +23844,7 @@ ${hasChoicesOrMedia
       if (badge) badge.textContent = `${owlIdx + 1} / ${list.length} · ${owlCorrect}/${owlSolved}`;
       document.querySelectorAll('.owl-sub-btn').forEach(btn => {
         const active = btn.dataset.owlSub === owlSubFilter;
-        btn.className = `owl-sub-btn px-2.5 py-1 rounded-full text-[11px] transition ${active ? 'font-semibold bg-[#1d1d1f] text-white' : 'font-medium text-[#6e6e73] hover:text-[#1d1d1f]'}`;
+        btn.className = `owl-sub-btn px-2.5 py-1 rounded-full text-[11px] transition ${active ? 'font-semibold bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]' : 'font-medium text-[#6e6e73] dark:text-zinc-400 hover:text-[#1d1d1f] dark:hover:text-white'}`;
       });
 
       const segs = item.text.split(/(\{\{[^}]+\}\})/g);
@@ -23917,6 +23953,1098 @@ ${hasChoicesOrMedia
     });
 
     renderOwlCard();
+  })();
+
+  // ==================== 📐 계산 공식 정리표 모달 로직 ====================
+  (function initFormulaSheetModal() {
+    const FORMULA_ITEMS = [{"sub": "fin", "ch": "표시·현금흐름", "core": true, "title": "K-IFRS 1118호 · 영업손익 & 5범주 구조 (2027 개정)", "formula": "포괄손익 = [영업] + [투자] + [재무] − [법인세] ± [중단영업]", "note": "관계·공동기업 손익과 현금및현금성자산 투자수익은 투자범주, 부채성 이자비용은 재무범주로 분류."}, {"sub": "fin", "ch": "표시·현금흐름", "core": true, "title": "K-IFRS 1007호 · 간접법 영업활동 현금흐름 (2027 개정)", "formula": "영업CF = 영업손익 + 비현금비용 − 비현금수익 ± 영업운전자본 변동 − 법인세납부", "note": "출발점이 '당기순손익'에서 '영업손익'으로 통일. 일반기업은 수취 이자·배당 → 투자활동, 지급 이자·배당 → 재무활동."}, {"sub": "fin", "ch": "표시·현금흐름", "core": true, "title": "매출총이익 & 순매출액·순매입액", "formula": "순매출 = 총매출 − 매출에누리·환입·할인 | 순매입 = 총매입 + 매입부대원가 − 매입에누리·환출·할인", "note": "매입할인(조기결제)도 매입원가에서 차감. 운임 중 매입운임은 취득원가 가산, 매출운임은 판매비."}, {"sub": "fin", "ch": "표시·현금흐름", "core": false, "title": "직접법 현금흐름 · 매출 현금유입액", "formula": "매출유입 = 매출액 + (기초매출채권 − 기말매출채권) + (기말선수금 − 기초선수금) − 대손상각비(직접차감분)", "note": "매출채권 대손충당금 직접 상각 시 회수액 계산에서 대손발생액을 제외해야 함."}, {"sub": "fin", "ch": "표시·현금흐름", "core": false, "title": "직접법 현금흐름 · 매입 현금유출액", "formula": "매입유출 = 매출원가 + (기말재고 − 기초재고) + (기초매입채무 − 기말매입채무) + (기말선급금 − 기초선급금)", "note": "매출원가에 재고자산 평가손실·정상감모가 포함되어 있다면 현금유출이 아니므로 차감 조정."}, {"sub": "fin", "ch": "표시·현금흐름", "core": false, "title": "직접법 현금흐름 · 급여·비용·법인세 현금유출", "formula": "비용유출 = 포괄손익계산서 비용 + (기초미지급비용 − 기말미지급비용) + (기말선급비용 − 기초선급비용)", "note": "감가상각비·무형상각비 등 비현금비용은 비용유출에서 제외. 법인세납부액 = 법인세비용 + ΔDTL − ΔDTA + 기초미지급법인세 − 기말미지급법인세."}, {"sub": "fin", "ch": "표시·현금흐름", "core": false, "title": "자본유지개념 · 재무자본유지 vs 실물자본유지 이익", "formula": "재무자본유지 이익 = 기말순자산 − 기초순자산 − 유상증자 + 배당 | 실물자본유지 = 생산능력 유지분 초과액", "note": "실물자본유지개념에서는 자산·부채의 가격변동(보유손익)을 이익이 아닌 '자본유지조정(자본)'으로 처리."}, {"sub": "fin", "ch": "표시·현금흐름", "core": false, "title": "현금및현금성자산 조정 산식", "formula": "현금및현금성자산 = 통화·대용증권 + 요구불예금 + 취득일로부터 만기 3개월 이내 단기금융상품", "note": "당좌차월은 원칙적으로 단기차입금(부채), 사용제한 예금(질권설정 등)은 현금성자산에서 제외."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "소매재고법 · 원가율 (평균법 vs 저가법 vs 선입선출법)", "formula": "평균법 원가율 = (기초원가 + 매입원가) ÷ (기초매가 + 매입매가 + 순인상 − 순인하)", "note": "저가법(보수주의)은 분모에서 '순인하'를 제외. 선입선출법(FIFO)은 기초원가·기초매가를 모두 제외."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "매출총이익법 · 추정 기말재고", "formula": "추정 기말재고 = 판매가능재고원가 − [순매출액 × (1 − 매출총이익률)]", "note": "원가가산율(마크업 m)이 주어지면 매출총이익률 = m ÷ (1 + m)로 환산해 적용."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "재고자산 감모손실 & 평가손실", "formula": "장부기말재고 − 실사기말재고(원가) = 감모손실 | 실사원가 − 실사순실현가능가치(NRV) = 평가손실", "note": "정상감모·평가손실(환입)은 매출원가 가감, 비정상감모는 기타비용(영업외). 환입 한도는 최초 취득원가."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "원가가산율(마크업) ↔ 매출총이익률 환산", "formula": "매출총이익률(g) = m ÷ (1 + m) | 원가가산율(m) = g ÷ (1 − g)", "note": "예: 원가에 25% 이익 가산(m=25%)이면 매출총이익률은 0.25 ÷ 1.25 = 20%."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "기말재고 귀속오류 수정 (미착·위탁·시용)", "formula": "선적지인도(FOB 선적지): 선적 시 매입자 재고 | 도착지인도: 도착 시 매입자 재고 | 위탁품: 수탁자 판매 시 원가", "note": "할부판매는 소유권 유보 여부와 무관하게 인도 시점에 판매자 재고에서 제외."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "생물자산·수확물 측정 (K-IFRS 1041호)", "formula": "생물자산·수확물 장부금액 = 공정가치 − 추정 처분부대원가 (순공정가치)", "note": "최초 인식 시점 및 보고기간말 공정가치 변동손익은 전액 당기손익으로 인식."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "유형자산 감가상각 (정액·이중체감·연수합계)", "formula": "정액 = (C−S)/n | 이중체감 = 기초장부금액 × (2/n) | 연수합계 = (C−S) × (n−t+1) ÷ [n(n+1)/2]", "note": "이중체감법은 계산 시 잔존가치(S)를 차감하지 않되, 장부금액이 S 미만으로 내려가지 않게 조정."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "생산량비례법 & 연중 취득 감가상각(월할계산)", "formula": "생산량비례법 = (취득원가 − 잔존가치) × (당기실제생산량 ÷ 총추정생산량)", "note": "연중 취득 시 월할계산: 취득월부터 보고기간말까지의 월수 ÷ 12를 연간 감가상각비에 곱함."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "정부보조금 (자산차감법) 감가상각 & 처분", "formula": "연간 감가상각비 = (취득원가 − 정부보조금 − 잔존가치) ÷ 내용연수", "note": "상환의무 발생 시 미상각잔액 먼저 상계하고 초과액은 즉시 당기손익(비용) 인식."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "복구충당부채 · 취득원가 & 사후 이자비용", "formula": "초기 취득원가 가산 = 복구원가 × (1+r)^(-n) | 매기 이자비용 = 기초충당부채 × r", "note": "추정복구원가·할인율 변동 시 원가모형은 자산가감(음수 초과분만 손익), 재평가모형은 재평가잉여금 조정."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "토지·건물 일괄취득 & 비화폐성 자산교환", "formula": "일괄취득 개별원가 = 총취득원가 × (개별공정가치 ÷ 공정가치합) | 교환(실질O) = 제공자산 공정가치 ± 현금수수액", "note": "상업적 실질이 결여되거나 공정가치를 신뢰성 있게 측정할 수 없으면 제공자산의 장부금액으로 측정."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "유형자산 재평가모형 & 재평가잉여금 처리", "formula": "재평가증액 = 공정가치 − 장부금액 → 기존 재평가손실 한도 내 당기손익, 초과분 기타포괄손익(재평가잉여금)", "note": "재평가감액은 기존 재평가잉여금 한도 내 OCI 감소, 초과분 당기손익. 비례수정법 vs 총액제거법 모두 기말 장부금액 동일."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "유형자산 처분손익 & 투자부동산 공정가치모형", "formula": "유형자산 처분손익 = 순처분대가 − 처분일 장부금액 | 투자부동산 평가손익 = 기말공정가치 − 기초공정가치", "note": "투자부동산 공정가치모형은 감가상각을 하지 않으며 평가손익을 전액 당기손익으로 인식."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "차입원가 자본화 (K-IFRS 1023호)", "formula": "자본화이자 = (특정이자 − 일시투자수익) + [(연평균지출액 − 특정차입금) × 일반가중평균이자율]", "note": "자본화 총액은 당기 실제 발생 총차입원가를 초과할 수 없음. 일반차입금 가중평균이자율 = 일반이자합 ÷ 일반차입금평잔."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "차입원가 자본화 · 연평균지출액 산정", "formula": "연평균지출액 = ∑(개별지출액 × 자본화기간 월수 ÷ 12) − 특정차입금에서 지출된 금액", "note": "정부보조금이나 진행청구로 수령한 금액은 연평균지출액에서 차감. 토지와 건물 동시 건설 시 토지·건물 지출 구분."}, {"sub": "fin", "ch": "재고·유형·무형", "core": true, "title": "자산손상 & 현금창출단위(CGU) 영업권 배분", "formula": "손상차손 = 장부금액 − 회수가능액[max(순공정가치, 사용가치)]", "note": "현금창출단위(CGU) 손상 시 ① 영업권 전액 우선 감액 → ② 나머지 자산 장부금액 비례 감액(개별 회수가능액 하한). 영업권 환입 금지."}, {"sub": "fin", "ch": "재고·유형·무형", "core": false, "title": "유형·무형자산 손상차손 환입 한도", "formula": "환입 후 장부금액 ≤ min(신규 회수가능액, 손상이 없었더라면 상각 후 장부금액)", "note": "영업권 손상차손은 어떤 경우에도 환입 불가. 무형자산 개발비 자본화 시 내용연수가 유한하면 상각 실시."}, {"sub": "fin", "ch": "금융·사채·리스", "core": true, "title": "유효이자율법 & 사채 발행가액 (K-IFRS 1109호)", "formula": "발행가액 = 액면가×현가계수(r_m, n) + 액면이자×연금현가계수(r_m, n) | 이자 = 기초장부금액 × r_m", "note": "사채발행비는 발행가액에서 직접 차감하여 새로운 유효이자율 상승. 조기상환손익 = 상환가액 − 상환일 장부금액."}, {"sub": "fin", "ch": "금융·사채·리스", "core": false, "title": "연속상환사채(분할상환사채) 발행가액", "formula": "발행가액 = ∑[각 회차 (원금상환액 + 당기액면이자) × 시장이자율 현가계수]", "note": "이자비용은 매기 기초 미상환 사채 장부금액 × 유효이자율로 동일하게 적용."}, {"sub": "fin", "ch": "금융·사채·리스", "core": true, "title": "전환사채(CB) · 부채요소와 자본요소 분리", "formula": "부채요소 = 일반사채 현가(비전환 시장이자율 할인) | 전환권대가(자본) = 발행가액 − 부채요소", "note": "전환 시 부채 장부금액 + 전환권대가를 자본금·주식발행초과금으로 대체(처분손익 없음). 상환할증금은 만기상환액에 포함."}, {"sub": "fin", "ch": "금융·사채·리스", "core": false, "title": "전환사채(CB) 조기상환 & 신주인수권부사채(BW)", "formula": "CB 조기상환 시 상환대가를 부채·자본 공정가치로 배분: 부채차이 → 당기손익, 자본차이 → 자본잉여금", "note": "BW는 신주인수권 행사 시 사채가 소멸하지 않고(현금납입) 사채는 만기까지 존속."}, {"sub": "fin", "ch": "금융·사채·리스", "core": true, "title": "기대신용손실(ECL) 3단계 & 이자수익 기준", "formula": "1단계: 12개월 ECL (총장부금액×유효이자) | 2단계: 전체기간 ECL (총) | 3단계: 전체기간 ECL (순장부금액)", "note": "3단계(신용손상 발생)만 대손충당금 차감 후 '상각후원가(순장부금액)'에 유효이자율을 곱해 이자수익 인식."}, {"sub": "fin", "ch": "금융·사채·리스", "core": false, "title": "매출채권 할인(매각거래) · 현금수취액 & 처분손익", "formula": "수취현금 = 만기가액 − (만기가액 × 은행할인율 × 잔여월수 ÷ 12)", "note": "만기가액 = 액면가 + (액면가 × 표시이자율 × 만기월수 ÷ 12). 매각처분손실 = 수취현금 − 양도일 장부금액."}, {"sub": "fin", "ch": "금융·사채·리스", "core": false, "title": "금융부채 조건변경 · 실질적 변경 10% 판정", "formula": "변동률 = |기존 현금흐름 현가 − (신규 현금흐름 + 수수료) 현가| ÷ 기존 현금흐름 현가 (기준: 10%)", "note": "할인율은 모두 '기존 유효이자율' 사용. 10% 이상이면 기존 부채 제거 후 신규 부채 공정가치 인식(차이 당기손익)."}, {"sub": "fin", "ch": "금융·사채·리스", "core": false, "title": "금융자산(AC·FVOCI·FVPL) 평가 및 처분손익", "formula": "FVOCI 채무상품: 평가손익 → OCI, 처분 시 누적OCI 당기손익 재분류 | FVOCI 지분상품: 재분류 금지", "note": "FVPL은 거래원가를 취득 시 즉시 비용 처리. AC·FVOCI는 거래원가를 최초 취득원가에 가산."}, {"sub": "fin", "ch": "금융·사채·리스", "core": true, "title": "리스이용자 · 리스부채 & 사용권자산 (K-IFRS 1116호)", "formula": "사용권자산 = 리스부채(고정리스료+보증잔존가치 예상지급+매수옵션 현가) + 선급리스료 − 인센티브 + 직접원가 + 복구충당", "note": "할인율은 내재이자율 우선(알 수 없으면 증분차입이자율). 단기(12개월 이하)·소액리스는 비용 처리 선택 가능."}, {"sub": "fin", "ch": "금융·사채·리스", "core": false, "title": "리스이용자 감가상각기간 & 리스제공자(금융리스)", "formula": "사용권자산 상각기간: 소유권이전·매수옵션 확실 시 '내용연수', 그 외 'min(리스기간, 내용연수)'", "note": "금융리스 제공자 순투자 = 고정리스료 + 보증잔존가치 + 무보증잔존가치의 내재이자율 현재가치 합계."}, {"sub": "fin", "ch": "금융·사채·리스", "core": false, "title": "충당부채 최선의 추정치 & 제품보증충당부채", "formula": "기말 제품보증충당부채 = 기초잔액 + 당기 보증비용(매출액×추정률) − 당기 실제보증지출", "note": "다수 항목은 기댓값(확률가중평균), 단일 의무는 가장 가능성 높은 결과(최빈값)로 측정."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": true, "title": "건설계약 · 진행률 & 손실계약 (K-IFRS 1115호)", "formula": "누적진행률 = 누적발생원가 ÷ 총추정계약원가 | 당기수익 = 총계약수익×누적진행률 − 전기누적수익", "note": "총추정원가 > 총계약수익이면 예상총손실 중 기인식 손실 제외 잔여분 전액을 즉시 손실(충당부채)로 인식."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "수익인식 · 변동대가 & 반품권 부여 판매", "formula": "반품매출 = 총판매가 × (1 − 예상반품률) | 환불부채 = 총판매가 × 예상반품률 | 반환제품회수권 = 원가×반품률", "note": "변동대가는 기댓값 또는 최빈값 중 예측에 적합한 방법 선택(유의적 환원이 없을 가능성 매우 높은 금액 한도)."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "고객충성제도(포인트) · 거래가격 배분", "formula": "포인트 배분액 = 총거래가격 × [포인트 단독판매가격 ÷ (재화 단독판매가격 + 포인트 단독판매가격)]", "note": "포인트 단독판매가격 = 포인트 공정가치 × 예상사용률(회수율). 사용 시점에 수익 인식."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": true, "title": "이연법인세 & 법인세비용 (K-IFRS 1012호)", "formula": "법인세비용 = 당기법인세부담액 + ΔDTL − ΔDTA (자본·OCI 직접가감분 제외)", "note": "차감할 일시적차이(이연법인세자산): 자산 장부 < 세무, 부채 장부 > 세무. 소멸 시점의 확정(실질적 확정) 세율 적용."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "이연법인세자산·부채(DTA·DTL) 기말잔액 산식", "formula": "기말 DTA(또는 DTL) = 기말 누적 일시적차이 × 미래 소멸시점 세율", "note": "자본·OCI에 직접 인식한 거래(예: 유형자산 재평가잉여금)의 법인세효과는 법인세비용이 아닌 OCI·자본에 직접 가감."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": true, "title": "확정급여제도(DB) · 퇴직급여 & 재측정요소 (K-IFRS 1019호)", "formula": "당기손익 = 당기근무원가 + 순확정급여부채(DBO−PA)×할인율 | OCI = 보험수리적손익 + (실제수익 − 이자수익)", "note": "재측정요소(OCI)는 후속 기간에 당기손익으로 재분류(리사이클링) 불가."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "확정급여채무(DBO) & 사외적립자산(PA) 변동 등식", "formula": "기말DBO = 기초DBO + 당기근무원가 + 이자원가 − 급여지급 ± 보험수리적손익 ± 과거근무원가", "note": "기말PA = 기초PA + 이자수익 + 기여금납입 − 급여지급 ± (실제수익 − 이자수익). 순부채 = DBO − PA."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "주식기준보상 (주식결제형 vs 현금결제형)", "formula": "당기보상비용 = (기말예상총가득수량 × 단위당 공정가치 × 경과기간 ÷ 가득기간) − 전기누적비용", "note": "주식결제형은 '부여일' 공정가치 고정(자본), 현금결제형은 매 보고기간말 공정가치 재측정(부채)."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": true, "title": "지분법손익 & 사업결합 영업권 (K-IFRS 1028·1103호)", "formula": "영업권 = 이전대가 + 비지배지분(공정가치 or 비례) + 기존지분공정가치 − 식별가능순자산 공정가치", "note": "지분법 내부미실현손익은 지분율만큼만 제거(하향·상향 동일). 연결은 전액 제거 후 상향만 비지배지분과 안분."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "지분법투자주식 기말장부금액 항등식", "formula": "기말지분법주식 = 기초 + 지분법이익(당기순이익×지분율 ± 공정가치차이 상각 ± 내부미실현조정) − 수령배당금", "note": "취득 시 식별가능 순자산 공정가치 > 장부금액(저평가)이면 내용연수에 걸쳐 상각하며 지분법이익에서 차감."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "내부거래 미실현손익 제거 (재고·상각자산)", "formula": "재고미실현 = 기말내부재고 × 매도가산이익률 | 상각자산미실현 = 처분손익 − (처분손익 ÷ 잔여내용연수 × 경과연수)", "note": "상향판매(종속→지배) 미실현손익 조정분만 비지배지분순이익에 비지배지분율만큼 반영."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "단계적 취득 & 종속기업 지배력 상실 손익", "formula": "단계적 취득 재측정손익 = 지배력획득일 기존지분 공정가치 − 기존 장부금액 (당기손익)", "note": "지배력 상실 없이 지분율 변동(추가취득/일부처분)은 자본거래(지배주주 지분 직접 조정)로 당기손익 미인식."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "자기주식 취득·처분·감자 회계처리", "formula": "자기주식처분손익 = 처분가액 − 취득원가(자본항목) | 소각(감자)차익 = 액면가액 − 자기주식 취득원가", "note": "자기주식 거래는 자본거래이므로 당기손익이 아닌 자본(자본잉여금·자본조정)으로 처리."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "외화환산 · 기능통화 vs 표시통화 환산", "formula": "화폐성항목: 마감환율(외화환산손익 당기손익) | 비화폐성(역사적원가): 거래일환율 | 표시통화환산: 자산부채 마감, 손익 평균, 차이 OCI", "note": "FVOCI 채무상품은 화폐성이므로 상각후원가 변동은 당기손익, 공정가치 추가변동은 OCI."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": true, "title": "기본주당이익(BEPS) & 희석주당이익(DEPS)", "formula": "BEPS = (지배기업 당기순이익 − 우선주배당금) ÷ 가중평균유통보통주식수", "note": "옵션 증분주식수(자기주식법) = N − (N × 행사가 ÷ 평균주가). 반희석 잠재적보통주는 DEPS 계산에서 제외."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "희석주당이익 · 전환사채(CB) & 우선주 분자·분모 조정", "formula": "DEPS = (보통주귀속이익 + CB세후이자 + 전환우선주배당) ÷ (가중평균주식수 + CB전환주식 + 옵션증분주식)", "note": "발행일·전환일 기준 가중평균하며, 잠재적보통주는 주당증분이익이 작은 순서대로 희석성 검토."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "무상증자·주식배당·유상증자 유통주식수 소급조정", "formula": "유상증자 무상증자요소 = 권리락 직전 공정가치 ÷ 이론권리락주가", "note": "무상증자·주식분할·주식배당은 기초부터 있었던 것으로 보아 전기 비교표시 주당이익도 소급 수정."}, {"sub": "fin", "ch": "수익·법인세·연결", "core": false, "title": "중간재무보고 · 회계변경 및 오류수정", "formula": "정책변경: 소급적용(기초이익잉여금 조정) | 추정변경: 전진적용 | 중대오류: 소급재작성", "note": "정책변경과 추정변경 구분이 어려우면 추정변경(전진적용)으로 처리."}, {"sub": "fin", "ch": "수익·현금", "core": false, "title": "매각예정비유동자산 측정 (K-IFRS 1105호)", "formula": "장부금액 = min(분류 직전 장부금액, 순공정가치[공정가치 − 처분부대원가])", "note": "매각예정 분류 시점부터 감가상각을 중단하며, 순공정가치 상승 시 기존 손상차손 누계액 한도로 환입 가능."}, {"sub": "tax", "ch": "법인세법", "core": true, "title": "기업업무추진비(접대비) 손금산입 한도", "formula": "한도 = 기본한도(일반 1,200만·중소 3,600만)×(월수/12) + 수입금액×적용률(100억↓ 0.3% / 500억↓ 0.2% / 초과 0.03%)", "note": "특수관계인 거래 수입금액은 위 적용률의 10%만 적용. 문화접대비는 일반 한도의 20% 추가 인정."}, {"sub": "tax", "ch": "법인세법", "core": true, "title": "기부금 손금산입 한도 (특례 → 일반 순서)", "formula": "특례한도 = (차감소득 − 이월결손금)×50% | 일반한도 = (차감소득 − 이월결손금 − 특례손금인정)×10%", "note": "한도초과액은 10년간 이월공제 가능. 비지정기부금은 전액 손금불산입(기타사외유출)."}, {"sub": "tax", "ch": "법인세법", "core": true, "title": "지급이자 손금불산입 (4단계 적용 순서)", "formula": "업무무관자산 등 지급이자 = 총차입금이자 × [min(업무무관자산+가지급금 적수, 총차입금 적수) ÷ 총차입금 적수]", "note": "반드시 ① 채권자 불분명 → ② 비실명 채권·증권 → ③ 건설자금이자 → ④ 업무무관자산 순서로 차감 후 계산."}, {"sub": "tax", "ch": "법인세법", "core": true, "title": "가지급금 인정이자 (부당행위계산부인)", "formula": "인정이자 = (가지급금 적수 − 가수금 적수) × (당좌대출 4.6% or 가중평균차입이자율) ÷ 365 − 수령이자", "note": "시가와 대가의 차액이 3억원 이상이거나 시가의 5% 이상인 경우에만 부당행위 적용."}, {"sub": "tax", "ch": "법인세법", "core": true, "title": "대손충당금 한도 & 감가상각 시부인", "formula": "대손충당금 한도 = 세법상 채권잔액 × max(1%, 대손실적률) [금융업 2%]", "note": "감가상각은 결산조정(임의상각). 상각부인액은 유보(손금불산입), 시인부족액 범위 내 전기 부인액 추인."}, {"sub": "tax", "ch": "법인세법", "core": true, "title": "과세표준 · 이월결손금 공제한도 & 외국납부세액공제", "formula": "외국납부세액공제 한도 = 법인세 산출세액 × (국외원천소득 ÷ 과세표준)", "note": "이월결손금(15년) 공제한도: 일반법인 각사업연도소득의 80%, 중소기업·회생기업 등은 100%."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "각사업연도소득 & 세무조정 기본 구조", "formula": "각사업연도소득 = 결산상 당기순이익 + 익금산입·손금불산입 − 손금산입·익금불산입", "note": "기부금은 차감소득(기부금 지출 전 소득) 기준으로 한도 계산 후 한도초과분만 손금불산입."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "수입배당금액 익금불산입률 (지분율 구간별)", "formula": "자회사 지분율 50% 초과: 100% | 20% 이상~50% 이하: 80% | 20% 미만: 30% 익금불산입", "note": "차입금이자 차감 규정 폐지(지배·일반 구분 통합). 단, 배당기준일 전 3개월 이내 취득 주식은 제외."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "의제배당 (무상주·감자·해산·합병)", "formula": "의제배당 = 수취대가(주식 액면가 등) − 취득가액", "note": "주식발행초과금 등 자본잉여금의 자본전입은 원칙적으로 익금 불산입(자기주식 소각익 2년 내 등 예외 과세)."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "감가상각 시부인 · 상각범위액(정액법·정률법)", "formula": "정액법 = 취득원가 × 상각률 × (월수÷12) | 정률법 = 미상각잔액 × 상각률 × (월수÷12)", "note": "즉시상각의제(자본적지출의 비용처리 등)는 회사계상 감가상각비에 합산해 시부인. 잔존가치 0(정률법 5% 비망가액)."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "업무용승용차 관련비용 & 감가상각 손금한도", "formula": "감가상각비 한도 = 연 800만원 (초과액 이월) | 처분손실 한도 = 연 800만원 (10년차 잔여 일시손금)", "note": "운행기록부 미작성 시 관련비용 총액의 1,500만원까지만 인정. 사적사용분은 사용자에게 상여 처분."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "퇴직급여충당금 & 퇴직연금(DB/DC) 손금한도", "formula": "퇴직연금(DB) 한도 = max(총급여추계액 − 설정전 세법상 충당금, 0) − 기손금산입 연금충당금", "note": "세법상 퇴직급여충당금 설정률은 0%이므로, DC형은 전액 손금, DB형은 추계액 한도 내 신고조정 손금산입."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "법인세 산출세액 세율표 & 최저한세", "formula": "과표 2억↓ 9% | 200억↓ 19% | 3,000억↓ 21% | 3,000억↑ 24% (누진공제: 2천만·4억2천만·94억2천만)", "note": "최저한세: 중소 7%, 일반 10%(100억↓)·12%(1,000억↓)·17%(1,000억↑). 감면후 세액 < 최저한세면 감면배제."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "중간예납세액 계산 (직전실적 vs 자기계산)", "formula": "직전실적 기준 = (직전 산출세액 − 감면·원천·수시부과세액) × (6 ÷ 직전사업연도 월수)", "note": "상반기 결손·실적악화 시 자기계산(가결산) 선택 가능. 중소기업은 직전실적 기준 50만원 미만이면 납부의무 면제."}, {"sub": "tax", "ch": "법인세법", "core": false, "title": "토지 등 양도소득에 대한 법인세 추가과세", "formula": "추가세액 = (양도가액 − 장부금액) × 10% [주택·별장·비사업용토지] / 40% [미등기]", "note": "법인세 산출세액에 가산하여 납부하며 최저한세·감면 대상 아님."}, {"sub": "tax", "ch": "소득세법", "core": true, "title": "배당소득 Gross-up & 금융소득 종합과세 비교과세", "formula": "비교과세 = max[(종합과표×기본세율), (금융외 과표×기본세율 + 2,000만×14% + 초과배당·이자×14%)]", "note": "Gross-up(10%)은 2천만 초과분 중 법인세 과세된 내국법인 배당에만 적용. 배당세액공제는 Gross-up 가산액이 한도."}, {"sub": "tax", "ch": "소득세법", "core": true, "title": "퇴직소득 과세표준 · 산출세액 (환산급여 방식)", "formula": "과표 = (퇴직소득금액 − 근속연수공제) × (12 ÷ 근속연수) − 환산급여공제 | 세액 = (과표×기본세율) × (근속연수÷12)", "note": "근속연수 1년 미만은 1년으로 절상. 환산급여공제 구간(800만 이하 전액 등) 확인 필수."}, {"sub": "tax", "ch": "소득세법", "core": true, "title": "양도소득금액 & 양도소득 과세표준", "formula": "양도가액 − 필요경비(취득가+자본적지출+양도비) − 장기보유특별공제 − 양도소득기본공제(연 250만) = 과세표준", "note": "미등기양도자산은 장특공·기본공제 모두 배제 + 70% 단일세율 적용."}, {"sub": "tax", "ch": "소득세법", "core": false, "title": "종합소득세 기본세율 누진공제표 (6%~45%)", "formula": "1,400만↓ 6% | 5천만↓ 15%(-126만) | 8,800만↓ 24%(-576만) | 1.5억↓ 35%(-1,544만) | 3억↓ 38%(-1,994만) | 5억↓ 40% | 10억↓ 42% | 초과 45%", "note": "과세표준 구간별 누진공제액(50억이 아닌 10억 초과 45%, 누진공제 6,594만원) 정확히 암기."}, {"sub": "tax", "ch": "소득세법", "core": false, "title": "근로소득공제 & 근로소득금액 산식", "formula": "500만↓ 70% | 1,500만↓ 350만+초과×40% | 4,500만↓ 750만+초과×15% | 1억↓ 1,200만+초과×5% | 1억↑ 1,475만+초과×2% (한도 2,000만)", "note": "근로소득금액 = 총급여액(비과세 제외) − 근로소득공제."}, {"sub": "tax", "ch": "소득세법", "core": false, "title": "기타소득 필요경비 의제 & 분리과세 선택", "formula": "60% 의제(강연·원고·자문 등) | 80% 의제(공익상금·주택입주지체상금 등) | 선택적 분리과세 한도 = 기타소득금액 연 300만원", "note": "연간 기타소득금액 300만원 이하인 경우 원천징수(20%)로 납세의무 종결(분리과세) 선택 가능."}, {"sub": "tax", "ch": "소득세법", "core": false, "title": "종합소득 인적공제 & 주요 세액공제", "formula": "기본공제 1인 150만 | 추가: 경로 100만, 장애인 200만, 부녀자 50만(소득3천↓), 한부모 100만 (부녀자·한부모 중복 시 한부모)", "note": "연금계좌세액공제: 납입한도(연금저축 600만/IRP포함 900만) × 12%(총급여 5,500만↓ 15%). 표준세액공제 근로 13만·성실 12만·기타 7만."}, {"sub": "tax", "ch": "소득세법", "core": false, "title": "1세대 1주택 고가주택(12억 초과) 양도차익 안분", "formula": "과세대상 양도차익 = 전체 양도차익 × [(양도가액 − 12억원) ÷ 양도가액]", "note": "장기보유특별공제도 동일하게 (양도가액 − 12억) ÷ 양도가액 비율로 안분. 1주택 보유+거주 시 최대 80%(보유40%+거주40%)."}, {"sub": "tax", "ch": "소득세법", "core": false, "title": "연금소득공제 & 사적연금 분리과세 한도", "formula": "350만↓ 전액 | 700만↓ 350만+초과×40% | 1,400만↓ 490만+초과×20% | 초과 630만+초과×10% (한도 900만)", "note": "사적연금 수령액 연 1,500만원 이하 시 종합과세 또는 15% 분리과세 선택 가능(연금수령 시 3~5%)."}, {"sub": "tax", "ch": "부가세법", "core": true, "title": "부가가치세 납부세액 & 대손세액공제", "formula": "납부세액 = 매출세액(과세표준×10%) − 매입세액 | 대손세액공제 = 대손금액 × (10 ÷ 110)", "note": "대손세액공제는 확정신고 시에만 가능(예정신고 불가), 공급일로부터 10년이 지난 날이 속하는 과세기간 확정신고기한까지 확정분."}, {"sub": "tax", "ch": "부가세법", "core": true, "title": "의제매입세액공제 & 공통매입세액 안분", "formula": "의제매입 = min(면세농산물 매입가, 과세표준×한도율) × 공제율(2/102~9/109) | 불공제 = 공통매입 × (면세공급÷총공급)", "note": "면세비율 5% 미만(공통매입 500만↑ 제외) 또는 공통매입세액 5만원 미만이면 안분 생략 전액 공제."}, {"sub": "tax", "ch": "부가세법", "core": true, "title": "감가상각자산 납부세액 재계산 & 간이과세자", "formula": "재계산 = 공통매입 × (1 − 체감률 5%·25% × 경과과세기간) × (당기 면세비율 − 직전 면세비율)", "note": "건물·구축물 체감률 5%(10년), 기타 자산 25%(2년). 면세비율 증감 5%p 이상 시 적용. 간이과세 매입세액공제 = 매입대가×0.5%."}, {"sub": "tax", "ch": "부가세법", "core": false, "title": "간주공급 과세표준 (시가 · 감가상각자산 간주시가)", "formula": "감가상각자산 간주시가 = 취득가액 × (1 − 체감률 5% 또는 25% × 경과된 과세기간 수)", "note": "취득가액에서 체감률을 차감(경과과세기간에 취득일 속한 과세기간 포함, 처분과세기간 제외)."}, {"sub": "tax", "ch": "부가세법", "core": false, "title": "부동산 임대공급가액 · 간주임대료 산식", "formula": "간주임대료 = 임대보증금 × (임대일수 ÷ 365 [윤년 366]) × 정기예금이자율", "note": "간주임대료에 대한 부가가치세는 원칙적으로 임대인이 부담(임차인 전가 약정이 없는 한 매입세액 불공제)."}, {"sub": "tax", "ch": "부가세법", "core": false, "title": "겸영사업자 매입세액 안분 · 확정신고 정산", "formula": "정산가감액 = 총공통매입세액 × (확정과세기간 총면세공급가액 ÷ 총공급가액) − 예정신고 불공제세액", "note": "공급가액이 없으면 매입가액 비율 → 예정공급가액 비율 → 예정사용면적 비율 순으로 적용."}, {"sub": "tax", "ch": "부가세법", "core": false, "title": "세금계산서 관련 가산세율 총정리", "formula": "미발급 2% | 가공·위장 3% | 지연발급 1% | 지연수취 0.5% | 부실기재 1% (공급가액 기준)", "note": "전자세금계산서 발급명세 지연전송 0.3%, 미전송 0.5%. 동일 거래에 미발급·미전송 중복 시 높은 세율 적용."}, {"sub": "tax", "ch": "국기·상증세", "core": true, "title": "국세기본법 · 무신고·과소신고·납부지연 가산세", "formula": "무신고: 일반 20%·부정 40% | 과소신고: 일반 10%·부정 40% | 납부지연 = 미납세액 × 일수 × 0.022%", "note": "기한 후 신고 감면: 1개월 내 50%, 3개월 내 30%, 6개월 내 20%. 수정신고는 1개월 내 90% 감면부터 단계 적용."}, {"sub": "tax", "ch": "국기·상증세", "core": true, "title": "상속세·증여세 과세표준 & 세대생략 할증", "formula": "상속과표 = 과세가액 − 공제(일괄 5억 or 기초2억+인적, 배우자 5억~30억) | 할증 = 산출세액 × (세대생략재산÷과세가액) × 30%(40%)", "note": "증여재산공제(10년 합산): 배우자 6억, 직계존속 5천만(미성년 2천만), 직계비속 5천만, 기타친족 1천만."}, {"sub": "tax", "ch": "국기·상증세", "core": false, "title": "국세기본법 · 제척기간 & 징수권 소멸시효", "formula": "제척기간: 일반 5년 | 무신고 7년 | 사기·부정 10년 | 역외·상증부정 15년 | 소멸시효: 5억↑ 10년, 5억↓ 5년", "note": "압류·독촉 등 시효중단 사유 발생 시 소멸시효는 중단 후 새로 진행(정지는 기간 종료 후 잔여기간 진행)."}, {"sub": "tax", "ch": "국기·상증세", "core": false, "title": "수정신고 가산세 감면율 단계표", "formula": "1개월 내 90% | 3개월 내 75% | 6개월 내 50% | 1년 내 30% | 1년6개월 내 20% | 2년 내 10%", "note": "과소신고 가산세에만 적용되며, 부정행위·납부지연가산세에는 감면이 적용되지 않음."}, {"sub": "tax", "ch": "국기·상증세", "core": false, "title": "추정상속재산 과세가액 산입 공식", "formula": "산입액 = 미입증금액 − min(처분·인출재산가액 또는 부담채무 × 20%, 2억원)", "note": "상속개시일 전 1년 내 2억원 이상, 2년 내 5억원 이상 재산 처분·인출·채무부담 시 용도 입증 대상."}, {"sub": "tax", "ch": "국기·상증세", "core": false, "title": "상속세·증여세 세율표 & 신고세액공제", "formula": "1억↓ 10% | 5억↓ 20%(-1천만) | 10억↓ 30%(-6천만) | 30억↓ 40%(-1.6억) | 30억↑ 50%(-4.6억)", "note": "신고세액공제 = (산출세액 − 문화재징수유예 등) × 3% (기한 내 신고 시 적용)."}, {"sub": "tax", "ch": "국기·상증세", "core": false, "title": "상증세법 · 비상장주식 보충적 평가액", "formula": "1주당 평가액 = (1주당 순손익가치 × 3 + 1주당 순자산가치 × 2) ÷ 5 [부동산과다법인 2 : 3]", "note": "순손익가치 = 최근 3년간 순손익액 가중평균(3:2:1) ÷ 10%(환원율). 하한선은 순자산가치의 80%."}, {"sub": "tax", "ch": "국기·상증세", "core": false, "title": "상속세 배우자 공제 한도 계산", "formula": "배우자공제 = max[5억원, min(배우자 실제상속재산, 법정상속지분상당액, 30억원)]", "note": "배우자가 실제 상속받은 금액이 없거나 5억원 미만이라도 최소 5억원(기초·그 밖의 인적공제와 별도) 공제."}, {"sub": "cost", "ch": "배부·ABC", "core": true, "title": "보조부문 원가배부 (직접 · 단계 · 상호배부법)", "formula": "상호배부법: S1 = C1 + p21×S2,  S2 = C2 + p12×S1 (연립방정식 해를 제조·보조에 배분)", "note": "직접법은 보조부문 간 용역 무시, 단계법은 배부순서에 따라 결과가 달라짐(일반적으로 제공비율·금액 큰 순)."}, {"sub": "cost", "ch": "배부·ABC", "core": true, "title": "정상개별원가계산 · 예정배부율 & 배부차이", "formula": "예정배부율 = 예산 제조간접원가 ÷ 예정배부기준 | 배부차이 = 실제 발생 OH − (실제조업도 × 예정배부율)", "note": "실제 제조간접원가 > 예정배부액이면 과소배부(매출원가 가산 또는 총원가비례법·원가요소별비례법 배분)."}, {"sub": "cost", "ch": "배부·ABC", "core": true, "title": "활동기준원가계산(ABC) · 활동원가 배부", "formula": "활동원가배부율 = 활동원가풀 총액 ÷ 해당 활동 원가동인 총수량", "note": "단위수준·배치수준·제품수준·설비수준 4단계 원가계층 구분이 핵심."}, {"sub": "cost", "ch": "배부·ABC", "core": false, "title": "제조원가 흐름 3단계 기본 항등식", "formula": "총제조원가 = DM + DL + OH | 당기제품제조원가 = 기초재공품 + 총제조원가 − 기말재공품 | 매출원가 = 기초제품 + 제품제조원가 − 기말제품", "note": "DM(직접재료) 사용액 = 기초원재료 + 당기매입 − 기말원재료."}, {"sub": "cost", "ch": "배부·ABC", "core": false, "title": "고저점법 · 원가함수 추정 (Y = a + bX)", "formula": "단위당 변동원가(b) = (최고조업도 원가 − 최저조업도 원가) ÷ (최고조업도 − 최저조업도) | 고정원가(a) = Y − bX", "note": "조업도(X)의 최고·최저점을 선택해야 하며, 원가(Y) 기준이 아님에 주의."}, {"sub": "cost", "ch": "배부·ABC", "core": false, "title": "학습곡선 · 누적평균시간 모형", "formula": "누적평균시간 Y = a × X^b (b = ln(학습률 r) ÷ ln 2) | 총소요시간 = X × Y", "note": "누적생산량이 2배 될 때마다 누적평균단위당시간이 학습률(r%)만큼 하락."}, {"sub": "cost", "ch": "배부·ABC", "core": false, "title": "제조간접원가 배부차이 조정 3법", "formula": "총원가비례법: 기말재공품·기말제품·매출원가 총잔액 비율 | 원가요소별비례법: 각 계정 내 제조간접원가(OH) 잔액 비율", "note": "매출원가조정법은 배부차이 전액을 매출원가에 가감(기말재고 변동 없음)."}, {"sub": "cost", "ch": "종합·결합", "core": true, "title": "종합원가계산 · 완성품환산량(EUP) & 단위당 원가", "formula": "평균법 환산량 = 완성 + 기말×완성도 | FIFO 환산량 = 완성 + 기말×완성도 − 기초×전기완성도", "note": "평균법 단위당원가 = (기초원가+당기원가)÷평균법 환산량, FIFO = 당기원가÷FIFO 환산량."}, {"sub": "cost", "ch": "종합·결합", "core": true, "title": "공손품 원가배분 (검사시점 판단 공식)", "formula": "기초완성도 < 검사시점 ≤ 기말완성도 → 정상공손원가를 완성품과 기말재공품에 환산량(또는 물량) 비례 배분", "note": "기말완성도 < 검사시점이면 완성품 단독 부담. 비정상공손은 전액 당기비용(영업외비용)."}, {"sub": "cost", "ch": "종합·결합", "core": true, "title": "결합원가 배분 (NRV법 & 균등매출총이익률법)", "formula": "순실현가치(NRV) = 최종판매가치 − 추가가공원가 | 균등GM% = (∑최종판매가치 − 결합원가 − ∑추가가공원가) ÷ ∑최종판매가치", "note": "균등GM%법 배분액 = 개별 최종판매가치×(1−균등GM%) − 개별 추가가공원가. 부산물 순실현가치는 결합원가에서 차감."}, {"sub": "cost", "ch": "종합·결합", "core": false, "title": "연속공정(전공정원가 포함) 완성품환산량", "formula": "전공정원가는 공정초기(완성도 0%)에 전량 투입된 것과 동일하게 완성도 100%로 처리", "note": "선입선출법(FIFO) 적용 시 기초재공품은 전기에 이미 전공정원가를 100% 투입받았으므로 당기 전공정원가 환산량 = 0."}, {"sub": "cost", "ch": "종합·결합", "core": false, "title": "공손품 발생 시 완성품환산량(EUP) 산식", "formula": "평균법 EUP(공손포함) = 양품완성 + 기말재공품×완성도 + (정상공손 + 비정상공손)×검사시점완성도", "note": "정상공손원가 = 정상공손 EUP × 단위당원가. 비정상공손도 검사시점까지 원가를 동일하게 산출 후 영업외비용 처리."}, {"sub": "cost", "ch": "종합·결합", "core": false, "title": "결합원가 · 분리점 상대적 판매가치법 & 추가가공 의사결정", "formula": "상대적 판매가치법 배분 = 결합원가 × (분리점 판매가치 ÷ 전체 분리점 판매가치 합) | 추가가공 = 증분수익 > 추가가공원가", "note": "결합원가는 이미 발생한 매몰원가이므로 추가가공 여부 의사결정에서 완전히 무시."}, {"sub": "cost", "ch": "CVP·변동", "core": true, "title": "전부원가 vs 변동원가 영업이익 차이", "formula": "전부원가 영업이익 − 변동원가 영업이익 = (기말재고 수량 − 기초재고 수량) × 단위당 고정제조간접원가", "note": "생산량 > 판매량(재고 증가)이면 전부원가 이익이 더 큼. 초변동(스루풋)원가는 직접재료만 제품원가."}, {"sub": "cost", "ch": "CVP·변동", "core": true, "title": "CVP · 손익분기점(BEP) & 세후 목표이익", "formula": "Q_BEP = FC ÷ (P − VC) | S_BEP = FC ÷ CMR | 목표Q = [FC + 목표순이익÷(1−t)] ÷ CM_u", "note": "복수제품 CVP는 매출배합이 일정하다는 가정하에 가중평균 단위당 공헌이익(또는 가중평균 공헌이익률) 사용."}, {"sub": "cost", "ch": "CVP·변동", "core": true, "title": "안전한계율(MS%) & 영업레버리지도(DOL)", "formula": "MS% = (현재매출 − BEP매출) ÷ 현재매출 | DOL = 공헌이익(CM) ÷ 영업이익(OI) = 1 ÷ MS%", "note": "매출액 x% 증가 시 영업이익은 (x × DOL)% 증가. 손익분기점에 가까울수록 영업레버리지도는 급격히 커짐."}, {"sub": "cost", "ch": "CVP·변동", "core": false, "title": "초변동(스루풋)원가계산 영업이익 산식", "formula": "스루풋 공헌이익 = 매출액 − 매출제품의 직접재료원가 | 영업이익 = 스루풋 공헌이익 − 당기 총운영비용(DL+OH+판관)", "note": "기말재고자산에는 직접재료원가만 포함되므로 재고 증감에 따른 이익왜곡을 최소화."}, {"sub": "cost", "ch": "CVP·변동", "core": false, "title": "목표영업이익률(%) 달성 CVP 공식", "formula": "목표매출액 = 고정원가(FC) ÷ (공헌이익률 − 목표영업이익률)", "note": "세후 목표순이익률(r)이 주어지면 세전 목표영업이익률 = r ÷ (1 − 세율 t)로 환산해 대입."}, {"sub": "cost", "ch": "CVP·변동", "core": false, "title": "복수제품 손익분기점(BEP) · 가중평균 공헌이익률", "formula": "복수제품 S_BEP = 총고정원가 ÷ 가중평균 공헌이익률 [∑(제품별 CMR × 매출액배합비율)]", "note": "수량배합비율이 주어지면 가중평균 단위당공헌이익 = ∑(제품별 CM_u × 수량비율)로 묶음 수량 계산."}, {"sub": "cost", "ch": "CVP·변동", "core": false, "title": "종합예산 · 현금예산 기말현금잔액", "formula": "기말현금 = 기초현금 + 현금유입(매출액 당월·익월 회수율) − 현금유출(매입·운영·세금) + 순차입(−상환)", "note": "감가상각비 등 비현금비용은 제조간접원가·판관비 예산에서 현금유출 계산 시 반드시 차감."}, {"sub": "cost", "ch": "표준·의사결정", "core": true, "title": "직접재료·직접노무 표준원가 차이분석", "formula": "재료가격 = (AP−SP)×AQ구입 | 재료수량 = (AQ사용−SQ)×SP | 노무임률 = (AR−SR)×AH | 노무능률 = (AH−SH)×SR", "note": "SQ·SH는 반드시 '실제 생산량에 허용된 표준투입량'. 양(+)이면 불리한 차이(U), 음(−)이면 유리한 차이(F)."}, {"sub": "cost", "ch": "표준·의사결정", "core": true, "title": "제조간접원가(VOH·FOH) 차이분석", "formula": "VOH 소비=(실제−AH×SR_v), 능률=(AH−SH)×SR_v | FOH 예산=(실제−예산), 조업도=(예산−SH×SR_f)", "note": "FOH 2분법의 조업도차이는 기준조업도와 실제생산 표준조업도(SH)의 차이(통제불능 차이)."}, {"sub": "cost", "ch": "표준·의사결정", "core": true, "title": "사내 대체가격 일반공식 & 특수가격주문", "formula": "최소대체가격 = 단위당 변동원가 + 외부판매 포기에 따른 상실 공헌이익", "note": "유휴능력이 충분하면 상실 공헌이익 = 0이므로 최소대체가격 = 변동원가. 최대대체가격 = 외부시장구입가."}, {"sub": "cost", "ch": "표준·의사결정", "core": true, "title": "자본예산 · 세후 현금흐름 & 순현재가치(NPV)", "formula": "세후영업현금흐름(OCF) = (현금유입 − 현금유출)×(1−t) + 감가상각비×t | NPV = ∑[CF_t ÷ (1+r)^t] − I_0", "note": "설비 처분 시 세후현금흐름 = 처분가액 + (장부금액 − 처분가액)×t (처분손실이면 절세효과 가산)."}, {"sub": "cost", "ch": "표준·의사결정", "core": false, "title": "배합차이 & 수율차이 (복수 직접재료·노무 투입)", "formula": "배합차이 = ∑[(AQ_i − AQ합×표준비율_i) × SP_i] | 수율차이 = (AQ합 − SQ합) × 가중평균표준단가", "note": "배합차이 + 수율차이 = 총수량(능률)차이."}, {"sub": "cost", "ch": "표준·의사결정", "core": false, "title": "매출차이분석 · 시장규모차이 & 시장점유율차이", "formula": "시장규모차이 = (실제시장규모 − 예산시장규모) × 예산점유율 × 예산가중평균CM | 점유율차이 = (실제점유율 − 예산점유율) × 실제시장 × 예산가중평균CM", "note": "시장규모차이 + 시장점유율차이 = 매출수량차이(매출조업도차이 중 순수량효과)."}, {"sub": "cost", "ch": "표준·의사결정", "core": false, "title": "제약자원(병목공정) 하의 최적제품배합", "formula": "우선순위 기준 = 제품 단위당 공헌이익 ÷ 제품 단위당 제약자원 소요량 (제약자원 단위당 공헌이익)", "note": "절대 단위당 공헌이익이 아니라 '제약자원 1시간(1단위)당 공헌이익'이 가장 큰 제품부터 최대수요까지 생산."}, {"sub": "cost", "ch": "표준·의사결정", "core": false, "title": "특수주문 수락·부품 자가제조 vs 외부구입", "formula": "특수주문 최소수락가격 = 단위당 증분변동원가 + (회피불능 초과 시 단위당 상실 공헌이익 + 추가고정원가÷주문량)", "note": "자가제조 vs 외부구입: 외부구입가격과 자가제조 관련원가(변동원가 + 회피가능고정원가 + 유휴시설 기회비용) 비교."}, {"sub": "cost", "ch": "표준·의사결정", "core": false, "title": "투자중심점 성과평가 · ROI, RI, EVA", "formula": "ROI = 영업이익 ÷ 투자자산 (매출액이익률×총자산회전율) | RI = 영업이익 − (투자자산×최저필수수익률) | EVA = NOPAT − (투하자본×WACC)", "note": "ROI는 준최적화(전체 이익에 유리해도 ROI 낮아지면 기각) 문제 발생, RI·EVA는 준최적화 완화."}, {"sub": "cost", "ch": "표준·의사결정", "core": false, "title": "경제적주문량(EOQ) & 재주문점(ROP)", "formula": "EOQ = √(2 × 연간수요량 D × 1회주문원가 O ÷ 단위당연간유지원가 C) | ROP = 일평균수요 × 리드타임 + 안전재고", "note": "EOQ 지점에서는 연간 총주문원가(D/Q × O)와 연간 총유지원가(Q/2 × C)가 정확히 일치."}, {"sub": "cost", "ch": "표준·의사결정", "core": false, "title": "자본예산 · 회계적이익률(ARR) & 수익성지수(PI)", "formula": "ARR = 연평균 순이익 ÷ 평균투자액(또는 초기투자액) | PI = 미래현금유입 현가 ÷ 초기투자액(I_0) = 1 + (NPV ÷ I_0)", "note": "자본배분 제약 시 단일 프로젝트가 아닌 조합의 NPV 합이 최대가 되도록 선택(PI 순위 기준 참고)."}];
+    let activeFormulaSub = 'fin';
+    let activeFormulaCh = 'all';
+    let activeFormulaCore = 'all';
+
+    // 공식 제목(부분일치/정확일치)별 엄격 검증·이자율 가드 포함 대화형 계산기 정의
+    const FORMULA_CALCS = {
+      "K-IFRS 1007호 · 간접법 영업활동 현금흐름 (2027 개정)": {
+        rateGuide: "출발점: 당기순손익이 아닌 '영업손익'(2027 개정) · 이자·배당 수취=투자, 지급=재무",
+        inputs: [
+          { id: "op", label: "영업손익", def: 100000000 },
+          { id: "nonCashExp", label: "비현금비용(감가·대손 등 +)", def: 20000000 },
+          { id: "nonCashInc", label: "비현금수익(−)", def: 5000000 },
+          { id: "wcDelta", label: "영업운전자본 순증감(자산↑−, 부채↑+)", def: -12000000 },
+          { id: "taxPaid", label: "법인세 납부액(양수 입력)", def: 18000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.taxPaid < 0) errs.push({ level: 'error', msg: '법인세 납부액은 양수로 입력하세요 (수식에서 자동 차감됩니다).' });
+          if (v.nonCashExp < 0) errs.push({ level: 'error', msg: '비현금비용은 0 이상이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const cf = v.op + v.nonCashExp - v.nonCashInc + v.wcDelta - v.taxPaid;
+          return { main: `영업활동 현금흐름: ${fmtNum(cf)}원`, sub: `= 영업손익 ${fmtNum(v.op)} + 비현금비용 ${fmtNum(v.nonCashExp)} − 비현금수익 ${fmtNum(v.nonCashInc)} + (${fmtNum(v.wcDelta)}) − 법인세 ${fmtNum(v.taxPaid)}` };
+        }
+      },
+      "소매재고법 · 원가율 (평균법 vs 저가법 vs 선입선출법)": {
+        rateGuide: "평균법: 순인하 포함 / 저가법(보수주의): 분모에서 순인하 제외 / FIFO: 기초원가·기초매가 제외",
+        inputs: [
+          { id: "begC", label: "기초원가", def: 1000000 },
+          { id: "purC", label: "당기매입원가", def: 5000000 },
+          { id: "begR", label: "기초매가", def: 1500000 },
+          { id: "purR", label: "당기매입매가", def: 7500000 },
+          { id: "up", label: "순인상", def: 500000 },
+          { id: "down", label: "순인하", def: 300000 },
+          { id: "sales", label: "순매출액", def: 7000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.begC < 0 || v.purC < 0 || v.begR < 0 || v.purR < 0 || v.sales < 0) errs.push({ level: 'error', msg: '원가·매가·매출액은 0 이상이어야 합니다.' });
+          if (v.begR + v.purR + v.up - v.down < v.sales) errs.push({ level: 'error', msg: '순매출액이 판매가능매가를 초과할 수 없습니다.' });
+          return errs;
+        },
+        calc: v => {
+          const avgDen = v.begR + v.purR + v.up - v.down;
+          const lcmDen = v.begR + v.purR + v.up;
+          const fifoDen = v.purR + v.up - v.down;
+          const avgRate = avgDen ? (v.begC + v.purC) / avgDen : 0;
+          const lcmRate = lcmDen ? (v.begC + v.purC) / lcmDen : 0;
+          const fifoRate = fifoDen ? v.purC / fifoDen : 0;
+          const endRetail = avgDen - v.sales;
+          return {
+            main: `평균법 ${(avgRate*100).toFixed(2)}% (기말 ${fmtNum(Math.round(endRetail*avgRate))}원)`,
+            sub: `저가법 ${(lcmRate*100).toFixed(2)}% (기말 ${fmtNum(Math.round(endRetail*lcmRate))}원) · FIFO ${(fifoRate*100).toFixed(2)}% (기말 ${fmtNum(Math.round(endRetail*fifoRate))}원)`
+          };
+        }
+      },
+      "매출총이익법 · 추정 기말재고": {
+        rateGuide: "주의: 원가가산율(마크업 m)이 주어지면 매출총이익률 g = m÷(1+m)로 환산 후 입력",
+        inputs: [
+          { id: "avail", label: "판매가능재고원가", def: 10000000 },
+          { id: "sales", label: "순매출액", def: 12000000 },
+          { id: "gm", label: "매출총이익률(%)", def: 25 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.gm < 0 || v.gm >= 100) errs.push({ level: 'error', msg: '매출총이익률은 0% 이상 100% 미만이어야 합니다. (원가가산율과 혼동 주의)' });
+          if (v.avail < 0 || v.sales < 0) errs.push({ level: 'error', msg: '금액은 0 이상이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const cogs = v.sales * (1 - v.gm / 100);
+          const endInv = v.avail - cogs;
+          return { main: `추정 기말재고: ${fmtNum(Math.round(endInv))}원`, sub: `추정 매출원가: ${fmtNum(Math.round(cogs))}원` };
+        }
+      },
+      "원가가산율(마크업) ↔ 매출총이익률 환산": {
+        rateGuide: "마크업 m은 원가 기준, 매출총이익률 g는 매출액 기준 (항상 m > g)",
+        inputs: [
+          { id: "m", label: "원가가산율 m(%)", def: 25 },
+          { id: "g", label: "매출총이익률 g(%)", def: 20 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.m < 0) errs.push({ level: 'error', msg: '원가가산율(m)은 0% 이상이어야 합니다.' });
+          if (v.g < 0 || v.g >= 100) errs.push({ level: 'error', msg: '매출총이익률(g)은 0% 이상 100% 미만이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const gFromM = (v.m / (100 + v.m)) * 100;
+          const mFromG = (v.g / (100 - v.g)) * 100;
+          return { main: `m(${v.m}%) → 매출총이익률 ${gFromM.toFixed(2)}%`, sub: `g(${v.g}%) → 원가가산율 ${mFromG.toFixed(2)}%` };
+        }
+      },
+      "유형자산 감가상각 (정액·이중체감·연수합계)": {
+        rateGuide: "K-IFRS 기준: 정액·연수합계는 (C−S) 기준, 이중체감은 기초장부금액×(2/n)이되 잔존가치(S) 하한 강제 (세법은 잔존가치 0)",
+        inputs: [
+          { id: "c", label: "취득원가(C)", def: 10000000 },
+          { id: "s", label: "잔존가치(S)", def: 1000000 },
+          { id: "n", label: "내용연수(n년)", def: 5 },
+          { id: "t", label: "경과연차(t년차)", def: 1 },
+          { id: "months", label: "당기 사용월수(1~12)", def: 12 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.c <= 0) errs.push({ level: 'error', msg: '취득원가(C)는 0보다 커야 합니다.' });
+          if (v.s < 0 || v.s > v.c) errs.push({ level: 'error', msg: '잔존가치(S)는 0 이상이며 취득원가(C)를 초과할 수 없습니다.' });
+          if (v.n < 1 || !Number.isInteger(v.n)) errs.push({ level: 'error', msg: '내용연수(n)는 1 이상의 정수여야 합니다.' });
+          if (v.t < 1 || v.t > v.n || !Number.isInteger(v.t)) errs.push({ level: 'error', msg: `경과연차(t)는 1 ~ ${v.n} 사이의 정수여야 합니다.` });
+          if (v.months < 1 || v.months > 12) errs.push({ level: 'error', msg: '당기 사용월수는 1~12개월 사이여야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const mRatio = v.months / 12;
+          const sl = ((v.c - v.s) / v.n) * mRatio;
+          const sumN = (v.n * (v.n + 1)) / 2;
+          const syd = ((v.c - v.s) * (v.n - v.t + 1) / sumN) * mRatio;
+          let bv = v.c, ddb = 0, clamped = false;
+          for (let i = 1; i <= v.t; i++) {
+            const raw = bv * (2 / v.n) * (i === v.t ? mRatio : 1);
+            const maxDep = Math.max(0, bv - v.s);
+            if (raw > maxDep) clamped = true;
+            ddb = Math.min(maxDep, raw);
+            bv -= ddb;
+          }
+          return {
+            main: `${v.t}년차 정액 ${fmtNum(Math.round(sl))}원 | 이중체감 ${fmtNum(Math.round(ddb))}원`,
+            sub: `연수합계 ${fmtNum(Math.round(syd))}원 · 이중체감 잔존장부 ${fmtNum(Math.round(bv))}원${clamped ? ' (⚠ 잔존가치 하한 적용)' : ''}`
+          };
+        }
+      },
+      "정부보조금 (자산차감법) 감가상각 & 처분": {
+        rateGuide: "보조금은 취득원가에서 직접 차감 후 감가상각 (단, 보조금 > 취득원가−잔존가치 불가)",
+        inputs: [
+          { id: "c", label: "취득원가", def: 10000000 },
+          { id: "g", label: "정부보조금", def: 3000000 },
+          { id: "s", label: "잔존가치", def: 500000 },
+          { id: "n", label: "내용연수(년)", def: 5 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.c <= 0 || v.n <= 0) errs.push({ level: 'error', msg: '취득원가와 내용연수는 0보다 커야 합니다.' });
+          if (v.g < 0 || v.s < 0) errs.push({ level: 'error', msg: '정부보조금과 잔존가치는 0 이상이어야 합니다.' });
+          if (v.c - v.g < v.s) errs.push({ level: 'error', msg: '(취득원가 − 정부보조금)이 잔존가치보다 작을 수 없습니다.' });
+          return errs;
+        },
+        calc: v => {
+          const dep = (v.c - v.g - v.s) / v.n;
+          return { main: `연간 순감가상각비: ${fmtNum(Math.round(dep))}원`, sub: `보조금 상계액(연): ${fmtNum(Math.round(v.g / v.n))}원` };
+        }
+      },
+      "복구충당부채 · 취득원가 & 사후 이자비용": {
+        rateGuide: "적용 이자율: 화폐의 시간가치 + 해당 부채 특유 위험을 반영한 '세전할인율' (명목 현금흐름엔 명목할인율)",
+        inputs: [
+          { id: "fv", label: "미래 추정복구원가", def: 10000000 },
+          { id: "r", label: "세전할인율(%)", def: 5 },
+          { id: "n", label: "잔존기간(년)", def: 5 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.fv < 0) errs.push({ level: 'error', msg: '복구원가는 0 이상이어야 합니다.' });
+          if (v.r <= 0 || v.n <= 0) errs.push({ level: 'error', msg: '세전할인율과 잔존기간은 0보다 커야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const rate = v.r / 100;
+          const pv = v.fv / Math.pow(1 + rate, v.n);
+          const int1 = pv * rate;
+          return { main: `최초 취득원가 가산(현가): ${fmtNum(Math.round(pv))}원`, sub: `1차년도 이자비용: ${fmtNum(Math.round(int1))}원 (기말 충당부채 ${fmtNum(Math.round(pv + int1))}원)` };
+        }
+      },
+      "차입원가 자본화 (K-IFRS 1023호)": {
+        rateGuide: "이자율 구분: 특정차입금=실제이자−일시투자수익 / 일반차입금=가중평균이자율 (일시투자수익 차감 금지!)",
+        inputs: [
+          { id: "specInt", label: "특정차입금 실제이자", def: 4000000 },
+          { id: "tempInc", label: "특정차입 일시투자수익(−)", def: 500000 },
+          { id: "avgExp", label: "연평균지출액", def: 150000000 },
+          { id: "specPrin", label: "특정차입금 원금", def: 80000000 },
+          { id: "genRate", label: "일반차입 가중평균이자율(%)", def: 6 },
+          { id: "totActual", label: "당기 총발생 차입원가 한도", def: 12000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.specInt < 0 || v.tempInc < 0 || v.avgExp < 0 || v.specPrin < 0 || v.totActual < 0) errs.push({ level: 'error', msg: '금액 항목은 0 이상이어야 합니다.' });
+          if (v.tempInc > v.specInt) errs.push({ level: 'error', msg: '일시투자수익이 특정차입금 이자를 초과하는 경우 초과분은 자본화 차감이 아닌 투자수익입니다.' });
+          if (v.genRate < 0) errs.push({ level: 'error', msg: '일반차입금 이자율은 0% 이상이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const genExp = Math.max(0, v.avgExp - v.specPrin);
+          const raw = (v.specInt - v.tempInc) + genExp * (v.genRate / 100);
+          const cap = Math.min(v.totActual, Math.max(0, raw));
+          const capped = raw > v.totActual;
+          return {
+            main: `자본화 차입원가: ${fmtNum(Math.round(cap))}원${capped ? ' (한도 적용)' : ''}`,
+            sub: `일반차입 대상지출 ${fmtNum(genExp)}원 · 한도적용 전 ${fmtNum(Math.round(raw))}원`
+          };
+        }
+      },
+      "자산손상 & 현금창출단위(CGU) 영업권 배분": {
+        rateGuide: "회수가능액 = max(순공정가치, 사용가치) · 사용가치 할인율은 '세전할인율' 적용 (재무구조·법인세 제외)",
+        inputs: [
+          { id: "bv", label: "장부금액", def: 100000000 },
+          { id: "fv", label: "순공정가치", def: 75000000 },
+          { id: "viu", label: "사용가치", def: 82000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.bv <= 0) errs.push({ level: 'error', msg: '장부금액은 0보다 커야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const rec = Math.max(v.fv, v.viu);
+          const loss = Math.max(0, v.bv - rec);
+          return { main: `손상차손: ${fmtNum(loss)}원`, sub: `회수가능액: ${fmtNum(rec)}원 (CGU 손상 시 영업권 전액 우선 감액)` };
+        }
+      },
+      "유효이자율법 & 사채 발행가액 (K-IFRS 1109호)": {
+        rateGuide: "할인·유효이자 = 반드시 '시장(유효)이자율' 사용! 표시(액면)이자율은 오직 현금지급이자 계산에만 사용",
+        inputs: [
+          { id: "fv", label: "액면가액", def: 1000000 },
+          { id: "cr", label: "표시이자율(현금이자 전용 %)", def: 5 },
+          { id: "mr", label: "시장이자율(할인·유효이자 전용 %)", def: 8 },
+          { id: "n", label: "만기(기간 수)", def: 3 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.fv <= 0 || v.n < 1) errs.push({ level: 'error', msg: '액면가액과 만기는 0보다 커야 합니다.' });
+          if (v.mr <= 0) errs.push({ level: 'error', msg: '시장(유효)이자율은 0%보다 커야 합니다. (표시이자율 0% 무이자사채는 가능)' });
+          if (v.cr < 0) errs.push({ level: 'error', msg: '표시이자율은 0% 이상이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const r = v.mr / 100, c = v.fv * (v.cr / 100);
+          const pvF = Math.pow(1 + r, -v.n);
+          const pvA = (1 - pvF) / r;
+          const price = v.fv * pvF + c * pvA;
+          const int1 = price * r;
+          const amort1 = int1 - c;
+          const kind = price < v.fv ? '할인발행' : (price > v.fv ? '할증발행' : '액면발행');
+          return { main: `발행가액(${kind}): ${fmtNum(Math.round(price))}원`, sub: `1기 유효이자 ${fmtNum(Math.round(int1))}원 · 현금이자 ${fmtNum(Math.round(c))}원 · 상각 ${fmtNum(Math.round(Math.abs(amort1)))}원` };
+        }
+      },
+      "전환사채(CB) · 부채요소와 자본요소 분리": {
+        rateGuide: "할인율: 반드시 '전환권 없는 일반사채 시장이자율' 적용 (CB 액면이자율·표시이자율 사용 금지!)",
+        inputs: [
+          { id: "issue", label: "CB 총발행가액", def: 10000000 },
+          { id: "fv", label: "만기상환액(상환할증포함)", def: 11000000 },
+          { id: "coupon", label: "매기 현금(액면)이자", def: 200000 },
+          { id: "mr", label: "일반사채 시장이자율(%)", def: 8 },
+          { id: "n", label: "만기(년)", def: 3 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.issue <= 0 || v.fv <= 0 || v.n < 1) errs.push({ level: 'error', msg: '발행가액·만기상환액·만기는 0보다 커야 합니다.' });
+          if (v.mr <= 0) errs.push({ level: 'error', msg: '일반사채 시장이자율은 0%보다 커야 합니다.' });
+          const r = v.mr / 100;
+          const liab = v.fv * Math.pow(1 + r, -v.n) + v.coupon * ((1 - Math.pow(1 + r, -v.n)) / r);
+          if (liab > v.issue) errs.push({ level: 'error', msg: `부채요소(${fmtNum(Math.round(liab))}원)가 발행가액(${fmtNum(v.issue)}원)보다 클 수 없습니다. 시장이자율 또는 발행가액을 확인하세요.` });
+          return errs;
+        },
+        calc: v => {
+          const r = v.mr / 100;
+          const pvF = Math.pow(1 + r, -v.n);
+          const pvA = (1 - pvF) / r;
+          const liab = v.fv * pvF + v.coupon * pvA;
+          const eq = v.issue - liab;
+          return { main: `부채요소: ${fmtNum(Math.round(liab))}원 | 전환권대가(자본): ${fmtNum(Math.round(eq))}원`, sub: `1차년도 유효이자비용: ${fmtNum(Math.round(liab * r))}원` };
+        }
+      },
+      "매출채권 할인(매각거래) · 현금수취액 & 처분손익": {
+        rateGuide: "만기가액은 어음 '표시이자율', 할인료는 '은행할인율'로 계산 (두 이자율 혼동 금지!)",
+        inputs: [
+          { id: "face", label: "어음 액면가", def: 10000000 },
+          { id: "cr", label: "어음 표시이자율(연 %)", def: 6 },
+          { id: "totM", label: "어음 전체만기(월)", def: 6 },
+          { id: "dr", label: "은행할인율(연 %)", def: 10 },
+          { id: "remM", label: "할인 잔여월수(월)", def: 4 },
+          { id: "bv", label: "양도일 장부금액", def: 10100000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.remM > v.totM) errs.push({ level: 'error', msg: '할인 잔여월수가 전체 만기월수를 초과할 수 없습니다.' });
+          if (v.totM < 1 || v.remM < 0 || v.dr < 0 || v.cr < 0) errs.push({ level: 'error', msg: '월수와 이자율은 올바른 양수여야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const mat = v.face * (1 + (v.cr / 100) * (v.totM / 12));
+          const disc = mat * (v.dr / 100) * (v.remM / 12);
+          const cash = mat - disc;
+          const pnl = cash - v.bv;
+          return { main: `수취현금: ${fmtNum(Math.round(cash))}원 | 처분손익: ${fmtNum(Math.round(pnl))}원`, sub: `만기가액 ${fmtNum(Math.round(mat))}원 − 할인료 ${fmtNum(Math.round(disc))}원` };
+        }
+      },
+      "금융부채 조건변경 · 실질적 변경 10% 판정": {
+        rateGuide: "할인율 강제: 변경 후 새로운 시장이자율이 아닌 '최초 유효이자율(기존 유효이자율)'로 할인!",
+        inputs: [
+          { id: "oldPv", label: "기존 현금흐름 현가(기존유효이자율)", def: 100000000 },
+          { id: "newPv", label: "신규 현금흐름+수수료 현가(기존유효이자율)", def: 88000000 }
+        ],
+        validate: v => v.oldPv <= 0 ? [{ level: 'error', msg: '기존 현금흐름 현가는 0보다 커야 합니다.' }] : [],
+        calc: v => {
+          const pct = Math.abs(v.oldPv - v.newPv) / v.oldPv * 100;
+          return { main: `변동률: ${pct.toFixed(2)}% → ${pct >= 10 ? '실질적 변경 (기존부채 제거·소멸손익)' : '비실질적 변경 (조건변경손익 인식)'}`, sub: `기준: 10% 이상 여부` };
+        }
+      },
+      "리스이용자 · 리스부채 & 사용권자산 (K-IFRS 1116호)": {
+        rateGuide: "할인율 순위: ① 리스 내재이자율(알 수 있으면 무조건 우선!) ② 알 수 없을 때만 '증분차입이자율' (변동리스료 제외, 보증잔존가치는 지급예상액만!)",
+        inputs: [
+          { id: "knowImplicit", label: "내재이자율 파악 가능=1, 불가=0", def: 1 },
+          { id: "impRate", label: "내재이자율(%)", def: 6 },
+          { id: "incRate", label: "증분차입이자율(%)", def: 7 },
+          { id: "pmt", label: "매기말 고정리스료", def: 10000000 },
+          { id: "n", label: "리스기간(년)", def: 5 },
+          { id: "guaran", label: "잔존가치보증 지급예상액(기말)", def: 2000000 },
+          { id: "prepaid", label: "개시일 지급액−인센티브+직접원가+복구현가", def: 1000000 },
+          { id: "life", label: "기초자산 내용연수(년)", def: 8 },
+          { id: "ownTransfer", label: "소유권이전/매수확실=1, 아님=0", def: 0 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.n < 1 || v.life < 1) errs.push({ level: 'error', msg: '리스기간과 내용연수는 1년 이상이어야 합니다.' });
+          if (v.knowImplicit === 1 && v.impRate <= 0) errs.push({ level: 'error', msg: '내재이자율을 알 수 있는 경우 내재이자율(0% 초과)을 반드시 적용해야 합니다! (증분차입이자율 대체 금지)' });
+          if (v.knowImplicit === 0 && v.incRate <= 0) errs.push({ level: 'error', msg: '내재이자율을 알 수 없는 경우 증분차입이자율(0% 초과)을 입력하세요.' });
+          if (v.knowImplicit === 1 && v.incRate > 0 && v.incRate !== v.impRate) {
+            errs.push({ level: 'warn', msg: `내재이자율(${v.impRate}%) 파악 가능 상태이므로 증분차입이자율(${v.incRate}%)은 무시하고 내재이자율을 적용합니다.` });
+          }
+          return errs;
+        },
+        calc: v => {
+          const r = (v.knowImplicit ? v.impRate : v.incRate) / 100;
+          const pvF = Math.pow(1 + r, -v.n);
+          const pvA = (1 - pvF) / r;
+          const liab = v.pmt * pvA + v.guaran * pvF;
+          const rou = liab + v.prepaid;
+          const depYrs = v.ownTransfer ? v.life : Math.min(v.n, v.life);
+          return {
+            main: `리스부채: ${fmtNum(Math.round(liab))}원 | 사용권자산: ${fmtNum(Math.round(rou))}원`,
+            sub: `적용이자율 ${(r*100).toFixed(2)}% · 상각기간 ${depYrs}년 (연 감가 ${fmtNum(Math.round(rou / depYrs))}원)`
+          };
+        }
+      },
+      "건설계약 · 진행률 & 손실계약 (K-IFRS 1115호)": {
+        rateGuide: "총추정계약원가 > 총계약수익인 경우(손실계약) 잔여 예상손실 전액을 즉시 충당부채로 인식",
+        inputs: [
+          { id: "rev", label: "총계약수익", def: 100000000 },
+          { id: "cumCost", label: "당기말 누적발생원가", def: 45000000 },
+          { id: "estCost", label: "총추정계약원가", def: 90000000 },
+          { id: "prevRev", label: "전기까지 누적수익", def: 20000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.estCost <= 0 || v.rev < 0 || v.cumCost < 0) errs.push({ level: 'error', msg: '총추정원가는 0보다 커야 하며 원가·수익은 음수가 될 수 없습니다.' });
+          if (v.cumCost > v.estCost) errs.push({ level: 'error', msg: '누적발생원가가 총추정계약원가를 초과할 수 없습니다.' });
+          return errs;
+        },
+        calc: v => {
+          const pct = v.cumCost / v.estCost;
+          const cumRev = v.rev * pct;
+          const curRev = cumRev - v.prevRev;
+          const totalLoss = v.estCost > v.rev ? (v.estCost - v.rev) : 0;
+          return { main: `누적진행률 ${(pct*100).toFixed(2)}% · 당기수익 ${fmtNum(Math.round(curRev))}원`, sub: totalLoss > 0 ? `손실계약 예상총손실: ${fmtNum(totalLoss)}원 (기인식분 제외 전액 즉시 손실)` : `누적수익 ${fmtNum(Math.round(cumRev))}원` };
+        }
+      },
+      "이연법인세 & 법인세비용 (K-IFRS 1012호)": {
+        rateGuide: "적용 세율: 현재 세율이 아닌 '일시적차이가 소멸될 미래 기간의 확정(실질적 확정) 세율' 적용",
+        inputs: [
+          { id: "curTax", label: "당기법인세부담액", def: 25000000 },
+          { id: "dDtl", label: "DTL 순증감(손익귀속분)", def: 4000000 },
+          { id: "dDta", label: "DTA 순증감(손익귀속분)", def: 1500000 }
+        ],
+        validate: v => v.curTax < 0 ? [{ level: 'error', msg: '당기법인세부담액은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const exp = v.curTax + v.dDtl - v.dDta;
+          return { main: `법인세비용: ${fmtNum(exp)}원`, sub: `= 당기법인세 ${fmtNum(v.curTax)} + ΔDTL ${fmtNum(v.dDtl)} − ΔDTA ${fmtNum(v.dDta)}` };
+        }
+      },
+      "기본주당이익(BEPS) & 희석주당이익(DEPS)": {
+        rateGuide: "옵션(워런트) 희석성 판정: 평균주가 > 행사가격일 때만 희석적 (평균주가 ≤ 행사가격이면 반희석 → 제외!)",
+        inputs: [
+          { id: "ni", label: "지배기업 당기순이익", def: 500000000 },
+          { id: "prefDiv", label: "우선주배당금(차감)", def: 20000000 },
+          { id: "shares", label: "가중평균보통주식수", def: 100000 },
+          { id: "optN", label: "옵션 주식수(N)", def: 10000 },
+          { id: "exP", label: "행사가격", def: 4000 },
+          { id: "avgP", label: "평균주가", def: 10000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.shares <= 0) errs.push({ level: 'error', msg: '가중평균보통주식수는 0보다 커야 합니다.' });
+          if (v.optN > 0 && v.avgP <= v.exP) errs.push({ level: 'warn', msg: '평균주가 ≤ 행사가격이므로 옵션은 반희석적(외가격)입니다. DEPS 계산에서 자동 제외됩니다.' });
+          return errs;
+        },
+        calc: v => {
+          const num = v.ni - v.prefDiv;
+          const beps = num / v.shares;
+          const inc = v.avgP > v.exP ? v.optN - (v.optN * v.exP / v.avgP) : 0;
+          const deps = num / (v.shares + inc);
+          return { main: `BEPS: ${fmtNum(Math.round(beps))}원 | DEPS: ${fmtNum(Math.round(deps))}원`, sub: `옵션 증분주식수(자기주식법): ${fmtNum(Math.round(inc))}주` };
+        }
+      },
+      "기업업무추진비(접대비) 손금산입 한도": {
+        rateGuide: "특수관계인 거래 수입금액은 일반 수입금액 한도율의 10%만 적용 · 사업연도 월수 1~12 필수",
+        inputs: [
+          { id: "isSme", label: "중소기업=1, 일반=0", def: 1 },
+          { id: "months", label: "사업연도 월수(1~12)", def: 12 },
+          { id: "revGen", label: "일반 수입금액", def: 15000000000 },
+          { id: "revRel", label: "특수관계인 수입금액", def: 2000000000 },
+          { id: "actual", label: "지출한 접대비", def: 80000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (![0, 1].includes(v.isSme)) errs.push({ level: 'error', msg: '중소기업 여부는 1 또는 0으로 입력하세요.' });
+          if (v.months < 1 || v.months > 12) errs.push({ level: 'error', msg: '사업연도 월수는 1~12 사이여야 합니다.' });
+          if (v.revGen < 0 || v.revRel < 0 || v.actual < 0) errs.push({ level: 'error', msg: '수입금액과 지출액은 0 이상이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const base = (v.isSme ? 36000000 : 12000000) * (v.months / 12);
+          const calcRevLimit = r => {
+            if (r <= 10000000000) return r * 0.003;
+            if (r <= 50000000000) return 30000000 + (r - 10000000000) * 0.002;
+            return 110000000 + (r - 50000000000) * 0.0003;
+          };
+          const revTot = calcRevLimit(v.revGen + v.revRel);
+          const revGenOnly = calcRevLimit(v.revGen);
+          const relAdd = (revTot - revGenOnly) * 0.1;
+          const limit = base + revGenOnly + relAdd;
+          const disallow = Math.max(0, v.actual - limit);
+          return { main: `손금산입 한도: ${fmtNum(Math.round(limit))}원`, sub: `한도초과 손금불산입(기타사외유출): ${fmtNum(Math.round(disallow))}원` };
+        }
+      },
+      "기부금 손금산입 한도 (특례 → 일반 순서)": {
+        rateGuide: "적용 순서 강제: 반드시 ① 특례기부금(50%) 한도 먼저 계산 → 특례 손금인정액 차감 후 ② 일반기부금(10%)",
+        inputs: [
+          { id: "inc", label: "차감소득금액", def: 200000000 },
+          { id: "loss", label: "이월결손금", def: 20000000 },
+          { id: "spec", label: "지출 특례기부금", def: 50000000 },
+          { id: "gen", label: "지출 일반기부금", def: 20000000 }
+        ],
+        validate: v => (v.loss < 0 || v.spec < 0 || v.gen < 0) ? [{ level: 'error', msg: '이월결손금과 기부금 지출액은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const base = Math.max(0, v.inc - v.loss);
+          const specLim = base * 0.5;
+          const specAllow = Math.min(v.spec, specLim);
+          const genLim = Math.max(0, base - specAllow) * 0.1;
+          const genAllow = Math.min(v.gen, genLim);
+          return { main: `특례한도 ${fmtNum(Math.round(specLim))}원(초과 ${fmtNum(Math.round(v.spec-specAllow))}) | 일반한도 ${fmtNum(Math.round(genLim))}원`, sub: `일반기부금 한도초과: ${fmtNum(Math.round(v.gen - genAllow))}원` };
+        }
+      },
+      "지급이자 손금불산입 (4단계 적용 순서)": {
+        rateGuide: "적용 순서: ① 채권자불분명 → ② 비실명채권 → ③ 건설자금이자 차감 후 ④ 업무무관자산 지급이자 계산",
+        inputs: [
+          { id: "intAmt", label: "1~3단계 차감 후 차입금이자", def: 30000000 },
+          { id: "nonBiz", label: "업무무관자산+가지급금 적수", def: 18250000000 },
+          { id: "totDebt", label: "총차입금 적수", def: 73000000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.intAmt < 0 || v.nonBiz < 0 || v.totDebt <= 0) errs.push({ level: 'error', msg: '총차입금 적수는 0보다 커야 하며 이자·적수는 0 이상이어야 합니다.' });
+          if (v.nonBiz > v.totDebt) errs.push({ level: 'warn', msg: '업무무관자산+가지급금 적수가 총차입금 적수를 초과하여 분자 한도를 총차입금 적수(100%)로 제한합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const ratio = Math.min(v.nonBiz, v.totDebt) / v.totDebt;
+          const disallow = v.intAmt * ratio;
+          return { main: `지급이자 손금불산입: ${fmtNum(Math.round(disallow))}원`, sub: `인정비율 ${(ratio*100).toFixed(2)}%` };
+        }
+      },
+      "가지급금 인정이자 (부당행위계산부인)": {
+        rateGuide: "원칙: 가중평균차입이자율 (단, 차입금 없거나 선택 시 당좌대출이자율 4.6% 3년 의무) · 3억 이상 또는 5% 이상만 과세",
+        inputs: [
+          { id: "loan", label: "가지급금 적수", def: 36500000000 },
+          { id: "dep", label: "동일인 가수금 적수", def: 0 },
+          { id: "useDefaultRate", label: "당좌대출(4.6%) 선택=1, 가중평균=0", def: 1 },
+          { id: "wAvgRate", label: "가중평균차입이자율(%)", def: 5.2 },
+          { id: "paid", label: "실제 수령이자", def: 1000000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.loan < 0 || v.dep < 0 || v.paid < 0) errs.push({ level: 'error', msg: '적수와 수령이자는 0 이상이어야 합니다.' });
+          if (v.useDefaultRate === 0 && v.wAvgRate <= 0) errs.push({ level: 'error', msg: '가중평균차입이자율 적용 시 0%보다 큰 이자율을 입력해야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const rate = v.useDefaultRate ? 4.6 : v.wAvgRate;
+          const net = Math.max(0, v.loan - v.dep);
+          const fair = net * (rate / 100) / 365;
+          const diff = fair - v.paid;
+          const apply = diff >= 300000000 || (fair > 0 && Math.abs(diff) / fair >= 0.05);
+          return {
+            main: `시가이자(${rate}%): ${fmtNum(Math.round(fair))}원 · 차액 ${fmtNum(Math.round(diff))}원`,
+            sub: apply ? `부당행위 요건 충족 → 익금산입(상여 등) ${fmtNum(Math.round(Math.max(0, diff)))}원` : `⚠ 3억 및 5% 요건 모두 미달 → 부당행위 부인 미적용(0원)`
+          };
+        }
+      },
+      "감가상각 시부인 · 상각범위액(정액법·정률법)": {
+        rateGuide: "세법상 정액법은 잔존가치 0원! 정률법은 미상각잔액×상각률 · 시인부족액 발생 시 '전기 상각부인액(유보)' 한도 내에서만 추인!",
+        inputs: [
+          { id: "isSl", label: "정액법=1, 정률법=0", def: 1 },
+          { id: "cost", label: "세법상 취득가액(즉시상각포함)", def: 10000000 },
+          { id: "prevDep", label: "전기말 세법상 상각누계액(부인액제외)", def: 2000000 },
+          { id: "rate", label: "세법상 상각률(%)", def: 20 },
+          { id: "months", label: "당기 사용월수(1~12)", def: 12 },
+          { id: "compDep", label: "회사계상 상각비", def: 2500000 },
+          { id: "prevDis", label: "전기말 상각부인액(유보 잔액)", def: 300000 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.cost <= 0 || v.rate <= 0 || v.rate > 100) errs.push({ level: 'error', msg: '취득가액과 상각률(0~100%)을 올바르게 입력하세요.' });
+          if (v.months < 1 || v.months > 12) errs.push({ level: 'error', msg: '당기 사용월수는 1~12 사이여야 합니다.' });
+          if (v.prevDep < 0 || v.compDep < 0 || v.prevDis < 0) errs.push({ level: 'error', msg: '금액은 0 이상이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const limit = v.isSl
+            ? v.cost * (v.rate / 100) * (v.months / 12)
+            : Math.max(0, v.cost - v.prevDep) * (v.rate / 100) * (v.months / 12);
+          const diff = v.compDep - limit;
+          if (diff > 0) {
+            return { main: `상각부인액(손금불산입·유보): ${fmtNum(Math.round(diff))}원`, sub: `세법상 한도 ${fmtNum(Math.round(limit))}원 vs 회사계상 ${fmtNum(v.compDep)}원` };
+          } else {
+            const avail = Math.abs(diff);
+            const recon = Math.min(avail, v.prevDis);
+            return { main: `시인부족액 ${fmtNum(Math.round(avail))}원 → 전기부인액 손금추인(△유보): ${fmtNum(Math.round(recon))}원`, sub: `기말 유보잔액: ${fmtNum(Math.round(v.prevDis - recon))}원 (유보 한도 내 추인)` };
+          }
+        }
+      },
+      "대손충당금 한도 & 감가상각 시부인": {
+        rateGuide: "일반법인 max(1%, 대손실적률) · 금융업 max(2%, 대손실적률)",
+        inputs: [
+          { id: "ar", label: "세법상 채권잔액", def: 500000000 },
+          { id: "histLoss", label: "전기대손금 ÷ 전기초채권(%)", def: 1.5 },
+          { id: "comp", label: "회사계상 충당금", def: 10000000 }
+        ],
+        validate: v => (v.ar < 0 || v.histLoss < 0 || v.comp < 0) ? [{ level: 'error', msg: '채권잔액·대손실적률·충당금은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const rate = Math.max(1, v.histLoss) / 100;
+          const lim = v.ar * rate;
+          const over = Math.max(0, v.comp - lim);
+          return { main: `세법상 한도(${(rate*100).toFixed(2)}%): ${fmtNum(Math.round(lim))}원`, sub: `한도초과 손금불산입(유보): ${fmtNum(Math.round(over))}원` };
+        }
+      },
+      "과세표준 · 이월결손금 공제한도 & 외국납부세액공제": {
+        rateGuide: "일반법인 이월결손금 공제한도는 각사업연도소득의 80% (중소기업 100%)",
+        inputs: [
+          { id: "tax", label: "법인세 산출세액", def: 40000000 },
+          { id: "forInc", label: "국외원천소득", def: 50000000 },
+          { id: "taxBase", label: "과세표준", def: 200000000 },
+          { id: "forTax", label: "납부한 외국법인세", def: 12000000 }
+        ],
+        validate: v => v.taxBase <= 0 ? [{ level: 'error', msg: '과세표준은 0보다 커야 합니다.' }] : [],
+        calc: v => {
+          const lim = v.tax * (v.forInc / v.taxBase);
+          const credit = Math.min(v.forTax, lim);
+          return { main: `외국납부세액공제 한도: ${fmtNum(Math.round(lim))}원`, sub: `당기 공제액: ${fmtNum(Math.round(credit))}원 (초과분 10년 이월공제)` };
+        }
+      },
+      "법인세 산출세액 세율표 & 최저한세": {
+        rateGuide: "2027 대비 현행 법인세율: 9%(2억↓)·19%(200억↓)·21%(3,000억↓)·24%(초과)",
+        inputs: [{ id: "tb", label: "법인세 과세표준(원)", def: 500000000 }],
+        validate: v => v.tb < 0 ? [{ level: 'error', msg: '과세표준은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const tb = v.tb;
+          let tax = 0;
+          if (tb <= 200000000) tax = tb * 0.09;
+          else if (tb <= 20000000000) tax = tb * 0.19 - 20000000;
+          else if (tb <= 300000000000) tax = tb * 0.21 - 420000000;
+          else tax = tb * 0.24 - 9420000000;
+          return { main: `법인세 산출세액: ${fmtNum(Math.round(tax))}원`, sub: `유효세율 ${(tb ? (tax/tb*100) : 0).toFixed(2)}%` };
+        }
+      },
+      "배당소득 Gross-up & 금융소득 종합과세 비교과세": {
+        rateGuide: "Gross-up(10%)은 2천만 초과분 중 '법인세 과세된 내국법인 배당'에만 적용 (이자소득·2천만 이하분 적용 금지!)",
+        inputs: [
+          { id: "otherBase", label: "금융외 종합과세표준", def: 40000000 },
+          { id: "intAmt", label: "이자소득(Gross-up 제외)", def: 15000000 },
+          { id: "divGrossEligible", label: "Gross-up 대상 내국법인 배당", def: 20000000 }
+        ],
+        validate: v => (v.otherBase < 0 || v.intAmt < 0 || v.divGrossEligible < 0) ? [{ level: 'error', msg: '소득금액은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const calcIncTax = b => {
+            if (b <= 0) return 0;
+            if (b <= 14000000) return b * 0.06;
+            if (b <= 50000000) return b * 0.15 - 1260000;
+            if (b <= 88000000) return b * 0.24 - 5760000;
+            if (b <= 150000000) return b * 0.35 - 15440000;
+            if (b <= 300000000) return b * 0.38 - 19940000;
+            if (b <= 500000000) return b * 0.40 - 25940000;
+            if (b <= 1000000000) return b * 0.42 - 35940000;
+            return b * 0.45 - 65940000;
+          };
+          const totFin = v.intAmt + v.divGrossEligible;
+          const over20 = Math.max(0, totFin - 20000000);
+          const guBase = Math.min(over20, v.divGrossEligible);
+          const gu = guBase * 0.10;
+          const opt1 = calcIncTax(v.otherBase + over20 + gu) + Math.min(totFin, 20000000) * 0.14;
+          const opt2 = calcIncTax(v.otherBase) + totFin * 0.14;
+          return { main: `종합과세 산출세액: ${fmtNum(Math.round(Math.max(opt1, opt2)))}원`, sub: `Gross-up 가산액(배당세액공제 한도) ${fmtNum(Math.round(gu))}원 | ①안 ${fmtNum(Math.round(opt1))} vs ②안 ${fmtNum(Math.round(opt2))}` };
+        }
+      },
+      "종합소득세 기본세율 누진공제표 (6%~45%)": {
+        rateGuide: "종합소득 과세표준 구간별 기본세율 (1,400만 6% ~ 10억 초과 45%)",
+        inputs: [{ id: "tb", label: "종합소득 과세표준(원)", def: 60000000 }],
+        validate: v => v.tb < 0 ? [{ level: 'error', msg: '과세표준은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const b = v.tb;
+          let t = 0;
+          if (b <= 14000000) t = b * 0.06;
+          else if (b <= 50000000) t = b * 0.15 - 1260000;
+          else if (b <= 88000000) t = b * 0.24 - 5760000;
+          else if (b <= 150000000) t = b * 0.35 - 15440000;
+          else if (b <= 300000000) t = b * 0.38 - 19940000;
+          else if (b <= 500000000) t = b * 0.40 - 25940000;
+          else if (b <= 1000000000) t = b * 0.42 - 35940000;
+          else t = b * 0.45 - 65940000;
+          return { main: `종합소득 산출세액: ${fmtNum(Math.round(t))}원`, sub: `평균실효세율 ${(b ? t/b*100 : 0).toFixed(2)}%` };
+        }
+      },
+      "1세대 1주택 고가주택(12억 초과) 양도차익 안분": {
+        rateGuide: "비과세 요건 충족 시 12억원 이하분 비과세, 12억원 초과분만 안분 과세",
+        inputs: [
+          { id: "sell", label: "양도가액", def: 1800000000 },
+          { id: "gain", label: "전체 양도차익", def: 600000000 }
+        ],
+        validate: v => v.sell <= 0 ? [{ level: 'error', msg: '양도가액은 0보다 커야 합니다.' }] : [],
+        calc: v => {
+          const ratio = v.sell > 1200000000 ? (v.sell - 1200000000) / v.sell : 0;
+          const taxGain = v.gain * ratio;
+          return { main: `과세대상 양도차익: ${fmtNum(Math.round(taxGain))}원`, sub: `과세비율 ${(ratio*100).toFixed(2)}%` };
+        }
+      },
+      "부가가치세 납부세액 & 대손세액공제": {
+        rateGuide: "대손세액공제 주의: '확정신고' 시에만 가능(예정신고 불가), 반드시 '부가세 포함 대손금액'에 10/110 적용!",
+        inputs: [
+          { id: "sales", label: "과세표준(공급가액)", def: 100000000 },
+          { id: "purTax", label: "공제가능 매입세액", def: 6000000 },
+          { id: "badDebt", label: "대손확정금액(부가세포함)", def: 11000000 }
+        ],
+        validate: v => (v.sales < 0 || v.purTax < 0 || v.badDebt < 0) ? [{ level: 'error', msg: '금액은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const outTax = v.sales * 0.10;
+          const badCred = v.badDebt * (10 / 110);
+          const pay = outTax - v.purTax - badCred;
+          return { main: `납부(환급)세액: ${fmtNum(Math.round(pay))}원`, sub: `매출세액 ${fmtNum(outTax)} − 매입세액 ${fmtNum(v.purTax)} − 대손세액공제 ${fmtNum(Math.round(badCred))}` };
+        }
+      },
+      "의제매입세액공제 & 공통매입세액 안분": {
+        rateGuide: "공제율: 일반음식점 개인 8/108(과표 2억↓ 9/109)·법인 6/106, 제조업 중소 4/104·대기업 2/102",
+        inputs: [
+          { id: "pur", label: "면세농산물 매입가", def: 20000000 },
+          { id: "sales", label: "과세표준", def: 50000000 },
+          { id: "limPct", label: "한도율(%)", def: 50 },
+          { id: "num", label: "공제율 분자(2,4,6,8,9)", def: 8 }
+        ],
+        validate: v => ![2, 4, 6, 8, 9].includes(v.num) ? [{ level: 'error', msg: '현행 의제매입 공제율 분자는 2, 4, 6, 8, 9만 가능합니다.' }] : [],
+        calc: v => {
+          const lim = v.sales * (v.limPct / 100);
+          const target = Math.min(v.pur, lim);
+          const credit = target * (v.num / (100 + v.num));
+          return { main: `의제매입세액공제: ${fmtNum(Math.round(credit))}원`, sub: `대상금액 ${fmtNum(Math.round(target))}원 × (${v.num}/${100+v.num})` };
+        }
+      },
+      "부동산 임대공급가액 · 간주임대료 산식": {
+        rateGuide: "적용 이자율: 기획재정부령이 정하는 '정기예금이자율' (약정이자율·가중평균차입이자율 사용 금지!)",
+        inputs: [
+          { id: "dep", label: "임대보증금", def: 100000000 },
+          { id: "days", label: "과세기간 임대일수", def: 90 },
+          { id: "rate", label: "정기예금이자율(%)", def: 3.5 }
+        ],
+        validate: v => (v.days < 0 || v.days > 366 || v.rate <= 0) ? [{ level: 'error', msg: '임대일수(0~366)와 정기예금이자율(0% 초과)을 확인하세요.' }] : [],
+        calc: v => {
+          const rent = v.dep * (v.days / 365) * (v.rate / 100);
+          return { main: `간주임대료(공급가액): ${fmtNum(Math.round(rent))}원`, sub: `부가가치세(10%): ${fmtNum(Math.round(rent * 0.1))}원` };
+        }
+      },
+      "국세기본법 · 무신고·과소신고·납부지연 가산세": {
+        rateGuide: "납부지연: 일 0.022% · 무신고(20/40%)와 과소신고(10/40%)는 중복 부과 불가(큰 금액 하나만)",
+        inputs: [
+          { id: "unpaid", label: "무납부·미달세액", def: 10000000 },
+          { id: "days", label: "경과일수", def: 30 },
+          { id: "penPct", label: "신고불성실 세율(10/20/40%)", def: 10 }
+        ],
+        validate: v => ![0, 10, 20, 40].includes(v.penPct) ? [{ level: 'error', msg: '신고불성실 가산세율은 0%, 10%(일반과소), 20%(일반무신고), 40%(부정)만 가능합니다.' }] : [],
+        calc: v => {
+          const rep = v.unpaid * (v.penPct / 100);
+          const delay = v.unpaid * v.days * 0.00022;
+          return { main: `총 가산세: ${fmtNum(Math.round(rep + delay))}원`, sub: `신고불성실 ${fmtNum(Math.round(rep))}원 + 납부지연 ${fmtNum(Math.round(delay))}원` };
+        }
+      },
+      "상증세법 · 비상장주식 보충적 평가액": {
+        rateGuide: "원칙 3:2, 부동산과다보유법인(부동산비율 50%↑) 2:3 · 하한선은 순자산가치의 80% 강제!",
+        inputs: [
+          { id: "ni", label: "1주당 순손익가치(환원율 10%)", def: 20000 },
+          { id: "na", label: "1주당 순자산가치", def: 15000 },
+          { id: "isRealEst", label: "부동산과다보유=1, 일반=0", def: 0 }
+        ],
+        validate: v => ![0, 1].includes(v.isRealEst) ? [{ level: 'error', msg: '부동산과다보유 여부는 0 또는 1로 입력하세요.' }] : [],
+        calc: v => {
+          const val = v.isRealEst ? (v.ni * 2 + v.na * 3) / 5 : (v.ni * 3 + v.na * 2) / 5;
+          const floor = v.na * 0.8;
+          const finalVal = Math.max(val, floor);
+          return { main: `1주당 평가액: ${fmtNum(Math.round(finalVal))}원${val < floor ? ' (하한 80% 적용)' : ''}`, sub: `가중평균 ${fmtNum(Math.round(val))}원 vs 하한(순자산 80%) ${fmtNum(Math.round(floor))}원` };
+        }
+      },
+      "보조부문 원가배부 (직접 · 단계 · 상호배부법)": {
+        rateGuide: "상호배부법: p12 + p21의 합계 제약(각 부문 자기제외 배분비율 합 ≤ 100%) 확인",
+        inputs: [
+          { id: "c1", label: "보조1 자가발생원가(C1)", def: 100000 },
+          { id: "c2", label: "보조2 자가발생원가(C2)", def: 80000 },
+          { id: "p12", label: "보조1 → 보조2 비율(%)", def: 20 },
+          { id: "p21", label: "보조2 → 보조1 비율(%)", def: 10 }
+        ],
+        validate: v => (v.p12 < 0 || v.p21 < 0 || v.p12 >= 100 || v.p21 >= 100) ? [{ level: 'error', msg: '보조부문 간 배부비율은 0% 이상 100% 미만이어야 합니다.' }] : [],
+        calc: v => {
+          const a = v.p12 / 100, b = v.p21 / 100;
+          const s1 = (v.c1 + b * v.c2) / (1 - a * b);
+          const s2 = v.c2 + a * s1;
+          return { main: `상호배부 S1: ${fmtNum(Math.round(s1))}원 | S2: ${fmtNum(Math.round(s2))}원`, sub: `제조부문 배부총액: ${fmtNum(Math.round(s1*(1-a) + s2*(1-b)))}원 (= C1+C2)` };
+        }
+      },
+      "고저점법 · 원가함수 추정 (Y = a + bX)": {
+        rateGuide: "반드시 '조업도(X)'의 최고점·최저점 선택 (원가 Y가 가장 크고 작은 점이 아님!)",
+        inputs: [
+          { id: "xHi", label: "최고 조업도(X2)", def: 1000 },
+          { id: "yHi", label: "최고 조업도 원가(Y2)", def: 5000000 },
+          { id: "xLo", label: "최저 조업도(X1)", def: 400 },
+          { id: "yLo", label: "최저 조업도 원가(Y1)", def: 3200000 }
+        ],
+        validate: v => v.xHi <= v.xLo ? [{ level: 'error', msg: '최고 조업도(X2)는 최저 조업도(X1)보다 커야 합니다.' }] : [],
+        calc: v => {
+          const b = (v.yHi - v.yLo) / (v.xHi - v.xLo);
+          const a = v.yHi - b * v.xHi;
+          return { main: `원가함수 Y = ${fmtNum(Math.round(a))} + ${fmtNum(Math.round(b))}X`, sub: `단위당 변동원가(b) ${fmtNum(Math.round(b))}원 · 고정원가(a) ${fmtNum(Math.round(a))}원` };
+        }
+      },
+      "종합원가계산 · 완성품환산량(EUP) & 단위당 원가": {
+        rateGuide: "평균법=(기초+당기)÷평균EUP / FIFO=당기÷FIFO EUP (기초완성도는 FIFO에서만 차감!)",
+        inputs: [
+          { id: "comp", label: "완성품 수량", def: 800 },
+          { id: "endQ", label: "기말재공품 수량", def: 200 },
+          { id: "endPct", label: "기말 완성도(%)", def: 50 },
+          { id: "begQ", label: "기초재공품 수량", def: 100 },
+          { id: "begPct", label: "기초 전기완성도(%)", def: 40 },
+          { id: "begC", label: "기초원가", def: 1200000 },
+          { id: "curC", label: "당기투입원가", def: 8400000 }
+        ],
+        validate: v => (v.endPct < 0 || v.endPct > 100 || v.begPct < 0 || v.begPct > 100) ? [{ level: 'error', msg: '완성도는 0%~100% 사이여야 합니다.' }] : [],
+        calc: v => {
+          const avgEup = v.comp + v.endQ * (v.endPct / 100);
+          const fifoEup = avgEup - v.begQ * (v.begPct / 100);
+          const avgUnit = avgEup ? (v.begC + v.curC) / avgEup : 0;
+          const fifoUnit = fifoEup ? v.curC / fifoEup : 0;
+          return { main: `평균법 EUP ${fmtNum(avgEup)} (${fmtNum(Math.round(avgUnit))}원/단위)`, sub: `FIFO EUP ${fmtNum(fifoEup)} (${fmtNum(Math.round(fifoUnit))}원/단위)` };
+        }
+      },
+      "전부원가 vs 변동원가 영업이익 차이": {
+        rateGuide: "차이 원천: 변동제조간접원가가 아닌 '단위당 고정제조간접원가'만 재고 증감에 곱함!",
+        inputs: [
+          { id: "endInv", label: "기말재고 수량", def: 300 },
+          { id: "begInv", label: "기초재고 수량", def: 100 },
+          { id: "fohUnit", label: "단위당 고정제조간접원가", def: 2000 }
+        ],
+        validate: v => (v.endInv < 0 || v.begInv < 0 || v.fohUnit < 0) ? [{ level: 'error', msg: '재고 수량과 단위당 고정제조간접원가는 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const diff = (v.endInv - v.begInv) * v.fohUnit;
+          return { main: `전부 − 변동 영업이익 차이: ${fmtNum(diff)}원`, sub: diff >= 0 ? `재고 증가 → 전부원가 이익이 ${fmtNum(diff)}원 더 큼` : `재고 감소 → 변동원가 이익이 ${fmtNum(Math.abs(diff))}원 더 큼` };
+        }
+      },
+      "CVP · 손익분기점(BEP) & 세후 목표이익": {
+        rateGuide: "법인세율 반영: 세후 목표순이익은 (1 − 법인세율)로 나누어 세전 목표영업이익으로 환산 후 대입!",
+        inputs: [
+          { id: "fc", label: "고정원가(FC)", def: 20000000 },
+          { id: "p", label: "판매단가(P)", def: 50000 },
+          { id: "vc", label: "단위당 변동원가(VC)", def: 30000 },
+          { id: "targetNi", label: "세후 목표순이익", def: 16000000 },
+          { id: "taxRate", label: "법인세율(%)", def: 20 }
+        ],
+        validate: v => {
+          const errs = [];
+          if (v.p <= v.vc) errs.push({ level: 'error', msg: '판매단가(P)가 단위당 변동원가(VC)보다 커야 손익분기점이 존재합니다.' });
+          if (v.taxRate < 0 || v.taxRate >= 100) errs.push({ level: 'error', msg: '법인세율은 0% 이상 100% 미만이어야 합니다.' });
+          return errs;
+        },
+        calc: v => {
+          const cm = v.p - v.vc;
+          const cmr = cm / v.p;
+          const qBep = v.fc / cm;
+          const sBep = v.fc / cmr;
+          const targetBeforeTax = v.targetNi / (1 - v.taxRate / 100);
+          const qTarget = (v.fc + targetBeforeTax) / cm;
+          return { main: `BEP: ${fmtNum(Math.ceil(qBep))}개 (${fmtNum(Math.round(sBep))}원)`, sub: `세후 목표이익 달성량: ${fmtNum(Math.ceil(qTarget))}개 (공헌이익률 ${(cmr*100).toFixed(1)}%)` };
+        }
+      },
+      "안전한계율(MS%) & 영업레버리지도(DOL)": {
+        rateGuide: "DOL = 1 ÷ MS% (단, 현재매출 > BEP매출인 흑자 구간에서만 양의 DOL 성립)",
+        inputs: [
+          { id: "sales", label: "현재 매출액", def: 50000000 },
+          { id: "bep", label: "손익분기점 매출액", def: 30000000 }
+        ],
+        validate: v => v.sales <= v.bep ? [{ level: 'error', msg: '현재 매출액이 손익분기점 매출액보다 커야 흑자 안전한계율과 DOL이 성립합니다.' }] : [],
+        calc: v => {
+          const ms = (v.sales - v.bep) / v.sales;
+          const dol = 1 / ms;
+          return { main: `안전한계율: ${(ms*100).toFixed(1)}% | 영업레버리지도(DOL): ${dol.toFixed(2)}배`, sub: `매출 10% 증가 시 영업이익 ${(10*dol).toFixed(1)}% 증가` };
+        }
+      },
+      "직접재료·직접노무 표준원가 차이분석": {
+        rateGuide: "가격차이는 '실제구입량(AQ구입)', 수량차이는 '실제사용량(AQ사용)'과 '실제생산 허용표준량(SQ)' 비교!",
+        inputs: [
+          { id: "ap", label: "실제단가(AP)", def: 1100 },
+          { id: "sp", label: "표준단가(SP)", def: 1000 },
+          { id: "aqPur", label: "실제구입량(AQ구입)", def: 1200 },
+          { id: "aqUse", label: "실제사용량(AQ사용)", def: 1050 },
+          { id: "sq", label: "허용표준량(SQ)", def: 1000 }
+        ],
+        validate: v => (v.ap < 0 || v.sp < 0 || v.aqPur < 0 || v.aqUse < 0 || v.sq < 0) ? [{ level: 'error', msg: '단가와 수량은 0 이상이어야 합니다.' }] : [],
+        calc: v => {
+          const pVar = (v.ap - v.sp) * v.aqPur;
+          const qVar = (v.aqUse - v.sq) * v.sp;
+          return { main: `가격차이: ${fmtNum(pVar)}원 (${pVar>0?'불리 U':'유리 F'}) | 수량차이: ${fmtNum(qVar)}원 (${qVar>0?'불리 U':'유리 F'})`, sub: `사용기준 총차이: ${fmtNum((v.ap-v.sp)*v.aqUse + qVar)}원` };
+        }
+      },
+      "자본예산 · 세후 현금흐름 & 순현재가치(NPV)": {
+        rateGuide: "할인율: 자본비용(WACC, 세후할인율) 사용 · 감가상각비 절세효과(감가×t) 반드시 가산!",
+        inputs: [
+          { id: "inflow", label: "연간 현금유입(매출)", def: 50000000 },
+          { id: "outflow", label: "연간 현금유출(비용)", def: 20000000 },
+          { id: "dep", label: "연간 감가상각비", def: 10000000 },
+          { id: "t", label: "법인세율(%)", def: 20 },
+          { id: "r", label: "세후 자본비용(할인율 %)", def: 10 },
+          { id: "n", label: "사업기간(년)", def: 5 },
+          { id: "i0", label: "초기투자액(I0)", def: 80000000 }
+        ],
+        validate: v => (v.r <= 0 || v.n < 1 || v.t < 0 || v.t >= 100) ? [{ level: 'error', msg: '할인율(>0%), 사업기간(≥1년), 법인세율(0~99%)을 확인하세요.' }] : [],
+        calc: v => {
+          const tax = v.t / 100, r = v.r / 100;
+          const ocf = (v.inflow - v.outflow) * (1 - tax) + v.dep * tax;
+          const pvA = (1 - Math.pow(1 + r, -v.n)) / r;
+          const npv = ocf * pvA - v.i0;
+          return { main: `연간 OCF: ${fmtNum(Math.round(ocf))}원 | NPV: ${fmtNum(Math.round(npv))}원`, sub: npv >= 0 ? `NPV ≥ 0 → 투자안 채택` : `NPV < 0 → 투자안 기각` };
+        }
+      },
+      "투자중심점 성과평가 · ROI, RI, EVA": {
+        rateGuide: "RI는 최저필수수익률(세전), EVA는 가중평균자본비용(WACC·세후)과 세후순영업이익(NOPAT) 매칭 필수!",
+        inputs: [
+          { id: "oi", label: "영업이익(EVA는 세후NOPAT)", def: 30000000 },
+          { id: "inv", label: "투자자산(EVA는 투하자본)", def: 200000000 },
+          { id: "req", label: "최저필수수익률 / WACC(%)", def: 10 }
+        ],
+        validate: v => (v.inv <= 0 || v.req <= 0) ? [{ level: 'error', msg: '투자자산과 수익률은 0보다 커야 합니다.' }] : [],
+        calc: v => {
+          const roi = (v.oi / v.inv) * 100;
+          const ri = v.oi - v.inv * (v.req / 100);
+          return { main: `ROI: ${roi.toFixed(2)}% | RI·EVA: ${fmtNum(Math.round(ri))}원`, sub: ri >= 0 ? `목표수익률 초과 달성` : `목표수익률 미달` };
+        }
+      },
+      "경제적주문량(EOQ) & 재주문점(ROP)": {
+        rateGuide: "EOQ: 연간 수요량(D)과 연간 유지원가(C)의 기간 단위(연 기준) 반드시 통일!",
+        inputs: [
+          { id: "d", label: "연간 총수요량(D)", def: 10000 },
+          { id: "o", label: "1회 주문원가(O)", def: 50000 },
+          { id: "c", label: "단위당 연간유지원가(C)", def: 400 },
+          { id: "daily", label: "일평균수요", def: 30 },
+          { id: "lead", label: "조달기간(일)", def: 5 },
+          { id: "safe", label: "안전재고", def: 50 }
+        ],
+        validate: v => (v.d <= 0 || v.o <= 0 || v.c <= 0) ? [{ level: 'error', msg: '수요량(D), 주문원가(O), 유지원가(C)는 모두 0보다 커야 합니다.' }] : [],
+        calc: v => {
+          const eoq = Math.sqrt((2 * v.d * v.o) / v.c);
+          const rop = v.daily * v.lead + v.safe;
+          return { main: `경제적주문량(EOQ): ${fmtNum(Math.round(eoq))}개 | 재주문점(ROP): ${fmtNum(rop)}개`, sub: `연간 최소총재고원가(주문+유지): ${fmtNum(Math.round(eoq * v.c))}원` };
+        }
+      }
+    };
+    function fmtNum(n) {
+      if (!Number.isFinite(n)) return '-';
+      return n.toLocaleString('ko-KR');
+    }
+
+    function evalFreeExpr(raw) {
+      const cleaned = String(raw || '').replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').trim();
+      if (!cleaned || !/^[0-9+\-*/().\s]+$/.test(cleaned)) return null;
+      try {
+        const val = Function('"use strict"; return (' + cleaned + ')')();
+        return Number.isFinite(val) ? val : null;
+      } catch {
+        return null;
+      }
+    }
+
+
+    function openFormulaModal(initialSub) {
+      if (initialSub) activeFormulaSub = initialSub;
+      activeFormulaCh = 'all';
+      const modal = document.getElementById('formulaSheetModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderFormulaSheet();
+    }
+
+    function closeFormulaModal() {
+      document.getElementById('formulaSheetModal')?.classList.add('hidden');
+    }
+
+    function renderFormulaSheet() {
+      const subItems = FORMULA_ITEMS.filter(x => x.sub === activeFormulaSub);
+      const coreBase = activeFormulaCore === 'core' ? subItems.filter(x => x.core) : subItems;
+      const chapters = ['all', ...Array.from(new Set(coreBase.map(x => x.ch)))];
+      if (!chapters.includes(activeFormulaCh)) activeFormulaCh = 'all';
+
+      document.querySelectorAll('.formula-sub-btn').forEach(btn => {
+        const active = btn.dataset.fSub === activeFormulaSub;
+        btn.className = `formula-sub-btn px-3 py-1.5 rounded-xl text-xs transition ${active ? 'font-bold bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]' : 'font-semibold text-[#6e6e73] dark:text-zinc-400 hover:text-[#1d1d1f] dark:hover:text-white'}`;
+      });
+
+      document.querySelectorAll('.formula-core-btn').forEach(btn => {
+        const active = btn.dataset.fCore === activeFormulaCore;
+        btn.className = `formula-core-btn px-2.5 py-1.5 rounded-xl text-[11px] transition ${active ? 'font-bold bg-[#007aff] text-white' : 'font-semibold text-[#6e6e73] dark:text-zinc-400 hover:text-[#1d1d1f] dark:hover:text-white'}`;
+      });
+
+      const chBar = document.getElementById('formulaChapterBar');
+      if (chBar) {
+        chBar.innerHTML = chapters.map(ch => {
+          const active = ch === activeFormulaCh;
+          const label = ch === 'all' ? `전체 (${coreBase.length})` : ch;
+          return `<button type="button" data-f-ch="${escapeHtml(ch)}" class="px-2.5 py-1 rounded-full text-[11px] transition ${active ? 'font-bold bg-[#007aff] text-white' : 'font-medium bg-[#f5f5f7] dark:bg-white/[0.06] text-[#6e6e73] dark:text-zinc-300 hover:bg-black/[0.06]'}">${escapeHtml(label)}</button>`;
+        }).join('');
+      }
+
+      const q = (document.getElementById('formulaSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = coreBase.filter(x => {
+        if (activeFormulaCh !== 'all' && x.ch !== activeFormulaCh) return false;
+        if (!q) return true;
+        return (`${x.ch} ${x.title} ${x.formula} ${x.note}`).toLowerCase().includes(q);
+      });
+
+      const badge = document.getElementById('formulaCountBadge');
+      if (badge) badge.textContent = `${filtered.length}개`;
+
+      const body = document.getElementById('formulaSheetBody');
+      if (!body) return;
+      if (!filtered.length) {
+        body.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-[#86868b]">검색 조건에 맞는 공식이 없습니다.</div>';
+        return;
+      }
+
+      body.innerHTML = filtered.map((item, idx) => `
+        <div class="rounded-2xl bg-white dark:bg-[#1c1c1e] border border-black/[0.07] dark:border-white/10 p-4 flex flex-col justify-between gap-2.5 shadow-sm">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-[#007aff]/10 text-[#007aff] dark:text-[#60a5fa] text-[10.5px] font-bold">${escapeHtml(item.ch)}</span>
+                ${item.core ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">핵심</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-f-calc="${idx}" class="px-2 py-0.5 rounded-lg bg-[#007aff]/12 hover:bg-[#007aff]/20 text-[#007aff] dark:text-[#60a5fa] text-[10.5px] font-bold transition">🧮 대입</button>
+                <button type="button" data-f-add="${idx}" class="px-2 py-0.5 rounded-lg bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-bold transition">+ 복습 큐</button>
+              </div>
+            </div>
+            <h4 class="text-[13.5px] font-bold text-[#1d1d1f] dark:text-white leading-snug">${escapeHtml(item.title)}</h4>
+            <div class="rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.05] dark:border-white/10 px-3 py-2 text-[12px] font-bold text-[#1d1d1f] dark:text-zinc-100 leading-relaxed tabular-nums break-words">${escapeHtml(item.formula)}</div>
+          </div>
+          <p class="text-[11.5px] text-[#6e6e73] dark:text-zinc-400 leading-relaxed"><span class="font-bold text-rose-600 dark:text-rose-400">포인트 · </span>${escapeHtml(item.note)}</p>
+          <div data-f-calc-box="${idx}" class="hidden rounded-xl bg-[#f0f7ff] dark:bg-[#007aff]/10 border border-[#007aff]/20 p-3 space-y-2"></div>
+        </div>
+      `).join('');
+
+      body.querySelectorAll('[data-f-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.added === '1') return;
+          const item = filtered[Number(btn.dataset.fAdd)];
+          if (!item) return;
+          btn.dataset.added = '1';
+          btn.textContent = '✓ 등록됨';
+          btn.classList.add('opacity-70');
+          state.reviews.unshift({
+            id: `r-fml-${Date.now()}`,
+            logId: null,
+            subjectId: item.sub,
+            title: `[공식] ${item.title}`,
+            memo: `${item.formula} / ${item.note}`,
+            nextReviewDate: addDays(TODAY, 1),
+            status: 'pending',
+            reviewCount: 0,
+            isSpaced: true,
+            stepIndex: 0
+          });
+          saveState();
+          renderAll();
+          showToast('공식이 누적 복습 큐(+1일)에 등록되었습니다.');
+        });
+      });
+
+      body.querySelectorAll('[data-f-calc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.fCalc);
+          const item = filtered[idx];
+          const box = body.querySelector(`[data-f-calc-box="${idx}"]`);
+          if (!item || !box) return;
+          const isOpen = !box.classList.contains('hidden');
+          if (isOpen) {
+            box.classList.add('hidden');
+            return;
+          }
+          box.classList.remove('hidden');
+          const spec = FORMULA_CALCS[item.title];
+          if (spec) {
+            box.innerHTML = `
+              ${spec.rateGuide ? `<div class="rounded-lg bg-amber-500/12 border border-amber-500/25 px-2.5 py-1.5 text-[10.5px] font-semibold text-amber-900 dark:text-amber-200 leading-snug">⚖️ ${escapeHtml(spec.rateGuide)}</div>` : ''}
+              <div class="grid grid-cols-2 gap-1.5">
+                ${spec.inputs.map(inp => `
+                  <label class="block text-[10.5px] text-[#48484a] dark:text-zinc-300 font-semibold">
+                    <span class="block truncate mb-0.5">${escapeHtml(inp.label)}</span>
+                    <input type="number" step="any" data-fc-inp="${inp.id}" value="${inp.def}" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-[#1c1c1e] border border-black/10 dark:border-white/15 text-xs font-bold text-[#1d1d1f] dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#007aff]" />
+                  </label>
+                `).join('')}
+              </div>
+              <div data-fc-res class="rounded-lg bg-white/90 dark:bg-black/30 px-2.5 py-2 border border-[#007aff]/15 space-y-1"></div>
+            `;
+            const recalc = () => {
+              const vals = {};
+              spec.inputs.forEach(inp => {
+                vals[inp.id] = Number(box.querySelector(`[data-fc-inp="${inp.id}"]`)?.value || 0);
+              });
+              const checks = spec.validate ? spec.validate(vals) : [];
+              const errors = checks.filter(c => c.level === 'error');
+              const warns = checks.filter(c => c.level === 'warn');
+              const outEl = box.querySelector('[data-fc-res]');
+              if (!outEl) return;
+              if (errors.length) {
+                outEl.innerHTML = errors.map(e => `<div class="text-[11px] font-bold text-rose-600 dark:text-rose-400">🚫 계산 차단 · ${escapeHtml(e.msg)}</div>`).join('');
+                return;
+              }
+              const res = spec.calc(vals);
+              outEl.innerHTML =
+                warns.map(w => `<div class="text-[10.5px] font-bold text-amber-700 dark:text-amber-300">⚠️ ${escapeHtml(w.msg)}</div>`).join('') +
+                `<div class="text-xs font-black text-[#007aff] dark:text-[#60a5fa] tabular-nums">${escapeHtml(res.main)}</div><div class="text-[10.5px] text-[#6e6e73] dark:text-zinc-400 tabular-nums">${escapeHtml(res.sub)}</div>`;
+            };
+            box.querySelectorAll('[data-fc-inp]').forEach(el => el.addEventListener('input', recalc));
+            recalc();
+          } else {
+            box.innerHTML = `
+              <div class="text-[10.5px] font-bold text-[#007aff] dark:text-[#60a5fa]">자유 수식 대입 계산기 (사칙연산 + - * / 괄호)</div>
+              <div class="flex items-center gap-1.5">
+                <input type="text" data-fc-free placeholder="예: (10000000 - 1000000) / 5" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1c1c1e] border border-black/10 dark:border-white/15 text-xs font-bold text-[#1d1d1f] dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#007aff]" />
+              </div>
+              <div data-fc-free-res class="text-xs font-black text-[#1d1d1f] dark:text-white tabular-nums">숫자와 수식을 입력하면 즉시 계산됩니다.</div>
+            `;
+            const inp = box.querySelector('[data-fc-free]');
+            const resEl = box.querySelector('[data-fc-free-res]');
+            inp?.addEventListener('input', () => {
+              const val = evalFreeExpr(inp.value);
+              if (resEl) resEl.textContent = val === null ? '올바른 수식을 입력하세요 (예: 1000000 * 0.1)' : `= ${fmtNum(Math.round(val * 10000) / 10000)}`;
+            });
+          }
+        });
+      });
+    }
+
+    document.getElementById('btnOpenFormulaSheet')?.addEventListener('click', () => openFormulaModal());
+    document.getElementById('btnHomeOpenFormulaSheet')?.addEventListener('click', () => openFormulaModal());
+    document.getElementById('btnCloseFormulaSheet')?.addEventListener('click', closeFormulaModal);
+    document.getElementById('formulaSheetModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'formulaSheetModal') closeFormulaModal();
+    });
+    document.getElementById('formulaSubjectTabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-f-sub]');
+      if (!btn) return;
+      activeFormulaSub = btn.dataset.fSub;
+      activeFormulaCh = 'all';
+      renderFormulaSheet();
+    });
+    document.getElementById('formulaCoreToggleBar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-f-core]');
+      if (!btn) return;
+      activeFormulaCore = btn.dataset.fCore;
+      activeFormulaCh = 'all';
+      renderFormulaSheet();
+    });
+    document.getElementById('formulaChapterBar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-f-ch]');
+      if (!btn) return;
+      activeFormulaCh = btn.dataset.fCh;
+      renderFormulaSheet();
+    });
+    document.getElementById('formulaSearchInput')?.addEventListener('input', renderFormulaSheet);
   })();
   </script>
 </body>
