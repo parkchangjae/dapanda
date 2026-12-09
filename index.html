@@ -2163,6 +2163,7 @@
           <span id="githubGistIdLabel" class="text-[10px] font-mono text-[#86868b] truncate"></span>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" id="btnSyncNow" class="px-2.5 py-1 rounded-lg bg-white hover:bg-black/[0.05] text-[11px] font-semibold text-[#007aff] shadow-sm transition">지금 동기화</button>
+            <button type="button" id="btnRestoreGistHistory" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-[11px] font-semibold text-amber-700 shadow-sm transition">이전 버전 복구</button>
             <button type="button" id="btnDisconnectSync" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-[11px] font-semibold text-rose-600 shadow-sm transition">해제</button>
           </div>
         </div>
@@ -2509,12 +2510,38 @@
       return (!st.logs || st.logs.length === 0) && (!st.reviews || st.reviews.length === 0) && (!st.savedMiniTests || st.savedMiniTests.length === 0) && (!st.mockExams || st.mockExams.length === 0);
     }
 
+    let hasSyncedGistOnce = false;
+
+    async function fetchGistFileJson(fileObj) {
+      if (!fileObj) return null;
+      let raw = fileObj.content || '';
+      if (fileObj.truncated && fileObj.raw_url) {
+        const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+        if (rawRes.ok) raw = await rawRes.text();
+      }
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (_) { return null; }
+    }
+
+    function applyRemoteState(remote) {
+      state = { ...getDefaultState(), ...remote };
+      if (Array.isArray(state.logs)) {
+        state.logs = state.logs.filter(Boolean).map(l => ({ ...l, date: l.date || TODAY, subjectId: l.subjectId || 'tax', content: l.content || '공부 기록', durationMinutes: Number(l.durationMinutes) || 0, level: l.level || 3 }));
+      }
+      if (Array.isArray(state.reviews)) {
+        state.reviews = state.reviews.filter(Boolean).map(r => ({ ...r, subjectId: r.subjectId || 'tax', title: r.title || '복습 항목', nextReviewDate: r.nextReviewDate || TODAY, status: r.status || 'pending' }));
+      }
+      if (state.activeQuiz) currentWideQuiz = state.activeQuiz;
+      saveState(true);
+      renderAll();
+    }
+
     async function findOrCreatePandaGist(token) {
       const headers = {
         'Authorization': `Bearer ${token}`,
         'Accept': 'application/vnd.github+json'
       };
-      const listRes = await fetch('https://api.github.com/gists?per_page=30', { headers, cache: 'no-store' });
+      const listRes = await fetch('https://api.github.com/gists?per_page=100', { headers, cache: 'no-store' });
       if (!listRes.ok) throw new Error(`GitHub 인증 실패 (${listRes.status})`);
       const list = await listRes.json();
       const existing = list.find(g => (g.files && g.files['dapanda-planner-data.json']) || g.description === 'Da Panda Planner Sync Data');
@@ -2537,6 +2564,10 @@
     async function pushStateToGist() {
       const cfg = loadSyncCfg();
       if (!cfg.token || isSyncingGist) return;
+      if (!hasSyncedGistOnce || isLocalStateEmpty(state)) {
+        await syncWithGist(false);
+        return;
+      }
       isSyncingGist = true;
       updateSyncStatusUI('저장 중...');
       try {
@@ -2586,29 +2617,23 @@
         });
         if (!res.ok) throw new Error(`Gist 조회 실패 (${res.status})`);
         const g = await res.json();
-        const raw = g.files?.['dapanda-planner-data.json']?.content;
-        const remote = raw ? JSON.parse(raw) : null;
+        const remote = await fetchGistFileJson(g.files?.['dapanda-planner-data.json']);
         const remoteTs = Number(remote?.updatedAt || 0);
         const localTs = Number(state.updatedAt || 0);
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        hasSyncedGistOnce = true;
 
-        if (remote && ((isLocalStateEmpty(state) && !isLocalStateEmpty(remote)) || remoteTs > localTs)) {
-          state = { ...getDefaultState(), ...remote };
-          if (Array.isArray(state.logs)) {
-            state.logs = state.logs.filter(Boolean).map(l => ({ ...l, date: l.date || TODAY, subjectId: l.subjectId || 'tax', content: l.content || '공부 기록', durationMinutes: Number(l.durationMinutes) || 0, level: l.level || 3 }));
-          }
-          if (Array.isArray(state.reviews)) {
-            state.reviews = state.reviews.filter(Boolean).map(r => ({ ...r, subjectId: r.subjectId || 'tax', title: r.title || '복습 항목', nextReviewDate: r.nextReviewDate || TODAY, status: r.status || 'pending' }));
-          }
-          if (state.activeQuiz) currentWideQuiz = state.activeQuiz;
-          saveState(true);
-          renderAll();
+        const remoteHasData = remote && !isLocalStateEmpty(remote);
+        const localEmpty = isLocalStateEmpty(state);
+
+        if (remote && ((localEmpty && remoteHasData) || (remoteHasData && remoteTs > localTs))) {
+          applyRemoteState(remote);
           cfg.lastSync = hhmm;
           saveSyncCfg(cfg);
           updateSyncStatusUI();
           if (userTriggered) showToast('클라우드에서 최신 공부 기록을 불러왔습니다.');
-        } else if (!remote || localTs > remoteTs || (!isLocalStateEmpty(state) && isLocalStateEmpty(remote))) {
+        } else if (!localEmpty && (!remote || localTs > remoteTs || !remoteHasData)) {
           isSyncingGist = false;
           await pushStateToGist();
           if (userTriggered) showToast('현재 기기 데이터를 GitHub Gist에 저장했습니다.');
@@ -2617,13 +2642,50 @@
           cfg.lastSync = hhmm;
           saveSyncCfg(cfg);
           updateSyncStatusUI();
-          if (userTriggered) showToast('이미 최신 데이터와 동기화되어 있습니다.');
+          if (userTriggered) showToast(localEmpty && !remoteHasData ? '클라우드에 저장된 기록이 없습니다. 아래 "이전 버전 복구"를 눌러보세요.' : '이미 최신 데이터와 동기화되어 있습니다.');
         }
       } catch (e) {
         updateSyncStatusUI('토큰/권한 확인', true);
         if (userTriggered) showToast('GitHub 토큰에 gist 권한이 있는지 확인해 주세요.');
       } finally {
         isSyncingGist = false;
+      }
+    }
+
+    async function restoreLatestNonEmptyGistRevision() {
+      const cfg = loadSyncCfg();
+      if (!cfg.token) { showToast('먼저 GitHub 토큰을 연결해 주세요.'); return; }
+      updateSyncStatusUI('이전 버전 탐색 중...');
+      try {
+        if (!cfg.gistId) {
+          cfg.gistId = await findOrCreatePandaGist(cfg.token);
+          saveSyncCfg(cfg);
+        }
+        const headers = { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' };
+        const cRes = await fetch(`https://api.github.com/gists/${cfg.gistId}/commits?per_page=20`, { headers, cache: 'no-store' });
+        if (!cRes.ok) throw new Error('커밋 조회 실패');
+        const commits = await cRes.json();
+        const localEmpty = isLocalStateEmpty(state);
+        for (let i = 0; i < commits.length; i++) {
+          const revRes = await fetch(`https://api.github.com/gists/${cfg.gistId}/${commits[i].version}`, { headers, cache: 'no-store' });
+          if (!revRes.ok) continue;
+          const revGist = await revRes.json();
+          const candidate = await fetchGistFileJson(revGist.files?.['dapanda-planner-data.json']);
+          if (candidate && !isLocalStateEmpty(candidate)) {
+            if (!localEmpty && i === 0) continue;
+            applyRemoteState(candidate);
+            hasSyncedGistOnce = true;
+            const dStr = (commits[i].committed_at || '').slice(0, 16).replace('T', ' ');
+            updateSyncStatusUI();
+            showToast(`이전 버전(${dStr})에서 공부 ${(candidate.logs||[]).length}건·복습 ${(candidate.reviews||[]).length}건을 복구했습니다!`);
+            return;
+          }
+        }
+        updateSyncStatusUI();
+        showToast('최근 20개 Gist 이력에서 비어있지 않은 백업을 찾지 못했습니다.');
+      } catch (e) {
+        updateSyncStatusUI('복구 오류', true);
+        showToast('Gist 이전 버전 조회 중 오류가 발생했습니다.');
       }
     }
 
@@ -8408,6 +8470,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         await syncWithGist(true);
       });
       document.getElementById('btnSyncNow')?.addEventListener('click', () => syncWithGist(true));
+      document.getElementById('btnRestoreGistHistory')?.addEventListener('click', restoreLatestNonEmptyGistRevision);
       document.getElementById('btnDisconnectSync')?.addEventListener('click', () => {
         saveSyncCfg({ token: '', gistId: '', lastSync: '' });
         updateSyncStatusUI();
