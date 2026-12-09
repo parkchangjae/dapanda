@@ -508,11 +508,11 @@
       <nav id="appleTopNav" class="hidden md:flex items-center justify-evenly gap-2 lg:gap-5 xl:gap-7 px-3 lg:px-8 overflow-x-auto no-scrollbar min-w-0 flex-1" aria-label="주 메뉴">
         <button type="button" data-top-nav="home" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">홈</button>
         <button type="button" data-top-nav="calendar" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">캘린더</button>
-        <button type="button" data-top-nav="review" class="top-nav-btn shrink-0 relative px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">알림</button>
+        <button type="button" data-top-nav="review" class="top-nav-btn shrink-0 relative px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">복습·일정</button>
         <button type="button" data-top-nav="quiz" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">문제풀이</button>
-        <button type="button" data-top-nav="stats" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">합격관리</button>
+        <button type="button" data-top-nav="stats" class="top-nav-btn shrink-0 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">통계</button>
         <button type="button" data-top-nav="tutor" class="top-nav-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[12.5px] lg:text-[13px] font-medium text-[#1d1d1f]/85 hover:text-[#1d1d1f] transition whitespace-nowrap">
-          <span>망각곡선 · O/X · 오답</span>
+          <span>암기·조교</span>
           <span id="headerFsrsDueBadge" class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold tabular-nums">0</span>
         </button>
       </nav>
@@ -523,9 +523,9 @@
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>기록</span>
         </button>
-        <button type="button" id="btnOpenQuizView" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[11px] font-semibold transition whitespace-nowrap" title="망각곡선 · O/X · 오답">
+        <button type="button" id="btnOpenQuizView" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[11px] font-semibold transition whitespace-nowrap" title="암기·조교">
           <span>🧠</span>
-          <span>망각·O/X</span>
+          <span>암기</span>
         </button>
 
         <button type="button" id="btnOpenSam" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#1d1d1f] hover:bg-black active:scale-95 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap" title="PANDA AI · 세무사 2027 통합 합격 코치">
@@ -1057,6 +1057,9 @@
               <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">미리 알림</span>
             </button>
+            <button type="button" id="btnDominoRebalance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-300 transition" title="오늘까지 밀린 복습·강의 일정을 이번 주 남은 요일로 자동 분산">
+              <span>🔄 밀린 일정 도미노 분배</span>
+            </button>
             <button type="button" id="btnWeekAiRebalance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#007aff]/10 hover:bg-[#007aff]/20 text-xs font-bold text-[#007aff] transition">
               <span>✨ AI 주간 리밸런싱</span>
             </button>
@@ -1241,29 +1244,7 @@
     <!-- ==================== VIEW: CTA PASS MANAGEMENT (합격관리) ==================== -->
     <section id="viewStats" class="hidden space-y-8">
 
-      <!-- 0. Unit-level Round Heatmap (단원별 회독 히트맵) -->
-      <div class="rounded-2xl bg-white border border-black/[0.06] p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-black/[0.06]">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-base sm:text-lg font-bold tracking-tight text-[#1d1d1f]">단원별 회독 히트맵</h2>
-              <span id="unitHeatmapSummaryBadge" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[11px] font-bold tabular-nums">0 / 27단원</span>
-            </div>
-            <p class="text-[11.5px] text-[#86868b] mt-0.5">단원을 탭할 때마다 회독수(미독 → 1 → 2 → 3 → 4회독+)가 올라가고, 오답노트와 연동해 취약 단원을 표시합니다</p>
-          </div>
-          <div id="unitHeatmapSubFilters" class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-unit-sub="all" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1d1d1f] text-white transition">전체</button>
-            <button type="button" data-unit-sub="fin" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.04] text-[#6e6e73] transition">재무</button>
-            <button type="button" data-unit-sub="cost" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.04] text-[#6e6e73] transition">원가</button>
-            <button type="button" data-unit-sub="tax" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.04] text-[#6e6e73] transition">세법</button>
-            <button type="button" data-unit-sub="pub" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.04] text-[#6e6e73] transition">재정</button>
-            <button type="button" data-unit-sub="law" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.04] text-[#6e6e73] transition">상법</button>
-          </div>
-        </div>
-        <div id="unitWeakRadar" class="hidden rounded-xl bg-rose-500/[0.06] border border-rose-500/15 px-3 py-2 text-[11.5px] text-rose-700 flex flex-wrap items-center gap-2"></div>
-        <div id="statsAiDiagnosisBox" class="hidden rounded-2xl bg-[#007aff]/[0.06] border border-[#007aff]/20 p-3.5 text-xs text-[#1d1d1f] dark:text-white leading-relaxed whitespace-pre-line"></div>
-        <div id="unitHeatmapGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
-      </div>
+      <div id="statsAiDiagnosisBox" class="hidden rounded-2xl bg-[#007aff]/[0.06] border border-[#007aff]/20 p-3.5 text-xs text-[#1d1d1f] dark:text-white leading-relaxed whitespace-pre-line"></div>
 
       <!-- Top Row: Textbook Round Tracker & Mock Exam Score Tracker -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
@@ -1530,15 +1511,42 @@
 
       <!-- Sub-Board Navigation Bar (내용별 완전 분리) -->
       <div class="rounded-2xl bg-white border border-black/[0.07] p-1.5 shadow-sm flex flex-wrap items-center gap-1.5">
-        <button type="button" data-tutor-sub="recall" class="tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#1d1d1f] text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
-          <span>⭕❌</span><span>망각곡선 · O/X · 백지복습</span>
+        <button type="button" data-tutor-sub="recall" class="tutor-sub-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-xl bg-[#1d1d1f] text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>⭕❌</span><span>1차 O/X · 백지복습</span>
         </button>
-        <button type="button" data-tutor-sub="director" class="tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5">
-          <span>🎯</span><span>AI 학습 지시관 (Study Director)</span>
+        <button type="button" data-tutor-sub="cta2" class="tutor-sub-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>⚖️</span><span>2차 세법학 빈칸</span>
         </button>
-        <button type="button" data-tutor-sub="qa" class="tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5">
-          <span>💬</span><span>즉문즉답 AI 조교 · 법령 룰팩</span>
+        <button type="button" data-tutor-sub="director" class="tutor-sub-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>🎯</span><span>AI 학습 지시관</span>
         </button>
+        <button type="button" data-tutor-sub="qa" class="tutor-sub-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>💬</span><span>즉문즉답 AI 조교</span>
+        </button>
+      </div>
+
+      <!-- SUB-BOARD 1.5: 세무사 2차 세법학 1·2부 키워드 빈칸 인출 -->
+      <div id="tutorSubBoardCta2" class="hidden space-y-5">
+        <div id="cta2ClozePanel" class="rounded-3xl border border-indigo-500/20 bg-white dark:bg-[#16161a] p-4 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/[0.06] dark:border-white/10">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold">2차 동차 대비 · 하루 3분</span>
+                <h3 class="text-base sm:text-lg font-bold tracking-tight text-[#1d1d1f] dark:text-white">세법학 1·2부 핵심 키워드 빈칸 인출</h3>
+              </div>
+              <p class="text-[11.5px] text-[#86868b] mt-0.5">세법학 1부(국기·법인·소득·상증) · 2부(부가·개소·지방·조특) 핵심 채점 키워드를 직접 인출하고 누적 복습 큐에 쌓습니다</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="cta2ClozeFilterBar" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-cta2-part="all" class="cta2-part-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#1d1d1f] text-white transition">전체 (12)</button>
+              <button type="button" data-cta2-part="1" class="cta2-part-btn px-3 py-1 rounded-full text-xs font-medium bg-[#f5f5f7] text-[#6e6e73] transition">세법학 1부 (국기·법인·소득·상증)</button>
+              <button type="button" data-cta2-part="2" class="cta2-part-btn px-3 py-1 rounded-full text-xs font-medium bg-[#f5f5f7] text-[#6e6e73] transition">세법학 2부 (부가·개소·지방·조특)</button>
+            </div>
+            <span id="cta2ClozeCounter" class="text-xs font-bold tabular-nums text-[#86868b]">1 / 12</span>
+          </div>
+          <div id="cta2ClozeCardBody" class="space-y-4"></div>
+        </div>
       </div>
 
       <!-- SUB-BOARD 1: 망각곡선 · O/X · 파인만 백지복습 -->
@@ -1547,7 +1555,7 @@
       <div class="rounded-3xl bg-gradient-to-r from-[#1d1d1f] via-[#242429] to-[#1d1d1f] text-white p-5 sm:p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black tracking-widest">2027 CTA 망각곡선 · O/X · 오답</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black tracking-widest">2027 CTA 암기·조교</span>
             <span id="tutorBoardDdayPill" class="px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 text-[10.5px] font-bold tabular-nums">1차 D-141 · 2차 D-232</span>
           </div>
           <h2 class="text-xl sm:text-2xl font-bold tracking-tight">망각곡선 복습 · O/X 지문 분석 · 백지복습 통합 보드</h2>
@@ -1595,7 +1603,7 @@
 
             <!-- Quick Card Controls -->
             <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              <select id="flashUnitSelect" class="flex-1 min-w-[120px] rounded-xl border border-black/10 bg-[#f5f5f7] px-2.5 py-1.5 text-[11px] font-semibold text-[#1d1d1f]"><option value="all">전체 단원 (52단원)</option></select>
+              <select id="flashUnitSelect" class="flex-1 min-w-[120px] rounded-xl border border-black/10 bg-[#f5f5f7] px-2.5 py-1.5 text-[11px] font-semibold text-[#1d1d1f]"><option value="all">전체 단원</option></select>
               <button type="button" id="btnFlashShuffle" class="px-2.5 py-1.5 rounded-xl bg-[#f5f5f7] hover:bg-black/[0.08] text-[#1d1d1f] text-[11px] font-semibold transition" title="순서 섞기">🔀 섞기</button>
               <button type="button" id="btnFlashToggleAdd" class="px-2.5 py-1.5 rounded-xl bg-[#f5f5f7] hover:bg-black/[0.08] text-[#1d1d1f] text-[11px] font-semibold transition">+ O/X·카드 추가</button>
             </div>
@@ -5401,7 +5409,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         posts.push({ tag: 'REVIEW', text: `복습·알림 ${dueCnt}건. 관리형 루틴: 신규 진도 전에 복습부터 처리하세요.`, act: 'review', btn: `${dueCnt}건 처리` });
       }
       if (state.ddayDate && ddayTxt) {
-        posts.push({ tag: 'D-DAY', text: `${state.ddayTitle || '2027 세무사'} ${ddayTxt}. 동일 슬롯 착석이 합격 변수.`, act: 'stats', btn: '합격관리' });
+        posts.push({ tag: 'D-DAY', text: `${state.ddayTitle || '2027 세무사'} ${ddayTxt}. 동일 슬롯 착석이 합격 변수.`, act: 'stats', btn: '통계' });
       }
       if (streak >= 3) {
         posts.push({ tag: 'STREAK', text: `연속 ${streak}일. 현재의 학습 리듬을 유지하세요. 내일도 같은 시작 시각을 확보하세요.`, act: 'week', btn: '주간 리듬' });
@@ -6373,7 +6381,6 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
     }
 
     function renderStatsView() {
-      if (typeof renderUnitHeatmap === "function") renderUnitHeatmap();
       // Render Textbook Rounds
       const bookList = document.getElementById('bookRoundsList');
       const books = state.bookRounds || [];
@@ -8248,11 +8255,11 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
       const SEARCH_QUICK_CMDS = [
         { id: 'cmd-log', icon: '✍️', label: '새 공부 기록 작성', kbd: 'N', run: () => openLogModal(state.selectedDate) },
         { id: 'cmd-flash-alarm', icon: '⚡', label: '불시 암기 검사 지금 시작', kbd: '', run: () => { document.getElementById('btnTriggerSurpriseQuiz')?.click(); } },
-        { id: 'cmd-flash', icon: '🧠', label: '망각곡선 · O/X · 오답 시작', kbd: '⌘6', run: () => switchView('tutor') },
+        { id: 'cmd-flash', icon: '🧠', label: '암기·조교 시작', kbd: '⌘6', run: () => switchView('tutor') },
         { id: 'cmd-cta2027', icon: '🏛️', label: '2027 제64회 세무사 1차 D-Day 적용', kbd: 'CTA', run: () => { state.ddayTitle = '2027 제64회 세무사 1차'; state.ddayDate = '2027-04-24'; saveState(); renderAll(); showToast('🏛️ 2027 제64회 세무사 1차 목표가 설정되었습니다.'); } },
         { id: 'cmd-dark', icon: '🌓', label: '다크모드 전환', kbd: 'Theme', run: () => { state.darkMode = !state.darkMode; saveState(); renderAll(); } },
         { id: 'cmd-bulletin', icon: '📋', label: '미션보드 재분석', kbd: '', run: () => { window._bulletinRotate = (window._bulletinRotate || 0) + 1; if (typeof renderBulletin === 'function') renderBulletin(); if (typeof switchView === 'function') switchView('home'); if (typeof showToast === 'function') showToast('미션보드 재분석'); } },
-        { id: 'cmd-stats', icon: '📊', label: '과목별 합격관리 & 통계', kbd: '⌘6', run: () => switchView('stats') }
+        { id: 'cmd-stats', icon: '📊', label: '통계 · 과목 밸런스', kbd: '⌘6', run: () => switchView('stats') }
       ];
       function renderSearchQuickCommands() {
         searchActiveIdx = -1;
@@ -9676,108 +9683,6 @@ ${CTA_WAKKU_GUIDE}`;
       { id: 'law-10', sub: 'law', name: '상법(사채·CB·BW·합병·분할·교환)', kw: ['사채', '전환사채', '신주인수권부사채', '합병', '분할', '포괄적 교환'] }
     ];
 
-    let unitSubFilter = 'all';
-
-    function renderUnitHeatmap() {
-      const grid = document.getElementById('unitHeatmapGrid');
-      const badge = document.getElementById('unitHeatmapSummaryBadge');
-      const radar = document.getElementById('unitWeakRadar');
-      if (!grid) return;
-
-      const rounds = state.unitRounds || {};
-      const wrongReviews = (state.reviews || []).filter(r => r.isQuizWrong);
-
-      const enriched = CTA_UNITS.map(u => {
-        const rd = Number(rounds[u.id] || 0);
-        const wrongCnt = wrongReviews.filter(r => {
-          if (r.subjectId && r.subjectId !== u.sub) return false;
-          const txt = `${r.title || ''} ${r.fullQuestion || ''} ${r.memo || ''}`;
-          return u.kw.some(k => txt.includes(k));
-        }).length;
-        return { ...u, round: rd, wrongCnt };
-      });
-
-      const coveredCount = enriched.filter(u => u.round >= 1).length;
-      if (badge) badge.textContent = `${coveredCount} / ${CTA_UNITS.length}단원 (1회독↑)`;
-
-      const weakTop = enriched
-        .filter(u => u.wrongCnt > 0)
-        .sort((a, b) => (b.wrongCnt - a.wrongCnt) || (a.round - b.round))
-        .slice(0, 3);
-      if (radar) {
-        if (weakTop.length > 0) {
-          radar.classList.remove('hidden');
-          radar.innerHTML = `<span class="font-bold">⚠️ 취약 단원 레이더 (탭하여 AI 집중 드릴):</span>` +
-            weakTop.map(w => `<button type="button" data-weak-unit-drill="${escapeHtml(w.name)}" class="px-2.5 py-0.5 rounded-full bg-white hover:bg-rose-50 active:scale-95 text-rose-700 font-semibold shadow-sm transition cursor-pointer">✨ ${escapeHtml(w.name)} (오답 ${w.wrongCnt} · ${w.round === 0 ? '미독' : w.round + '회독'})</button>`).join('');
-          if (!radar.dataset.drillBound) {
-            radar.dataset.drillBound = '1';
-            radar.addEventListener('click', e => {
-              const btn = e.target.closest('[data-weak-unit-drill]');
-              if (!btn) return;
-              const uName = btn.dataset.weakUnitDrill;
-              if (typeof switchView === 'function') switchView('tutor');
-              window.switchTutorSubBoard?.('ai');
-              const inp = document.getElementById('ctaTutorInput');
-              if (inp) {
-                inp.value = `${uName} 핵심 조문·판례·함정 O/X 5문제 출제하고 취약 포인트 짚어줘`;
-                document.getElementById('btnAskCtaTutor')?.click();
-              }
-            });
-          }
-        } else {
-          radar.classList.add('hidden');
-        }
-      }
-
-      document.querySelectorAll('[data-unit-sub]').forEach(btn => {
-        const active = btn.dataset.unitSub === unitSubFilter;
-        btn.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-[#1d1d1f] text-white' : 'bg-black/[0.04] text-[#6e6e73] hover:bg-black/[0.08]'}`;
-      });
-
-      const list = unitSubFilter === 'all' ? enriched : enriched.filter(u => u.sub === unitSubFilter);
-      const roundStyle = rd => {
-        if (rd >= 4) return { box: 'bg-emerald-500/15 border-emerald-500/30', pill: 'bg-emerald-600 text-white', label: '4회독+' };
-        if (rd === 3) return { box: 'bg-[#007aff]/15 border-[#007aff]/30', pill: 'bg-[#007aff] text-white', label: '3회독' };
-        if (rd === 2) return { box: 'bg-sky-500/10 border-sky-500/20', pill: 'bg-sky-600 text-white', label: '2회독' };
-        if (rd === 1) return { box: 'bg-[#007aff]/[0.05] border-[#007aff]/15', pill: 'bg-[#007aff]/15 text-[#007aff]', label: '1회독' };
-        return { box: 'bg-[#f5f5f7] border-black/[0.05]', pill: 'bg-black/[0.06] text-[#86868b]', label: '미독' };
-      };
-
-      grid.innerHTML = list.map(u => {
-        const sub = getSubject(u.sub);
-        const st = roundStyle(u.round);
-        return `
-          <button type="button" data-unit-toggle="${u.id}" class="text-left rounded-xl border p-2.5 transition hover:scale-[1.01] active:scale-[0.99] ${st.box}">
-            <div class="flex items-center justify-between gap-1.5 mb-1">
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6e6e73]">
-                <span class="w-1.5 h-1.5 rounded-full" style="background:${sub.color}"></span>${escapeHtml(sub.name)}
-              </span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold ${st.pill}">${st.label}</span>
-            </div>
-            <p class="text-[11.5px] font-bold text-[#1d1d1f] leading-snug truncate">${escapeHtml(u.name)}</p>
-            ${u.wrongCnt > 0 ? `<p class="text-[10px] font-semibold text-rose-600 mt-1">오답 ${u.wrongCnt}건</p>` : `<p class="text-[10px] text-[#86868b] mt-1">탭하여 회독 +1</p>`}
-          </button>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('unitHeatmapSubFilters')?.addEventListener('click', e => {
-      const btn = e.target.closest('[data-unit-sub]');
-      if (!btn) return;
-      unitSubFilter = btn.dataset.unitSub;
-      renderUnitHeatmap();
-    });
-
-    document.getElementById('unitHeatmapGrid')?.addEventListener('click', e => {
-      const card = e.target.closest('[data-unit-toggle]');
-      if (!card) return;
-      const uid = card.dataset.unitToggle;
-      if (!state.unitRounds || typeof state.unitRounds !== 'object') state.unitRounds = {};
-      const cur = Number(state.unitRounds[uid] || 0);
-      state.unitRounds[uid] = (cur + 1) % 5;
-      saveState();
-      renderUnitHeatmap();
-    });
 
     // ==================== 2. 5-MINUTE TAP-TO-REVEAL FLASHCARDS (조문·망각곡선·O/X) ====================
     const DEFAULT_FLASHCARDS = [
@@ -11092,8 +10997,8 @@ ${CTA_WAKKU_GUIDE}`;
         })),
         col3Label: '관련 기능',
         col3: [
-          { label: '망각곡선 · O/X · 오답 바로가기', action: () => { switchView('tutor'); } },
-          { label: '52단원 회독 히트맵', action: () => { switchView('stats'); } }
+          { label: '암기·조교 (1차 O/X · 2차 빈칸)', action: () => { switchView('tutor'); } },
+          { label: '통계 · 모의고사 분석', action: () => { switchView('stats'); } }
         ]
       },
       calendar: {
@@ -11108,36 +11013,38 @@ ${CTA_WAKKU_GUIDE}`;
         col2Label: '일정 관리',
         col2: [
           { label: '오늘 날짜로 이동', action: () => { state.selectedDate = TODAY; state.weekStart = getMondayOfWeek(TODAY); switchView((state.activeView === 'day' || state.activeView === 'month') ? state.activeView : 'week'); } },
+          { label: '밀린 일정 도미노 분배 🔄', action: () => { switchView('week'); setTimeout(() => document.getElementById('btnDominoRebalance')?.click(), 120); } },
           { label: '시간표 사진 일괄 등록', action: () => { openLogModal({ date: TODAY, mode: 'reminder' }); } },
           { label: '열품타 캡처 반영', action: () => { openLogModal({ date: TODAY, mode: 'capture' }); } }
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '미리 알림 · 강의', action: () => switchView('review') },
-          { label: '52단원 회독 히트맵', action: () => switchView('stats') },
+          { label: '복습·일정 큐', action: () => switchView('review') },
+          { label: '통계 · 과목 밸런스', action: () => switchView('stats') },
           { label: 'PANDA AI 주간 페이스 분석', action: () => document.getElementById('btnOpenSam')?.click() }
         ]
       },
       review: {
-        col1Label: '알림 · 복습 살펴보기',
+        col1Label: '복습 · 일정 살펴보기',
         col1: [
-          { label: '에빙하우스 복습 큐', action: () => switchView('review') },
+          { label: '누적 복습 큐 (1·3·7·14·30일)', action: () => switchView('review') },
           { label: '예정된 강의 · 알림', action: () => switchView('review') },
           { label: '오답노트 모아보기', action: () => { homeFeedSort = 'wrong'; switchView('home'); } }
         ],
         col2Label: '빠른 실행',
         col2: [
           { label: '새 알림 · 강의 추가', action: () => { openLogModal({ date: TODAY, mode: 'reminder' }); } },
+          { label: '밀린 일정 도미노 분배 🔄', action: () => { switchView('week'); setTimeout(() => document.getElementById('btnDominoRebalance')?.click(), 120); } },
           { label: '주간 일정 확인', action: () => switchView('week') }
         ],
         col3Label: '연계 학습',
         col3: [
           { label: '누적 오답만 풀기', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
-          { label: '망각곡선 · O/X · 오답', action: () => { switchView('tutor'); } }
+          { label: '암기·조교 (O/X · 백지)', action: () => { switchView('tutor'); } }
         ]
       },
       quiz: {
-        col1Label: '문제풀이 살펴보기',
+        col1Label: '1차 실전 문제풀이',
         col1: [
           { label: '오늘자 새 시험지 출제', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizAutoGenerate')?.click(), 120); } },
           { label: '누적 오답만 풀기', action: () => { setQuizViewMode('test'); switchView('quiz'); setTimeout(() => document.getElementById('btnQuizWrongOnly')?.click(), 120); } },
@@ -11151,17 +11058,17 @@ ${CTA_WAKKU_GUIDE}`;
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '망각곡선 · O/X · 오답', action: () => { switchView('tutor'); } },
-          { label: '에빙하우스 복습 큐', action: () => switchView('review') }
+          { label: '암기·조교 (O/X · 2차 빈칸)', action: () => { switchView('tutor'); } },
+          { label: '누적 복습 큐', action: () => switchView('review') }
         ]
       },
       flashcards: {
-        col1Label: '망각곡선·O/X 살펴보기',
+        col1Label: '암기·조교 살펴보기',
         col1: [
-          { label: '오늘 복습 카드 시작', action: () => { flashWeakOnly = false; switchView('tutor'); } },
-          { label: '헷갈림 · 다시 카드만', action: () => { flashWeakOnly = true; flashCardIdx = 0; switchView('tutor'); } },
-          { label: '원문 조문 5장 생성 ✨', action: () => { switchView('tutor'); setTimeout(() => document.getElementById('btnFlashAiGen')?.click(), 150); } },
-          { label: '새 망각곡선·O/X 직접 추가 +', action: () => { switchView('tutor'); setTimeout(() => document.getElementById('btnFlashToggleAdd')?.click(), 150); } }
+          { label: '1차 O/X · 조문 카드 시작', action: () => { flashWeakOnly = false; switchView('tutor'); window.switchTutorSubBoard?.('recall'); } },
+          { label: '2차 세법학 1·2부 빈칸 ⚖️', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('cta2'); } },
+          { label: '원문 조문 5장 생성 ✨', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); setTimeout(() => document.getElementById('btnFlashAiGen')?.click(), 150); } },
+          { label: '새 O/X·조문 카드 직접 추가 +', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); setTimeout(() => document.getElementById('btnFlashToggleAdd')?.click(), 150); } }
         ],
         col2Label: '과목별 카드',
         col2: MEGA_SUB_ITEMS.map(sub => ({
@@ -11173,19 +11080,19 @@ ${CTA_WAKKU_GUIDE}`;
             flashRevealed = false;
             saveFlashNavState();
             switchView('tutor');
+            window.switchTutorSubBoard?.('recall');
           }
         })),
         col3Label: '관련 기능',
         col3: [
-          { label: '52단원 회독 히트맵', action: () => switchView('stats') },
-          { label: '문제풀이로 이동', action: () => { setQuizViewMode('test'); switchView('quiz'); } }
+          { label: '통계 · 모의고사', action: () => switchView('stats') },
+          { label: '1차 실전 문제풀이', action: () => { setQuizViewMode('test'); switchView('quiz'); } }
         ]
       },
       stats: {
-        col1Label: '합격관리 살펴보기',
+        col1Label: '통계 · 합격관리 살펴보기',
         col1: [
-          { label: '과목별 밸런스 · 통계', action: () => switchView('stats') },
-          { label: '52단원 회독 히트맵', action: () => switchView('stats') },
+          { label: '과목별 밸런스 · 교재 회독', action: () => switchView('stats') },
           { label: '모의고사 40/60점 합격선', action: () => switchView('stats') },
           { label: 'D-Day · 목표 설정', action: () => { document.getElementById('btnHeaderSettings')?.click(); } }
         ],
@@ -11196,26 +11103,27 @@ ${CTA_WAKKU_GUIDE}`;
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '문제풀이', action: () => { setQuizViewMode('test'); switchView('quiz'); } },
-          { label: '망각곡선 · O/X · 오답', action: () => { switchView('tutor'); } }
+          { label: '1차 실전 문제풀이', action: () => { setQuizViewMode('test'); switchView('quiz'); } },
+          { label: '암기·조교 (O/X · 2차 빈칸)', action: () => { switchView('tutor'); } }
         ]
       },
       tutor: {
-        col1Label: 'AI 조교 · 비서',
+        col1Label: '암기 · 빈칸 · AI 조교',
         col1: [
-          { label: '즉문즉답 세법·회계 AI 조교', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('qa'); } },
-          { label: 'AI Study Director 진단', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('director'); } },
-          { label: '파인만 백지복습 · FSRS', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); } }
+          { label: '1차 O/X · 파인만 백지복습', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); } },
+          { label: '2차 세법학 1·2부 빈칸 ⚖️', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('cta2'); } },
+          { label: 'AI 학습 지시관 진단', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('director'); } },
+          { label: '즉문즉답 세법·회계 AI 조교', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('qa'); } }
         ],
         col2Label: '2027 검증 룰팩',
         col2: [
-          { label: '개정세법 · K-IFRS 룰팩 보기', action: () => switchView('tutor') },
+          { label: '개정세법 · K-IFRS 룰팩 보기', action: () => { switchView('tutor'); window.switchTutorSubBoard?.('qa'); } },
           { label: 'PANDA AI 통합 코치 열기', action: () => openSamDrawer() }
         ],
         col3Label: '연계 학습',
         col3: [
-          { label: '망각곡선 · O/X · 오답', action: () => { switchView('tutor'); } },
-          { label: '문제풀이', action: () => { setQuizViewMode('test'); switchView('quiz'); } }
+          { label: '누적 복습 큐 (1·3·7·14·30일)', action: () => switchView('review') },
+          { label: '1차 실전 문제풀이', action: () => { setQuizViewMode('test'); switchView('quiz'); } }
         ]
       }
     };
@@ -11903,7 +11811,7 @@ ${CTA_WAKKU_GUIDE}`;
       { label: '새 공부 기록', detail: '공부 시간과 내용을 기록', keys: 'add log record 기록 추가', run: () => document.getElementById('btnHeaderAdd')?.click() },
       { label: '주간 학습 리뷰', detail: '최근 7일 공부 시간·과목 비중·전주 비교', keys: 'weekly review 주간 회고 분석 리포트', run: () => window.DAPandaOpenWeeklyReview?.() },
       { label: '오늘의 마감 회고', detail: '오늘의 성과·막힌 점·내일의 최우선 과제 기록', keys: 'daily reflection shutdown journal 회고 마감 일기', run: () => window.DAPandaOpenDailyReview?.() },
-      { label: '망각곡선 · O/X · 오답', detail: 'O/X 지문 분석 · 빈칸 암기 · 백지복습', keys: 'flashcard anki fsrs ox 망각곡선 조문 오답', run: () => switchView('tutor') },
+      { label: '암기·조교 (O/X · 2차 빈칸)', detail: 'O/X 지문 분석 · 빈칸 암기 · 백지복습', keys: 'flashcard anki fsrs ox 망각곡선 조문 오답', run: () => switchView('tutor') },
       { label: '다크 모드 전환', detail: '라이트 / 다크 테마 변경', keys: 'dark theme 다크 모드 테마', run: () => { state.darkMode = !state.darkMode; saveState(); renderAll(); } },
       { label: '설정·백업', detail: '동기화와 데이터 백업', keys: 'settings backup 설정 백업', run: () => document.getElementById('btnHeaderSettings')?.click() }
     ];
@@ -12337,7 +12245,7 @@ ${CTA_WAKKU_GUIDE}`;
         dirs.push({
           badge: '단원 회독',
           subject: '원가관리회계',
-          title: '52단원 회독 히트맵 미독 단원 1개 착수',
+          title: '미복습 단원 1개 착수',
           reason: '전 과목 단원 공백을 줄이기 위해 1개 단원을 지정해 회독수를 올리세요.',
           tab: 'stats',
           estMinutes: 60
@@ -12438,16 +12346,18 @@ JSON만 반환: {"diagnosis":"현재 상태 진단 1~2문장","directives":[{"ba
     }
 
     window.switchTutorSubBoard = function (sub = 'recall') {
-      const target = ['recall', 'director', 'qa'].includes(sub) ? sub : 'recall';
+      const target = ['recall', 'cta2', 'director', 'qa'].includes(sub) ? sub : 'recall';
       document.getElementById('tutorSubBoardRecall')?.classList.toggle('hidden', target !== 'recall');
+      document.getElementById('tutorSubBoardCta2')?.classList.toggle('hidden', target !== 'cta2');
       document.getElementById('tutorSubBoardDirector')?.classList.toggle('hidden', target !== 'director');
       document.getElementById('tutorSubBoardQa')?.classList.toggle('hidden', target !== 'qa');
       document.querySelectorAll('.tutor-sub-btn').forEach(b => {
         const active = b.dataset.tutorSub === target;
         b.className = active
-          ? 'tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#1d1d1f] text-white text-xs font-bold transition flex items-center justify-center gap-1.5'
-          : 'tutor-sub-btn flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5';
+          ? 'tutor-sub-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-xl bg-[#1d1d1f] text-white text-xs font-bold transition flex items-center justify-center gap-1.5'
+          : 'tutor-sub-btn flex-1 min-w-[140px] px-3 py-2.5 rounded-xl bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] text-xs font-bold transition flex items-center justify-center gap-1.5';
       });
+      if (target === 'cta2' && typeof window.renderCta2Cloze === 'function') window.renderCta2Cloze();
     };
     document.querySelectorAll('.tutor-sub-btn').forEach(b => {
       b.addEventListener('click', () => window.switchTutorSubBoard(b.dataset.tutorSub));
@@ -14724,7 +14634,7 @@ ${hasChoicesOrMedia
         box.textContent = `📊 현재 1회독 이상 완료 단원: ${covered}단원 · 미졸업 오답: ${wrongCnt}건\n설정에서 Gemini API 키를 등록하면 과목별 과락 위험과 이번 주 우선 단원을 정밀 진단합니다.`;
         return;
       }
-      box.textContent = 'PANDA AI가 52단원 회독·모의고사 점수·미졸업 오답을 분석 중입니다...';
+      box.textContent = 'PANDA AI가 과목별 진도·모의고사 점수·미졸업 오답을 분석 중입니다...';
       try {
         const summary = {
           coveredUnits: covered,
@@ -15184,8 +15094,8 @@ ${hasChoicesOrMedia
         { icon: '📅', label: '주간 캘린더', hint: '⌘2', run: () => switchView('week') },
         { icon: '🏫', label: '알림 · 학원 시간표', hint: '⌘3', run: () => switchView('review') },
         { icon: '📝', label: '세무사 1차 문제풀이', hint: '⌘4', run: () => { if (typeof setQuizViewMode === 'function') setQuizViewMode('test'); switchView('quiz'); } },
-        { icon: '🧠', label: '망각곡선 · O/X · 오답', hint: '⌘5', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); } },
-        { icon: '📊', label: '합격관리 · 과락선 진단', hint: '⌘6', run: () => switchView('stats') },
+        { icon: '🧠', label: '암기·조교 (O/X · 2차 빈칸)', hint: '⌘5', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('recall'); } },
+        { icon: '📊', label: '통계 · 과락선 진단', hint: '⌘6', run: () => switchView('stats') },
         { icon: '🤖', label: '2027 세무사 AI 조교 전체 화면', hint: '⌘7', run: () => { switchView('tutor'); window.switchTutorSubBoard?.('qa'); } },
         { icon: '🎧', label: '인강 시차 모드 ON/OFF 전환', hint: '오전→오후/저녁', run: () => { if (typeof switchView === 'function') switchView('home'); setTimeout(() => document.getElementById('btnToggleOnlineLectureMode')?.click(), 100); } },
         { icon: '📅', label: '주간 학습 리뷰 리포트', hint: '7일 분석', run: () => window.DAPandaOpenWeeklyReview?.() },
@@ -18193,6 +18103,260 @@ ${hasChoicesOrMedia
 })();
 </script>
 
+
+  <script>
+  (() => {
+    // ==================== #4: 밀린 일정 도미노 원클릭 재분배 ====================
+    document.getElementById('btnDominoRebalance')?.addEventListener('click', () => {
+      const start = typeof getMondayISO === 'function' ? getMondayISO(state.weekCursor || TODAY) : TODAY;
+      const weekDates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+      const remainingDays = weekDates.filter(d => d > TODAY);
+      const targetDays = remainingDays.length > 0
+        ? remainingDays
+        : Array.from({ length: 5 }, (_, i) => addDays(TODAY, i + 1));
+
+      const overdue = (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate <= TODAY);
+      if (overdue.length === 0) {
+        showToast('오늘까지 밀린 복습·강의 일정이 없습니다!');
+        return;
+      }
+
+      // Count existing load per target day so lighter days (e.g. weekend) receive items first
+      const loadMap = new Map(targetDays.map(d => [d, (state.reviews || []).filter(r => r.status === 'pending' && r.nextReviewDate === d).length]));
+      let moved = 0;
+      overdue.forEach(item => {
+        const sortedDays = [...targetDays].sort((a, b) => (loadMap.get(a) || 0) - (loadMap.get(b) || 0));
+        const pick = sortedDays[0];
+        item.nextReviewDate = pick;
+        loadMap.set(pick, (loadMap.get(pick) || 0) + 1);
+        moved++;
+      });
+
+      saveState();
+      renderAll();
+
+      const box = document.getElementById('weekAiRebalanceBox');
+      if (box) {
+        box.classList.remove('hidden');
+        const distSummary = targetDays.map(d => `${d.slice(5)}(${loadMap.get(d)}건)`).join(' · ');
+        box.textContent = `🔄 밀린 일정 ${moved}건을 남은 요일로 도미노 분산했습니다 → ${distSummary}`;
+      }
+      showToast(`🔄 밀린 일정 ${moved}건을 남은 요일로 분산했습니다.`);
+    });
+
+    // ==================== #5: 세무사 2차 세법학 1·2부 키워드 빈칸 인출 ====================
+    const CTA2_CLOZE_ITEMS = [
+      {
+        id: 'c2-1', part: '1', law: '국세기본법', title: '소급과세금지의 원칙 (진정 vs 부진정 소급)',
+        text: '국세기본법 제18조에 따라 이미 납세의무가 성립한 소득·행위에 대하여 새로운 세법으로 소급 과세하는 {{진정소급입법}}은 원칙적으로 금지되나, 아직 과세요건이 완성되지 않고 진행 중인 사실관계에 적용되는 {{부진정소급입법}}은 조세공평과 {{신뢰보호}}를 비교형량하여 예외적으로 허용된다.',
+        outline: 'I. 의의 (국기법 §18②) → II. 진정소급입법 vs 부진정소급입법 구별 → III. 판례 (헌재: 신뢰보호원칙 위배 여부 형량)'
+      },
+      {
+        id: 'c2-2', part: '1', law: '국세기본법', title: '실질과세의 원칙과 명의위장·조세회피',
+        text: '과세의 대상이 되는 소득·수익·재산·행위 또는 거래의 귀속이 명의일 뿐이고 사실상 귀속되는 자가 따로 있을 때에는 사실상 귀속되는 자를 {{납세의무자}}로 하여 세법을 적용하며, 제3자를 개입시키거나 여러 단계 거래를 거치는 등 {{부당한 방법}}으로 조세 부담을 감소시킨 경우 그 {{경제적 실질}}에 따라 과세한다.',
+        outline: 'I. 의의 (국기법 §14) → II. 귀속명의와 실질귀속의 괴리 → III. 조세회피행위 부인 요건(대법원 전원합의체)'
+      },
+      {
+        id: 'c2-3', part: '1', law: '법인세법', title: '업무무관 가지급금과 인정이자·지급이자 손금불산입',
+        text: '법인이 특수관계인에게 업무와 관련 없이 대여한 가지급금에 대해서는 시가(가중평균차입이자율 원칙, 예외 {{당좌대출이자율}} 선택 시 3년간 의무 적용)와의 차액을 {{인정이자}}로 익금산입(상여 등 처분)하고, 해당 가지급금 적수 비율만큼 {{지급이자}}를 손금불산입(기타사외유출)한다.',
+        outline: 'I. 의의 (법법 §28·§52) → II. 업무무관성 판단 기준 → III. 인정이자(익금산입)와 지급이자 손금불산입 이중 제재'
+      },
+      {
+        id: 'c2-4', part: '1', law: '법인세법', title: '부당행위계산부인의 요건과 시가',
+        text: '내국법인의 행위 또는 소득금액의 계산이 {{특수관계인}}과의 거래로 인하여 조세의 부담을 부당하게 감소시킨 것으로 인정되는 경우 그 행위에도 불구하고 세법상 {{시가}}를 기준으로 소득금액을 계산하며, 대법원은 {{경제적 합리성}} 결여 여부를 기준으로 부당성을 판단한다.',
+        outline: 'I. 의의 (법법 §52) → II. 적용 요건 (특수관계인·행위유형·경제적 합리성 결여) → III. 시가 산정 순서 및 소득처분'
+      },
+      {
+        id: 'c2-5', part: '1', law: '소득세법', title: '공동사업 합산과세 예외 (특수관계인 손익분배)',
+        text: '공동사업에서 발생한 소득금액은 원칙적으로 각 공동사업자별로 지분·손익분배비율에 따라 분배하여 과세하나, 공동사업자 중 {{특수관계인}}이 포함되어 있고 손익분배비율을 거짓으로 정하는 등 조세회피 목적이 있는 경우에는 그 특수관계인의 소득금액을 {{주된 공동사업자}}의 소득금액으로 보아 {{합산과세}}한다.',
+        outline: 'I. 원칙 (소법 §43 공동사업장별 과세) → II. 예외적 합산과세 요건 → III. 주된 공동사업자 판정 순서 및 연대납세의무'
+      },
+      {
+        id: 'c2-6', part: '1', law: '상속세및증여세법', title: '증여세 완전포괄주의와 예시규정의 관계',
+        text: '상증세법은 거래의 명칭·형식·목적과 관계없이 경제적 가치를 계산할 수 있는 모든 유·무형의 재산 이전을 증여로 보는 {{완전포괄주의}}를 채택하고 있으나, 대법원은 납세자의 예측가능성을 위해 개별 {{예시규정}}이 과세 요건과 한계를 정한 경우 그 한계 밖의 거래에는 {{포괄규정}}만으로 과세할 수 없다고 판시하였다.',
+        outline: 'I. 완전포괄주의 의의 (상증법 §2·§4) → II. 예시규정과의 충돌 문제 → III. 대법원 판례 (개별 가액산정규정 한계)'
+      },
+      {
+        id: 'c2-7', part: '1', law: '상속세및증여세법', title: '가업상속공제 요건 및 사후관리',
+        text: '피상속인이 10년 이상 계속하여 영위한 중소·중견기업을 상속인이 승계하는 경우 영위 기간에 따라 최대 600억 원까지 {{가업상속공제}}를 적용하며, 상속개시 후 {{5년}} 이내에 정당한 사유 없이 가업에 종사하지 않거나 지분이 감소하면 공제받은 세액에 {{이자상당액}}을 가산하여 추징한다.',
+        outline: 'I. 취지 (상증법 §18의2) → II. 피상속인·상속인·가업 요건 → III. 사후관리(5년) 및 추징 예외 사유'
+      },
+      {
+        id: 'c2-8', part: '2', law: '부가가치세법', title: '재화의 간주공급과 매입세액 공제 전제',
+        text: '사업자가 자기의 사업과 관련하여 생산·취득한 재화를 자기사업을 위해 직접 사용·소비하거나(자가공급), 사업자 개인적 목적 또는 거래처 증여(사업상 증여)에 사용하는 경우 {{매입세액}}을 공제받은 재화에 한하여 {{시가}}를 과세표준으로 하여 재화의 {{공급}}으로 본다.',
+        outline: 'I. 의의 (부법 §10 조세중립성·소비형 부가세) → II. 자가·개인적·사업상증여·폐업시 잔존재화 → III. 면세전용과 비과세·매입세액 불공제 예외'
+      },
+      {
+        id: 'c2-9', part: '2', law: '부가가치세법', title: '면세 포기의 요건과 효과 (3년간 제한)',
+        text: '영세율 적용 대상 재화·용역 등을 공급하는 면세사업자는 관할 세무서장에게 신고하여 {{면세포기}}를 할 수 있으며, 면세를 포기한 사업자는 신고한 날부터 {{3년간}} 부가가치세를 면제받지 못하고 이후 면세를 다시 적용받으려면 {{면세적용신고서}}를 제출하여야 한다.',
+        outline: 'I. 취지 (부법 §28 환수·누적효과 제거) → II. 대상 및 절차 → III. 효과 (3년간 매입세액 공제·면세 재적용 제한)'
+      },
+      {
+        id: 'c2-10', part: '2', law: '개별소비세법', title: '개별소비세의 반출의제와 미납세반출',
+        text: '개별소비세는 원칙적으로 과세물품을 제조장으로부터 {{반출}}할 때 납세의무가 성립하나, 제조장 안에서 사용·소비되거나 공매·경매되는 경우 등에는 반출로 보아 과세하는 {{반출의제}}가 적용되며, 수출·원재료용 반출 등은 과세유보 제도인 {{미납세반출}}을 적용한다.',
+        outline: 'I. 성립시기 (개소법 §4·§6) → II. 반출의제 사유 → III. 미납세반출(과세유보) vs 조건부면세 구별'
+      },
+      {
+        id: 'c2-11', part: '2', law: '지방세법', title: '취득세 과점주주 간주취득',
+        text: '법인의 주식·지분을 취득함으로써 지방세기본법상 {{과점주주}}(50% 초과)가 된 때에는 그 과점주주가 해당 법인의 부동산 등 취득세 과세대상 물건을 취득한 것으로 보며, 설립 시 취득한 경우와 달리 {{지분증가분}}에 한하여 법인의 장부가액을 과세표준으로 {{간주취득}}세를 부과한다.',
+        outline: 'I. 의의 (지법 §7⑤ 실질적 지배력 취득) → II. 최초 과점주주 vs 재차 지분증가 → III. 설립 시 면제 및 대법원 판례'
+      },
+      {
+        id: 'c2-12', part: '2', law: '조세특례제한법', title: '중복지원 배제 원칙 (세액감면 vs 세액공제)',
+        text: '조세특례제한법상 동일한 과세연도에 창업중소기업 세액감면 등 {{세액감면}}과 통합투자세액공제 등 {{세액공제}} 요건을 동시에 충족하는 경우 원칙적으로 {{중복적용}}이 배제되어 납세자가 유리한 하나를 선택하여야 하나, 연구·인력개발비 세액공제 등 일부 항목은 예외적으로 중복 적용이 허용된다.',
+        outline: 'I. 의의 (조특법 §127 과도한 조세혜택 방지) → II. 감면·공제 간 중복배제 구조 → III. R&D 세액공제 등 예외'
+      }
+    ];
+
+    let cta2PartFilter = 'all';
+    let cta2Idx = 0;
+    let cta2ShowHints = false;
+    let cta2Graded = false;
+
+    function getFilteredCta2() {
+      return cta2PartFilter === 'all' ? CTA2_CLOZE_ITEMS : CTA2_CLOZE_ITEMS.filter(x => x.part === cta2PartFilter);
+    }
+
+    function parseClozeItem(item) {
+      const answers = [];
+      const parts = item.text.split(/\{\{([^}]+)\}\}/g);
+      // odd indices are answers
+      for (let i = 1; i < parts.length; i += 2) answers.push(parts[i]);
+      return { parts, answers };
+    }
+
+    function renderCta2Cloze() {
+      const body = document.getElementById('cta2ClozeCardBody');
+      const counter = document.getElementById('cta2ClozeCounter');
+      if (!body) return;
+      const list = getFilteredCta2();
+      if (cta2Idx >= list.length) cta2Idx = 0;
+      const item = list[cta2Idx];
+      if (!item) return;
+      if (counter) counter.textContent = `${cta2Idx + 1} / ${list.length}`;
+
+      document.querySelectorAll('.cta2-part-btn').forEach(btn => {
+        const active = btn.dataset.cta2Part === cta2PartFilter;
+        btn.className = `cta2-part-btn px-3 py-1 rounded-full text-xs transition ${active ? 'font-semibold bg-[#1d1d1f] text-white' : 'font-medium bg-[#f5f5f7] text-[#6e6e73]'}`;
+      });
+
+      const { parts, answers } = parseClozeItem(item);
+      let blankIdx = 0;
+      const sentenceHtml = parts.map((seg, i) => {
+        if (i % 2 === 0) return escapeHtml(seg);
+        const ans = seg;
+        const bIdx = blankIdx++;
+        const hintPh = cta2ShowHints ? `${ans[0]}${'○'.repeat(Math.max(1, ans.length - 1))}` : `키워드 ${bIdx + 1}`;
+        return `<input type="text" data-cta2-blank="${bIdx}" data-cta2-ans="${escapeHtml(ans)}" placeholder="${escapeHtml(hintPh)}" class="inline-block w-28 sm:w-36 mx-1 px-2 py-0.5 rounded-lg border border-indigo-400/50 bg-indigo-500/[0.06] text-xs sm:text-sm font-bold text-[#1d1d1f] dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />`;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.04] p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10.5px] font-bold">세법학 ${item.part}부</span>
+              <span class="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 text-[11px] font-bold text-[#1d1d1f] dark:text-white">${escapeHtml(item.law)}</span>
+              <h4 class="text-sm sm:text-base font-bold text-[#1d1d1f] dark:text-white">${escapeHtml(item.title)}</h4>
+            </div>
+            <button type="button" id="btnCta2ToggleHint" class="px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 text-[11px] font-semibold text-[#6e6e73] dark:text-zinc-300 hover:text-[#1d1d1f] transition">
+              ${cta2ShowHints ? '초성 힌트 숨기기' : '초성 힌트 보기'}
+            </button>
+          </div>
+
+          <p class="text-[13.5px] sm:text-sm leading-7 text-[#1d1d1f] dark:text-zinc-200">${sentenceHtml}</p>
+
+          <div id="cta2GradeResult" class="hidden rounded-xl bg-white dark:bg-[#1e1e24] border border-black/[0.07] dark:border-white/10 p-3.5 space-y-2 text-xs"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnCta2Prev" class="px-3 py-1.5 rounded-xl bg-white dark:bg-white/10 text-xs font-semibold text-[#1d1d1f] dark:text-white hover:bg-black/5 transition">← 이전</button>
+              <button type="button" id="btnCta2Next" class="px-3 py-1.5 rounded-xl bg-white dark:bg-white/10 text-xs font-semibold text-[#1d1d1f] dark:text-white hover:bg-black/5 transition">다음 →</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnCta2AddReview" class="px-3 py-1.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition">+ 누적 복습 큐</button>
+              <button type="button" id="btnCta2Grade" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">채점 & 목차 확인</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnCta2ToggleHint')?.addEventListener('click', () => {
+        cta2ShowHints = !cta2ShowHints;
+        renderCta2Cloze();
+      });
+      document.getElementById('btnCta2Prev')?.addEventListener('click', () => {
+        cta2Idx = (cta2Idx - 1 + list.length) % list.length;
+        cta2Graded = false;
+        renderCta2Cloze();
+      });
+      document.getElementById('btnCta2Next')?.addEventListener('click', () => {
+        cta2Idx = (cta2Idx + 1) % list.length;
+        cta2Graded = false;
+        renderCta2Cloze();
+      });
+      document.getElementById('btnCta2AddReview')?.addEventListener('click', () => {
+        state.reviews.unshift({
+          id: `r-c2-${Date.now()}`,
+          logId: null,
+          subjectId: 'tax',
+          title: `[2차 세법학 ${item.part}부] ${item.law} · ${item.title}`,
+          memo: `목차: ${item.outline}`,
+          nextReviewDate: addDays(TODAY, 1),
+          status: 'pending',
+          reviewCount: 0,
+          isSpaced: true,
+          stepIndex: 0
+        });
+        saveState();
+        renderAll();
+        showToast('2차 세법학 주제가 누적 복습 큐(+1일)에 등록되었습니다.');
+      });
+      document.getElementById('btnCta2Grade')?.addEventListener('click', () => {
+        const inputs = Array.from(body.querySelectorAll('[data-cta2-blank]'));
+        let hit = 0;
+        const feedback = inputs.map(inp => {
+          const expected = (inp.dataset.cta2Ans || '').trim();
+          const normExp = expected.replace(/\s+/g, '');
+          const normGot = (inp.value || '').trim().replace(/\s+/g, '');
+          const ok = normGot.length >= 2 && (normGot === normExp || normExp.includes(normGot) && normGot.length >= Math.ceil(normExp.length * 0.6));
+          if (ok) {
+            hit++;
+            inp.classList.remove('border-indigo-400/50', 'border-rose-500', 'bg-rose-500/10');
+            inp.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-700');
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 font-bold">✓ ${escapeHtml(expected)}</span>`;
+          } else {
+            inp.classList.remove('border-indigo-400/50', 'border-emerald-500', 'bg-emerald-500/15');
+            inp.classList.add('border-rose-500', 'bg-rose-500/10', 'text-rose-700');
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-700 font-bold">✕ 정답: ${escapeHtml(expected)}</span>`;
+          }
+        });
+        const resBox = document.getElementById('cta2GradeResult');
+        if (resBox) {
+          resBox.classList.remove('hidden');
+          resBox.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#1d1d1f] dark:text-white">키워드 인출 결과: ${hit} / ${inputs.length} 적중</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${feedback.join('')}</div>
+            <div class="pt-2 border-t border-black/[0.06] dark:border-white/10 text-[#6e6e73] dark:text-zinc-300">
+              <strong class="text-indigo-600 dark:text-indigo-300">2차 답안 목차 뼈대:</strong> ${escapeHtml(item.outline)}
+            </div>
+          `;
+        }
+      });
+    }
+
+    window.renderCta2Cloze = renderCta2Cloze;
+    renderCta2Cloze();
+    document.getElementById('cta2ClozeFilterBar')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-cta2-part]');
+      if (!btn) return;
+      cta2PartFilter = btn.dataset.cta2Part;
+      cta2Idx = 0;
+      renderCta2Cloze();
+    });
+  })();
+  </script>
 </body>
 
 </html>
