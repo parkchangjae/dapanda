@@ -2163,8 +2163,16 @@
           <span id="githubGistIdLabel" class="text-[10px] font-mono text-[#86868b] truncate"></span>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" id="btnSyncNow" class="px-2.5 py-1 rounded-lg bg-white hover:bg-black/[0.05] text-[11px] font-semibold text-[#007aff] shadow-sm transition">지금 동기화</button>
-            <button type="button" id="btnRestoreGistHistory" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-[11px] font-semibold text-amber-700 shadow-sm transition">이전 버전 복구</button>
+            <button type="button" id="btnRestoreGistHistory" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-[11px] font-semibold text-amber-700 shadow-sm transition">이전 버전 목록</button>
             <button type="button" id="btnDisconnectSync" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-[11px] font-semibold text-rose-600 shadow-sm transition">해제</button>
+          </div>
+        </div>
+        <div id="gistRevisionList" class="hidden max-h-44 overflow-y-auto space-y-1.5 pt-1"></div>
+        <div class="pt-2 border-t border-black/[0.06] space-y-1.5">
+          <p class="text-[11px] font-semibold text-[#48484a]">또는 Gist Raw JSON 텍스트 붙여넣기 복원</p>
+          <div class="flex gap-2">
+            <input id="sPasteJsonInput" type="text" placeholder='복사한 {"logs":...} JSON 전체 붙여넣기' class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white text-xs font-mono text-[#1d1d1f]" />
+            <button type="button" id="btnPasteJsonRestore" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0">복원</button>
           </div>
         </div>
       </div>
@@ -2652,37 +2660,66 @@
       }
     }
 
+    let loadedGistRevisions = {};
+
     async function restoreLatestNonEmptyGistRevision() {
       const cfg = loadSyncCfg();
       if (!cfg.token) { showToast('먼저 GitHub 토큰을 연결해 주세요.'); return; }
-      updateSyncStatusUI('이전 버전 탐색 중...');
+      const listEl = document.getElementById('gistRevisionList');
+      updateSyncStatusUI('이전 버전 목록 조회 중...');
       try {
         if (!cfg.gistId) {
           cfg.gistId = await findOrCreatePandaGist(cfg.token);
           saveSyncCfg(cfg);
         }
         const headers = { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' };
-        const cRes = await fetch(`https://api.github.com/gists/${cfg.gistId}/commits?per_page=20`, { headers, cache: 'no-store' });
+        const cRes = await fetch(`https://api.github.com/gists/${cfg.gistId}/commits?per_page=15`, { headers, cache: 'no-store' });
         if (!cRes.ok) throw new Error('커밋 조회 실패');
         const commits = await cRes.json();
-        const localEmpty = isLocalStateEmpty(state);
+        loadedGistRevisions = {};
+        const rows = [];
         for (let i = 0; i < commits.length; i++) {
-          const revRes = await fetch(`https://api.github.com/gists/${cfg.gistId}/${commits[i].version}`, { headers, cache: 'no-store' });
+          const ver = commits[i].version;
+          const revRes = await fetch(`https://api.github.com/gists/${cfg.gistId}/${ver}`, { headers, cache: 'no-store' });
           if (!revRes.ok) continue;
           const revGist = await revRes.json();
           const candidate = await fetchGistFileJson(revGist.files?.['dapanda-planner-data.json']);
           if (candidate && !isLocalStateEmpty(candidate)) {
-            if (!localEmpty && i === 0) continue;
-            applyRemoteState(candidate);
-            hasSyncedGistOnce = true;
-            const dStr = (commits[i].committed_at || '').slice(0, 16).replace('T', ' ');
-            updateSyncStatusUI();
-            showToast(`이전 버전(${dStr})에서 공부 ${(candidate.logs||[]).length}건·복습 ${(candidate.reviews||[]).length}건을 복구했습니다!`);
-            return;
+            loadedGistRevisions[ver] = candidate;
+            const logs = candidate.logs || [];
+            const maxDate = logs.reduce((m, l) => (l.date && l.date > m ? l.date : m), '');
+            const dObj = new Date(commits[i].committed_at || '');
+            const timeLabel = isNaN(dObj.getTime()) ? (commits[i].committed_at || '').slice(0, 16) : dObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            rows.push(`
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-black/[0.06]">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-[#1d1d1f] truncate">${escapeHtml(timeLabel)} · 공부 ${logs.length}건 · 복습 ${(candidate.reviews||[]).length}건</div>
+                  <div class="text-[10px] text-[#6e6e73]">최근 기록일: ${escapeHtml(maxDate || '없음')}</div>
+                </div>
+                <button type="button" data-apply-rev="${escapeHtml(ver)}" class="px-2.5 py-1 rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white text-[10.5px] font-bold shrink-0">적용</button>
+              </div>
+            `);
           }
         }
         updateSyncStatusUI();
-        showToast('최근 20개 Gist 이력에서 비어있지 않은 백업을 찾지 못했습니다.');
+        if (!rows.length) {
+          if (listEl) listEl.classList.add('hidden');
+          showToast('최근 15개 Gist 이력에서 비어있지 않은 백업을 찾지 못했습니다.');
+          return;
+        }
+        if (listEl) {
+          listEl.innerHTML = rows.join('');
+          listEl.classList.remove('hidden');
+          listEl.querySelectorAll('[data-apply-rev]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const cand = loadedGistRevisions[btn.dataset.applyRev];
+              if (!cand) return;
+              applyRemoteState(cand);
+              hasSyncedGistOnce = true;
+              showToast(`선택한 버전을 복원했습니다! (공부 ${(cand.logs||[]).length}건)`);
+            });
+          });
+        }
       } catch (e) {
         updateSyncStatusUI('복구 오류', true);
         showToast('Gist 이전 버전 조회 중 오류가 발생했습니다.');
@@ -8471,6 +8508,21 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
       });
       document.getElementById('btnSyncNow')?.addEventListener('click', () => syncWithGist(true));
       document.getElementById('btnRestoreGistHistory')?.addEventListener('click', restoreLatestNonEmptyGistRevision);
+      document.getElementById('btnPasteJsonRestore')?.addEventListener('click', () => {
+        const inp = document.getElementById('sPasteJsonInput');
+        const txt = (inp?.value || '').trim();
+        if (!txt) { showToast('복사한 JSON 텍스트를 먼저 붙여넣어 주세요.'); return; }
+        try {
+          const parsed = JSON.parse(txt);
+          if (!parsed || !Array.isArray(parsed.logs)) throw new Error('Invalid');
+          applyRemoteState(parsed);
+          hasSyncedGistOnce = true;
+          if (inp) inp.value = '';
+          showToast(`붙여넣기 복원 완료! (공부 ${parsed.logs.length}건 · 복습 ${(parsed.reviews||[]).length}건)`);
+        } catch (err) {
+          showToast('올바른 Da Panda 백업 JSON 형식이 아닙니다.');
+        }
+      });
       document.getElementById('btnDisconnectSync')?.addEventListener('click', () => {
         saveSyncCfg({ token: '', gistId: '', lastSync: '' });
         updateSyncStatusUI();
