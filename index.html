@@ -1077,8 +1077,8 @@
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <div id="owlDrillModeBar" class="inline-flex items-center gap-1 bg-[#f5f5f7] dark:bg-white/[0.06] p-1 rounded-full border border-black/[0.05] dark:border-white/10">
-                <button type="button" data-owl-drill-mode="owl" class="px-3 py-1 rounded-full text-xs font-bold bg-[#1d1d1f] dark:bg-white text-white dark:text-[#111111] shadow-sm transition">🦉 한 단어 거짓말</button>
-                <button type="button" data-owl-drill-mode="drill" class="px-3 py-1 rounded-full text-xs font-semibold text-[#6e6e73] dark:text-zinc-300 hover:text-[#1d1d1f] dark:hover:text-white transition">🪛 숫자·분수 드릴</button>
+                <button type="button" data-owl-drill-mode="owl" class="px-3 py-1 rounded-full text-xs font-bold bg-[#1d1d1f] dark:bg-white text-white dark:text-[#111111] shadow-sm transition">🦉 O.W.L</button>
+                <button type="button" data-owl-drill-mode="drill" class="px-3 py-1 rounded-full text-xs font-semibold text-[#6e6e73] dark:text-zinc-300 hover:text-[#1d1d1f] dark:hover:text-white transition">🪛 DRILL</button>
               </div>
               <span id="owlDrillKicker" class="text-[10.5px] font-black tracking-widest uppercase text-rose-600 dark:text-rose-400">ONE WORD LIE</span>
             </div>
@@ -1095,6 +1095,7 @@
             <button type="button" id="btnHomeOpenFormulaSheet" class="px-2.5 py-1 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 transition" title="재무·세법·원가 공식 정리표">📐 공식표</button>
             <button type="button" id="btnOwlShuffle" class="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 hover:bg-black/[0.04] border border-black/[0.1] dark:border-white/15 text-[11px] font-bold text-[#1d1d1f] dark:text-white transition" title="순서 섞기">🔀 셔플</button>
             <span id="owlCounterBadge" class="px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-white/[0.06] text-[11px] font-bold tabular-nums text-[#6e6e73] dark:text-zinc-300">1 / 873 · 0/0</span>
+            <span id="owlTimerBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/[0.06] dark:bg-white/10 text-[11px] font-bold tabular-nums text-[#1d1d1f] dark:text-white">⏱️ 01:00</span>
           </div>
         </div>
         <div id="owlCardBody" class="space-y-3"></div>
@@ -17715,8 +17716,9 @@ ${hasChoicesOrMedia
   ];window.CTA_NUMBER_DRILL_BANK = CTA_NUMBER_DRILL_BANK;
   window._numDrillState = window._numDrillState || {
     filter: 'all', // 'all' | '세법' | '상법'
-    idx: 0,
+    idx: Math.floor(Math.random() * CTA_NUMBER_DRILL_BANK.length),
     picked: null,
+    timedOut: false,
     hits: 0,
     tries: 0,
     modalFilter: 'all',
@@ -17737,35 +17739,42 @@ ${hasChoicesOrMedia
     if (!pool.length) return;
     const curIdx = ((st.idx % pool.length) + pool.length) % pool.length;
     const item = pool[curIdx];
-    const answered = st.picked !== null;
-    const isCorrect = answered && st.picked === item.ans;
+    const answered = st.picked !== null || !!st.timedOut;
+    const isCorrect = st.picked !== null && st.picked === item.ans;
 
     const pillCls = (active) => active
-      ? 'px-2 py-0.5 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#111111] text-[10.5px] font-bold transition'
-      : 'px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/10 text-[#48484a] dark:text-zinc-300 text-[10.5px] font-semibold hover:bg-black/[0.12] transition';
+      ? 'px-2.5 py-1 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#111111] text-[11px] font-bold transition'
+      : 'px-2.5 py-1 rounded-full bg-black/[0.06] dark:bg-white/10 text-[#48484a] dark:text-zinc-300 text-[11px] font-semibold hover:bg-black/[0.12] transition';
+
+    const statusLine = answered
+      ? (st.timedOut
+          ? `⏰ 1분 경과 · 정답 자동 공개 · ${escapeHtml(item.note)}`
+          : `${isCorrect ? '✓ 정답!' : '✗ 오답 ·'} ${escapeHtml(item.note)}`)
+      : '보기 3개 중 하나를 선택하면 근거 조문 전체가 아래에 표시됩니다. (1분 후 정답 자동 공개)';
 
     const cardHtml = `
-      <div class="w-full h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/12 px-3.5 py-2.5 flex flex-col justify-between gap-2">
+      <div class="w-full h-full rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/12 px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-bold text-[#1d1d1f] dark:text-white mr-1">⚖️ 숫자·분수 드릴</span>
+            <span class="text-[12px] font-extrabold text-[#1d1d1f] dark:text-white mr-1">🪛 DRILL</span>
             <button type="button" data-nd-filter="all" class="${pillCls(st.filter === 'all')}">전체</button>
             <button type="button" data-nd-filter="세법" class="${pillCls(st.filter === '세법')}">세법</button>
             <button type="button" data-nd-filter="상법" class="${pillCls(st.filter === '상법')}">상법</button>
-            <span class="px-2 py-0.5 rounded-md bg-[#dc0000]/10 text-[#dc0000] dark:text-[#ff453a] text-[10.5px] font-bold whitespace-nowrap">${escapeHtml(item.sub)} · ${escapeHtml(item.topic)}</span>
-            ${item.isFrac ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-bold whitespace-nowrap">분수</span>' : ''}
+            <span class="px-2 py-0.5 rounded-md bg-[#dc0000]/10 text-[#dc0000] dark:text-[#ff453a] text-[11px] font-bold whitespace-nowrap">${escapeHtml(item.sub)} · ${escapeHtml(item.topic)}</span>
+            ${item.isFrac ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold whitespace-nowrap">분수</span>' : ''}
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-bold text-[#48484a] dark:text-zinc-300 tabular-nums">${curIdx + 1}/${pool.length}${st.tries > 0 ? ` · 적중 ${st.hits}/${st.tries}` : ''}</span>
-            <button type="button" data-nd-modal="1" class="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-black/[0.08] dark:border-white/15 text-[10.5px] font-bold text-[#1d1d1f] dark:text-white hover:border-[#dc0000]/50 whitespace-nowrap">📋 전체표(${CTA_NUMBER_DRILL_BANK.length})</button>
-            <button type="button" data-nd-shuffle="1" class="px-2 py-0.5 rounded-md bg-black/[0.06] dark:bg-white/10 text-[10.5px] font-bold text-[#1d1d1f] dark:text-white hover:bg-black/[0.12] whitespace-nowrap" title="랜덤 출제">↻ 랜덤</button>
-            <button type="button" data-nd-ai-gen="1" class="px-2 py-0.5 rounded-md bg-[#dc0000]/10 hover:bg-[#dc0000]/20 text-[#dc0000] dark:text-[#ff453a] text-[10.5px] font-bold whitespace-nowrap" title="Gemini AI로 세법·상법(회사편) 숫자·분수 문항 추가 생성">✨ AI 추가</button>
+            <span id="drillTimerBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/[0.06] dark:bg-white/10 text-[11px] font-bold tabular-nums text-[#1d1d1f] dark:text-white">⏱️ 01:00</span>
+            <span class="text-[11.5px] font-bold text-[#48484a] dark:text-zinc-300 tabular-nums">${curIdx + 1}/${pool.length}${st.tries > 0 ? ` · 적중 ${st.hits}/${st.tries}` : ''}</span>
+            <button type="button" data-nd-modal="1" class="px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 border border-black/[0.08] dark:border-white/15 text-[11px] font-bold text-[#1d1d1f] dark:text-white hover:border-[#dc0000]/50 whitespace-nowrap">📋 전체표(${CTA_NUMBER_DRILL_BANK.length})</button>
+            <button type="button" data-nd-shuffle="1" class="px-2.5 py-1 rounded-lg bg-black/[0.06] dark:bg-white/10 text-[11px] font-bold text-[#1d1d1f] dark:text-white hover:bg-black/[0.12] whitespace-nowrap" title="랜덤 출제">↻ 랜덤</button>
+            <button type="button" data-nd-ai-gen="1" class="px-2.5 py-1 rounded-lg bg-[#dc0000]/10 hover:bg-[#dc0000]/20 text-[#dc0000] dark:text-[#ff453a] text-[11px] font-bold whitespace-nowrap" title="Gemini AI로 세법·상법(회사편) 숫자·분수 문항 추가 생성">✨ AI 추가</button>
           </div>
         </div>
 
-        <div class="w-full space-y-1.5">
-          <p class="w-full text-[13.5px] sm:text-[14px] font-bold text-[#111111] dark:text-white leading-snug">${escapeHtml(item.q)}</p>
-          <div class="flex flex-wrap items-center gap-1.5">
+        <div class="w-full space-y-2.5">
+          <p class="w-full text-[15px] sm:text-[17px] font-bold text-[#111111] dark:text-white leading-snug">${escapeHtml(item.q)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 w-full">
             ${item.choices.map((ch, ci) => {
               let btnStyle = 'bg-white dark:bg-[#1c1c22] border-black/[0.12] dark:border-white/15 text-[#111111] dark:text-white hover:border-[#dc0000]';
               if (answered) {
@@ -17773,14 +17782,19 @@ ${hasChoicesOrMedia
                 else if (ci === st.picked) btnStyle = 'bg-[#dc0000] border-[#dc0000] text-white';
                 else btnStyle = 'bg-white/50 dark:bg-white/5 border-black/[0.06] text-[#86868b] opacity-60';
               }
-              return `<button type="button" data-nd-choice="${ci}" ${answered ? 'disabled' : ''} class="px-3 py-1 rounded-lg border text-[12px] font-bold tabular-nums ${btnStyle}">${escapeHtml(ch)}</button>`;
+              return `<button type="button" data-nd-choice="${ci}" ${answered ? 'disabled' : ''} class="w-full px-3.5 py-2.5 rounded-lg border text-[13px] sm:text-[14px] font-bold tabular-nums text-center justify-center ${btnStyle}">${escapeHtml(ch)}</button>`;
             }).join('')}
-            <button type="button" data-nd-next="1" class="px-3 py-1 rounded-lg ${answered ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111]' : 'bg-black/[0.06] dark:bg-white/10 text-[#48484a] dark:text-zinc-300'} text-[12px] font-bold whitespace-nowrap">다음 →</button>
           </div>
-          <p class="w-full min-h-[22px] text-[12px] font-semibold ${answered ? (isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#dc0000] dark:text-[#ff6961]') : 'text-[#6e6e73] dark:text-zinc-400'} leading-snug">${answered ? `${isCorrect ? '✓ 정답!' : '✗ 오답 ·'} ${escapeHtml(item.note)}` : '보기 3개 중 하나를 선택하면 근거 조문 전체가 아래에 표시됩니다.'}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <p class="flex-1 min-w-[200px] text-[12px] sm:text-[13px] font-semibold ${answered ? (isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#dc0000] dark:text-[#ff6961]') : 'text-[#6e6e73] dark:text-zinc-400'} leading-snug">${statusLine}</p>
+            <button type="button" data-nd-next="1" class="px-4 py-1.5 rounded-lg ${answered ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111]' : 'bg-black/[0.06] dark:bg-white/10 text-[#48484a] dark:text-zinc-300'} text-xs font-bold whitespace-nowrap shrink-0">다음 →</button>
+          </div>
         </div>
       </div>`;
     listEl.innerHTML = cardHtml;
+    if (typeof window.syncOwlDrillTimer === 'function') {
+      window.syncOwlDrillTimer('drill', `${st.filter}:${curIdx}`, answered);
+    }
   };
 
   function renderNumberDrillModal() {
@@ -17847,13 +17861,15 @@ ${hasChoicesOrMedia
     const fBtn = e.target.closest('[data-nd-filter]');
     if (fBtn) {
       st.filter = fBtn.dataset.ndFilter;
-      st.idx = 0;
+      const pool = getFilteredDrillList();
+      st.idx = Math.floor(Math.random() * Math.max(1, pool.length));
       st.picked = null;
+      st.timedOut = false;
       window.renderNumberDrillBar();
       return;
     }
     const cBtn = e.target.closest('[data-nd-choice]');
-    if (cBtn && st.picked === null) {
+    if (cBtn && st.picked === null && !st.timedOut) {
       const pool = getFilteredDrillList();
       const item = pool[((st.idx % pool.length) + pool.length) % pool.length];
       st.picked = Number(cBtn.dataset.ndChoice);
@@ -17866,6 +17882,7 @@ ${hasChoicesOrMedia
     if (nBtn) {
       st.idx += 1;
       st.picked = null;
+      st.timedOut = false;
       window.renderNumberDrillBar();
       return;
     }
@@ -17874,6 +17891,7 @@ ${hasChoicesOrMedia
       const pool = getFilteredDrillList();
       st.idx = Math.floor(Math.random() * pool.length);
       st.picked = null;
+      st.timedOut = false;
       window.renderNumberDrillBar();
       return;
     }
@@ -24067,7 +24085,7 @@ ${hasChoicesOrMedia
 
     let owlSubFilter = 'all';
     let owlList = [...OWL_ITEMS];
-    let owlIdx = 0;
+    let owlIdx = Math.floor(Math.random() * OWL_ITEMS.length);
     let owlSolved = 0;
     let owlCorrect = 0;
     let owlAnswered = false;
@@ -24125,6 +24143,7 @@ ${hasChoicesOrMedia
         pill.addEventListener('click', () => {
           if (owlAnswered) return;
           owlAnswered = true;
+          window.stopOwlDrillTimer?.();
           owlSolved++;
           const isLie = pill.dataset.owlLie === '1';
           if (isLie) owlCorrect++;
@@ -24177,13 +24196,40 @@ ${hasChoicesOrMedia
         owlIdx = (owlIdx + 1) % list.length;
         renderOwlCard();
       });
+
+      window._autoRevealOwlCurrent = () => {
+        if (owlAnswered) return;
+        owlAnswered = true;
+        owlSolved++;
+        if (badge) badge.textContent = `${owlIdx + 1} / ${list.length} · ${owlCorrect}/${owlSolved}`;
+        body.querySelectorAll('[data-owl-pill]').forEach(p => {
+          p.disabled = true;
+          if (p.dataset.owlLie === '1') {
+            p.className = 'owl-pill inline-flex items-center px-2 py-0.5 mx-0.5 rounded-lg border border-rose-500 bg-rose-500 text-white font-bold text-[13px]';
+            if (p.dataset.owlFix) p.textContent = `${p.textContent} → ${p.dataset.owlFix}`;
+          } else {
+            p.className = 'owl-pill inline-flex items-center px-2 py-0.5 mx-0.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold text-[13px]';
+          }
+        });
+        const expBox = document.getElementById('owlExplainBox');
+        if (expBox) {
+          expBox.classList.remove('hidden');
+          expBox.innerHTML = `<span class="font-bold text-rose-600 dark:text-rose-400">⏰ 1분 경과 · 정답 자동 공개:</span> ${escapeHtml(item.exp)}`;
+        }
+        document.getElementById('btnOwlAddReview')?.classList.remove('hidden');
+      };
+
+      if (typeof window.syncOwlDrillTimer === 'function') {
+        window.syncOwlDrillTimer('owl', `${owlSubFilter}:${owlIdx}`, owlAnswered);
+      }
     }
 
     document.getElementById('owlSubFilterBar')?.addEventListener('click', e => {
       const btn = e.target.closest('[data-owl-sub]');
       if (!btn) return;
       owlSubFilter = btn.dataset.owlSub;
-      owlIdx = 0;
+      const fList = getFilteredOwl();
+      owlIdx = Math.floor(Math.random() * Math.max(1, fList.length));
       renderOwlCard();
     });
     document.getElementById('btnOwlShuffle')?.addEventListener('click', () => {
@@ -24195,6 +24241,79 @@ ${hasChoicesOrMedia
       renderOwlCard();
       showToast('🔀 지문 순서를 섞었습니다.');
     });
+
+    // Shared 1-Minute Auto-Timer for O.W.L & DRILL (Auto-reveals answer at 00:00)
+    (function initOwlDrillTimer() {
+      const state = { sec: 60, intervalId: null, activeMode: null, qKey: null };
+      const fmt = (s) => `0${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+      const updateBadges = () => {
+        const txt = `⏱️ ${fmt(state.sec)}`;
+        const clsBase = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums transition';
+        const clsColor = state.sec <= 5
+          ? 'bg-[#dc0000]/15 text-[#dc0000] dark:text-[#ff453a] animate-pulse'
+          : (state.sec <= 15
+              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+              : 'bg-black/[0.06] dark:bg-white/10 text-[#1d1d1f] dark:text-white');
+        ['owlTimerBadge', 'drillTimerBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = txt;
+          el.className = `${clsBase} ${clsColor}`;
+        });
+      };
+
+      window.stopOwlDrillTimer = () => {
+        if (state.intervalId) {
+          clearInterval(state.intervalId);
+          state.intervalId = null;
+        }
+      };
+
+      window.syncOwlDrillTimer = (mode, qKey, isDone) => {
+        const activeMode = (typeof localStorage !== 'undefined' && localStorage.getItem('dapanda_owl_drill_mode') === 'drill') ? 'drill' : 'owl';
+        if (mode !== activeMode) return;
+        if (isDone) {
+          window.stopOwlDrillTimer();
+          updateBadges();
+          return;
+        }
+        if (state.activeMode === mode && state.qKey === qKey && state.intervalId) {
+          updateBadges();
+          return;
+        }
+        window.stopOwlDrillTimer();
+        state.activeMode = mode;
+        state.qKey = qKey;
+        state.sec = 60;
+        updateBadges();
+
+        state.intervalId = setInterval(() => {
+          const viewHome = document.getElementById('viewHome');
+          if (!viewHome || viewHome.classList.contains('hidden') || document.hidden || window.__isUserTyping?.()) return;
+          const curMode = (typeof localStorage !== 'undefined' && localStorage.getItem('dapanda_owl_drill_mode') === 'drill') ? 'drill' : 'owl';
+          if (curMode !== state.activeMode) {
+            window.stopOwlDrillTimer();
+            return;
+          }
+          if (state.sec > 0) state.sec -= 1;
+          updateBadges();
+          if (state.sec <= 0) {
+            window.stopOwlDrillTimer();
+            if (state.activeMode === 'owl') {
+              window._autoRevealOwlCurrent?.();
+            } else if (state.activeMode === 'drill' && window._numDrillState) {
+              const st = window._numDrillState;
+              if (st.picked === null && !st.timedOut) {
+                st.timedOut = true;
+                st.tries += 1;
+                window.renderNumberDrillBar?.();
+              }
+            }
+          }
+        }, 1000);
+      };
+    })();
 
     // Toggle between OWL (🦉 한 단어 거짓말) and Number-Fraction Drill (🪛 숫자·분수 드릴)
     (function initOwlDrillModeToggle() {
@@ -24237,6 +24356,7 @@ ${hasChoicesOrMedia
           owlToolbar?.classList.remove('hidden');
           if (kickerEl) kickerEl.textContent = 'ONE WORD LIE';
           if (subEl) subEl.textContent = '세무사 시험 전 범위 세법(이훈엽 실전연습 반영)·상법(2027 대비 최신 개정)·재무회계(K-IFRS·원가관리)·재정학 873개 조문·판례·이론 지문이다. 밑줄 단어 중 출제자가 바꿔 끼운 하나만 집는다.';
+          if (typeof renderOwlCard === 'function') renderOwlCard();
         }
       };
 
