@@ -2168,10 +2168,10 @@
           </div>
         </div>
         <div id="gistRevisionList" class="hidden max-h-44 overflow-y-auto space-y-1.5 pt-1"></div>
-        <div class="pt-2 border-t border-black/[0.06] space-y-1.5">
-          <p class="text-[11px] font-semibold text-[#48484a]">또는 Gist Raw JSON 텍스트 붙여넣기 복원</p>
+        <div class="pt-2 border-t border-black/[0.06] dark:border-white/10 space-y-1.5">
+          <p class="text-[11px] font-semibold text-[#48484a] dark:text-zinc-300">또는 Gist Raw JSON 텍스트 붙여넣기 복원</p>
           <div class="flex gap-2">
-            <input id="sPasteJsonInput" type="text" placeholder='복사한 {"logs":...} JSON 전체 붙여넣기' class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white text-xs font-mono text-[#1d1d1f]" />
+            <input id="sPasteJsonInput" type="text" placeholder='복사한 {"logs":...} JSON 전체 붙여넣기' class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white dark:bg-[#2c2c2e] text-xs font-mono text-[#1d1d1f] dark:text-white border border-black/10 dark:border-white/15" />
             <button type="button" id="btnPasteJsonRestore" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0">복원</button>
           </div>
         </div>
@@ -2636,6 +2636,21 @@
         const localEmpty = isLocalStateEmpty(state);
 
         if (remote && ((localEmpty && remoteHasData) || (remoteHasData && remoteTs > localTs))) {
+          const localLogs = (state.logs || []).length;
+          const remoteLogs = (remote.logs || []).length;
+          const localMaxDate = (state.logs || []).reduce((m, l) => (l.date && l.date > m ? l.date : m), '');
+          const remoteMaxDate = (remote.logs || []).reduce((m, l) => (l.date && l.date > m ? l.date : m), '');
+          if (!localEmpty && (remoteLogs < localLogs || (localMaxDate && remoteMaxDate && remoteMaxDate < localMaxDate))) {
+            const ok = confirm(`클라우드 기록(${remoteLogs}건, 최근 ${remoteMaxDate || '-'})이 현재 기기(${localLogs}건, 최근 ${localMaxDate || '-'})보다 적거나 이전 날짜입니다.\n클라우드 데이터로 덮어쓰시겠습니까? (취소 시 현재 기기 기록 유지)`);
+            if (!ok) {
+              updateSyncStatusUI();
+              showToast('현재 기기의 최신 기록을 유지했습니다.');
+              return;
+            }
+          }
+          if (!localEmpty) {
+            try { localStorage.setItem('dapanda_emergency_backup_v1', JSON.stringify(state)); } catch (_) {}
+          }
           applyRemoteState(remote);
           cfg.lastSync = hhmm;
           saveSyncCfg(cfg);
@@ -2691,10 +2706,10 @@
             const dObj = new Date(commits[i].committed_at || '');
             const timeLabel = isNaN(dObj.getTime()) ? (commits[i].committed_at || '').slice(0, 16) : dObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
             rows.push(`
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-black/[0.06]">
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#2c2c2e] border border-black/[0.06] dark:border-white/10">
                 <div class="min-w-0">
-                  <div class="text-[11px] font-bold text-[#1d1d1f] truncate">${escapeHtml(timeLabel)} · 공부 ${logs.length}건 · 복습 ${(candidate.reviews||[]).length}건</div>
-                  <div class="text-[10px] text-[#6e6e73]">최근 기록일: ${escapeHtml(maxDate || '없음')}</div>
+                  <div class="text-[11px] font-bold text-[#1d1d1f] dark:text-white truncate">${escapeHtml(timeLabel)} · 공부 ${logs.length}건 · 복습 ${(candidate.reviews||[]).length}건</div>
+                  <div class="text-[10px] text-[#6e6e73] dark:text-zinc-400">최근 기록일: ${escapeHtml(maxDate || '없음')}</div>
                 </div>
                 <button type="button" data-apply-rev="${escapeHtml(ver)}" class="px-2.5 py-1 rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white text-[10.5px] font-bold shrink-0">적용</button>
               </div>
@@ -6176,8 +6191,8 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       if (item.reviewType) return item.reviewType;
       const title = String(item.title || '');
       if (item.isQuizWrong || title.startsWith('[문제풀이') || title.startsWith('[미니테스트') || title.startsWith('[오답')) return 'wrong';
+      if ((item.isSpaced || item.logId) && item.memo !== '학원 시간표 연동') return 'curve';
       if (item.memo === '학원 시간표 연동' || /객관식|강의|보강|휴강|개강|오전|오후|저녁|야간|실강|학원/.test(title + ' ' + (item.memo || ''))) return 'lecture';
-      if (item.isSpaced) return 'curve';
       return 'general';
     }
     const collapsedReviewMonths = new Set();
