@@ -42,14 +42,17 @@
       --dapanda-glass-border: rgba(255,255,255,0.45);
       --dapanda-radius: 1.35rem;
     }
-    html, body {
-      overscroll-behavior: none;
+    html {
       overscroll-behavior-x: none;
-      overscroll-behavior-y: none;
-      overflow-x: hidden;
-      max-width: 100%;
       -webkit-text-size-adjust: 100%;
-      touch-action: pan-x pan-y;
+    }
+    body {
+      overscroll-behavior-x: none;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    body.dapanda-typing-active #mobileBottomDockWrap {
+      display: none !important;
     }
     button, a, label, input, select, textarea {
       touch-action: manipulation;
@@ -86,8 +89,8 @@
       padding-top: max(28px, env(safe-area-inset-top));
     }
     button { touch-action: manipulation; }
-    @media (max-width: 640px) {
-      input[type="text"], input[type="password"], input[type="url"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+    @media (max-width: 1024px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea {
         font-size: 16px !important;
       }
     }
@@ -1667,7 +1670,7 @@
   </main>
 
   <!-- Symmetric 5-Slot macOS / iPadOS Floating Dock -->
-  <div class="fixed bottom-2 inset-x-0 z-30 flex md:hidden justify-center pointer-events-none px-4 pb-safe">
+  <div id="mobileBottomDockWrap" class="fixed bottom-2 inset-x-0 z-30 flex md:hidden justify-center pointer-events-none px-4 pb-safe">
     <nav class="pointer-events-auto bg-white/85 backdrop-blur-2xl border border-black/[0.08] shadow-[0_10px_32px_rgba(0,0,0,0.1)] rounded-2xl px-2 py-1 grid grid-cols-5 items-center gap-1 min-w-[290px] sm:min-w-[380px]" aria-label="하단 독">
       <button type="button" data-dock="home" class="dock-btn py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold text-[#6e6e73] hover:bg-black/[0.05] transition">
         <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
@@ -15587,7 +15590,7 @@ ${hasChoicesOrMedia
             setTimeout(() => { if (carouselEl && !carouselEl.contains(document.activeElement)) isPaused = false; }, 120);
           });
           setInterval(() => {
-            if (!autoEnabled || isPaused || document.hidden) return;
+            if (!autoEnabled || isPaused || document.hidden || window.__isUserTyping?.()) return;
             const viewHomeEl = document.getElementById('viewHome');
             if (!viewHomeEl || viewHomeEl.classList.contains('hidden')) return;
             goSlide(currentIdx + 1);
@@ -17882,13 +17885,27 @@ ${hasChoicesOrMedia
     if (typeof showToast === 'function') showToast(`🛫 지금 ${HUBS[f.from].name}(${f.from})에서 ${HUBS[f.to].name}(${f.to})행 실시간 비행이 출발했습니다!`);
   });
 
+  let _lastRadarW = window.innerWidth;
   setTimeout(() => renderFlight(true), 350);
-  setInterval(() => renderFlight(false), 1000);
-  window.addEventListener('resize', () => { if (map) { map.invalidateSize(); renderFlight(false); } });
+  setInterval(() => {
+    if (document.hidden || window.__isUserTyping?.()) return;
+    renderFlight(false);
+  }, 1000);
+  window.addEventListener('resize', () => {
+    if (window.__isUserTyping?.()) return;
+    if (Math.abs(window.innerWidth - _lastRadarW) < 12) return;
+    _lastRadarW = window.innerWidth;
+    if (map) { map.invalidateSize(); renderFlight(false); }
+  });
   window.addEventListener('dapanda-theme-change', () => { if (map) renderFlight(false); });
   const _slideTrack = document.getElementById('homeHeroTrack');
   if (_slideTrack && typeof MutationObserver !== 'undefined') {
-    new MutationObserver(() => { setTimeout(() => { if (map) { map.invalidateSize(); renderFlight(true); } }, 400); }).observe(_slideTrack, { attributes: true, attributeFilter: ['style'] });
+    new MutationObserver(() => {
+      if (window.__isUserTyping?.()) return;
+      setTimeout(() => {
+        if (map && !window.__isUserTyping?.()) { map.invalidateSize(); renderFlight(true); }
+      }, 400);
+    }).observe(_slideTrack, { attributes: true, attributeFilter: ['style'] });
   }
   // Re-fit when Slide 2 becomes visible
   document.addEventListener('click', (e) => {
@@ -17921,8 +17938,34 @@ ${hasChoicesOrMedia
 
   updateRoadmapAndHours();
   setInterval(() => {
-    if (!document.hidden) updateRoadmapAndHours();
+    if (!document.hidden && !window.__isUserTyping?.()) updateRoadmapAndHours();
   }, 60000);
+
+  // Global iOS / mobile typing stability: detect active input, hide floating dock, prevent background scroll/reflow jumps
+  window.__isUserTyping = function() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  };
+  let _blurDockTimer = null;
+  document.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (!t) return;
+    const tag = t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) {
+      clearTimeout(_blurDockTimer);
+      document.body.classList.add('dapanda-typing-active');
+    }
+  }, true);
+  document.addEventListener('focusout', () => {
+    clearTimeout(_blurDockTimer);
+    _blurDockTimer = setTimeout(() => {
+      if (!window.__isUserTyping?.()) {
+        document.body.classList.remove('dapanda-typing-active');
+      }
+    }, 180);
+  }, true);
 
 })();
 </script>
