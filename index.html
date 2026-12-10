@@ -15,11 +15,11 @@
         if (isDark) {
           document.documentElement.classList.add('dark');
           document.documentElement.style.colorScheme = 'dark';
-          document.documentElement.style.backgroundColor = '#0a0a0c';
+          document.documentElement.style.backgroundColor = '#0f0f12';
           var mt = document.getElementById('metaThemeColor');
           if (mt) mt.setAttribute('content', '#0f0f12');
           var ma = document.getElementById('metaAppleStatusBar');
-          if (ma) ma.setAttribute('content', 'black');
+          if (ma) ma.setAttribute('content', 'black-translucent');
         }
       } catch (e) {}
     })();
@@ -4213,11 +4213,22 @@ ${CTA_WAKKU_GUIDE}
       document.documentElement.classList.toggle('dark', isDark);
       document.body.classList.toggle('dark', isDark);
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-      document.documentElement.style.backgroundColor = isDark ? '#0a0a0c' : '#f4f6fa';
-      const metaTheme = document.getElementById('metaThemeColor');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f0f12' : '#ffffff');
-      const metaAppleBar = document.getElementById('metaAppleStatusBar');
-      if (metaAppleBar) metaAppleBar.setAttribute('content', isDark ? 'black' : 'default');
+      document.documentElement.style.backgroundColor = isDark ? '#0f0f12' : '#ffffff';
+      document.body.style.backgroundColor = isDark ? '#0f0f12' : '#f4f6fa';
+      const oldMt = document.getElementById('metaThemeColor');
+      if (oldMt) oldMt.remove();
+      const newMt = document.createElement('meta');
+      newMt.name = 'theme-color';
+      newMt.id = 'metaThemeColor';
+      newMt.content = isDark ? '#0f0f12' : '#ffffff';
+      document.head.appendChild(newMt);
+      const oldMa = document.getElementById('metaAppleStatusBar');
+      if (oldMa) oldMa.remove();
+      const newMa = document.createElement('meta');
+      newMa.name = 'apple-mobile-web-app-status-bar-style';
+      newMa.id = 'metaAppleStatusBar';
+      newMa.content = isDark ? 'black-translucent' : 'default';
+      document.head.appendChild(newMa);
       window.dispatchEvent(new Event('dapanda-theme-change'));
       const btn = document.getElementById('btnToggleDarkMode');
       if (btn) {
