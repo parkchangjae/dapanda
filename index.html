@@ -2361,10 +2361,12 @@
           <span id="geminiKeyStatus" class="text-[10.5px] font-bold text-[#86868b]">미설정 (데모 모드)</span>
         </div>
         <p class="text-[11px] text-[#6e6e73] leading-snug">Google AI Studio 무료 키를 입력하면 GitHub Pages에서도 진짜 제미나이(구글 검색 포함)와 사진 인식이 작동합니다.</p>
-        <div class="flex gap-2">
-          <input id="sGeminiApiKey" type="password" placeholder="AIzaSy... (브라우저에만 저장)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white text-xs font-mono text-[#1d1d1f]" />
+        <div class="flex gap-1.5">
+          <input id="sGeminiApiKey" type="password" placeholder="AQ. 또는 AIza... (브라우저에만 저장)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white text-xs font-mono text-[#1d1d1f]" />
+          <button type="button" id="btnTestGeminiKey" class="px-2.5 py-1.5 rounded-xl bg-black/[0.07] hover:bg-black/[0.12] text-[#1d1d1f] text-xs font-semibold shrink-0">🧪 테스트</button>
           <button type="button" id="btnSaveGeminiKey" class="px-3 py-1.5 rounded-xl bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shrink-0">저장</button>
         </div>
+        <div id="geminiKeyTestResult" class="hidden rounded-xl px-3 py-2 text-[11px] font-medium leading-snug break-all"></div>
       </div>
 
       <!-- iPad <-> iPhone Instant QR Sync (Zero Server) -->
@@ -3387,7 +3389,7 @@
                 try {
                   const vBody = JSON.parse(JSON.stringify(reqBody));
                   if (Array.isArray(vBody.tools)) delete vBody.tools;
-                  const vRes = await fetch(`https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                  const vRes = await fetch(`https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(vBody)
@@ -8019,7 +8021,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             ok: false,
             authError: isAuth,
             msg: isAuth
-              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — Google AI Studio에서 키 상태 확인 또는 새 키(AQ.../AIza...)를 발급받아 다시 저장해 주세요.`
+              ? (() => { const _k = window.cleanGeminiApiKey(state.geminiApiKey); const _mask = _k ? `${_k.slice(0, 7)}… (${_k.length}자)` : '없음'; const _det = res?.detail ? ` · 사유: ${res.detail}` : ''; return `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) [저장된 키: ${_mask}${_det}] — 설정에서 🧪 테스트로 확인하거나 새 키를 발급받아 저장해 주세요.`; })()
               : `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — 잠시 후 ↻ 다시 인식을 눌러주세요.`
           };
           renderParsedCards();
@@ -8951,6 +8953,53 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           showToast(state.geminiApiKey ? 'Gemini API 키를 저장했습니다. 이제 실제 AI가 작동합니다!' : 'API 키를 비웠습니다 (데모 모드).');
         }
       });
+      document.getElementById('btnTestGeminiKey')?.addEventListener('click', async () => {
+        const box = document.getElementById('geminiKeyTestResult');
+        const raw = document.getElementById('sGeminiApiKey')?.value || state.geminiApiKey || '';
+        const k = window.cleanGeminiApiKey(raw);
+        if (!box) return;
+        box.classList.remove('hidden');
+        if (!k) {
+          box.className = 'rounded-xl px-3 py-2 text-[11px] font-medium bg-rose-500/10 text-rose-700';
+          box.textContent = '❌ 입력된 키가 없습니다.';
+          return;
+        }
+        box.className = 'rounded-xl px-3 py-2 text-[11px] font-medium bg-black/[0.05] text-[#48484a]';
+        box.textContent = `⏳ 연결 테스트 중... (${k.slice(0, 7)}… · ${k.length}자)`;
+        try {
+          const r1 = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k },
+            body: JSON.stringify({ contents: [{ parts: [{ text: 'hi' }] }], generationConfig: { maxOutputTokens: 8 } })
+          });
+          if (r1.ok) {
+            box.className = 'rounded-xl px-3 py-2 text-[11px] font-semibold bg-emerald-500/10 text-emerald-700';
+            box.textContent = `✅ 연결 성공! (AI Studio 200 OK · ${k.slice(0, 7)}… ${k.length}자)`;
+            return;
+          }
+          let e1 = '';
+          try { const j1 = await r1.json(); e1 = j1?.error?.message || j1?.error?.status || ''; } catch (_) {}
+          if (/^AQ\./i.test(k)) {
+            try {
+              const r2 = await fetch(`https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: 'hi' }] }], generationConfig: { maxOutputTokens: 8 } })
+              });
+              if (r2.ok) {
+                box.className = 'rounded-xl px-3 py-2 text-[11px] font-semibold bg-emerald-500/10 text-emerald-700';
+                box.textContent = `✅ 연결 성공! (Vertex Express 200 OK · ${k.slice(0, 7)}… ${k.length}자)`;
+                return;
+              }
+            } catch (_) {}
+          }
+          box.className = 'rounded-xl px-3 py-2 text-[11px] font-semibold bg-rose-500/10 text-rose-700 leading-snug break-all';
+          box.textContent = `❌ 인증 실패 (HTTP ${r1.status}) · 키: ${k.slice(0, 7)}… (${k.length}자) · Google 응답: ${e1 || '상세 메시지 없음'}`;
+        } catch (err) {
+          box.className = 'rounded-xl px-3 py-2 text-[11px] font-semibold bg-rose-500/10 text-rose-700';
+          box.textContent = `❌ 네트워크/요청 오류: ${err?.message || err}`;
+        }
+      });
       document.getElementById('btnSaveGithubToken')?.addEventListener('click', async () => {
         const tok = (document.getElementById('sGithubToken')?.value || '').trim();
         if (!tok) {
@@ -9670,7 +9719,7 @@ ${CTA_WAKKU_GUIDE}`;
             ok: false,
             authError: isAuthCap,
             msg: isAuthCap
-              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — Google AI Studio에서 키 상태 확인 또는 새 키(AQ.../AIza...)를 발급받아 다시 저장해 주세요.`
+              ? (() => { const _k = window.cleanGeminiApiKey(state.geminiApiKey); const _mask = _k ? `${_k.slice(0, 7)}… (${_k.length}자)` : '없음'; const _det = res?.detail ? ` · 사유: ${res.detail}` : ''; return `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) [저장된 키: ${_mask}${_det}] — 설정에서 🧪 테스트로 확인하거나 새 키를 발급받아 저장해 주세요.`; })()
               : `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — API 키·네트워크 상태를 확인하거나 아래에서 직접 수정해 주세요.`
           };
           showToast(`열품타 이미지 인식 실패 (${res?.error || '오류'})`);
