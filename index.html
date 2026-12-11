@@ -926,7 +926,7 @@
                 <div id="ctaRoadmapProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#dc0000] via-[#ff5a1f] to-[#007aff] transition-all duration-500" style="width: 6%;"></div>
               </div>
               <div class="flex items-center justify-between gap-1 text-[9.5px] sm:text-[11px] font-semibold text-[#6e6e73] dark:text-white/60 tabular-nums">
-                <span id="ctaRoadmapTodayLabel" class="text-[#dc0000] font-bold whitespace-nowrap">● 12월<span class="hidden sm:inline"> 심화</span></span>
+                <span id="ctaRoadmapTodayLabel" class="text-[#dc0000] font-bold whitespace-nowrap">● 11/30~<span class="hidden sm:inline"> 객관식 강의</span></span>
                 <span class="whitespace-nowrap">1~2월<span class="hidden sm:inline"> 기출·객관식</span></span>
                 <span id="ctaRegAlert" class="whitespace-nowrap">3/22<span class="hidden sm:inline"> 원서</span>접수</span>
                 <span class="whitespace-nowrap">4월<span class="hidden sm:inline"> 파이널</span></span>
@@ -1102,33 +1102,33 @@
         <div id="numDrillCardBody" class="hidden"></div>
       </section>
 
-      <!-- 진도 🐕 · 열품타 시간 자동 매칭 + 관리형 교시제 타임테이블 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Left (5 cols): 오늘의 인강 시차 · 6.5:3.5 전략 루틴 · 오늘 딱 3문항 오답 처방 -->
-        <div class="lg:col-span-5 rounded-3xl bg-white border border-black/[0.07] p-4 sm:p-5 shadow-sm space-y-4">
+      <!-- Compact Minimal 2-Column Workspace: Left (학습 루틴) · Right (진도 매칭 + 공부 기록) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+        <!-- Left (5 cols): 오늘의 학습 루틴 -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-[#16161a] border border-black/[0.07] dark:border-white/10 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-[#1d1d1f]">📚 오늘의 학습 루틴</h3>
-              <p class="text-[11px] text-[#86868b]">인강 체크 · 과목 밸런스 루틴</p>
+              <h3 class="text-sm font-bold text-[#1d1d1f] dark:text-white">📚 오늘의 학습 루틴</h3>
+              <p class="text-[11px] text-[#86868b]">인강 체크 · 3분 O/X · 개정 1조문</p>
             </div>
-            <div class="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar pt-0.5">
-              <span id="timetableSyncBadge" class="px-2 py-0.5 rounded-full bg-[#f5f5f7] text-[10px] font-semibold text-[#6e6e73] whitespace-nowrap shrink-0">요일 자동</span>
+            <div class="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar">
+              <span id="timetableSyncBadge" class="px-2 py-0.5 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[10px] font-semibold text-[#6e6e73] dark:text-zinc-300 whitespace-nowrap shrink-0">요일 자동</span>
               <button type="button" id="btnHomeOpenTimetableImport" class="px-2.5 py-1 rounded-xl bg-amber-500/12 hover:bg-amber-500/22 border border-amber-500/25 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold whitespace-nowrap shrink-0 transition" title="학원 시간표 사진·PDF·텍스트 일괄 등록">🏫 시간표</button>
-              <button type="button" id="btnToggleOnlineLectureMode" class="px-2.5 py-1 rounded-xl bg-indigo-500/12 hover:bg-indigo-500/22 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold whitespace-nowrap shrink-0 transition" title="인강생 업로드 시차 반영 (오전 실강→14:30 이후, 오후 실강→19:00 이후, 저녁 실강→익일 오전)">🎧 인강 ON</button>
+              <button type="button" id="btnToggleOnlineLectureMode" class="px-2.5 py-1 rounded-xl bg-indigo-500/12 hover:bg-indigo-500/22 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-bold whitespace-nowrap shrink-0 transition" title="인강생 업로드 시차 반영">🎧 인강 ON</button>
             </div>
           </div>
 
-          <!-- 1. 오늘 들을 인강 체크보드 (시차 시간보정) -->
-          <div class="rounded-2xl bg-[#fbfbfd] dark:bg-white/[0.04] border border-black/[0.06] p-3.5 space-y-2.5">
+          <!-- 오늘 들을 인강 -->
+          <div class="rounded-2xl bg-[#fbfbfd] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-3 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-[11.5px] font-bold text-[#1d1d1f]">🎧 오늘 들을 인강 (업로드 시차 반영)</span>
+              <span class="text-[11.5px] font-bold text-[#1d1d1f] dark:text-white">🎧 오늘 들을 인강 (업로드 시차 반영)</span>
               <span id="homeLectureCountBadge" class="text-[10.5px] font-bold text-indigo-600 dark:text-indigo-300 tabular-nums">0건</span>
             </div>
             <div id="homeLectureChecklist" class="space-y-1.5"></div>
           </div>
 
-          <!-- 3. 3-in-1 초경량 위젯: ⚡ 3분 O/X · ⚖️ 2027 개정 1조문 · 📅 내일 인강 예고 -->
-          <div class="rounded-2xl bg-[#fbfbfd] dark:bg-white/[0.04] border border-black/[0.06] p-3.5 space-y-3">
+          <!-- 3-in-1 초경량 위젯 -->
+          <div class="rounded-2xl bg-[#fbfbfd] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/10 p-3 space-y-2">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="homeMicroWidgetTabs">
                 <button type="button" data-micro-tab="ox" class="px-2.5 py-1 rounded-full bg-[#1d1d1f] text-white text-[10.5px] font-bold whitespace-nowrap transition">⚡ 3분 O/X</button>
@@ -1137,34 +1137,17 @@
               </div>
               <button type="button" id="btnHomeMicroNext" class="text-[10.5px] font-bold text-[#007aff] hover:underline whitespace-nowrap shrink-0">다음 →</button>
             </div>
-            <div id="homeMicroWidgetBody" class="space-y-2 min-h-[168px]"></div>
-          </div>
-
-          <!-- Compact Daily Block Input -->
-          <div class="pt-2 border-t border-black/[0.06] space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-[#1d1d1f]">추가 학습 체크</span>
-              <span id="homeTaskProgress" class="font-bold text-[#007aff] tabular-nums">0%</span>
-            </div>
-            <form id="homeTaskForm" class="flex gap-1.5">
-              <select id="homeTaskSub" class="px-2 py-1.5 rounded-xl bg-[#f5f5f7] text-[11px] font-semibold text-[#1d1d1f]">
-                <option value="fin">재무</option><option value="cost">원가</option><option value="tax" selected>세법</option><option value="pub">재정</option><option value="law">상법</option>
-              </select>
-              <input id="homeTaskTitle" type="text" placeholder="오늘 할 일 추가..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-[#f5f5f7] text-xs font-medium text-[#1d1d1f]" />
-              <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#1d1d1f] text-white text-[11px] font-semibold shrink-0">추가</button>
-            </form>
-            <div id="homeTaskList" class="space-y-1 max-h-36 overflow-y-auto"></div>
+            <div id="homeMicroWidgetBody" class="space-y-2"></div>
           </div>
         </div>
 
-        <!-- Right (7 cols): 진도 🐕 · 열품타 시간 자동 매칭 + Study Stream -->
-        <div class="lg:col-span-7 space-y-3.5">
-          <div class="rounded-3xl bg-white border border-black/[0.07] p-4 space-y-3 shadow-sm">
+        <!-- Right (7 cols): 진도 매칭 + 공부 기록 (Compact Stack) -->
+        <div class="lg:col-span-7 space-y-3">
+          <!-- 1. 진도 · 열품타 시간 자동 매칭 (No artificial empty box) -->
+          <div class="rounded-3xl bg-white dark:bg-[#16161a] border border-black/[0.07] dark:border-white/10 p-4 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-[#1d1d1f]">진도 🐕 <span class="font-normal text-[#86868b]">· 열품타 시간 자동 매칭</span></h3>
-              </div>
-              <span id="studyQueueCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[11px] font-bold tabular-nums">0건 대기</span>
+              <h3 class="text-sm font-bold text-[#1d1d1f] dark:text-white">🐕 진도 <span class="font-normal text-[#86868b]">· 열품타 시간 자동 매칭</span></h3>
+              <span id="studyQueueCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[11px] font-bold tabular-nums shrink-0">0건 대기</span>
             </div>
             <div id="studyQueueSubPills" class="flex flex-wrap items-center gap-1.5 text-xs">
               <button type="button" data-qsub="auto" class="qsub-pill px-2.5 py-1 rounded-full bg-[#1d1d1f] text-white font-semibold">자동</button>
@@ -1175,7 +1158,7 @@
               <button type="button" data-qsub="law" class="qsub-pill px-2.5 py-1 rounded-full bg-[#f5f5f7] text-[#6e6e73]">상법</button>
             </div>
             <form id="studyQueueForm" class="flex flex-col sm:flex-row gap-2">
-              <input id="studyQueueInput" type="text" placeholder="예: 법인세 손금불산입 p.142~168" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f5f5f7] text-xs font-medium text-[#1d1d1f]" />
+              <input id="studyQueueInput" type="text" placeholder="예: 법인세 손금불산입 p.142~168" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/10 text-xs font-medium text-[#1d1d1f] dark:text-white" />
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="submit" class="px-3 py-2 rounded-xl bg-[#1d1d1f] text-white text-xs font-semibold">담기</button>
                 <button type="button" id="btnQueueYptMatch" class="px-3 py-2 rounded-xl bg-[#007aff]/10 text-[#007aff] text-xs font-semibold">📸 매칭</button>
@@ -1185,38 +1168,67 @@
             <div id="studyQueueList" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
 
-      <!-- SINGLE STUDY STREAM: subject, filter, actual study records -->
-      <div class="w-full space-y-3.5">
-          <!-- Horizontal Subject & Quick Filter Pill Strip -->
-          <div class="rounded-2xl bg-white border border-black/[0.06] p-3 space-y-2.5 shadow-sm">
-            <div id="homeTopicList" class="flex flex-nowrap overflow-x-auto items-center gap-1.5"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/[0.05]">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-feed-sort="recent" class="feed-sort-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#1d1d1f] text-white">최신순</button>
-                <button type="button" data-feed-sort="duration" class="feed-sort-btn px-3 py-1 rounded-full text-xs font-medium bg-black/[0.05] text-[#6e6e73]">공부시간순</button>
-                <button type="button" data-feed-sort="wrong" class="feed-sort-btn relative px-3 py-1 rounded-full text-xs font-medium bg-black/[0.05] text-[#6e6e73] inline-flex items-center gap-1.5">
-                  <span>오답노트</span>
-                  <span id="homeWrongCountBadge" class="hidden text-[10px] font-bold tabular-nums opacity-80"></span>
-                  <span id="homeWrongRedDot" class="hidden inline-block shrink-0 w-2 h-2 rounded-full bg-[#ff3b30]"></span>
-                </button>
+          <!-- 2. 공부 기록 · 오답노트 (Compact Unified Card + Floating Popover Calendar) -->
+          <section class="rounded-3xl bg-white dark:bg-[#16161a] border border-black/[0.07] dark:border-white/10 p-4 shadow-sm space-y-2.5 relative">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold text-[#1d1d1f] dark:text-white">📖 공부 기록</h3>
+                <span id="homeFeedCount" class="px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/10 text-[11px] font-bold text-[#6e6e73] dark:text-zinc-300 tabular-nums whitespace-nowrap">0개의 기록</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-feed-filter="all" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.05] text-[#1d1d1f]">전체</button>
-                <button type="button" data-feed-filter="review" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">누적복습</button>
-                <button type="button" data-feed-filter="reflection" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">회고메모</button>
-                <span id="homeFeedCount" class="ml-1 text-[11px] font-medium text-[#86868b] tabular-nums whitespace-nowrap shrink-0">0개의 기록</span>
+              <div class="relative flex items-center gap-1.5">
+                <button type="button" id="btnToggleHomeMiniCal" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.05] dark:bg-white/10 text-[#1d1d1f] dark:text-white hover:bg-black/[0.09] transition whitespace-nowrap">📅 달력</button>
+                <button type="button" id="btnHomeFeedCalClearPill" class="hidden w-6 h-6 rounded-full bg-[#dc0000]/12 hover:bg-[#dc0000]/22 text-[#dc0000] dark:text-[#ff6961] text-[10.5px] font-bold flex items-center justify-center transition" title="날짜 필터 해제" aria-label="날짜 필터 해제">✕</button>
+
+                <!-- Floating Popover Mini-Calendar (zero wasted space) -->
+                <div id="homeFeedMiniCalWrap" class="hidden absolute right-0 top-full mt-2 z-30 w-[290px] sm:w-[304px] rounded-2xl bg-white dark:bg-[#1c1c1e] border border-black/[0.1] dark:border-white/15 shadow-xl px-3 py-2.5 space-y-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <div class="flex items-center gap-1">
+                      <button type="button" id="btnHomeFeedCalPrev" class="w-6 h-6 rounded-md bg-black/[0.05] dark:bg-white/10 hover:bg-black/[0.1] text-xs font-bold text-[#1d1d1f] dark:text-white flex items-center justify-center" aria-label="이전 달">‹</button>
+                      <span id="homeFeedCalMonthLabel" class="text-xs font-extrabold text-[#1d1d1f] dark:text-white px-1 tabular-nums">2026년 12월</span>
+                      <button type="button" id="btnHomeFeedCalNext" class="w-6 h-6 rounded-md bg-black/[0.05] dark:bg-white/10 hover:bg-black/[0.1] text-xs font-bold text-[#1d1d1f] dark:text-white flex items-center justify-center" aria-label="다음 달">›</button>
+                      <button type="button" id="btnHomeFeedCalToday" class="px-2 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/10 hover:bg-black/[0.1] text-[10.5px] font-bold text-[#48484a] dark:text-zinc-300">오늘</button>
+                    </div>
+                    <button type="button" id="btnHomeFeedCalClose" class="px-2 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/10 hover:bg-black/[0.1] text-[10.5px] font-semibold text-[#6e6e73] dark:text-zinc-300">닫기</button>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] text-[#86868b] px-0.5">
+                    <span id="homeFeedCalHint">● 표시 날짜 클릭 시 해당 기록만 표시</span>
+                    <button type="button" id="btnHomeFeedCalClear" class="hidden px-2 py-0.5 rounded-full bg-[#dc0000]/10 hover:bg-[#dc0000]/20 text-[#dc0000] dark:text-[#ff6961] text-[10px] font-bold transition"></button>
+                  </div>
+                  <div class="grid grid-cols-7 gap-0.5 text-center text-[9.5px] font-bold text-[#86868b] pt-0.5">
+                    <span class="text-rose-500">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="text-sky-600 dark:text-sky-400">토</span>
+                  </div>
+                  <div id="homeFeedMiniCalGrid" class="grid grid-cols-7 gap-0.5"></div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <input id="wrongPhotoFileInput" type="file" accept="image/*" class="hidden" />
-          <div id="homeSubjectHub" class="hidden rounded-2xl border border-black/[0.07] bg-white p-4 space-y-3 shadow-sm"></div>
+            <!-- Compact 2-Row Filters inside 7-col card -->
+            <div class="space-y-1.5 pt-2 border-t border-black/[0.05] dark:border-white/10">
+              <div id="homeTopicList" class="flex flex-nowrap overflow-x-auto items-center gap-1.5 pb-0.5"></div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" data-feed-sort="recent" class="feed-sort-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1d1d1f] text-white">최신순</button>
+                  <button type="button" data-feed-sort="duration" class="feed-sort-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.05] text-[#6e6e73]">공부시간순</button>
+                  <button type="button" data-feed-sort="wrong" class="feed-sort-btn relative px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.05] text-[#6e6e73] inline-flex items-center gap-1">
+                    <span>오답노트</span>
+                    <span id="homeWrongCountBadge" class="hidden text-[10px] font-bold tabular-nums opacity-80"></span>
+                    <span id="homeWrongRedDot" class="hidden inline-block shrink-0 w-2 h-2 rounded-full bg-[#ff3b30]"></span>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-feed-filter="all" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.05] text-[#1d1d1f]">전체</button>
+                  <button type="button" data-feed-filter="review" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">누적복습</button>
+                  <button type="button" data-feed-filter="reflection" class="feed-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6e6e73] hover:bg-black/[0.04]">회고메모</button>
+                </div>
+              </div>
+            </div>
 
-          <!-- Study Stream / 오답노트 -->
-          <div id="homeRedditFeed" class="space-y-3"></div>
-      </div>
+            <input id="wrongPhotoFileInput" type="file" accept="image/*" class="hidden" />
+            <div id="homeSubjectHub" class="hidden rounded-2xl border border-black/[0.07] bg-[#fbfbfd] dark:bg-white/[0.04] p-3.5 space-y-2.5"></div>
 
-      <!-- Study stream ends here. -->
+            <!-- Study Stream / 오답노트 -->
+            <div id="homeRedditFeed" class="space-y-2.5"></div>
+          </section>
         </div>
       </div>
     </section>
@@ -6162,9 +6174,11 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       } else {
       // Center Column: Filtered & Sorted Reddit-style Post Stream
       let posts = [...state.logs];
+      if (typeof window.renderHomeFeedMiniCal === 'function') window.renderHomeFeedMiniCal();
       if (homeTopicFilter !== 'all') posts = posts.filter(l => l.subjectId === homeTopicFilter);
       if (homeFeedFilter === 'review') posts = posts.filter(l => state.reviews.some(r => r.logId === l.id));
       else if (homeFeedFilter === 'reflection') posts = posts.filter(l => l.reflection && l.reflection.trim());
+      if (window._homeFeedCalDate) posts = posts.filter(l => l.date === window._homeFeedCalDate);
 
       if (homeFeedSort === 'duration') {
         posts.sort((a, b) => Number(b.durationMinutes) - Number(a.durationMinutes));
@@ -6172,12 +6186,15 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
         posts.sort((a, b) => b.date.localeCompare(a.date));
       }
 
-      { const _el = document.getElementById('homeFeedCount'); if (_el) _el.textContent = `${posts.length}개의 기록`; }
+      { const _el = document.getElementById('homeFeedCount'); if (_el) _el.textContent = window._homeFeedCalDate ? `${window._homeFeedCalDate.slice(5)} · ${posts.length}건` : `${posts.length}개의 기록`; }
       const feedBox = document.getElementById('homeRedditFeed');
+      if (typeof window._homeFeedLimit !== 'number' || window._homeFeedLimit < 4) window._homeFeedLimit = 4;
+      const visiblePosts = posts.slice(0, window._homeFeedLimit);
+      const remainingCount = Math.max(0, posts.length - visiblePosts.length);
       if (posts.length === 0) {
         feedBox.innerHTML = '<div class="rounded-2xl border border-dashed border-black/10 p-8 text-center text-xs text-[#86868b]">조건에 맞는 공부 기록이 없습니다.</div>';
       } else {
-        feedBox.innerHTML = posts.map(log => {
+        feedBox.innerHTML = visiblePosts.map(log => {
           const sub = getSubject(log.subjectId);
           const likes = log.likes || 0;
           const hasReview = state.reviews.some(r => r.logId === log.id);
@@ -6213,7 +6230,22 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
               </div>
             </article>
           `;
-        }).join('');
+        }).join('') + (posts.length > 4 ? `
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            ${remainingCount > 0 ? `<button type="button" id="btnHomeFeedMore" class="px-4 py-2 rounded-lg bg-white dark:bg-white/10 hover:bg-black/[0.04] border border-black/[0.12] dark:border-white/15 text-xs font-bold text-[#1d1d1f] dark:text-white transition">이전 기록 더보기 (+${Math.min(10, remainingCount)} · ${remainingCount}건 남음)</button>` : ''}
+            ${window._homeFeedLimit > 4 ? `<button type="button" id="btnHomeFeedCollapse" class="px-3.5 py-2 rounded-lg bg-black/[0.05] dark:bg-white/10 hover:bg-black/[0.08] text-xs font-bold text-[#6e6e73] dark:text-zinc-300 transition">최근 4개만 보기 ↑</button>` : ''}
+          </div>
+        ` : '');
+        document.getElementById('btnHomeFeedMore')?.addEventListener('click', () => {
+          window._homeFeedLimit = (window._homeFeedLimit || 4) + 10;
+          if (typeof renderHomeFeed === 'function') renderHomeFeed();
+          else if (typeof renderAll === 'function') renderAll();
+        });
+        document.getElementById('btnHomeFeedCollapse')?.addEventListener('click', () => {
+          window._homeFeedLimit = 4;
+          if (typeof renderHomeFeed === 'function') renderHomeFeed();
+          else if (typeof renderAll === 'function') renderAll();
+        });
       }
 
       }
@@ -18253,14 +18285,21 @@ ${hasChoicesOrMedia
 (function initHeroSlide1TelemetryDeck() {
   // 1. ② D-136 수험 로드맵 & 잔여 가용 시간 계산기
   function updateRoadmapAndHours() {
-    const startMs = new Date('2026-12-01T00:00:00+09:00').getTime();
+    const startMs = new Date('2026-11-30T00:00:00+09:00').getTime();
     const examMs = new Date('2027-04-24T09:30:00+09:00').getTime();
     const nowMs = Date.now();
     const pct = Math.max(3, Math.min(99, Math.round(((nowMs - startMs) / (examMs - startMs)) * 100)));
     const todayDotEl = document.getElementById('ctaRoadmapTodayLabel');
     if (todayDotEl) {
       const d = new Date();
-      todayDotEl.innerHTML = `● 오늘 ${d.getMonth() + 1}/${d.getDate()}<span class="hidden sm:inline"> · 12월 심화</span>`;
+      const mm = d.getMonth() + 1;
+      const dd = d.getDate();
+      const yy = d.getFullYear();
+      let phaseLabel = '객관식 강의 (11/30~)';
+      if (yy >= 2027 && (mm === 1 || mm === 2)) phaseLabel = '기출·객관식';
+      else if (yy >= 2027 && mm === 3 && dd < 22) phaseLabel = '원서접수·회독';
+      else if (yy >= 2027 && (mm > 3 || (mm === 3 && dd >= 22))) phaseLabel = '파이널';
+      todayDotEl.innerHTML = `● 오늘 ${mm}/${dd}<span class="hidden sm:inline"> · ${phaseLabel}</span>`;
     }
     const bar = document.getElementById('ctaRoadmapProgressBar');
     if (bar) bar.style.width = `${pct}%`;
@@ -25317,7 +25356,7 @@ ${hasChoicesOrMedia
       const body = document.getElementById('formulaSheetBody');
       if (!body) return;
       if (!filtered.length) {
-        body.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-[#86868b]">검색 조건에 맞는 공식이 없습니다.</div>';
+        body.innerHTML = '<div class="py-12 text-center text-xs text-[#86868b]">검색 조건에 맞는 공식이 없습니다.</div>';
         return;
       }
 
@@ -25462,6 +25501,153 @@ ${hasChoicesOrMedia
     });
     document.getElementById('formulaSearchInput')?.addEventListener('input', renderFormulaSheet);
   })();
+  </script>
+
+  <script>
+    (function initHomeFeedMiniCal() {
+      const todayStr = typeof TODAY !== 'undefined' ? TODAY : ((d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()));
+      const parts = todayStr.split('-').map(Number);
+      window._homeFeedCalYear = parts[0] || new Date().getFullYear();
+      window._homeFeedCalMonth = (parts[1] || (new Date().getMonth() + 1)) - 1; // 0-indexed
+      window._homeFeedCalDate = window._homeFeedCalDate || null;
+
+      function refreshFeedOnly() {
+        if (typeof renderHomeFeed === 'function') renderHomeFeed();
+        else if (typeof renderAll === 'function') renderAll();
+      }
+
+      window.renderHomeFeedMiniCal = function renderHomeFeedMiniCal() {
+        const grid = document.getElementById('homeFeedMiniCalGrid');
+        const label = document.getElementById('homeFeedCalMonthLabel');
+        const clearBtn = document.getElementById('btnHomeFeedCalClear');
+        const hintEl = document.getElementById('homeFeedCalHint');
+        if (!grid || !label) return;
+
+        const y = window._homeFeedCalYear;
+        const m = window._homeFeedCalMonth;
+        label.textContent = `${y}년 ${m + 1}월`;
+
+        const toggleBtn = document.getElementById('btnToggleHomeMiniCal');
+        const clearPill = document.getElementById('btnHomeFeedCalClearPill');
+        if (toggleBtn) {
+          if (window._homeFeedCalDate) {
+            const [, mm, dd] = window._homeFeedCalDate.split('-');
+            toggleBtn.textContent = `📅 ${Number(mm)}/${Number(dd)}`;
+            toggleBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#dc0000] text-white hover:bg-[#b80000] transition whitespace-nowrap shadow-sm';
+            if (clearPill) clearPill.classList.remove('hidden');
+          } else {
+            toggleBtn.textContent = '📅 달력';
+            toggleBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.05] dark:bg-white/10 text-[#1d1d1f] dark:text-white hover:bg-black/[0.09] transition whitespace-nowrap';
+            if (clearPill) clearPill.classList.add('hidden');
+          }
+        }
+        if (clearBtn && hintEl) {
+          if (window._homeFeedCalDate) {
+            const [, mm, dd] = window._homeFeedCalDate.split('-');
+            clearBtn.textContent = `📅 ${Number(mm)}/${Number(dd)} 선택됨 · 전체 보기 ✕`;
+            clearBtn.classList.remove('hidden');
+            hintEl.classList.add('hidden');
+          } else {
+            clearBtn.classList.add('hidden');
+            hintEl.classList.remove('hidden');
+          }
+        }
+
+        const logCountByDate = {};
+        if (typeof state !== 'undefined' && Array.isArray(state.logs)) {
+          state.logs.forEach(l => {
+            if (l && l.date) logCountByDate[l.date] = (logCountByDate[l.date] || 0) + 1;
+          });
+        }
+
+        const firstDow = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        let html = '';
+        for (let i = 0; i < firstDow; i++) {
+          html += '<div class="h-[22px] sm:h-[24px]"></div>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const hasLog = (logCountByDate[dStr] || 0) > 0;
+          const isSel = window._homeFeedCalDate === dStr;
+          const isToday = dStr === todayStr;
+          const cls = isSel
+            ? 'bg-[#dc0000] text-white font-extrabold shadow-sm'
+            : (isToday
+                ? 'bg-black/[0.05] dark:bg-white/10 ring-1 ring-[#dc0000]/45 text-[#1d1d1f] dark:text-white font-bold hover:bg-black/[0.08]'
+                : 'hover:bg-black/[0.05] dark:hover:bg-white/10 text-[#1d1d1f] dark:text-zinc-200 font-semibold');
+          const dotCls = isSel ? 'bg-white' : 'bg-[#dc0000]';
+          html += `<button type="button" data-home-cal-day="${dStr}" class="h-[22px] sm:h-[24px] rounded-md flex flex-col items-center justify-center relative text-[10.5px] transition ${cls}" title="${dStr}${hasLog ? ` (${logCountByDate[dStr]}건)` : ''}">
+            <span class="leading-none">${d}</span>
+            ${hasLog ? `<span class="w-1 h-1 rounded-full ${dotCls} mt-[1px]"></span>` : '<span class="w-1 h-1 mt-[1px] opacity-0"></span>'}
+          </button>`;
+        }
+        grid.innerHTML = html;
+      };
+
+      document.getElementById('btnHomeFeedCalPrev')?.addEventListener('click', () => {
+        window._homeFeedCalMonth -= 1;
+        if (window._homeFeedCalMonth < 0) {
+          window._homeFeedCalMonth = 11;
+          window._homeFeedCalYear -= 1;
+        }
+        window.renderHomeFeedMiniCal();
+      });
+      document.getElementById('btnHomeFeedCalNext')?.addEventListener('click', () => {
+        window._homeFeedCalMonth += 1;
+        if (window._homeFeedCalMonth > 11) {
+          window._homeFeedCalMonth = 0;
+          window._homeFeedCalYear += 1;
+        }
+        window.renderHomeFeedMiniCal();
+      });
+      document.getElementById('btnToggleHomeMiniCal')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wrap = document.getElementById('homeFeedMiniCalWrap');
+        if (!wrap) return;
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) window.renderHomeFeedMiniCal();
+      });
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('homeFeedMiniCalWrap');
+        if (!wrap || wrap.classList.contains('hidden')) return;
+        if (wrap.contains(e.target) || e.target.closest('#btnToggleHomeMiniCal')) return;
+        wrap.classList.add('hidden');
+      });
+      document.getElementById('btnHomeFeedCalClose')?.addEventListener('click', () => {
+        document.getElementById('homeFeedMiniCalWrap')?.classList.add('hidden');
+      });
+      document.getElementById('btnHomeFeedCalClearPill')?.addEventListener('click', () => {
+        window._homeFeedCalDate = null;
+        window._homeFeedLimit = 4;
+        refreshFeedOnly();
+      });
+      document.getElementById('btnHomeFeedCalToday')?.addEventListener('click', () => {
+        window._homeFeedCalYear = parts[0];
+        window._homeFeedCalMonth = parts[1] - 1;
+        window._homeFeedCalDate = todayStr;
+        window._homeFeedLimit = 10;
+        document.getElementById('homeFeedMiniCalWrap')?.classList.add('hidden');
+        refreshFeedOnly();
+      });
+      document.getElementById('btnHomeFeedCalClear')?.addEventListener('click', () => {
+        window._homeFeedCalDate = null;
+        window._homeFeedLimit = 4;
+        document.getElementById('homeFeedMiniCalWrap')?.classList.add('hidden');
+        refreshFeedOnly();
+      });
+      document.getElementById('homeFeedMiniCalGrid')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-home-cal-day]');
+        if (!btn) return;
+        const dStr = btn.dataset.homeCalDay;
+        window._homeFeedCalDate = (window._homeFeedCalDate === dStr) ? null : dStr;
+        window._homeFeedLimit = window._homeFeedCalDate ? 20 : 4;
+        document.getElementById('homeFeedMiniCalWrap')?.classList.add('hidden');
+        refreshFeedOnly();
+      });
+
+      setTimeout(() => window.renderHomeFeedMiniCal(), 60);
+    })();
   </script>
 </body>
 
