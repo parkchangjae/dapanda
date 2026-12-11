@@ -2787,8 +2787,16 @@
       try { return JSON.parse(raw); } catch (_) { return null; }
     }
 
+    function serializeStateForGist(st) {
+      const copy = { ...st };
+      delete copy.geminiApiKey;
+      return JSON.stringify(copy);
+    }
+
     function applyRemoteState(remote) {
+      const prevLocalKey = (state && state.geminiApiKey) ? state.geminiApiKey : '';
       state = { ...getDefaultState(), ...remote };
+      if (prevLocalKey) state.geminiApiKey = prevLocalKey;
       if (!Array.isArray(state.logs)) state.logs = [];
       if (!Array.isArray(state.reviews)) state.reviews = [];
       if (Array.isArray(state.logs)) {
@@ -2867,7 +2875,7 @@
         body: JSON.stringify({
           description: 'Da Panda Planner Sync Data',
           public: false,
-          files: { 'dapanda-planner-data.json': { content: JSON.stringify(state) } }
+          files: { 'dapanda-planner-data.json': { content: serializeStateForGist(state) } }
         })
       });
       if (!createRes.ok) throw new Error(`Gist 생성 실패 (${createRes.status})`);
@@ -2897,7 +2905,7 @@
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            files: { 'dapanda-planner-data.json': { content: JSON.stringify(state) } }
+            files: { 'dapanda-planner-data.json': { content: serializeStateForGist(state) } }
           })
         });
         if (!res.ok) throw new Error(`동기화 실패 (${res.status})`);
