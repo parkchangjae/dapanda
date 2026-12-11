@@ -3304,7 +3304,10 @@
       try {
         const mc = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const mt = mc ? setTimeout(() => mc.abort(), 5000) : null;
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: mc ? mc.signal : undefined });
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models`, {
+          headers: { 'x-goog-api-key': apiKey },
+          signal: mc ? mc.signal : undefined
+        });
         if (mt) clearTimeout(mt);
         if (res.ok) {
           const data = await res.json();
@@ -3362,9 +3365,9 @@
             } else if (reqBody.generationConfig && reqBody.generationConfig.thinkingConfig) {
               delete reqBody.generationConfig.thinkingConfig;
             }
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
               body: JSON.stringify(reqBody),
               signal: controller ? controller.signal : undefined
             });
@@ -3379,7 +3382,21 @@
               cachedGeminiModels = null;
               break;
             }
-            if (res.status === 401 || res.status === 403) return res;
+            if (res.status === 401 || res.status === 403) {
+              if (/^AQ\./i.test(apiKey)) {
+                try {
+                  const vBody = JSON.parse(JSON.stringify(reqBody));
+                  if (Array.isArray(vBody.tools)) delete vBody.tools;
+                  const vRes = await fetch(`https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(vBody)
+                  });
+                  if (vRes && vRes.ok) return vRes;
+                } catch (_) {}
+              }
+              return res;
+            }
             if (res.status === 429 && attempt === 0) {
               await new Promise(r => setTimeout(r, 1500));
               continue;
@@ -8002,7 +8019,7 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
             ok: false,
             authError: isAuth,
             msg: isAuth
-              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — 설정에서 유효한 AIza... 키를 확인·저장해 주세요.`
+              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — Google AI Studio에서 키 상태 확인 또는 새 키(AQ.../AIza...)를 발급받아 다시 저장해 주세요.`
               : `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — 잠시 후 ↻ 다시 인식을 눌러주세요.`
           };
           renderParsedCards();
@@ -8928,8 +8945,8 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         state.geminiApiKey = cleaned;
         saveState();
         renderSettingsModal();
-        if (cleaned && !/^AIza/i.test(cleaned)) {
-          showToast('저장되었으나, Google AI Studio 키는 보통 AIza로 시작합니다. 키 형식을 확인해 주세요.');
+        if (cleaned && !/^(AIza|AQ\.)/i.test(cleaned)) {
+          showToast('저장되었으나, Google AI Studio 키는 보통 AQ. 또는 AIza로 시작합니다. 키 형식을 확인해 주세요.');
         } else {
           showToast(state.geminiApiKey ? 'Gemini API 키를 저장했습니다. 이제 실제 AI가 작동합니다!' : 'API 키를 비웠습니다 (데모 모드).');
         }
@@ -9653,7 +9670,7 @@ ${CTA_WAKKU_GUIDE}`;
             ok: false,
             authError: isAuthCap,
             msg: isAuthCap
-              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — 설정에서 유효한 AIza... 키를 확인·저장해 주세요.`
+              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — Google AI Studio에서 키 상태 확인 또는 새 키(AQ.../AIza...)를 발급받아 다시 저장해 주세요.`
               : `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — API 키·네트워크 상태를 확인하거나 아래에서 직접 수정해 주세요.`
           };
           showToast(`열품타 이미지 인식 실패 (${res?.error || '오류'})`);
