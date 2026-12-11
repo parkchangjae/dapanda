@@ -2255,7 +2255,7 @@
   </div>
 
   <!-- My Page / Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 space-y-5 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -3280,7 +3280,17 @@
       });
     }
 
+    window.cleanGeminiApiKey = function cleanGeminiApiKey(raw) {
+      return String(raw || '')
+        .replace(/[​-‍﻿]/g, '')
+        .replace(/^Bearer\s+/i, '')
+        .trim()
+        .replace(/^["'`]+|["'`]+$/g, '')
+        .replace(/\s+/g, '');
+    };
+
     async function getAvailableGeminiModels(apiKey) {
+      apiKey = window.cleanGeminiApiKey(apiKey);
       if (cachedGeminiModels && cachedGeminiModels.length > 0) return cachedGeminiModels;
       // Always discover live available models once per session so 503/429 can rotate across all Flash/Lite/3.x/Pro buckets
       try {
@@ -3315,6 +3325,7 @@
     }
 
     async function callGeminiModel(apiKey, bodyObj, timeoutMs = 28000, maxModels = 4, preferPro = false) {
+      apiKey = window.cleanGeminiApiKey(apiKey);
       const allModels = await getAvailableGeminiModels(apiKey);
       let ordered = allModels;
       if (preferPro) {
@@ -3579,8 +3590,8 @@ ${recentTurns}`;
     }
 
     async function callRealGeminiYeolpumta(dataUrl) {
-      const apiKey = (state.geminiApiKey || '').trim();
-      if (!apiKey) return { error: 'API_KEY_MISSING' };
+      const apiKey = window.cleanGeminiApiKey(state.geminiApiKey);
+      if (!apiKey) return { error: 'API_KEY_MISSING', authError: true };
       try {
         const fastUrl = await compressImageForVision(dataUrl, 1400, 0.85);
         const [meta, b64] = fastUrl.split(',');
@@ -3603,7 +3614,15 @@ ${recentTurns}`;
           contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
           generationConfig: { response_mime_type: 'application/json', temperature: 0.05, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 } }
         }, 45000, 6, false);
-        if (!res || !res.ok) throw new Error(`Vision API ${res ? res.status : 'timeout'}`);
+        if (!res || !res.ok) {
+          const st = res ? res.status : 'timeout';
+          if (st === 401 || st === 403) {
+            let detail = '';
+            try { const ej = await res.json(); detail = ej?.error?.message || ''; } catch (_) {}
+            return { error: `Vision API ${st}`, authError: true, detail };
+          }
+          throw new Error(`Vision API ${st}`);
+        }
         const data = await res.json();
         const rawText = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '{}';
         const parsed = window.safeParseGeminiJson ? window.safeParseGeminiJson(data, {}) : JSON.parse(rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim() || '{}');
@@ -7308,7 +7327,7 @@ BODY: 세법·회계·재정학·상법과 연결되는 핵심 요약 2문장`;
       footer.classList.remove('hidden');
 
       const statusBanner = window._yptLastStatus
-        ? `<div class="rounded-xl px-3 py-2 text-[11px] font-semibold flex items-center justify-between gap-2 ${window._yptLastStatus.ok ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' : 'bg-amber-500/15 text-amber-800 border border-amber-500/30'}"><span class="min-w-0 flex-1">${escapeHtml(window._yptLastStatus.msg)}</span>${(!window._yptLastStatus.ok && window._lastYptDataUrl) ? '<button type="button" id="btnRetryYptVision" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10.5px] font-bold hover:bg-amber-700 transition">↻ 다시 인식</button>' : ''}</div>`
+        ? `<div class="rounded-xl px-3 py-2 text-[11px] font-semibold flex flex-wrap items-center justify-between gap-2 ${window._yptLastStatus.ok ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' : 'bg-amber-500/15 text-amber-800 border border-amber-500/30'}"><span class="min-w-0 flex-1">${escapeHtml(window._yptLastStatus.msg)}</span><div class="flex items-center gap-1.5 shrink-0">${(!window._yptLastStatus.ok && window._yptLastStatus.authError) ? '<button type="button" id="btnOpenSettingsFromYpt" class="px-2.5 py-1 rounded-lg bg-[#1d1d1f] text-white text-[10.5px] font-bold hover:bg-black transition">🔑 API 키 설정</button>' : ''}${(!window._yptLastStatus.ok && window._lastYptDataUrl) ? '<button type="button" id="btnRetryYptVision" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10.5px] font-bold hover:bg-amber-700 transition">↻ 다시 인식</button>' : ''}</div></div>`
         : '';
       container.innerHTML = statusBanner + parsedDraftItems.map((item, idx) => {
         const subOpts = getAllSubjects().map(s => `<option value="${s.id}" ${s.id === item.subjectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
@@ -7970,9 +7989,23 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
           const items = res.items.map(it => ({ subjectId: it.subjectId, durationMinutes: it.durationMinutes, content: it.content, reflection: '', level: 3 }));
           runCaptureSimulation(imgHtml, items, res.date);
         } else {
-          window._yptLastStatus = { ok: false, msg: `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — 잠시 후 ↻ 다시 인식을 눌러주세요.` };
+          const isAuth = !!(res?.authError || /401|403|API_KEY/i.test(res?.error || ''));
+          window._yptLastStatus = {
+            ok: false,
+            authError: isAuth,
+            msg: isAuth
+              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — 설정에서 유효한 AIza... 키를 확인·저장해 주세요.`
+              : `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — 잠시 후 ↻ 다시 인식을 눌러주세요.`
+          };
           renderParsedCards();
         }
+      });
+      document.getElementById('parsedCardsContainer')?.addEventListener('click', e => {
+        if (!e.target.closest('#btnOpenSettingsFromYpt')) return;
+        if (typeof renderSettingsModal === 'function') renderSettingsModal();
+        const sm = document.getElementById('settingsModal');
+        if (sm) sm.classList.remove('hidden');
+        setTimeout(() => document.getElementById('sGeminiApiKey')?.focus(), 80);
       });
 
       document.getElementById('btnQuizParsePaste')?.addEventListener('click', () => {
@@ -8883,10 +8916,15 @@ JSON 배열만 출력: [{"subjectId":"fin","subjectName":"재무회계","source"
         openSamDrawer();
       });
       document.getElementById('btnSaveGeminiKey')?.addEventListener('click', () => {
-        state.geminiApiKey = (document.getElementById('sGeminiApiKey')?.value || '').trim();
+        const cleaned = window.cleanGeminiApiKey(document.getElementById('sGeminiApiKey')?.value || '');
+        state.geminiApiKey = cleaned;
         saveState();
         renderSettingsModal();
-        showToast(state.geminiApiKey ? 'Gemini API 키를 저장했습니다. 이제 실제 AI가 작동합니다!' : 'API 키를 비웠습니다 (데모 모드).');
+        if (cleaned && !/^AIza/i.test(cleaned)) {
+          showToast('저장되었으나, Google AI Studio 키는 보통 AIza로 시작합니다. 키 형식을 확인해 주세요.');
+        } else {
+          showToast(state.geminiApiKey ? 'Gemini API 키를 저장했습니다. 이제 실제 AI가 작동합니다!' : 'API 키를 비웠습니다 (데모 모드).');
+        }
       });
       document.getElementById('btnSaveGithubToken')?.addEventListener('click', async () => {
         const tok = (document.getElementById('sGithubToken')?.value || '').trim();
@@ -9602,7 +9640,14 @@ ${CTA_WAKKU_GUIDE}`;
             runCaptureSimulation(imgHtml, items, res.date);
             return;
           }
-          window._yptLastStatus = { ok: false, msg: `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — API 키·네트워크 상태를 확인하거나 아래에서 직접 수정해 주세요.` };
+          const isAuthCap = !!(res?.authError || /401|403|API_KEY/i.test(res?.error || ''));
+          window._yptLastStatus = {
+            ok: false,
+            authError: isAuthCap,
+            msg: isAuthCap
+              ? `⚠️ Gemini API 키 인증 실패 (${res?.error || '401'}) — 설정에서 유효한 AIza... 키를 확인·저장해 주세요.`
+              : `⚠️ 열품타 자동 인식 실패 (${res?.error || '오류'}) — API 키·네트워크 상태를 확인하거나 아래에서 직접 수정해 주세요.`
+          };
           showToast(`열품타 이미지 인식 실패 (${res?.error || '오류'})`);
           runCaptureSimulation(imgHtml, [
             { subjectId: 'fin', durationMinutes: 60, content: '', reflection: '', level: 3 }
