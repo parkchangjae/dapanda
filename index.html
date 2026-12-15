@@ -644,6 +644,11 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
   </div>
 
+  <div class="card hidden" id="homeDueCard">
+    <div class="row post-head"><span class="post-av grad-blue">일</span><h2 class="grow">오늘 일정</h2><button class="mini-btn" data-action="go-review" type="button">전체 보기 ›</button></div>
+    <div id="homeDue"></div>
+  </div>
+
   <article class="card feed-post" id="bannerPost">
     <div class="row post-head"><span class="post-av grad">판</span><div class="grow"><b class="feed-user">da.panda</b><div class="feed-sub">오늘의 공스타 · 세무사 2027</div></div></div>
     <div class="banner" id="banner"><div class="banner-track" id="bannerTrack"></div></div>
@@ -670,10 +675,6 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     </div>
   </div>
 
-  <div class="card hidden" id="homeDueCard">
-    <div class="row post-head"><span class="post-av grad-blue">일</span><h2 class="grow">오늘 일정</h2><button class="mini-btn" data-action="go-review" type="button">전체 보기 ›</button></div>
-    <div id="homeDue"></div>
-  </div>
 </section>
 
 <!-- 탐색 (학원 강의 일정) -->
@@ -2223,7 +2224,7 @@ function subjectHighlightHtml(subjectId) {
   html += '<div class="hl-sec"><h4>오늘 · 밀린 복습 ' + due.length + '건</h4>';
   html += due.length ? due.slice(0, 6).map(r => {
     const late = diffDays(r.nextReviewDate, TODAY);
-    return '<div class="hl-row"><div class="grow"><div style="font-size:14px">' + escapeHtml(r.title) + '</div>' +
+    return '<div class="hl-row"><div class="grow"><div style="font-size:14px">' + escapeHtml(cleanScheduleTitle(r.title, r.subjectId)) + '</div>' +
       '<div class="small muted">' + (late > 0 ? late + '일 밀림' : '오늘') +
       ' · 약 ' + reviewEstimatedMinutes(r) + '분</div></div></div>';
   }).join('') + (due.length > 6 ? '<p class="small muted" style="margin:8px 0 0">외 ' + (due.length - 6) + '건은 복습 탭에서 확인하세요.</p>' : '')
@@ -3096,7 +3097,7 @@ function renderWeekly() {
     const rems = day.reminders.map(r => {
       const sub = getSubject(r.subjectId);
       const done = r.status === 'done';
-      return '<div class="wp-rem' + (done ? ' done' : '') + '"><span class="rc" style="border-color:' + (done ? '' : sub.color) + '"></span><span>' + escapeHtml(r.title) + '</span></div>';
+      return '<div class="wp-rem' + (done ? ' done' : '') + '"><span class="rc" style="border-color:' + (done ? '' : sub.color) + '"></span><span>' + escapeHtml(cleanScheduleTitle(r.title, r.subjectId)) + '</span></div>';
     }).join('');
     const cards = day.logs.map(l => {
       const sub = getSubject(l.subjectId);
@@ -3539,6 +3540,16 @@ function renderExploreCurriculum() {
 }
 
 /* ===== 복습·일정 ===== */
+function cleanScheduleTitle(title, subjectId) {
+  const t = String(title || '').trim();
+  const parts = t.match(/[^()]+\([^()]*\)/g);
+  if (!parts || parts.length < 2 || parts.join('').replace(/\s+/g, '') !== t.replace(/\s+/g, '')) return t;
+  const bases = parts.map(x => x.replace(/\([^()]*\)$/, '').trim());
+  if (!bases.every(b => b === bases[0])) return t;
+  const mine = HIGHLIGHT_INSTRUCTOR[subjectId];
+  const pick = parts.find(x => mine && x.includes('(' + mine + ')')) || parts[parts.length - 1];
+  return pick.replace(/\s*\(/, ' (').trim();
+}
 function reviewItemHtml(r, compact) {
   const sub = getSubject(r.subjectId);
   const overdue = r.status === 'pending' && r.nextReviewDate < TODAY;
@@ -3556,7 +3567,7 @@ function reviewItemHtml(r, compact) {
   const estTag = estMinutes ? '<span class="tag">예상 ' + estMinutes + '분</span>' : '';
   return '<div class="rev-item">' +
     '<button type="button" class="rev-check' + (r.status === 'done' ? ' done' : '') + '" data-rev-toggle="' + escapeHtml(r.id) + '" aria-label="완료 토글">' + (r.status === 'done' ? '✓' : '') + '</button>' +
-    '<div class="grow"><div class="bold" style="font-size:14px;' + (r.status === 'done' ? 'text-decoration:line-through;color:var(--faint)' : '') + '">' + escapeHtml(r.title) + '</div>' +
+    '<div class="grow"><div class="bold" style="font-size:14px;' + (r.status === 'done' ? 'text-decoration:line-through;color:var(--faint)' : '') + '">' + escapeHtml(cleanScheduleTitle(r.title, r.subjectId)) + '</div>' +
     '<div class="small muted">' + escapeHtml(sub.name) + (r.memo ? ' · ' + escapeHtml(r.memo) : '') + '</div>' +
     '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + kindTag + dateTag + estTag + urgencyTag + '</div></div>' +
     (compact ? '' : '<div style="flex-shrink:0;text-align:right">' +
