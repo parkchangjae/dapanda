@@ -604,6 +604,30 @@ details.curr-all summary{min-height:44px;display:flex;align-items:center;cursor:
 details.curr-all summary::-webkit-details-marker{display:none}
 details.curr-all .curr-list{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .recent-more{width:100%;min-height:44px;background:none;border:0;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+/* 탐색 기록 검색 + 피드 기록 댓글 메모 */
+.explore-search-card{padding:12px 14px}
+.explore-search-box{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 6px 0 12px;min-height:48px}
+.explore-search-box svg{width:20px;height:20px;flex-shrink:0;color:var(--muted)}
+.explore-search-box input{flex:1;min-width:0;background:transparent;border:0;padding:12px 0}
+.explore-search-box input:focus{background:transparent;border-color:transparent}
+.explore-search-clear{width:40px;height:40px;border-radius:999px;color:var(--muted);font-size:20px;flex-shrink:0}
+.explore-search-meta{font-size:12px;color:var(--muted);margin:10px 2px 0}
+.explore-search-results{margin-top:2px}
+.log-wrap{border-bottom:1px solid var(--line)}
+.log-wrap:last-child{border-bottom:0}
+.log-wrap .log-item,.log-wrap .recent-item{border-bottom:0}
+.log-row{display:flex;align-items:center;min-width:0}
+.log-row .log-item,.log-row .recent-item{flex:1;min-width:0}
+.log-comment-btn{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:999px}
+.log-comment-btn svg{width:23px;height:23px}
+.log-comment-btn.has-memo{color:var(--accent)}
+.log-comment-btn:active{background:var(--fill)}
+.log-memo{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:13.5px;line-height:1.45;padding:0 2px 11px 48px;cursor:pointer;overflow-wrap:anywhere}
+.log-memo b{font-weight:800}
+.log-memo-meta{font-size:12px;color:var(--muted)}
+.memo-target{background:var(--fill);border-radius:14px;padding:12px 14px;margin:10px 0 2px}
+.memo-target .mt-title{font-weight:800;font-size:14px;overflow-wrap:anywhere}
+.memo-target .mt-meta{font-size:12px;color:var(--muted);margin-top:2px}
 
 .prof-tabs,.prof-grid{max-width:640px;margin-left:auto;margin-right:auto}
 #view-more .prof-detail{width:min(1140px,calc(100vw - 24px));margin-left:50%;transform:translateX(-50%)}
@@ -807,7 +831,16 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 
 <!-- 탐색 (학원 강의 일정) -->
 <section class="view" id="view-explore">
-  <div class="compose-head"><h2>탐색</h2><span class="small muted">학원 강의 일정 · 업로드 시차까지</span></div>
+  <div class="compose-head"><h2>탐색</h2><span class="small muted">기록 검색 · 학원 강의 일정</span></div>
+  <div class="card explore-search-card">
+    <div class="explore-search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+      <input type="search" id="exploreSearchInput" placeholder="기록 제목·과목 검색" autocomplete="off" aria-label="기록 제목·과목 검색">
+      <button type="button" class="explore-search-clear hidden" id="exploreSearchClear" aria-label="검색어 지우기">×</button>
+    </div>
+    <p class="explore-search-meta hidden" id="exploreSearchMeta"></p>
+    <div class="explore-search-results" id="exploreSearchResults"></div>
+  </div>
   <div class="card">
     <div class="row post-head"><span class="post-av grad-blue">강</span><h2 class="grow">다음 강의</h2></div>
     <div id="exploreNext"></div>
@@ -968,6 +1001,24 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
       <button class="btn primary block" type="submit" style="margin-top:8px">저장</button>
       <button class="btn danger block hidden" type="button" id="btnDeleteLog" style="margin-top:8px">이 기록 삭제</button>
       <button class="btn block" type="button" data-close="logModal" style="margin-top:8px">취소</button>
+    </form>
+  </div>
+</div>
+
+<!-- 기록 댓글 메모 모달 -->
+<div class="modal" id="logMemoModal"><div class="dim" data-close="logMemoModal"></div>
+  <div class="sheet">
+    <h3>기록 댓글</h3>
+    <div class="memo-target">
+      <div class="mt-title" id="memoLogTitle"></div>
+      <div class="mt-meta" id="memoLogMeta"></div>
+    </div>
+    <form id="logMemoForm">
+      <input type="hidden" id="memoLogId">
+      <div class="field"><label for="memoText">메모</label><textarea id="memoText" rows="4" maxlength="1000" placeholder="이 기록에 댓글처럼 메모를 남겨보세요"></textarea></div>
+      <button class="btn primary block" type="submit">댓글 저장</button>
+      <button class="btn danger block hidden" type="button" id="btnDeleteLogMemo" style="margin-top:8px">댓글 삭제</button>
+      <button class="btn block" type="button" data-close="logMemoModal" style="margin-top:8px">취소</button>
     </form>
   </div>
 </div>
@@ -3450,11 +3501,13 @@ function renderHome() {
     }
     rf.innerHTML = recent.length ? recent.map(l => {
       const sub = getSubject(l.subjectId);
-      return '<button type="button" class="recent-item" data-edit-log="' + escapeHtml(l.id) + '">' +
+      return '<div class="log-wrap"><div class="log-row">' +
+        '<button type="button" class="recent-item" data-edit-log="' + escapeHtml(l.id) + '">' +
         '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
         '<span class="grow"><span class="log-content">' + escapeHtml(l.content) + '</span><br>' +
         '<span class="log-meta">' + escapeHtml(fmtDateKo(l.date)) + ' · ' + escapeHtml(sub.name) + '</span></span>' +
-        '<span class="log-time">' + formatShortTime(l.durationMinutes) + '</span></button>';
+        '<span class="log-time">' + formatShortTime(l.durationMinutes) + '</span></button>' +
+        logCommentButtonHtml(l) + '</div>' + logMemoHtml(l) + '</div>';
     }).join('') : '<p class="empty">아직 기록이 없어요. 상단 ＋에서 오늘 공부를 적어보세요.</p>';
   }
   if (document.activeElement !== $('dailyNote')) $('dailyNote').value = (state.dailyNotes && state.dailyNotes[sel]) || '';
@@ -3536,16 +3589,31 @@ function renderReviewFirst() {
     }
   }
 }
+function logCommentButtonHtml(l) {
+  const hasMemo = !!(l && String(l.liteMemo || '').trim());
+  return '<button type="button" class="log-comment-btn' + (hasMemo ? ' has-memo' : '') +
+    '" data-log-memo="' + escapeHtml(l.id) + '" aria-label="' +
+    (hasMemo ? '기록 댓글 수정' : '기록에 댓글 메모 남기기') + '">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button>';
+}
+function logMemoHtml(l) {
+  const memo = String((l && l.liteMemo) || '').trim();
+  if (!memo) return '';
+  return '<button type="button" class="log-memo" data-log-memo="' + escapeHtml(l.id) +
+    '" aria-label="기록 댓글 수정"><b>da.panda</b> ' + escapeHtml(memo) + '</button>';
+}
 function logListHtml(date) {
   const logs = logsOn(date);
   if (!logs.length) return '<p class="empty">이 날짜의 공부 기록이 없어요.</p>';
   return logs.map(l => {
     const sub = getSubject(l.subjectId);
-    return '<button type="button" class="log-item" data-edit-log="' + escapeHtml(l.id) + '">' +
+    return '<div class="log-wrap"><div class="log-row">' +
+      '<button type="button" class="log-item" data-edit-log="' + escapeHtml(l.id) + '">' +
       '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
       '<span class="grow"><span class="log-content">' + escapeHtml(l.content) + '</span><br>' +
       '<span class="log-meta">' + escapeHtml(sub.name) + (l.reflection ? ' · ' + escapeHtml(l.reflection) : '') + '</span></span>' +
-      '<span class="log-time">' + formatShortTime(l.durationMinutes) + '</span></button>';
+      '<span class="log-time">' + formatShortTime(l.durationMinutes) + '</span></button>' +
+      logCommentButtonHtml(l) + '</div>' + logMemoHtml(l) + '</div>';
   }).join('');
 }
 function addQueueItem(text, subId) {
@@ -3976,8 +4044,55 @@ function renderProfileGrids() {
   }).join('');
 }
 
-/* ===== 탐색: 학원 강의 일정 ===== */
+/* ===== 탐색: 기록 검색 + 학원 강의 일정 ===== */
+function normalizeSearchText(v) {
+  return String(v == null ? '' : v).toLowerCase().replace(/\s+/g, '');
+}
+function searchLogs(query) {
+  const q = normalizeSearchText(query);
+  if (!q) return [];
+  return (state.logs || []).filter(l => {
+    const sub = getSubject(l.subjectId);
+    const haystack = normalizeSearchText([
+      l.content || '', sub.name || '', subjectShortName(sub), l.subjectId || '', l.date || ''
+    ].join(' '));
+    return haystack.includes(q);
+  }).sort((a, b) =>
+    String(b.date || '').localeCompare(String(a.date || '')) ||
+    String(b.id || '').localeCompare(String(a.id || '')));
+}
+function renderExploreSearch() {
+  const input = $('exploreSearchInput'), clearBtn = $('exploreSearchClear');
+  const meta = $('exploreSearchMeta'), resultsEl = $('exploreSearchResults');
+  if (!input || !resultsEl) return;
+  const query = input.value.trim();
+  if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+  if (!query) {
+    if (meta) { meta.textContent = ''; meta.classList.add('hidden'); }
+    resultsEl.innerHTML = '';
+    return;
+  }
+  const results = searchLogs(query);
+  const shown = results.slice(0, 30);
+  if (meta) {
+    meta.textContent = results.length
+      ? ('기록 ' + results.length + '건' + (results.length > shown.length ? ' · 최근 ' + shown.length + '건 표시' : '') + ' · 누르면 기록 수정이 열려요')
+      : '검색 결과가 없어요. 제목이나 과목명을 바꿔보세요.';
+    meta.classList.remove('hidden');
+  }
+  resultsEl.innerHTML = shown.map(l => {
+    const sub = getSubject(l.subjectId);
+    const memo = String(l.liteMemo || '').trim();
+    return '<button type="button" class="recent-item" data-edit-log="' + escapeHtml(l.id) + '">' +
+      '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
+      '<span class="grow"><span class="log-content">' + escapeHtml(l.content) + '</span><br>' +
+      '<span class="log-meta">' + escapeHtml(fmtDateKo(l.date)) + ' · ' + escapeHtml(sub.name) +
+      (memo ? ' · 댓글 있음' : '') + '</span></span>' +
+      '<span class="log-time">' + formatShortTime(l.durationMinutes) + '</span></button>';
+  }).join('');
+}
 function renderExplore() {
+  renderExploreSearch();
   const nextEl = $('exploreNext'), weekEl = $('exploreWeek'), subEl = $('exploreSubjects');
   if (!nextEl || !weekEl || !subEl) return;
   const upcoming = HACKERS_LECTURES.filter(e => e[0] >= TODAY).map(lectureFromEntry)
@@ -4301,6 +4416,36 @@ function unregisterReviewForLog(logId) {
   });
 }
 
+/* ===== 기록 댓글 메모 ===== */
+function openLogMemoModal(logId) {
+  const log = (state.logs || []).find(l => l.id === logId);
+  if (!log) return;
+  const sub = getSubject(log.subjectId);
+  $('memoLogId').value = log.id;
+  $('memoLogTitle').textContent = log.content || '공부 기록';
+  $('memoLogMeta').textContent = fmtDateKo(log.date) + ' · ' + sub.name + ' · ' + formatShortTime(log.durationMinutes);
+  $('memoText').value = String(log.liteMemo || '');
+  $('btnDeleteLogMemo').classList.toggle('hidden', !String(log.liteMemo || '').trim());
+  openModal('logMemoModal');
+  setTimeout(() => { try { $('memoText').focus(); } catch (e) {} }, 50);
+}
+function submitLogMemoForm(e) {
+  e.preventDefault();
+  const log = (state.logs || []).find(l => l.id === $('memoLogId').value);
+  if (!log) { closeModal('logMemoModal'); return; }
+  const memo = $('memoText').value.trim();
+  if (memo) log.liteMemo = memo;
+  else delete log.liteMemo;
+  saveState(); closeModal('logMemoModal'); renderAll();
+  showToast(memo ? '댓글 메모를 저장했어요.' : '댓글 메모를 비웠어요.');
+}
+function deleteLogMemo() {
+  const log = (state.logs || []).find(l => l.id === $('memoLogId').value);
+  if (log) delete log.liteMemo;
+  saveState(); closeModal('logMemoModal'); renderAll();
+  showToast('댓글 메모를 삭제했어요.');
+}
+
 /* ===== 공부 기록 추가/수정 ===== */
 function openLogModal(opts) {
   opts = opts || {};
@@ -4608,6 +4753,14 @@ function initEvents() {
   $('btnMatchManual').addEventListener('click', () => openMatchModal('manual'));
   $('btnAddLog').addEventListener('click', () => openLogModal({ date: state.selectedDate || TODAY }));
   if ($('btnRecentMore')) $('btnRecentMore').addEventListener('click', () => { recentExpanded = !recentExpanded; renderHome(); });
+  if ($('exploreSearchInput')) $('exploreSearchInput').addEventListener('input', renderExploreSearch);
+  if ($('exploreSearchClear')) $('exploreSearchClear').addEventListener('click', () => {
+    $('exploreSearchInput').value = '';
+    renderExploreSearch();
+    $('exploreSearchInput').focus();
+  });
+  if ($('logMemoForm')) $('logMemoForm').addEventListener('submit', submitLogMemoForm);
+  if ($('btnDeleteLogMemo')) $('btnDeleteLogMemo').addEventListener('click', deleteLogMemo);
   if ($('profTabs')) $('profTabs').addEventListener('click', e => {
     const btn = e.target.closest('[data-proftab]');
     if (!btn) return;
@@ -4630,6 +4783,8 @@ function initEvents() {
       else closeModal(closeBtn.dataset.close);
       return;
     }
+    const logMemo = e.target.closest('[data-log-memo]');
+    if (logMemo) { openLogMemoModal(logMemo.dataset.logMemo); return; }
     const editLog = e.target.closest('[data-edit-log]');
     if (editLog) {
       const log = state.logs.find(l => l.id === editLog.dataset.editLog);
@@ -4961,7 +5116,7 @@ window.__lite = {
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
-  setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
+  setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   get dmScreen() { return dmScreen; },
   get currentDmThread() { return currentDmThread; },
   get view() { return view; },
