@@ -799,15 +799,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <div class="card">
     <div class="row post-head"><span class="post-av grad-red">복</span><h2 class="grow">복습 · 일정</h2><button class="btn dark" data-action="add-review" type="button" style="padding:8px 14px">+ 추가</button></div>
     <p class="sub">학원 강의 기준 복습(1·3·7·14·30일) · 오늘 몫만 먼저</p>
-    <p class="sched-source" style="margin:-4px 0 10px">해커스 객관식반 시간표 (2026.12.08 ver.) · 기본반 상법 포함</p>
     <div id="catchupSection"></div>
     <div class="rev-summary" id="reviewSummary"></div>
-    <div class="seg" id="revSeg">
-      <button type="button" data-revf="due">오늘·밀림</button>
-      <button type="button" data-revf="upcoming">예정</button>
-      <button type="button" data-revf="all">전체</button>
-      <button type="button" data-revf="done">완료</button>
-    </div>
     <div id="reviewList" style="margin-top:6px"></div>
   </div>
 </section>
@@ -3852,72 +3845,54 @@ function renderReviewSummary() {
   const el = $('reviewSummary');
   if (!el) return;
   const st = reviewFirstStats();
-  const forecast = [];
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(TODAY, i);
-    const items = i === 0 ? st.due
-      : visibleReviews(state.reviews.filter(r => r.isSpaced && r.status === 'pending' && r.nextReviewDate === d));
-    forecast.push({ d, n: items.length, minutes: sumReviewMinutes(items), dow: parseISO(d).getDay() });
-  }
   el.innerHTML =
     '<div class="rf-stats" style="margin:0">' +
-    '<span>밀린 복습 <b>' + st.overdue.length + '건 · ' + st.overdueMinutes + '분</b>' + (st.maxOverdue ? ' (최대 ' + st.maxOverdue + '일)' : '') + '</span>' +
-    '<span>오늘 예정 <b>' + st.dueToday.length + '건 · ' + st.dueTodayMinutes + '분</b></span>' +
-    '<span>오늘 완료 <b>' + st.doneMinutes + ' / ' + st.goalMinutes + '분</b> (' + st.doneToday + '건)</span></div>' +
-    '<p class="small muted" style="margin:8px 0 0">앞으로 7일 복습 부하 (오늘 칸은 밀린 것 포함 · 빨간 숫자는 하루 목표 시간 초과)</p>' +
-    '<div class="forecast">' + forecast.map((f, i) => {
-      const cap = f.dow === 0 ? Math.floor(st.goalMinutes / 2) : st.goalMinutes;
-      return '<div class="fc' + (f.minutes > cap ? ' heavy' : '') + (f.dow === 0 ? ' sun' : '') + '">' +
-        '<div class="fd">' + (i === 0 ? '오늘' : DOW[f.dow] + ' ' + parseISO(f.d).getDate()) + '</div>' +
-        '<div class="fn">' + f.n + '건</div><div class="fm">' + f.minutes + '분' + (f.dow === 0 ? ' · 자율' : '') + '</div></div>';
-    }).join('') + '</div>' +
-    lectureProgressHtml() + reviewGoalPillsHtml() + redistributeButtonHtml(st);
+    '<span>오늘 완료 <b>' + st.doneMinutes + ' / ' + st.goalMinutes + '분</b></span>' +
+    (st.overdue.length ? '<span>밀림 <b>' + st.overdue.length + '건</b></span>' : '') +
+    '</div>' + reviewGoalPillsHtml() + redistributeButtonHtml(st);
 }
 function renderReview() {
-  document.querySelectorAll('#revSeg button').forEach(b => b.classList.toggle('on', b.dataset.revf === reviewFilter));
   renderCatchup();
   renderReviewSummary();
-  let list;
-  if (reviewFilter === 'due') {
-    /* 기본 화면은 오늘 몫(목표 시간 안 우선순위 + 오늘 일정)만 펼치고,
-       목표 넘는 밀린 복습과 예정 복습은 접어 둔다. */
-    const st = reviewFirstStats();
-    const schedules = dueReviews().filter(r => !r.isSpaced && isLectureBasedReview(r));
-    const upcoming = visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY))
-      .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') ||
-        reviewPriorityScore(b) - reviewPriorityScore(a));
-    let html = (st.withinGoal.length || schedules.length)
-      ? st.withinGoal.map(r => reviewItemHtml(r, false)).join('') +
-        schedules.map(r => reviewItemHtml(r, false)).join('')
-      : '<p class="empty">오늘 몫 복습이 없어요.</p>';
-    if (st.overGoal.length) {
-      html += '<details class="fold"><summary>목표 넘는 밀린 복습 ' + st.overGoal.length +
-        '건 · ' + st.overMinutes + '분 (재배치 가능)</summary><div>' +
-        st.overGoal.map(r => reviewItemHtml(r, false)).join('') + '</div></details>';
-    }
-    if (upcoming.length) {
-      html += '<details class="fold"><summary>예정 복습·일정 ' + upcoming.length + '건</summary><div>' +
-        upcoming.map(r => reviewItemHtml(r, false)).join('') + '</div></details>';
-    }
-    $('reviewList').innerHTML = html + archivedReviewsHtml();
-    return;
-  } else if (reviewFilter === 'upcoming') {
-    list = visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY))
-      .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') ||
-        reviewPriorityScore(b) - reviewPriorityScore(a));
-  } else if (reviewFilter === 'done') {
-    list = state.reviews.filter(r => r.status === 'done')
-      .sort((a, b) => String(b.lastReviewedDate || '').localeCompare(String(a.lastReviewedDate || '')));
-  } else {
-    const due = dueReviews();
-    const upcoming = visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY))
-      .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || ''));
-    const done = state.reviews.filter(r => r.status === 'done');
-    list = due.concat(upcoming, done);
+  const st = reviewFirstStats();
+  const schedules = dueReviews().filter(r => !r.isSpaced && isLectureBasedReview(r));
+  const upcoming = visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY))
+    .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') ||
+      reviewPriorityScore(b) - reviewPriorityScore(a));
+  const done = state.reviews.filter(r => r.status === 'done' && !r.liteArchived)
+    .sort((a, b) => String(b.lastReviewedDate || '').localeCompare(String(a.lastReviewedDate || '')));
+  /* ① 오늘 복습 */
+  let html = '<div class="rf-section" style="margin-top:6px">오늘 복습</div>';
+  html += (st.withinGoal.length || schedules.length)
+    ? st.withinGoal.map(r => reviewItemHtml(r, false)).join('') +
+      schedules.map(r => reviewItemHtml(r, false)).join('')
+    : '<p class="empty">오늘 몫 복습이 없어요.</p>';
+  if (st.overGoal.length) {
+    html += '<details class="fold"><summary>목표 넘는 밀린 복습 ' + st.overGoal.length +
+      '건 · ' + st.overMinutes + '분</summary><div>' +
+      st.overGoal.map(r => reviewItemHtml(r, false)).join('') + '</div></details>';
   }
-  $('reviewList').innerHTML = (list.length ? list.map(r => reviewItemHtml(r, false)).join('')
-    : '<p class="empty">' + ({ due: '오늘·밀린 복습·일정이 없어요.', upcoming: '예정된 복습·일정이 없어요.', all: '등록된 복습·일정이 없어요.', done: '완료한 항목이 없어요.' })[reviewFilter] + '</p>') +
-    (reviewFilter === 'done' ? '' : archivedReviewsHtml());
+  /* ② 앞으로 예정 (날짜별 그룹, 접기 기본) */
+  if (upcoming.length) {
+    const byDate = {};
+    upcoming.forEach(r => { (byDate[r.nextReviewDate] = byDate[r.nextReviewDate] || []).push(r); });
+    html += '<details class="fold"><summary>앞으로 예정 ' + upcoming.length + '건</summary><div>' +
+      Object.keys(byDate).sort().map(d =>
+        '<div class="rf-section">' + fmtDateKo(d) + ' · ' + byDate[d].length + '건 · ' +
+        sumReviewMinutes(byDate[d]) + '분</div>' +
+        byDate[d].map(r => reviewItemHtml(r, false)).join('')).join('') +
+      '</div></details>';
+  }
+  /* ③ 완료 최근 (접기) */
+  if (done.length) {
+    html += '<details class="fold"><summary>완료 ' + done.length + '건</summary><div>' +
+      done.slice(0, 10).map(r => reviewItemHtml(r, false)).join('') +
+      (done.length > 10 ? '<p class="small muted">최근 10건만 보여줘요.</p>' : '') +
+      '</div></details>';
+  }
+  /* ④ 보관된 복습 (접기) */
+  html += archivedReviewsHtml();
+  $('reviewList').innerHTML = html;
 }
 function toggleReview(id) {
   const item = state.reviews.find(r => r.id === id);
@@ -4601,13 +4576,6 @@ function initEvents() {
     state.lastCalView = calMode;
     if (view === 'more' && profTab === 'monthly') state.activeView = 'home';
     saveState(true); renderCalendar();
-  });
-  $('revSeg').addEventListener('click', e => {
-    const btn = e.target.closest('[data-revf]');
-    if (!btn) return;
-    reviewFilter = btn.dataset.revf;
-    state.reviewFilter = reviewFilter;
-    saveState(true); renderReview();
   });
   $('statsSeg').addEventListener('click', e => {
     const btn = e.target.closest('[data-scope]');
