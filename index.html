@@ -552,6 +552,11 @@ img{max-width:100%}
 .prof-tile .pt-dots{display:flex;gap:3px;margin-top:5px}
 .prof-tile .pt-dots i{width:7px;height:7px;border-radius:999px;display:block}
 .prof-detail-back{display:flex;align-items:center;gap:6px;margin:10px 0}
+/* 상세(주간플래너·월간캘린더)에서는 인스타 게시물처럼 작은 프로필만 남김 */
+#profileCard.compact{display:flex;align-items:center;gap:10px;padding:10px 4px 6px}
+#profileCard.compact .avatar-ring{width:36px;height:36px;padding:2px}
+#profileCard.compact .prof-stats,#profileCard.compact .prof-bio,#profileCard.compact .prof-date,#profileCard.compact .highlights,#profileCard.compact .prof-name span{display:none}
+#profileCard.compact .prof-name{margin:0;font-size:14px}
 #view-more .prof-detail{max-width:100%}
 #view-explore .card{max-width:640px;margin-left:auto;margin-right:auto}
 .explore-day{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -3431,6 +3436,8 @@ function renderProfileGrids() {
     b.classList.toggle('on', b.dataset.proftab === profTab));
   weekGrid.classList.toggle('hidden', profTab !== 'weekly' || !!profDetail);
   monthGrid.classList.toggle('hidden', profTab !== 'monthly' || !!profDetail);
+  const profCard = $('profileCard');
+  if (profCard) profCard.classList.toggle('compact', !!profDetail);
   const plannerPane = $('weeklyPlannerPane'), calendarPane = $('weeklyCalendarPane');
   if (plannerPane) plannerPane.classList.toggle('hidden', profDetail !== 'weekly');
   if (calendarPane) calendarPane.classList.toggle('hidden', profDetail !== 'monthly');
