@@ -2043,8 +2043,33 @@ let bannerIdx = 0;
 let navReady = false, navApplying = false, navIndex = 0, navReplaceNext = false;
 let storySlideIdx = 0;
 let storyMode = 'mine'; /* 'mine' | 'ad' | 과목 id(fin/tax/cost/pub/law) */
-/* 스토리 연속 보기 순서: 내 스토리 → 재무 → [광고] 점심 추천 → 세법 → 원가 → 재정 → 상법 */
-const STORY_CHAIN = ['mine', 'fin', 'ad', 'tax', 'cost', 'pub', 'law'];
+/* 스토리 연속 보기 순서: 내 스토리 → 재무 → 세법 → 원가 → 재정 → 상법.
+   [광고] 점심 추천은 열 때마다 새로 뽑는다: 약 75% 확률로 과목 사이
+   임의 위치(재무~세법, 세법~원가, 원가~재정, 재정~상법 중 하나)에 끼고,
+   나머지 약 25%는 광고 없이 과목만 이어진다. Gemini 키 없이 Math.random만 사용. */
+const STORY_CHAIN_BASE = ['mine', 'fin', 'tax', 'cost', 'pub', 'law'];
+const STORY_AD_SHOW_RATE = 0.75;
+let storyChain = STORY_CHAIN_BASE.slice();
+function rollStoryChain() {
+  const chain = STORY_CHAIN_BASE.slice();
+  if (Math.random() < STORY_AD_SHOW_RATE) {
+    /* 삽입 위치 2~5: 과목과 과목 사이 네 곳 중 무작위 */
+    const pos = 2 + Math.floor(Math.random() * (chain.length - 2));
+    chain.splice(pos, 0, 'ad');
+  }
+  storyChain = chain;
+  return storyChain;
+}
+/* 뒤로가기 복원용: 저장된 체인이 유효하면 그대로 쓰고, 아니면 새로 뽑는다 */
+function sanitizeStoryChain(chain, mode) {
+  if (!Array.isArray(chain)) return null;
+  const valid = STORY_CHAIN_BASE.concat('ad');
+  const seen = new Set();
+  const out = chain.filter(m => valid.includes(m) && !seen.has(m) && seen.add(m));
+  if (!STORY_CHAIN_BASE.every(m => out.includes(m))) return null;
+  if (mode === 'ad' && !out.includes('ad')) out.splice(2, 0, 'ad');
+  return out;
+}
 let storySlideCount = 5;
 const STORY_SLIDE_COUNT = 5;
 
@@ -4101,8 +4126,18 @@ function storyAutoTick() {
     replaceNavState();
   }
 }
-function openStoryViewer(idx, mode) {
+function openStoryViewer(idx, mode, chain) {
   storyMode = mode || 'mine';
+  /* 새로 열 때만 광고 위치를 다시 뽑는다(열려 있는 동안은 유지).
+     뒤로가기 복원(chain 전달)에서는 그때 뽑힌 체인을 그대로 쓴다. */
+  const restored = sanitizeStoryChain(chain, storyMode);
+  if (restored) storyChain = restored;
+  else {
+    const ov0 = $('storyViewer');
+    if (!ov0 || !ov0.classList.contains('on')) rollStoryChain();
+    if (storyMode === 'ad' && !storyChain.includes('ad'))
+      storyChain = sanitizeStoryChain(storyChain, 'ad');
+  }
   if (typeof idx === 'number') storySlideIdx = idx;
   else if (storyMode === 'mine')
     storySlideIdx = storyStartIndex(storySlidesData(), storyNowMinutes());
@@ -4131,8 +4166,8 @@ function storyGo(delta) {
   if (next >= storySlideCount || next < 0) {
     /* 계정 경계: 마지막 장 다음은 다음 계정 첫 장, 첫 장 이전은 이전 계정 마지막 장.
        체인 끝(상법 마지막)에서 다음을 누르면 닫힌다. */
-    const pos = STORY_CHAIN.indexOf(storyMode);
-    const target = pos >= 0 ? STORY_CHAIN[pos + (delta > 0 ? 1 : -1)] : null;
+    const pos = storyChain.indexOf(storyMode);
+    const target = pos >= 0 ? storyChain[pos + (delta > 0 ? 1 : -1)] : null;
     if (!target) {
       if (delta > 0) navBack(closeStoryViewer);
       return;
@@ -4162,7 +4197,8 @@ function navOverlayState() {
 function navSnapshot() {
   return { liteNav: 1, idx: navIndex, view, profTab, profDetail,
     overlay: navOverlayState(), dmScreen, dmThread: currentDmThread,
-    highlight: currentHighlight, storySlide: storySlideIdx, storyMode };
+    highlight: currentHighlight, storySlide: storySlideIdx, storyMode,
+    storyChain: storyChain.slice() };
 }
 function pushNavState() {
   if (!navReady || navApplying) return;
@@ -4203,7 +4239,7 @@ function applyNavState(s) {
     currentHighlight = s.highlight || null;
     switchView(s.view || 'home');
     const ov = s.overlay;
-    if (ov === 'story') openStoryViewer(s.storySlide || 0, s.storyMode || 'mine');
+    if (ov === 'story') openStoryViewer(s.storySlide || 0, s.storyMode || 'mine', s.storyChain);
     else if (ov === 'dm') {
       openDm();
       if (s.dmScreen === 'thread') openDmThread(s.dmThread || 'coach');
@@ -6013,9 +6049,11 @@ window.__lite = {
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
-  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, STORY_CHAIN, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   get storySlideIdx() { return storySlideIdx; },
   get storyMode() { return storyMode; },
+  get storyChain() { return storyChain.slice(); },
+  get STORY_CHAIN() { return storyChain.slice(); },
   get navIndex() { return navIndex; },
   get dmScreen() { return dmScreen; },
   get currentDmThread() { return currentDmThread; },
