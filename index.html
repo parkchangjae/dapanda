@@ -539,12 +539,10 @@ img{max-width:100%}
 .day-col .col{max-width:30px}
 .day-col .col.zero{background:var(--fill);min-height:4px}
 .day-col .dl{padding-bottom:6px}
-/* 하단 탭 프로필 아바타 */
+/* 하단 탭 프로필 아바타: 인스타처럼 링 없이 사진만 (활성/비활성 동일) */
 .bottom button .nav-avatar{width:26px;height:26px;border-radius:999px;overflow:hidden;display:block;
-  border:1.5px solid transparent;padding:1.5px;background:transparent}
-.bottom button .nav-avatar img{width:100%;height:100%;object-fit:cover;border-radius:999px;display:block;background:var(--fill)}
-.bottom button.on .nav-avatar{background:var(--ig-grad);border-color:transparent}
-.bottom button.on .nav-avatar img{border:1.5px solid var(--card)}
+  border:0;padding:0;background:transparent}
+.bottom button .nav-avatar img{width:100%;height:100%;object-fit:cover;border-radius:999px;display:block;background:var(--fill);border:0}
 /* 홈 스토리 행 맨 앞 내 프로필 */
 .hl .hl-in img{width:100%;height:100%;object-fit:cover;border-radius:999px;display:block}
 .hl-mine .hl-ring{background:transparent}
@@ -2723,7 +2721,7 @@ function lectureProgressHtml() {
     ' · 2026-11-30~2027-02-15 내장</p>';
 }
 /* ===== 따라잡기 계획 (관리형 복습) =====
-   오늘까지 진행된 학원 강의 중 복습 항목이 없는 강의를 날짜순으로 모아,
+   어제까지 진행된 학원 강의 중 복습 항목이 없는 강의를 날짜순으로 모아,
    강의당 45분씩 하루 목표 시간에 맞춰 내일부터 배치한다(일요일은 절반 이하).
    등록된 항목에는 liteLectureKey를 남겨 중복 등록을 막고 진행률을 센다. */
 const CATCHUP_MINUTES = 45;
@@ -2734,7 +2732,7 @@ function catchupReviewForLecture(lec) {
 }
 function catchupLectures(refDate) {
   const ref = refDate || TODAY;
-  return HACKERS_LECTURES.filter(e => e[0] <= ref).map(lectureFromEntry)
+  return HACKERS_LECTURES.filter(e => e[0] < ref).map(lectureFromEntry)
     .sort((a, b) => a.date.localeCompare(b.date) ||
       (LECTURE_SLOT_ORDER[a.slot] || 0) - (LECTURE_SLOT_ORDER[b.slot] || 0));
 }
