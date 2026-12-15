@@ -557,6 +557,19 @@ img{max-width:100%}
 .explore-sub{padding:10px 0;border-bottom:1px solid var(--line)}
 .explore-sub:last-child{border-bottom:0}
 .explore-sub .bar-track{height:6px;margin-top:7px}
+.curr-sub{padding:12px 0;border-bottom:1px solid var(--line)}
+.curr-sub:last-child{border-bottom:0}
+.curr-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.curr-head .curr-count{font-weight:900;font-size:15px}
+.curr-sub .bar-track{height:6px;margin:8px 0 4px}
+.curr-row{display:flex;gap:8px;align-items:baseline;padding:5px 0;font-size:13.5px;min-width:0}
+.curr-row .curr-no{flex-shrink:0;font-weight:800;color:var(--muted);font-size:12px;min-width:34px}
+.curr-row .curr-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.curr-row .curr-meta{flex-shrink:0;color:var(--muted);font-size:12px}
+details.curr-all{margin-top:6px}
+details.curr-all summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);list-style:none}
+details.curr-all summary::-webkit-details-marker{display:none}
+details.curr-all .curr-list{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .recent-more{width:100%;min-height:44px;background:none;border:0;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 
 .prof-tabs,.prof-grid{max-width:640px;margin-left:auto;margin-right:auto}
@@ -666,6 +679,11 @@ img{max-width:100%}
     <div class="row post-head"><span class="post-av grad-red">진</span><h2 class="grow">과목별 진행</h2></div>
     <p class="sub">과목을 누르면 다음 강의·복습·최근 기록이 열려요.</p>
     <div id="exploreSubjects"></div>
+  </div>
+  <div class="card">
+    <div class="row post-head"><span class="post-av grad">커</span><h2 class="grow">커리큘럼 진행</h2></div>
+    <p class="sub">해커스 커리큘럼 페이지에 올라온 강의 기준이에요.</p>
+    <div id="exploreCurriculum"></div>
   </div>
 </section>
 
@@ -1192,7 +1210,7 @@ function getDefaultState() {
     samReminderEnabled: true, samReminderTime: '23:00', geminiApiKey: '',
     miniTestDay: 5, miniTestRound: 1, savedMiniTests: [], bookRounds: [],
     mockExams: [], logs: [], reviews: [], studyQueue: [], liteReviewDailyGoal: 5, liteReviewDailyGoalMinutes: 100,
-    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}
+    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null
   };
 }
 function normalizeState(st) {
@@ -1227,6 +1245,7 @@ function normalizeState(st) {
   if (!Array.isArray(st.liteDmLog)) st.liteDmLog = [];
   if (typeof st.liteDmReadDate !== 'string') st.liteDmReadDate = '';
   if (!st.liteDmReadDates || typeof st.liteDmReadDates !== 'object' || Array.isArray(st.liteDmReadDates)) st.liteDmReadDates = {};
+  if (!st.liteSeenCurriculum || typeof st.liteSeenCurriculum !== 'object' || Array.isArray(st.liteSeenCurriculum)) st.liteSeenCurriculum = null;
   if (!st.selectedDate) st.selectedDate = TODAY;
   return st;
 }
@@ -1770,6 +1789,83 @@ function redistributeOverdueReviews() {
 }
 function isLecture(r) { return !r.isSpaced && (r.memo && r.memo.indexOf('학원 시간표') === 0 || String(r.id || '').indexOf('r-tt-') === 0 || r.slot); }
 
+/* ===== 해커스 커리큘럼 (파일 내장 · 자동 모니터링이 이 블록만 갱신) =====
+   출처: 세법 https://ecpa.hackers.com/lecture/49963 (이훈엽 객관식, 전체 90강)
+         원가 https://ecpa.hackers.com/lecture/50154 (강경태 객관식, 전체 60강)
+   2026-12-15 확인 기준 업로드분까지 내장. 새 강의가 올라오면 모니터링 자동화가
+   lectures 배열 뒤에 { no, title, date, minutes } 항목을 추가하고 updated를 바꾼다.
+   중급회계·재정학·상법은 커리큘럼 링크가 생기면 같은 형식으로 과목을 추가한다. */
+const CURRICULUM = {
+  tax: { total: 90, updated: '2026-12-15', source: 'https://ecpa.hackers.com/lecture/49963', lectures: [
+      { no: 1, title: 'OT + 부가가치세법 (마스터 p.8)', date: '2026-11-30', minutes: 54 },
+      { no: 2, title: '신탁 관련 납세의무 (마스터 p.10)', date: '2026-11-30', minutes: 67 },
+      { no: 3, title: '주사업장총괄납부 (마스터 p.15)', date: '2026-11-30', minutes: 69 },
+      { no: 4, title: '위탁매매 (마스터 p.24)', date: '2026-12-02', minutes: 60 },
+      { no: 5, title: '판매장려금 (마스터 p.29)', date: '2026-12-02', minutes: 62 },
+      { no: 6, title: '문제 27번 (객관식 p.42)', date: '2026-12-02', minutes: 83 },
+      { no: 7, title: '문제32번 (객관식 p.45)', date: '2026-12-04', minutes: 60 },
+      { no: 8, title: '4. 국내거래 중 수출로 보는 것 (마스터 p.46)', date: '2026-12-04', minutes: 75 },
+      { no: 9, title: '01 개요 (마스터 p.53)', date: '2026-12-04', minutes: 60 },
+      { no: 10, title: '문제17번 (객관식 p.65)', date: '2026-12-07', minutes: 58 },
+      { no: 11, title: '프린트물', date: '2026-12-07', minutes: 46 },
+      { no: 12, title: '간주공급의 공급가액 (마스터 p.71)', date: '2026-12-07', minutes: 79 },
+      { no: 13, title: '문제 27번 (객관식 p.102)', date: '2026-12-09', minutes: 67 },
+      { no: 14, title: '06 과세사업과 면세사업 등에 공통으로 사용된 재화의 공급가액 계산 (마스터 p.76)', date: '2026-12-09', minutes: 56 },
+      { no: 15, title: '2. 겸용주택을 임대한 경우 (마스터 p.75)', date: '2026-12-09', minutes: 81 },
+      { no: 16, title: '04 세금계산서의 발급의 특례 (마스터 p.82)', date: '2026-12-11', minutes: 53 },
+      { no: 17, title: '문제 1번 (마스터 p.141)', date: '2026-12-11', minutes: 79 },
+      { no: 18, title: '6. 전자신고세액공제 (마스터 p.102)', date: '2026-12-11', minutes: 80 },
+      { no: 19, title: '문제 31번 (객관식 p.190)', date: '2026-12-14', minutes: 56 },
+      { no: 20, title: '프린트물', date: '2026-12-14', minutes: 56 },
+      { no: 21, title: '문제 6번 (객관식 p.204)', date: '2026-12-14', minutes: 53 },
+      { no: 22, title: '03 면세사업 등을 위한 감가상각자산의 과세사업 전환 시 매입세액공제 특례 (마스터 p.108)', date: '2026-12-14', minutes: 37 },
+      { no: 23, title: '문제 30번 (객관식 p.228)', date: '2026-12-15', minutes: 50 },
+      { no: 24, title: '대리납부 (마스터 p.119)', date: '2026-12-15', minutes: 53 },
+      { no: 25, title: '환급 (마스터 p.126)', date: '2026-12-15', minutes: 84 }
+  ] },
+  cost: { total: 60, updated: '2026-12-15', source: 'https://ecpa.hackers.com/lecture/50154', lectures: [
+      { no: 1, title: '객관식OT 원가관리회계 개관 (p.4)', date: '2026-12-03', minutes: 77 },
+      { no: 2, title: '원가의 분류 - 종합정리 / ch1-1. 원가의 분류 (p.5/8)', date: '2026-12-03', minutes: 67 },
+      { no: 3, title: 'CH1-2 제조원가의 흐름 (p.17)', date: '2026-12-03', minutes: 65 },
+      { no: 4, title: 'CH 2-2 보조부문 원가의 배분 (p.31)', date: '2026-12-05', minutes: 65 },
+      { no: 5, title: 'CH 3-1 개별원가 계산의 의의 (p.44)', date: '2026-12-05', minutes: 69 },
+      { no: 6, title: 'CH 4-1 종합원가계산의 의의 (p.67)', date: '2026-12-05', minutes: 73 },
+      { no: 7, title: 'CH 4-2 종합원가계산 절차 ~ 문제2 (p.69)', date: '2026-12-10', minutes: 79 },
+      { no: 8, title: 'CH 4. 종합원가계산과 공손 / 문 16 ~ 문제2 (p.64,86)', date: '2026-12-10', minutes: 79 },
+      { no: 9, title: 'CH 4. 종합원가계산과 공손 문 24 ~ 문제2 (p.97)', date: '2026-12-10', minutes: 46 },
+      { no: 10, title: 'CH 4-5. 작업공정별 원가계산 (p.66)', date: '2026-12-12', minutes: 57 },
+      { no: 11, title: 'CH 5. 연산품과 부산물 / 문제1 (p.124/129)', date: '2026-12-12', minutes: 71 },
+      { no: 12, title: 'CH 5. 연산품과 부산물 / 문제10 (p.138)', date: '2026-12-12', minutes: 48 },
+      { no: 13, title: 'CH 5-5. 문제 14 (p.145)', date: '2026-12-12', minutes: 32 },
+      { no: 14, title: 'CH 5. 연산품과 부산물 문제18 (p.150)', date: '2026-12-14', minutes: 62 },
+      { no: 15, title: 'CH 6. 정상원가계산 문제5 (p.167)', date: '2026-12-14', minutes: 59 },
+      { no: 16, title: 'CH 6. 문제15 (p.180)', date: '2026-12-14', minutes: 40 },
+      { no: 17, title: 'CH 7. 표준원가계산 (p.194)', date: '2026-12-14', minutes: 58 }
+  ] }
+};
+function curriculumOf(subjectId) {
+  const c = CURRICULUM[subjectId];
+  if (!c || !Array.isArray(c.lectures)) return null;
+  return c;
+}
+function curriculumLatestNo(subjectId) {
+  const c = curriculumOf(subjectId);
+  if (!c || !c.lectures.length) return 0;
+  return Math.max.apply(null, c.lectures.map(l => Number(l.no) || 0));
+}
+function curriculumRecent(subjectId, n) {
+  const c = curriculumOf(subjectId);
+  if (!c) return [];
+  return c.lectures.slice().sort((a, b) => (Number(b.no) || 0) - (Number(a.no) || 0)).slice(0, n || 3);
+}
+function curriculumRowHtml(l) {
+  const d = parseISO(l.date);
+  return '<div class="curr-row"><span class="curr-no">' + (Number(l.no) || '') + '강</span>' +
+    '<span class="curr-title">' + escapeHtml(l.title) + '</span>' +
+    '<span class="curr-meta">' + (d.getMonth() + 1) + '/' + d.getDate() +
+    (l.minutes ? ' · ' + l.minutes + '분' : '') + '</span></div>';
+}
+
 /* ===== 해커스 학원 강의 일정 (파일 내장 · 오프라인 동작, 외부 fetch 없음) =====
    출처: 해커스 경영아카데미 2026 세무사 주중 객관식반 시간표 (2026.12.08. ver.),
    기본반 상법(하영태) 포함. 지정 강사 5인(중급회계 정윤돈, 세법 이훈엽,
@@ -1991,6 +2087,18 @@ function subjectHighlightHtml(subjectId) {
       (inQ ? '다음 강의가 큐에 있어요' : '다음 강의 큐에 담기') + '</button>';
   }
   html += '</div>';
+
+  const curr = curriculumOf(subjectId);
+  if (curr) {
+    const latest = curriculumLatestNo(subjectId);
+    html += '<div class="hl-sec"><h4>최근 업로드 강의 · 커리큘럼 ' + latest + '/' + curr.total + '강</h4>';
+    html += curriculumRecent(subjectId, 3).map(l =>
+      '<div class="hl-row"><div class="grow"><div style="font-size:14px">' +
+      (Number(l.no) || '') + '강 ' + escapeHtml(l.title) + '</div>' +
+      '<div class="small muted">수업일 ' + fmtDateKo(l.date) +
+      (l.minutes ? ' · ' + l.minutes + '분' : '') + '</div></div></div>').join('');
+    html += '</div>';
+  }
 
   const due = (state.reviews || []).filter(r => r.isSpaced && r.status === 'pending' &&
     r.subjectId === subjectId && r.nextReviewDate <= TODAY)
@@ -2400,9 +2508,52 @@ function dmOfficialText() {
   return lines.join('\n');
 }
 const DM_AUTO_TEXT = { coach: dmCoachText, review: dmReviewText, official: dmOfficialText };
+/* 내장 커리큘럼에 새 강의가 생긴 뒤 처음 열면 da.panda 공식 DM으로 알린다.
+   liteSeenCurriculum에 과목별 마지막으로 본 강수를 저장해 중복을 막는다.
+   처음 실행(기준값 없음)에는 현재 강수를 기준값으로만 저장하고 알리지 않는다. */
+function ensureCurriculumDm(log) {
+  const seen = state.liteSeenCurriculum;
+  if (!seen || typeof seen !== 'object' || Array.isArray(seen)) {
+    state.liteSeenCurriculum = {};
+    Object.keys(CURRICULUM).forEach(id => { state.liteSeenCurriculum[id] = curriculumLatestNo(id); });
+    return true;
+  }
+  const fresh = [];
+  let changed = false;
+  Object.keys(CURRICULUM).forEach(id => {
+    const latest = curriculumLatestNo(id);
+    const prev = Number(seen[id]);
+    if (!Number.isFinite(prev)) { seen[id] = latest; changed = true; return; }
+    if (latest > prev) {
+      const news = curriculumOf(id).lectures.filter(l => (Number(l.no) || 0) > prev)
+        .sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+      if (news.length) fresh.push({ id, news });
+      seen[id] = latest; changed = true;
+    } else if (latest < prev) { seen[id] = latest; changed = true; }
+  });
+  if (!fresh.length) return changed;
+  const lines = ['🐼 새 강의 올라왔어요! · ' + fmtDateKo(TODAY), ''];
+  fresh.forEach(({ id, news }) => {
+    const label = LECTURE_SUBJECT_LABEL[id] || getSubject(id).name;
+    const range = news.length > 1
+      ? news[0].no + '~' + news[news.length - 1].no + '강' : news[0].no + '강';
+    const totalMin = news.reduce((a, l) => a + (Number(l.minutes) || 0), 0);
+    lines.push(label + ' ' + range + ' 업로드 · 커리큘럼 ' +
+      curriculumLatestNo(id) + '/' + curriculumOf(id).total + '강');
+    news.forEach(l => lines.push('· ' + l.no + '강 ' + dmTruncate(l.title, 40) +
+      ' (수업일 ' + fmtDateKo(l.date) + (l.minutes ? ' · ' + l.minutes + '분' : '') + ')'));
+    if (totalMin) lines.push('합계 ' + totalMin + '분 · 1.5배속 약 ' +
+      Math.round(totalMin / 1.5) + '분');
+    lines.push('');
+  });
+  lines.push('1교시 복습은 유지하고 2교시부터 배치하세요. 탐색 탭 커리큘럼 진행에서 전체 목록을 볼 수 있어요.');
+  log.push({ id: uid('dm'), date: TODAY, thread: 'official', from: 'official',
+    auto: false, kind: 'curriculum', text: lines.join('\n'), ts: Date.now() });
+  return true;
+}
 function ensureDmToday() {
   const log = dmLog();
-  let added = false;
+  let added = ensureCurriculumDm(log);
   DM_THREADS.forEach(t => {
     const exists = log.some(m => m && dmMsgThread(m) === t.id && m.date === TODAY &&
       (m.auto || (t.id === 'coach' && m.from === 'coach')));
@@ -3240,6 +3391,33 @@ function renderExplore() {
       (next ? ' · 다음 ' + fmtDateKo(next.date) + ' ' + escapeHtml(next.slot) : ' · 남은 강의 없음') + '</span></span>' +
       '<span class="bold">' + pct + '%</span></button>' +
       '<div class="bar-track"><span class="bar-fill" style="display:block;width:' + pct + '%;background:' + sub.color + '"></span></div></div>';
+  }).join('');
+
+  renderExploreCurriculum();
+}
+function renderExploreCurriculum() {
+  const el = $('exploreCurriculum');
+  if (!el) return;
+  const ids = SUBJECT_ORDER.filter(id => curriculumOf(id));
+  if (!ids.length) { el.innerHTML = '<p class="empty">내장된 커리큘럼이 없어요.</p>'; return; }
+  el.innerHTML = ids.map(id => {
+    const c = curriculumOf(id);
+    const sub = getSubject(id);
+    const latest = curriculumLatestNo(id);
+    const pct = c.total ? Math.min(100, Math.round(latest / c.total * 100)) : 0;
+    const all = c.lectures.slice().sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+    return '<div class="curr-sub">' +
+      '<div class="curr-head"><span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' +
+      escapeHtml(sub.name.slice(0, 1)) + '</span>' +
+      '<span class="bold" style="font-size:14px">' + escapeHtml(LECTURE_SUBJECT_LABEL[id] || sub.name) +
+      ' · ' + HIGHLIGHT_INSTRUCTOR[id] + '</span>' +
+      '<span class="curr-count">' + latest + '/' + c.total + '강</span>' +
+      '<span class="small muted">' + pct + '%</span></div>' +
+      '<div class="bar-track"><span class="bar-fill" style="display:block;width:' + pct + '%;background:' + sub.color + '"></span></div>' +
+      curriculumRecent(id, 3).map(curriculumRowHtml).join('') +
+      '<details class="curr-all"><summary>전체 목록 ' + all.length + '강 펼치기</summary>' +
+      '<div class="curr-list">' + all.map(curriculumRowHtml).join('') + '</div></details>' +
+      '</div>';
   }).join('');
 }
 
