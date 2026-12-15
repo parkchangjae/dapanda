@@ -341,9 +341,9 @@ header.top{background:color-mix(in srgb,var(--card) 92%,transparent);border-bott
 .highlights::-webkit-scrollbar{display:none}
 .hl{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
 .hl-ring{width:62px;height:62px;border-radius:999px;background:var(--ig-grad);padding:2.5px}
-.hl-in{width:100%;height:100%;border-radius:999px;background:var(--card);border:2.5px solid var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.hl-in{width:100%;height:100%;border-radius:999px;background:var(--card);border:2.5px solid var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:-.03em;white-space:nowrap}
 .hl-in.dday-hl{font-size:14px;letter-spacing:-.02em}
-.hl span{font-size:11.5px}
+.hl span{font-size:11px;white-space:nowrap;letter-spacing:-.04em}
 .banner{aspect-ratio:3/1;border-radius:0;margin:6px 0 10px;background:var(--fill)}
 .banner-slide{flex-basis:33.333%;border-right:2px solid var(--bg)}
 .banner-slide:last-child{border-right:0}
@@ -354,13 +354,13 @@ input,select,textarea{border-radius:8px;border-color:var(--line)}
 .pills::-webkit-scrollbar{display:none}
 .pill.story{background:none;color:var(--text);flex-direction:column;gap:5px;padding:2px 4px;min-height:44px;flex-shrink:0}
 .story-ring{width:56px;height:56px;border-radius:999px;padding:2.5px;display:block}
-.story-in{width:100%;height:100%;border-radius:999px;background:var(--card);border:2.5px solid var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
-.story-label{font-size:11px;font-weight:400;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-in{width:100%;height:100%;border-radius:999px;background:var(--card);border:2.5px solid var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:-.03em;white-space:nowrap}
+.story-label{font-size:10.5px;font-weight:400;max-width:76px;white-space:nowrap;letter-spacing:-.04em}
 .pill.story.on{background:none;color:var(--text)}
 .pill.story.on .story-label{font-weight:800}
 .pill.story.on .story-in{background:var(--text);color:var(--bg)}
 .chip{background:none;border:1px solid var(--line)}
-.log-av,.lec-dot{width:38px;height:38px;border-radius:999px;border:2.5px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:var(--card)}
+.log-av,.lec-dot{width:38px;height:38px;border-radius:999px;border:2.5px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:-.03em;white-space:nowrap;background:var(--card)}
 .log-content{font-weight:600}
 .tag{background:none;color:var(--muted);font-weight:600;padding:0}
 .tag.due{color:var(--danger);background:none}
@@ -625,8 +625,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
 @media(max-width:767px){
   .highlights{gap:12px;overflow-x:auto;padding-left:2px;padding-right:2px}
   .hl-ring{width:56px;height:56px}
-  .hl-in{font-size:15px}
-  .hl span{font-size:11px;white-space:nowrap}
+  .hl-in{font-size:14px}
+  .hl span{font-size:10.5px;white-space:nowrap}
   .story-ring{width:52px;height:52px}
   .prof-stats b{font-size:16px}
   .prof-stats span{font-size:11.5px;white-space:nowrap}
@@ -692,11 +692,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <div class="story-row" aria-label="과목 스토리">
     <div class="highlights">
       <button type="button" class="hl hl-mine" data-goto="more" aria-label="내 프로필로 이동"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재</div></div><span>재무</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원</div></div><span>원가</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#EC4899,#fa7e1e)"><div class="hl-in">정</div></div><span>재정</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#007AFF,#962fbf)"><div class="hl-in">상</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재무</div></div><span>재무회계</span></button>
+      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세법</div></div><span>세법</span></button>
+      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원가</div></div><span>원가관리회계</span></button>
+      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#EC4899,#fa7e1e)"><div class="hl-in">재정</div></div><span>재정학</span></button>
+      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#007AFF,#962fbf)"><div class="hl-in">상법</div></div><span>상법</span></button>
     </div>
   </div>
   <div class="card" id="todayPlanCard">
@@ -823,11 +823,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
     <div class="prof-bio" id="ddayTitle"></div>
     <div class="prof-date" id="bannerDate"></div>
     <div class="highlights">
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재</div></div><span>재무</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원</div></div><span>원가</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#EC4899,#fa7e1e)"><div class="hl-in">정</div></div><span>재정</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#007AFF,#962fbf)"><div class="hl-in">상</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재무</div></div><span>재무회계</span></button>
+      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세법</div></div><span>세법</span></button>
+      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원가</div></div><span>원가관리회계</span></button>
+      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#EC4899,#fa7e1e)"><div class="hl-in">재정</div></div><span>재정학</span></button>
+      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#007AFF,#962fbf)"><div class="hl-in">상법</div></div><span>상법</span></button>
     </div>
   </div>
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -1207,6 +1207,11 @@ const SUBJECTS = [
   { id: 'pub', name: '재정학', color: '#EC4899', tintBg: 'rgba(236, 72, 153, 0.08)', darkTintBg: 'rgba(236, 72, 153, 0.16)', text: '#9D174D', darkText: '#F9A8D4' },
   { id: 'law', name: '상법', color: '#007AFF', tintBg: 'rgba(0, 122, 255, 0.08)', darkTintBg: 'rgba(0, 122, 255, 0.16)', text: '#004999', darkText: '#93C5FD' }
 ];
+const SUBJECT_SHORT = { fin: '재무', tax: '세법', cost: '원가', pub: '재정', law: '상법' };
+function subjectShortName(sub) {
+  if (!sub) return '';
+  return SUBJECT_SHORT[sub.id] || String(sub.name || '').slice(0, 2);
+}
 function hexToRgba(hex, alpha) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
   if (!m) return 'rgba(128,128,128,' + alpha + ')';
@@ -1398,16 +1403,80 @@ function loadSyncCfg() {
   } catch (e) { return { token: '', gistId: '', lastSync: '' }; }
 }
 function saveSyncCfg(cfg) { try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+/* 스냅샷은 전체 상태 복제본이 localStorage(약 5MB)를 금방 채우므로
+   이미지 등 큰 문자열을 빼고 개수·크기에 상한을 둔다. 본 데이터는 건드리지 않는다. */
+const SNAPSHOT_KEY = 'dapanda_local_snapshots_v1';
+const EMERGENCY_BACKUP_KEY = 'dapanda_emergency_backup_v1';
+const MAX_SNAPSHOTS = 3;
+const MAX_SNAPSHOT_CHARS = 300000;
+const MAX_SNAPSHOTS_TOTAL_CHARS = 750000;
+function isQuotaError(e) {
+  return !!(e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014));
+}
+function stripLargeStrings(value) {
+  if (typeof value === 'string') {
+    return (value.indexOf('data:image') === 0 || value.length > 12000) ? '' : value;
+  }
+  if (Array.isArray(value)) return value.map(stripLargeStrings);
+  if (value && typeof value === 'object') {
+    const out = {};
+    Object.keys(value).forEach(k => { out[k] = stripLargeStrings(value[k]); });
+    return out;
+  }
+  return value;
+}
+function sanitizeStateForSnapshot(st) {
+  let data = stripLargeStrings(st || {});
+  if (JSON.stringify(data).length <= MAX_SNAPSHOT_CHARS) return data;
+  /* 그래도 크면 핵심 기록(logs·reviews·큐·메모) 외의 큰 레거시 필드를 스냅샷에서만 제외 */
+  const core = ['logs', 'reviews', 'studyQueue', 'dailyNotes', 'ddayTitle', 'ddayDate', 'darkMode', 'updatedAt'];
+  Object.keys(data).forEach(k => {
+    if (core.indexOf(k) >= 0) return;
+    try { if (JSON.stringify(data[k]).length > 20000) delete data[k]; } catch (e) { delete data[k]; }
+  });
+  if (JSON.stringify(data).length <= MAX_SNAPSHOT_CHARS) return data;
+  const minimal = {};
+  core.forEach(k => { if (data[k] !== undefined) minimal[k] = data[k]; });
+  return minimal;
+}
+function readSnapshots() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function writeSnapshots(arr) {
+  if (!arr.length) { localStorage.removeItem(SNAPSHOT_KEY); return; }
+  localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(arr));
+}
+/* 오래된 스냅샷부터 하나씩 버리며 본 저장을 재시도한다 */
+function persistMainState() {
+  const raw = JSON.stringify(state);
+  try { localStorage.setItem(STORAGE_KEY, raw); return; }
+  catch (e) { if (!isQuotaError(e)) throw e; }
+  /* 읽는 곳 없는 옛 긴급 백업(전체 복제본)부터 제거 */
+  try { localStorage.removeItem(EMERGENCY_BACKUP_KEY); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, raw); return; }
+  catch (e) { if (!isQuotaError(e)) throw e; }
+  let arr = readSnapshots();
+  while (arr.length) {
+    arr.shift();
+    try { writeSnapshots(arr); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, raw); return; }
+    catch (e) { if (!isQuotaError(e)) throw e; }
+  }
+  localStorage.setItem(STORAGE_KEY, raw); /* 마지막 시도: 실패하면 호출부가 토스트 */
+}
 function saveState(skipSync) {
   try {
     state.updatedAt = Date.now();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    persistMainState();
     if (!skipSync && loadSyncCfg().token) {
       clearTimeout(gistPushTimer);
       gistPushTimer = setTimeout(pushStateToGist, 1200);
     }
   } catch (e) {
-    if (e && (e.name === 'QuotaExceededError' || e.code === 22) && Date.now() - lastQuotaToastAt > 60000) {
+    if (isQuotaError(e) && Date.now() - lastQuotaToastAt > 60000) {
       lastQuotaToastAt = Date.now();
       showToast('저장 공간이 가득 찼습니다. 오래된 기록을 정리해 주세요.');
     }
@@ -1426,13 +1495,37 @@ function isLocalStateEmpty(st) {
 function snapshotLocalState(reason) {
   try {
     if (isLocalStateEmpty(state)) return;
-    const key = 'dapanda_local_snapshots_v1';
-    let arr = []; try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
-    arr.push({ at: new Date().toISOString(), reason: reason || '', logs: (state.logs || []).length, data: state });
-    while (arr.length > 5) arr.shift();
-    try { localStorage.setItem(key, JSON.stringify(arr)); }
-    catch (e) { arr.shift(); try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e2) {} }
-    localStorage.setItem('dapanda_emergency_backup_v1', JSON.stringify(state));
+    try { localStorage.removeItem(EMERGENCY_BACKUP_KEY); } catch (e) {}
+    /* 기존 전체 복제 스냅샷도 축소본으로 바꿔 공간을 되찾는다 */
+    let arr = readSnapshots().map(item => item && item.data
+      ? Object.assign({}, item, { data: sanitizeStateForSnapshot(item.data) }) : item).filter(Boolean);
+    arr.push({ at: new Date().toISOString(), reason: reason || '', logs: (state.logs || []).length, data: sanitizeStateForSnapshot(state) });
+    while (arr.length > MAX_SNAPSHOTS) arr.shift();
+    while (arr.length > 1 && JSON.stringify(arr).length > MAX_SNAPSHOTS_TOTAL_CHARS) arr.shift();
+    for (;;) {
+      try { writeSnapshots(arr); break; }
+      catch (e) {
+        if (!isQuotaError(e) || arr.length <= 1) {
+          /* 스냅샷을 못 넣어도 본 데이터 저장이 우선: 스냅샷을 비우고 종료 */
+          try { localStorage.removeItem(SNAPSHOT_KEY); } catch (e2) {}
+          break;
+        }
+        arr.shift();
+      }
+    }
+  } catch (e) {}
+}
+/* 앱 시작 시 옛 전체 복제 백업·스냅샷을 축소해 저장 공간을 되찾는다 */
+function cleanupLegacyStorage() {
+  try { localStorage.removeItem(EMERGENCY_BACKUP_KEY); } catch (e) {}
+  try {
+    const raw = localStorage.getItem(SNAPSHOT_KEY);
+    if (!raw) return;
+    let arr = readSnapshots().map(item => item && item.data
+      ? Object.assign({}, item, { data: sanitizeStateForSnapshot(item.data) }) : item).filter(Boolean);
+    while (arr.length > MAX_SNAPSHOTS) arr.shift();
+    while (arr.length > 1 && JSON.stringify(arr).length > MAX_SNAPSHOTS_TOTAL_CHARS) arr.shift();
+    if (JSON.stringify(arr).length < raw.length) writeSnapshots(arr);
   } catch (e) {}
 }
 function unionByKey(a, b, keyFn) {
@@ -2305,7 +2398,7 @@ function lectureInQueue(lec) {
 function lectureItemHtml(lec, refDate) {
   const sub = getSubject(lec.subjectId);
   const inQ = lectureInQueue(lec);
-  return '<div class="lec-item"><span class="lec-dot" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(sub.name.slice(0, 1)) + '</span>' +
+  return '<div class="lec-item"><span class="lec-dot" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
     '<div class="grow"><div class="bold" style="font-size:14px">' + escapeHtml(lec.title) + '</div>' +
     '<div class="small muted">' + fmtDateKo(lec.date) + ' ' + escapeHtml(lec.slot) + ' · ' +
     escapeHtml(lectureUploadNote(lec, refDate)) + '</div></div>' +
@@ -2367,7 +2460,7 @@ function subjectHighlightHtml(subjectId) {
   const name = subjectId === 'fin' ? '재무회계 · 중급회계' : sub.name;
   const logs = (state.logs || []).filter(l => l.subjectId === subjectId);
   const totalMins = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
-  let html = hlHeadHtml(subjectId, escapeHtml(sub.name.slice(0, 1)), name,
+  let html = hlHeadHtml(subjectId, escapeHtml(subjectShortName(sub)), name,
     HIGHLIGHT_INSTRUCTOR[subjectId] + ' · 누적 ' + formatShortTime(totalMins) + ' · 기록 ' + logs.length + '건');
 
   const next = HACKERS_LECTURES.filter(e => e[2] === subjectId && e[0] >= TODAY).map(lectureFromEntry)
@@ -2735,7 +2828,7 @@ function dmLog() {
   return state.liteDmLog;
 }
 function dmPersist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try { persistMainState(); } catch (e) {}
 }
 function dmTruncate(t, n) {
   const str = String(t || '');
@@ -3177,7 +3270,7 @@ function renderHome() {
   $('queuePills').innerHTML = pills.map(p => {
     const ring = p.color ? 'linear-gradient(45deg,' + p.color + ',#d62976)' : 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)';
     return '<button type="button" class="pill story' + (queueSub === p.id ? ' on' : '') + '" data-qsub="' + escapeHtml(p.id) + '">' +
-      '<span class="story-ring" style="background:' + ring + '"><span class="story-in">' + escapeHtml(p.name.slice(0, 1)) + '</span></span>' +
+      '<span class="story-ring" style="background:' + ring + '"><span class="story-in">' + escapeHtml(p.id === 'auto' ? '자동' : subjectShortName(p)) + '</span></span>' +
       '<span class="story-label">' + escapeHtml(p.name) + '</span></button>';
   }).join('');
   const q = state.studyQueue || [];
@@ -3208,7 +3301,7 @@ function renderHome() {
     rf.innerHTML = recent.length ? recent.map(l => {
       const sub = getSubject(l.subjectId);
       return '<button type="button" class="recent-item" data-edit-log="' + escapeHtml(l.id) + '">' +
-        '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(sub.name.slice(0, 1)) + '</span>' +
+        '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
         '<span class="grow"><span class="log-content">' + escapeHtml(l.content) + '</span><br>' +
         '<span class="log-meta">' + escapeHtml(fmtDateKo(l.date)) + ' · ' + escapeHtml(sub.name) + '</span></span>' +
         '<span class="log-time">' + formatShortTime(l.durationMinutes) + '</span></button>';
@@ -3299,7 +3392,7 @@ function logListHtml(date) {
   return logs.map(l => {
     const sub = getSubject(l.subjectId);
     return '<button type="button" class="log-item" data-edit-log="' + escapeHtml(l.id) + '">' +
-      '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(sub.name.slice(0, 1)) + '</span>' +
+      '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
       '<span class="grow"><span class="log-content">' + escapeHtml(l.content) + '</span><br>' +
       '<span class="log-meta">' + escapeHtml(sub.name) + (l.reflection ? ' · ' + escapeHtml(l.reflection) : '') + '</span></span>' +
       '<span class="log-time">' + formatShortTime(l.durationMinutes) + '</span></button>';
@@ -3764,7 +3857,7 @@ function renderExplore() {
     const pct = all.length ? Math.round(done / all.length * 100) : 0;
     return '<div class="explore-sub"><button type="button" class="hl-row" data-highlight="' + sub.id +
       '" style="width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:0">' +
-      '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(sub.name.slice(0, 1)) + '</span>' +
+      '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
       '<span class="grow"><span class="bold" style="font-size:14px">' + escapeHtml(LECTURE_SUBJECT_LABEL[sub.id] || sub.name) +
       ' · ' + HIGHLIGHT_INSTRUCTOR[sub.id] + '</span><br>' +
       '<span class="small muted">누적 ' + done + ' / 전체 ' + all.length + '회' +
@@ -3788,7 +3881,7 @@ function renderExploreCurriculum() {
     const all = c.lectures.slice().sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
     return '<div class="curr-sub">' +
       '<div class="curr-head"><span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' +
-      escapeHtml(sub.name.slice(0, 1)) + '</span>' +
+      escapeHtml(subjectShortName(sub)) + '</span>' +
       '<span class="bold" style="font-size:14px">' + escapeHtml(LECTURE_SUBJECT_LABEL[id] || sub.name) +
       ' · ' + HIGHLIGHT_INSTRUCTOR[id] + '</span>' +
       '<span class="curr-count">' + latest + '/' + c.total + '강</span>' +
@@ -4657,7 +4750,7 @@ function initEvents() {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad');
         askConfirm('가져온 백업으로 현재 데이터를 교체하시겠습니까?').then(ok => {
           if (!ok) return;
-          try { localStorage.setItem('dapanda_emergency_backup_v1', JSON.stringify(state)); } catch (err) {}
+          snapshotLocalState('import');
           applyRemoteState(parsed);
           showToast('백업을 가져왔습니다.');
         });
@@ -4679,6 +4772,7 @@ function initEvents() {
 /* ===== 초기화 =====
    본문 표시와 렌더링을 먼저 하고, 배너 사진 초기화는 마지막에 격리해서 실행.
    어느 단계가 실패해도 홈 본문은 이미 화면에 떠 있어야 함. */
+safeStep('cleanupLegacyStorage', cleanupLegacyStorage);
 safeStep('darkMode', () => document.documentElement.classList.toggle('dark', !!state.darkMode));
 safeStep('switchView', () => switchView(view));
 safeStep('initEvents', initEvents);
@@ -4705,7 +4799,7 @@ setInterval(() => { safeStep('periodTick', () => { if (view === 'home') { render
 window.__lite = {
   get state() { return state; },
   addQueueItem, applyStudyQueueToYptDrafts, consumeStudyQueueForSubjects,
-  detectCtaSubjectId, switchView, handleBottomNavTap, saveState, renderAll,
+  detectCtaSubjectId, switchView, handleBottomNavTap, saveState, renderAll, snapshotLocalState, sanitizeStateForSnapshot, cleanupLegacyStorage, persistMainState,
   weeklyPlannerData, renderWeekly, captureWeeklyCalendar,
   reviewPriorityScore, prioritizedReviews, reviewFirstStats, redistributeOverdueReviews, toggleReview,
   reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview,
