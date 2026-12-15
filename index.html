@@ -762,7 +762,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div class="avatar-ring"><div class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="26" r="15" fill="#111"/><circle cx="72" cy="26" r="15" fill="#111"/><circle cx="50" cy="54" r="34" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="38" cy="50" rx="7" ry="9" fill="#111" transform="rotate(-18 38 50)"/><ellipse cx="62" cy="50" rx="7" ry="9" fill="#111" transform="rotate(18 62 50)"/><ellipse cx="50" cy="66" rx="6" ry="4.5" fill="#111"/></svg><img id="avatarImg" class="hidden" alt="da.panda 프로필 사진"></div></div>
       <div class="prof-stats">
         <div><b id="profPosts">0</b><span>기록</span></div>
-        <div><b id="profTotal">0m</b><span>누적 공부</span></div>
+        <div><b id="profWeek">0m</b><span>이번 주 공부</span></div>
         <div><b id="todayTotal">0m</b><span>오늘 공부</span></div>
       </div>
     </div>
@@ -3017,7 +3017,8 @@ function renderHome() {
   $('bannerDate').textContent = fmtDateKo(TODAY);
   $('todayTotal').textContent = formatShortTime(minutesOn(TODAY));
   if ($('profPosts')) $('profPosts').textContent = (state.logs || []).length;
-  if ($('profTotal')) $('profTotal').textContent = formatShortTime((state.logs || []).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0));
+  if ($('profWeek')) { const wkMon = getMondayOfWeek(TODAY), wkSun = addDays(wkMon, 6);
+    $('profWeek').textContent = formatShortTime((state.logs || []).filter(l => l.date >= wkMon && l.date <= wkSun).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0)); }
   if (document.activeElement !== $('matchDateHome') && !$('matchDateHome').value) $('matchDateHome').value = TODAY;
 
   /* 큐 */
