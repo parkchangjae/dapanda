@@ -788,11 +788,13 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 .story-tt-row.meal{background:rgba(255,255,255,.07);border-style:dashed;padding:6px 13px}
 .story-tt-row.current{background:#fff;color:#111;border-color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .story-tt-row.done{opacity:.55}
-.story-tt-time{flex:0 0 96px;width:96px;min-width:96px;box-sizing:border-box;padding-top:2px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9}
+.story-tt-time{flex:0 0 92px;width:92px;min-width:92px;box-sizing:border-box;padding-top:2px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3;opacity:.9}
+.story-tt-time .tt-period,.story-tt-time .tt-range{display:block;white-space:nowrap}
+.story-tt-time .tt-range{font-size:11.5px;letter-spacing:-.02em;opacity:.85}
 .story-tt-task{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:700;word-break:keep-all;overflow-wrap:break-word;line-height:1.35}
 .story-tt-task small{display:block;min-width:0;font-size:12px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
 .story-tt-now{flex:0 0 auto;margin-left:0;font-size:11px;font-weight:900;background:#d62976;color:#fff;border-radius:999px;padding:3px 8px;white-space:nowrap}
-@media(max-width:430px){.story-tt-row{gap:8px;padding:8px 11px}.story-tt-time{flex-basis:82px;width:82px;min-width:82px;font-size:11.5px}.story-tt-task{font-size:13.5px}}
+@media(max-width:430px){.story-slide.timetable{padding-left:18px;padding-right:18px}.story-tt-row{gap:10px;padding:8px 11px}.story-tt-time{flex-basis:88px;width:88px;min-width:88px;font-size:12px}.story-tt-time .tt-range{font-size:11px}.story-tt-task{font-size:13.5px}}
 .story-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;opacity:.85;margin-bottom:10px}
 .story-title{font-size:34px;font-weight:900;line-height:1.2;margin:0 0 22px;word-break:keep-all}
 .story-rows{display:flex;flex-direction:column;gap:12px}
@@ -3675,8 +3677,17 @@ function storyTimetableHtml(d, st) {
   }
 
   storyTtCache = { tasks, dow };
+  /* 시간 칸 두 줄 표기: '1교시' / '09:00–10:40'으로 나눠 좁은 폭에서도
+     내용과 겹치지 않게 한다(한 줄 nowrap은 칸을 넘쳐 겹쳤다). */
+  const timeHtml = time => {
+    const m = String(time).match(/^(\S+교시)\s+(.+)$/);
+    return m
+      ? '<span class="tt-period">' + escapeHtml(m[1]) + '</span>' +
+        '<span class="tt-range">' + escapeHtml(m[2]) + '</span>'
+      : '<span class="tt-range">' + escapeHtml(time) + '</span>';
+  };
   const row = (time, task, sub, cls, isNow) =>
-    '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + escapeHtml(time) +
+    '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + timeHtml(time) +
     '</span><span class="story-tt-task">' + escapeHtml(task) +
     (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</span>' +
     (isNow ? '<span class="story-tt-now">지금</span>' : '') + '</div>';
