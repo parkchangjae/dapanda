@@ -741,7 +741,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <section class="view" id="view-review">
   <div class="card">
     <div class="row post-head"><span class="post-av grad-red">복</span><h2 class="grow">복습 · 일정</h2><button class="btn dark" data-action="add-review" type="button" style="padding:8px 14px">+ 추가</button></div>
-    <p class="sub">학원 강의 기준 복습(1·4·7·14일) · 오늘 몫만 먼저</p>
+    <p class="sub">학원 강의 기준 복습(1·3·7·14·30일) · 오늘 몫만 먼저</p>
     <p class="sched-source" style="margin:-4px 0 10px">해커스 객관식반 시간표 (2026.12.08 ver.) · 기본반 상법 포함</p>
     <div id="catchupSection"></div>
     <div class="rev-summary" id="reviewSummary"></div>
@@ -852,7 +852,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
         <div class="field"><label>분</label><input type="number" id="fMins" min="0" max="59" inputmode="numeric" placeholder="0"></div>
       </div>
       <div class="field"><label>한 줄 회고 (선택)</label><input type="text" id="fReflection"></div>
-      <label class="check-row"><input type="checkbox" id="fAddReview"> 복습 큐에 등록 (강의 후 1·4·7·14일)</label>
+      <label class="check-row"><input type="checkbox" id="fAddReview"> 복습 큐에 등록 (강의 후 1·3·7·14·30일)</label>
       <button class="btn primary block" type="submit" style="margin-top:8px">저장</button>
       <button class="btn danger block hidden" type="button" id="btnDeleteLog" style="margin-top:8px">이 기록 삭제</button>
       <button class="btn block" type="button" data-close="logModal" style="margin-top:8px">취소</button>
@@ -889,7 +889,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div class="row" style="margin-top:14px"><span class="bold grow">확인 · 수정</span><span class="tag" id="draftTotal"></span></div>
       <div id="draftList"></div>
       <button class="btn block" type="button" data-action="add-draft" style="margin-top:6px">+ 과목 행 추가</button>
-      <label class="check-row"><input type="checkbox" id="matchAddReview" checked> 복습 큐에 자동 등록 (1·4·7·14일)</label>
+      <label class="check-row"><input type="checkbox" id="matchAddReview" checked> 복습 큐에 자동 등록 (1·3·7·14·30일)</label>
       <p class="small" id="matchWarn" style="color:var(--danger);margin:4px 0"></p>
       <button class="btn primary block" type="button" id="btnSaveMatch">이대로 기록하기</button>
     </div>
@@ -905,7 +905,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <input type="hidden" id="rEditId">
       <div class="field"><label>종류</label>
         <select id="rKind">
-          <option value="spaced">복습 (1·4·7·14일)</option>
+          <option value="spaced">복습 (1·3·7·14·30일)</option>
           <option value="lecture">학원 강의</option>
           <option value="reminder">미리알림 · 일정</option>
         </select>
@@ -920,7 +920,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div class="field"><label>제목</label><input type="text" id="rTitle" placeholder="예: 객관식 세법 (이훈엽)" required></div>
       <div class="field" id="rEstField"><label>예상 복습 시간 (스스로 책·문제 풀기)</label>
         <select id="rEstimatedMinutes">
-          <option value="">단계 기본값 (1일차 40분 · 4일차 30분 · 7일차 25분 · 14일차 20분)</option>
+          <option value="">단계 기본값 (1일차 40분 · 3일차 30분 · 7일차 25분 · 14일차 20분 · 30일차 15분)</option>
           <option value="15">15분</option><option value="25">25분</option>
           <option value="40">40분</option><option value="60">60분</option>
         </select>
@@ -1145,8 +1145,8 @@ if (typeof BANNER_PHOTOS === 'undefined') { var BANNER_PHOTOS = []; }
 const STORAGE_KEY = 'dapanda_prod_v1';
 const SYNC_CFG_KEY = 'dapanda_gist_sync_v1';
 const GIST_FILENAME = 'dapanda-planner-data.json';
-/* 복습 주기 단순화: 학원 강의 기준 1일·4일·7일·14일 (기존 1·3·7·14·30에서 축소) */
-const EBBINGHAUS_STEPS = [1, 4, 7, 14];
+/* 복습 주기: 에빙하우스 망각곡선 1일·3일·7일·14일·30일 (학원 강의 기준) */
+const EBBINGHAUS_STEPS = [1, 3, 7, 14, 30];
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 const SUBJECTS = [
   { id: 'fin', name: '재무회계', color: '#10B981', tintBg: 'rgba(16, 185, 129, 0.08)', darkTintBg: 'rgba(16, 185, 129, 0.16)', text: '#065F46', darkText: '#6EE7B7' },
@@ -1260,18 +1260,28 @@ function normalizeState(st) {
     nextReviewDate: r.nextReviewDate || TODAY,
     status: r.status || 'pending'
   }));
-  /* 복습 주기 마이그레이션 1·3·7·14·30 → 1·4·7·14:
-     단계 번호는 그대로 이어지고(1→1일, 3→4일, 7→7일, 14→14일),
-     옛 30일차(stepIndex 4)만 마지막 14일차로 접는다. 데이터는 지우지 않고
-     옛 단계는 liteLegacyStepIndex에 남긴다. 병합으로 옛 데이터가 섞여도
-     stepIndex 4는 항상 접히므로 멱등하다. */
+  /* 복습 주기 마이그레이션 1·4·7·14 → 에빙하우스 1·3·7·14·30:
+     단계 번호는 그대로 이어진다(1→1일, 4일차였던 단계→3일차, 7→7일, 14→14일).
+     1·4·7·14 기간에 옛 30일차(stepIndex 4)가 14일차(3)로 접혀
+     liteLegacyStepIndex=4가 남은 대기 항목은 30일차로 복원한다.
+     이미 완료된 항목은 되살리지 않는다. 데이터는 지우지 않고,
+     병합으로 접힌 데이터가 다시 섞여도 같은 규칙으로 복원되므로 멱등하다. */
+  const prevReviewCycle = st.liteReviewCycle;
   st.reviews.forEach(r => {
-    if (r.isSpaced && Number(r.stepIndex) > EBBINGHAUS_STEPS.length - 1) {
+    if (!r.isSpaced) return;
+    const legacyStep = Number(r.liteLegacyStepIndex);
+    if (r.status !== 'done' && Number.isFinite(legacyStep) &&
+        legacyStep > Number(r.stepIndex || 0) &&
+        legacyStep <= EBBINGHAUS_STEPS.length - 1 &&
+        (prevReviewCycle === '1-4-7-14' || Number(r.stepIndex) === 3)) {
+      r.stepIndex = legacyStep;
+    }
+    if (Number(r.stepIndex) > EBBINGHAUS_STEPS.length - 1) {
       if (r.liteLegacyStepIndex == null) r.liteLegacyStepIndex = Number(r.stepIndex);
       r.stepIndex = EBBINGHAUS_STEPS.length - 1;
     }
   });
-  st.liteReviewCycle = '1-4-7-14';
+  st.liteReviewCycle = '1-3-7-14-30';
   if (![0, 3, 5, 8].includes(Number(st.liteReviewDailyGoal))) st.liteReviewDailyGoal = 5;
   else st.liteReviewDailyGoal = Number(st.liteReviewDailyGoal);
   /* 교시 기준 전환: 기존 기본값 90분은 1교시 100분으로 마이그레이션.
@@ -1709,12 +1719,12 @@ function reviewIntervalDays(r) {
   return EBBINGHAUS_STEPS[step];
 }
 /* 복습 우선순위: 밀린 일수/현재 간격 비율이 클수록, 초기 단계일수록 우선.
-   초기 망각이 빠르므로 1·4일차에 가중치를 크게, 14일차는 낮게 둔다. */
+   초기 망각이 빠르므로 1·3일차에 가중치를 크게, 30일차는 낮게 둔다. */
 function reviewPriorityScore(r) {
   const overdue = reviewOverdueDays(r);
   if (!r.isSpaced) return 0.9 + overdue / 14;
   const step = Math.min(Math.max(r.stepIndex || 0, 0), EBBINGHAUS_STEPS.length - 1);
-  const earlyWeight = [1.6, 1.35, 1.1, 0.85][step];
+  const earlyWeight = [1.6, 1.35, 1.1, 0.85, 0.65][step];
   const ratio = overdue / reviewIntervalDays(r);
   return (1 + ratio) * earlyWeight + overdue * 0.02;
 }
@@ -1820,7 +1830,7 @@ function periodTimetableHtml(dateStr, now) {
 /* 하루 복습 목표는 건수가 아니라 시간(분)으로 자른다. 기본값은 1교시 100분.
    복습 = 강의 다시 보기가 아니라 스스로 책 보고 문제 풀기라 건당 시간이 길다. */
 const REVIEW_GOAL_MINUTES_OPTIONS = [60, 100, 120, 180];
-const REVIEW_STEP_MINUTES = [40, 30, 25, 20]; /* 1·4·7·14일차 기본 예상 시간 */
+const REVIEW_STEP_MINUTES = [40, 30, 25, 20, 15]; /* 1·3·7·14·30일차 기본 예상 시간 */
 function reviewDailyGoalMinutes() {
   const g = Number(state.liteReviewDailyGoalMinutes);
   return REVIEW_GOAL_MINUTES_OPTIONS.includes(g) ? g : 100;
@@ -2558,7 +2568,7 @@ const DM_THREADS = [
   { id: 'coach', name: 'Muse 코치', sub: '오늘 할 일 · 복습 코칭', avatar: 'panda',
     quick: [['review', '복습 시작'], ['compose', '큐 담기']],
     reply: '확인했어요. 오늘 계획대로 한 칸씩 갑시다 🥊' },
-  { id: 'review', name: '복습알림이', sub: '강의 후 1·4·7·14일 복습 알림', avatar: '복',
+  { id: 'review', name: '복습알림이', sub: '강의 후 1·3·7·14·30일 복습 알림', avatar: '복',
     quick: [['review', '복습 시작']],
     reply: '알겠어요. 복습 탭에서 우선순위대로 체크해 주세요 🔔' },
   { id: 'official', name: 'da.panda', sub: '공식 계정 · 시험 일정 안내', avatar: '판', verified: true,
@@ -2644,7 +2654,7 @@ function dmCoachText() {
 function dmReviewText() {
   const st = reviewFirstStats();
   const cs = catchupStats(TODAY);
-  const lines = ['🔔 ' + fmtDateKo(TODAY) + ' 복습 알림이에요. (학원 강의 기준 1·4·7·14일)', ''];
+  const lines = ['🔔 ' + fmtDateKo(TODAY) + ' 복습 알림이에요. (학원 강의 기준 에빙하우스 1·3·7·14·30일)', ''];
   if (st.due.length) {
     lines.push('오늘 도래 ' + st.dueToday.length + '건 · 밀린 복습 ' + st.overdue.length + '건' +
       (st.maxOverdue ? ' (최대 ' + st.maxOverdue + '일 밀림)' : '') +
@@ -2665,7 +2675,7 @@ function dmReviewText() {
       if (st.overGoal.length > 3) lines.push('· 외 ' + (st.overGoal.length - 3) + '건은 복습 탭 접힌 목록에 있어요.');
     }
   } else {
-    lines.push('오늘 도래하거나 밀린 복습이 없어요. 1·4·7·14일 주기가 잘 돌고 있어요.');
+    lines.push('오늘 도래하거나 밀린 복습이 없어요. 1·3·7·14·30일 주기가 잘 돌고 있어요.');
   }
   if (st.doneToday) lines.push('오늘 이미 ' + st.doneToday + '건 · ' + st.doneMinutes + '분 완료했어요.');
   lines.push('');
@@ -3757,7 +3767,7 @@ function toggleReview(id) {
       item.status = 'done';
       item.reviewCount = (item.reviewCount || 0) + 1;
       item.lastReviewedDate = TODAY;
-      showToast('14일차 복습까지 모두 마쳤어요!');
+      showToast(EBBINGHAUS_STEPS[cur] + '일차 복습까지 모두 마쳤어요!');
     }
   } else {
     item.status = item.status === 'pending' ? 'done' : 'pending';
