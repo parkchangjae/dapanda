@@ -774,21 +774,25 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 .story-slide.s3{background:linear-gradient(160deg,#0095f6,#4f5bd5 55%,#962fbf)}
 .story-slide.s4{background:linear-gradient(160deg,#047857,#0095f6 70%,#4f5bd5)}
 .story-slide.s5{background:linear-gradient(160deg,#111827,#4f5bd5 60%,#962fbf)}
-.story-slide.timetable{justify-content:flex-start;padding-top:104px}
+.story-slide.timetable{justify-content:flex-start;padding-top:104px;overflow-y:auto}
+.story-slide.ad{background:linear-gradient(160deg,#f59e0b,#d62976 60%,#962fbf)}
+.story-slide.meal{background:linear-gradient(160deg,#065f46,#047857 55%,#0095f6)}
+.story-ad-badge{display:inline-block;background:#fff;color:#111;font-size:12px;font-weight:900;border-radius:6px;padding:3px 8px;margin-bottom:12px}
 .story-slide.subject{background:#000}
 .story-head-av.subj{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:-.03em}
 .story-slide .story-qbtn{position:relative;z-index:3;margin-top:16px}
 .story-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin:4px 0 18px}
 .story-bar i{display:block;height:100%;border-radius:999px;background:#fff}
-.story-tt{display:flex;flex-direction:column;gap:7px}
-.story-tt-row{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 13px}
+.story-tt{display:flex;flex-direction:column;gap:7px;padding-bottom:8px}
+.story-tt-row{display:flex;gap:12px;align-items:flex-start;height:auto;min-height:0;box-sizing:border-box;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 13px}
 .story-tt-row.meal{background:rgba(255,255,255,.07);border-style:dashed;padding:6px 13px}
 .story-tt-row.current{background:#fff;color:#111;border-color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .story-tt-row.done{opacity:.55}
-.story-tt-time{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9;min-width:96px}
-.story-tt-task{font-size:14.5px;font-weight:700;word-break:keep-all;line-height:1.35}
-.story-tt-task small{display:block;font-size:12px;font-weight:600;opacity:.85}
-.story-tt-now{margin-left:auto;font-size:11px;font-weight:900;background:#d62976;color:#fff;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.story-tt-time{flex:0 0 96px;width:96px;min-width:96px;box-sizing:border-box;padding-top:2px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9}
+.story-tt-task{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:700;word-break:keep-all;overflow-wrap:break-word;line-height:1.35}
+.story-tt-task small{display:block;min-width:0;font-size:12px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
+.story-tt-now{flex:0 0 auto;margin-left:0;font-size:11px;font-weight:900;background:#d62976;color:#fff;border-radius:999px;padding:3px 8px;white-space:nowrap}
+@media(max-width:430px){.story-tt-row{gap:8px;padding:8px 11px}.story-tt-time{flex-basis:82px;width:82px;min-width:82px;font-size:11.5px}.story-tt-task{font-size:13.5px}}
 .story-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;opacity:.85;margin-bottom:10px}
 .story-title{font-size:34px;font-weight:900;line-height:1.2;margin:0 0 22px;word-break:keep-all}
 .story-rows{display:flex;flex-direction:column;gap:12px}
@@ -3552,6 +3556,7 @@ function ttBatchWatched(subjectId, batch) {
   return (state.logs || []).some(l => l.subjectId === subjectId && l.date >= batch.date &&
     tokens.some(t => t && String(l.content || '').indexOf(t) >= 0));
 }
+let storyTtCache = null;
 function storyTimetableHtml(d, st) {
   const dow = parseISO(TODAY).getDay();
   const info = currentPeriodInfo();
@@ -3669,6 +3674,7 @@ function storyTimetableHtml(d, st) {
     });
   }
 
+  storyTtCache = { tasks, dow };
   const row = (time, task, sub, cls, isNow) =>
     '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + escapeHtml(time) +
     '</span><span class="story-tt-task">' + escapeHtml(task) +
@@ -3710,7 +3716,67 @@ function storyTimetableHtml(d, st) {
     '<h2 class="story-title" style="font-size:28px;margin-bottom:16px">' + escapeHtml(curLabel) + '</h2>' +
     '<div class="story-tt">' + rows + '</div>';
 }
-function storySlidesHtml() {
+function storyNowMinutes(now) {
+  const dt = (now && typeof now.getHours === 'function') ? now : new Date();
+  return dt.getHours() * 60 + dt.getMinutes();
+}
+/* 점심 광고 추천: 減量日記 규칙(상남·혼밥·15,900원 이하·주간 로테이션) 기반 요일별 고정.
+   햄버거 주 2~3회(월·목), 떡순튀 주 1회(금), 샐러드/랩 주 1회(수), 나머지는 김밥일번지. */
+function lunchAdForDow(dow) {
+  const table = {
+    1: { menu: '햄버거 세트 · 제로콜라', price: '15,900원 이하로 맞추기',
+      reason: '주간 로테이션 햄버거 1회차 · 상남에서 혼밥하기 편한 날' },
+    2: { menu: '김밥일번지 새우김밥 + 떡볶이', price: '12,500원',
+      reason: '예산 여유 있는 조합 · 혼밥 OK · 오후 교시 전에 가볍게' },
+    3: { menu: '샐러드 또는 랩', price: '15,900원 이하로 맞추기',
+      reason: '주간 로테이션 샐러드/랩 1회 · 주중 한 번은 가볍게' },
+    4: { menu: '햄버거 세트 · 제로콜라', price: '15,900원 이하로 맞추기',
+      reason: '주간 로테이션 햄버거 2회차 · 목요일은 든든하게' },
+    5: { menu: '떡순튀 (떡볶이·순대·튀김)', price: '15,900원 이하로 맞추기',
+      reason: '주간 로테이션 떡순튀 1회 · 금요일 보상 메뉴' },
+    6: { menu: '김밥일번지 새우김밥 + 떡볶이', price: '12,500원',
+      reason: '토요일 짧은 점심 · 예산 12,500원으로 가볍게' }
+  };
+  return table[dow] || table[2];
+}
+function storyLunchAdHtml(dow) {
+  const ad = lunchAdForDow(dow);
+  return '<span class="story-ad-badge">[광고]</span>' +
+    '<div class="story-kicker">점심시간 · 12:40–14:00</div>' +
+    '<h2 class="story-title">점심 뭐 먹지?</h2>' +
+    '<div class="story-rows">' +
+    storyRowHtml('오늘 추천 · ' + ad.menu, ad.reason) +
+    storyRowHtml('예산 · ' + ad.price, '상남 · 혼밥 OK · 12:40–14:00 안에 다녀오기') +
+    '</div>' +
+    '<p class="story-empty" style="margin-top:16px">減量日記 추천 참고</p>';
+}
+function storyPeriodSlideHtml(p, task, nextLabel, nowMin, extraRows) {
+  const start = timeToMinutes(p.start), end = timeToMinutes(p.end);
+  const stateLabel = nowMin < start ? '예정 · ' + p.start + ' 시작'
+    : (nowMin < end ? '지금 이 교시' : '지난 교시');
+  return '<div class="story-kicker">' + p.n + '교시 · ' + p.start + '–' + p.end + '</div>' +
+    '<h2 class="story-title" style="font-size:30px">' + escapeHtml(task.task) + '</h2>' +
+    '<div class="story-rows">' +
+    storyRowHtml(stateLabel, task.sub || '') +
+    (extraRows || '') +
+    storyRowHtml('다음', nextLabel) +
+    '</div>';
+}
+function storyMealSlideHtml(label, timeLabel, nextLabel) {
+  return '<div class="story-kicker">' + escapeHtml(label) + ' · ' + escapeHtml(timeLabel) + '</div>' +
+    '<h2 class="story-title">' + escapeHtml(label) + ' 먹고<br>쉬는 시간</h2>' +
+    '<div class="story-rows">' +
+    storyRowHtml('다음', nextLabel) +
+    storyRowHtml('복귀', '다음 교시 시작 전에 자리로 돌아오기') +
+    '</div>';
+}
+/* 내 스토리 시간 자동 진행: 타임테이블·오늘 계획·오늘 강의는 항상 있고,
+   교시 장은 그 교시가 시작될 때 추가된다(1교시는 예고로 미리 포함).
+   점심 광고 장은 2교시 시작 때 점심 위치(2교시 다음)에 추가돼 점심시간에
+   현재 장이 되고, 저녁 장은 4교시 시작 때 추가돼 저녁시간에 현재 장이 된다.
+   오늘 기록 장은 마지막 교시 시작 때 추가된다. */
+function storySlidesData(nowMinOverride) {
+  const nowMin = (typeof nowMinOverride === 'number') ? nowMinOverride : storyNowMinutes();
   const d = todayPlanData();
   const st = d.st;
   const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
@@ -3721,6 +3787,7 @@ function storySlidesHtml() {
     LECTURE_SUBJECT_SHORT[l.subjectId] + ' ' + l.slot).join(' · ');
   const todayLogs = logsOn(TODAY).slice().sort((a, b) => String(b.id).localeCompare(String(a.id)));
   const todayMins = minutesOn(TODAY);
+  const timetable = storyTimetableHtml(d, st);
   const s1 = '<div class="story-kicker">오늘 계획 · ' + escapeHtml(fmtDateKo(TODAY)) + '</div>' +
     '<h2 class="story-title">' + (goalMet ? '복습 목표 완료,<br>이제 진도 차례' : '복습 ' + st.remainingMinutes + '분 먼저,<br>그다음 강의·진도') + '</h2>' +
     '<div class="story-rows">' +
@@ -3730,19 +3797,6 @@ function storySlidesHtml() {
     storyRowHtml('예습 한 줄', d.tomorrowLectures.length ? '내일 ' + tomorrowNames : '내일 강의 없음') +
     storyRowHtml('공부 큐', d.queue.length ? d.queue.length + '건 대기 중' : '큐 비어 있음 · 오늘 할 내용 미리 담기') +
     '</div>';
-  const s2 = '<div class="story-kicker">1교시 복습</div>' +
-    '<h2 class="story-title">' + (st.due.length
-      ? (goalMet ? '오늘 복습<br>목표 완료' : '오늘 몫 ' + st.withinGoal.length + '건 · ' + st.remainingMinutes + '분')
-      : '오늘 할 복습<br>없음') + '</h2>' +
-    (st.withinGoal.length
-      ? '<div class="story-rows">' + st.withinGoal.slice(0, 5).map(r =>
-          storyRowHtml(planReviewTitle(r), reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
-            (r.nextReviewDate < TODAY ? ' · ' + diffDays(r.nextReviewDate, TODAY) + '일 밀림' : ''))).join('') + '</div>'
-      : '<p class="story-empty">' + (st.doneToday
-          ? '오늘 ' + st.doneMinutes + '분 복습을 마쳤어요. 이제 강의·진도로 가면 돼요.'
-          : '밀린 복습이 없어요. 1교시부터 바로 진도를 나가도 돼요.') + '</p>') +
-    (st.overdue.length ? '<p class="story-empty" style="margin-top:16px">밀린 복습 ' + st.overdue.length + '건' +
-      (st.maxOverdue ? ' · 최대 ' + st.maxOverdue + '일' : '') + '</p>' : '');
   const s3 = '<div class="story-kicker">오늘 강의</div>' +
     '<h2 class="story-title">' + (d.todayLectures.length
       ? '오늘 강의 ' + d.todayLectures.length + '건' : '오늘 학원 강의<br>없음') + '</h2>' +
@@ -3761,7 +3815,73 @@ function storySlidesHtml() {
             getSubject(l.subjectId).name + ' · ' + formatShortTime(l.durationMinutes))).join('') + '</div>'
       : '<p class="story-empty">공부 끝나고 열품타 시간에 맞춰 기록하면 여기에 쌓여요.</p>') +
     '<p class="story-empty" style="margin-top:16px">공부 큐 ' + d.queue.length + '건 대기 중</p>';
-  return [storyTimetableHtml(d, st), s1, s2, s3, s4];
+  const dow = parseISO(TODAY).getDay();
+  const slides = [
+    { html: timetable, cls: 's1 timetable', kind: 'timetable', unlockMin: 0, startMin: 0, endMin: 0 },
+    { html: s1, cls: 's2', kind: 'plan', unlockMin: 0, startMin: 0, endMin: 0 },
+    { html: s3, cls: 's3', kind: 'lectures', unlockMin: 0, startMin: 0, endMin: 0 }
+  ];
+  if (dow === 0) {
+    const weak = ttProblemTask(ttWeakSubjectId());
+    slides.push({ html: '<div class="story-kicker">일요일 자율</div>' +
+      '<h2 class="story-title">가볍게 복습하고<br>쉬는 날</h2><div class="story-rows">' +
+      storyRowHtml(st.due.length ? '복습: ' + reviewNames : weak.task,
+        st.due.length ? '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분' : weak.sub) +
+      '</div>', cls: 's4', kind: 'sunday', unlockMin: 0, startMin: 0, endMin: 0 });
+    slides.push({ html: s4, cls: 's5', kind: 'record', unlockMin: 0, startMin: 0, endMin: 0 });
+    return slides;
+  }
+  const periods = periodsForDate(TODAY);
+  const tasks = (storyTtCache && storyTtCache.tasks) || {};
+  const taskOf = n => tasks[n] || ttProblemTask(ttWeakSubjectId());
+  const nextLabelAfter = n => {
+    if (n === 2) return '점심 12:40–14:00 · [광고] 점심 뭐 먹지?';
+    if (dow !== 6 && n === 4) return '저녁 17:40–18:40';
+    const next = periods.find(p => p.n === n + 1);
+    return next ? next.n + '교시 ' + next.start + ' · ' + taskOf(next.n).task : '오늘 교시 종료 · 기록 정리';
+  };
+  periods.forEach(p => {
+    let extra = '';
+    if (p.n === 1 && st.withinGoal.length) {
+      extra = st.withinGoal.slice(0, 4).map(r =>
+        storyRowHtml(planReviewTitle(r), reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
+          (r.nextReviewDate < TODAY ? ' · ' + diffDays(r.nextReviewDate, TODAY) + '일 밀림' : ''))).join('');
+    }
+    slides.push({
+      html: storyPeriodSlideHtml(p, taskOf(p.n), nextLabelAfter(p.n), nowMin, extra),
+      cls: 's' + ((p.n % 5) + 1), kind: 'period', period: p.n,
+      unlockMin: timeToMinutes(p.start), startMin: timeToMinutes(p.start),
+      endMin: timeToMinutes(p.end), includeBefore: p.n === 1
+    });
+    if (p.n === 2) {
+      slides.push({ html: storyLunchAdHtml(dow), cls: 'ad', kind: 'lunch-ad',
+        unlockMin: timeToMinutes(p.start), startMin: timeToMinutes('12:40'),
+        endMin: timeToMinutes('14:00') });
+    }
+    if (dow !== 6 && p.n === 4) {
+      slides.push({ html: storyMealSlideHtml('저녁', '17:40–18:40',
+          '5교시 18:40 · ' + taskOf(5).task),
+        cls: 'meal', kind: 'dinner',
+        unlockMin: timeToMinutes(p.start), startMin: timeToMinutes('17:40'),
+        endMin: timeToMinutes('18:40') });
+    }
+  });
+  const last = periods[periods.length - 1];
+  slides.push({ html: s4, cls: 's5', kind: 'record',
+    unlockMin: timeToMinutes(last.start), startMin: timeToMinutes(last.end), endMin: 1440 });
+  return slides.filter(sl => sl.includeBefore || nowMin >= sl.unlockMin);
+}
+function storySlidesHtml(nowMinOverride) {
+  return storySlidesData(nowMinOverride).map(sl => sl.html);
+}
+/* 열 때 현재 시간 장부터: 시작 시각이 지난 시간순 장 중 가장 최근 장.
+   아직 1교시 전이면 타임테이블(0)부터. */
+function storyStartIndex(slides, nowMin) {
+  let idx = 0;
+  (slides || []).forEach((sl, i) => {
+    if (sl.startMin && nowMin >= sl.startMin) idx = i;
+  });
+  return idx;
 }
 
 /* ===== 과목 스토리: 검은 배경 전체화면 4장 (다음 강의·커리큘럼·복습·최근 기록) ===== */
@@ -3833,7 +3953,10 @@ function subjectStorySlidesHtml(subjectId) {
 function openSubjectStory(subjectId) { openStoryViewer(0, subjectId); }
 function renderStorySlide() {
   const isSubject = storyMode !== 'mine';
-  const slides = isSubject ? subjectStorySlidesHtml(storyMode) : storySlidesHtml();
+  const slideData = isSubject
+    ? subjectStorySlidesHtml(storyMode).map(html => ({ html, cls: 'subject', startMin: 0, endMin: 0 }))
+    : storySlidesData();
+  const slides = slideData.map(sl => sl.html);
   storySlideCount = slides.length;
   storySlideIdx = Math.min(Math.max(storySlideIdx, 0), storySlideCount - 1);
   const slide = $('storySlide');
@@ -3852,7 +3975,7 @@ function renderStorySlide() {
       ' · ' + (storySlideIdx + 1) + '/' + storySlideCount;
     $('storyViewer').setAttribute('aria-label', sub.name + ' 스토리');
   } else {
-    slide.className = 'story-slide s' + (storySlideIdx + 1) + (storySlideIdx === 0 ? ' timetable' : '');
+    slide.className = 'story-slide ' + ((slideData[storySlideIdx] && slideData[storySlideIdx].cls) || 's1');
     slide.style.background = '';
     const av = $('storyHeadAv');
     av.className = 'story-head-av';
@@ -3866,8 +3989,18 @@ function renderStorySlide() {
     $('storyViewer').setAttribute('aria-label', '내 스토리 오늘 요약');
   }
   slide.innerHTML = slides[storySlideIdx];
-  $('storyProgress').innerHTML = slides.map((_, i) =>
-    '<i class="' + (i <= storySlideIdx ? 'on' : '') + '"></i>').join('');
+  const nowMin = storyNowMinutes();
+  $('storyProgress').innerHTML = slideData.map((sl, i) => {
+    if (i < storySlideIdx) return '<i class="on"></i>';
+    if (i > storySlideIdx) return '<i></i>';
+    let pct = 100;
+    if (!isSubject && sl.endMin && sl.endMin > sl.startMin) {
+      pct = Math.min(100, Math.max(6,
+        Math.round((nowMin - sl.startMin) / (sl.endMin - sl.startMin) * 100)));
+    }
+    return '<i style="background:linear-gradient(90deg,#fff ' + pct +
+      '%,rgba(255,255,255,.35) ' + pct + '%)"></i>';
+  }).join('');
 }
 /* 스토리 뷰어가 열려 있는 동안 상단 상태바 영역까지 검게 보이도록
    theme-color 메타(light/dark 모두)를 #000000으로 바꾸고, 닫을 때 원래 값 복원.
@@ -3889,17 +4022,34 @@ function restoreStoryThemeColor() {
   });
   storyThemeColorOriginals = null;
 }
+let storyAutoTimer = null;
+function storyAutoTick() {
+  const ov = $('storyViewer');
+  if (!ov || !ov.classList.contains('on') || storyMode !== 'mine') return;
+  const slides = storySlidesData();
+  if (slides.length !== storySlideCount) {
+    const wasLast = storySlideIdx >= storySlideCount - 1;
+    if (wasLast) storySlideIdx = slides.length - 1;
+    renderStorySlide();
+    replaceNavState();
+  }
+}
 function openStoryViewer(idx, mode) {
   storyMode = mode || 'mine';
-  storySlideIdx = (typeof idx === 'number') ? idx : 0;
+  if (typeof idx === 'number') storySlideIdx = idx;
+  else if (storyMode === 'mine')
+    storySlideIdx = storyStartIndex(storySlidesData(), storyNowMinutes());
+  else storySlideIdx = 0;
   renderStorySlide();
   const ov = $('storyViewer');
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
   setStoryThemeColorBlack();
+  if (!storyAutoTimer) storyAutoTimer = setInterval(storyAutoTick, 30000);
   pushNavState();
 }
 function closeStoryViewer() {
   const ov = $('storyViewer');
+  if (storyAutoTimer) { clearInterval(storyAutoTimer); storyAutoTimer = null; }
   restoreStoryThemeColor();
   if (!ov) return;
   ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
@@ -5337,8 +5487,8 @@ function initEvents() {
   document.querySelectorAll('#bottomNav button').forEach(b =>
     b.addEventListener('click', () =>
       handleBottomNavTap(b.dataset.view)));
-  if ($('btnMyStory')) $('btnMyStory').addEventListener('click', () => openStoryViewer(0));
-  if ($('btnProfileStory')) $('btnProfileStory').addEventListener('click', () => openStoryViewer(0));
+  if ($('btnMyStory')) $('btnMyStory').addEventListener('click', () => openStoryViewer());
+  if ($('btnProfileStory')) $('btnProfileStory').addEventListener('click', () => openStoryViewer());
   if ($('storyClose')) $('storyClose').addEventListener('click', () => navBack(closeStoryViewer));
   if ($('storyPrev')) $('storyPrev').addEventListener('click', () => storyGo(-1));
   if ($('storyNext')) $('storyNext').addEventListener('click', () => storyGo(1));
@@ -5778,7 +5928,7 @@ window.__lite = {
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
-  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, storySlidesHtml, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   get storySlideIdx() { return storySlideIdx; },
   get storyMode() { return storyMode; },
   get navIndex() { return navIndex; },
