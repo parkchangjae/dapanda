@@ -615,6 +615,63 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
 input,textarea,select,[contenteditable]{font-size:16px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .logo{background:none;border:0;padding:6px 4px;margin:-6px -4px;cursor:pointer;color:inherit;text-align:left}
+
+/* ===== 아이폰 화면 정리: 잘림·찌그러짐 방지 (인스타식) ===== */
+body{word-break:keep-all;overflow-wrap:break-word}
+.card,.sheet,.dm-bubble,.log-content,.rev-item,.lec-item,.plan-step,.cu-item{min-width:0}
+.lec-item>*,.rev-item>*,.log-item>*,.plan-step>*,.explore-day>*{min-width:0}
+.log-content,.wp-log .lc,.dm-bubble{word-break:keep-all;overflow-wrap:break-word}
+/* 하이라이트: 아이폰에서 과목 5개가 한 줄에 다 들어오게 */
+@media(max-width:767px){
+  .highlights{gap:12px;overflow-x:auto;padding-left:2px;padding-right:2px}
+  .hl-ring{width:56px;height:56px}
+  .hl-in{font-size:15px}
+  .hl span{font-size:11px;white-space:nowrap}
+  .story-ring{width:52px;height:52px}
+  .prof-stats b{font-size:16px}
+  .prof-stats span{font-size:11.5px;white-space:nowrap}
+}
+@media(max-width:374px){
+  .highlights{gap:8px}
+  .hl-ring{width:52px;height:52px}
+}
+/* 주간/월간 그리드 타일 텍스트가 밖으로 나가지 않게 */
+.prof-tile{overflow:hidden;padding:9px}
+.prof-tile .pt-period{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof-tile .pt-total{font-size:clamp(16px,4.4vw,26px);white-space:nowrap}
+.prof-tile .pt-meta{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* 따라잡기 목록 행 */
+.cu-item{align-items:flex-start;gap:8px}
+.cu-item .lec-dot{width:12px;height:12px;border:0;margin-top:4px;flex-shrink:0}
+.cu-date{font-size:12px;padding-top:2px}
+.cu-title{flex:1;min-width:0;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word}
+.cu-est{flex-shrink:0;font-size:11px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.cu-plan{word-break:keep-all}
+/* 하루 복습 목표: 한 줄 4등분 세그먼트 */
+.rf-goal{display:block}
+.rf-goal .gl{display:block;margin:0 0 6px}
+.rf-goal-seg{display:flex;background:var(--fill);border-radius:10px;padding:3px;gap:3px}
+.rf-goal-seg .pill{flex:1;min-width:0;min-height:38px;padding:6px 2px;border-radius:8px;font-size:12.5px;white-space:nowrap;justify-content:center}
+.rf-goal-seg .pill.on{background:var(--text);color:var(--bg)}
+/* 토스트: 작고 둥근 알약 */
+#toast{width:max-content;max-width:min(84vw,420px);padding:9px 15px;font-size:13px;line-height:1.35;border-radius:999px;bottom:calc(80px + env(safe-area-inset-bottom));word-break:keep-all;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+/* 하단 탭 배지: 인스타식 작은 배지 */
+.bottom .bdg{min-width:16px;height:16px;font-size:9.5px;padding:0 4px;top:5px;right:calc(50% - 21px)}
+.dm-badge{min-width:16px;height:16px;font-size:9.5px}
+/* 좁은 화면에서 행 요소 찌그러짐 방지 */
+@media(max-width:430px){
+  .curr-row{flex-wrap:wrap}
+  .curr-row .curr-meta{margin-left:auto}
+  .bar-row .bl{width:60px}
+  .bar-row .bv{width:70px;font-size:12px}
+  .seg button{font-size:12.5px;padding-left:2px;padding-right:2px;white-space:nowrap}
+  .lec-qbtn{padding:8px 10px;font-size:12.5px;white-space:nowrap}
+  .wp-controls .btn{padding:10px 12px;font-size:13px}
+  .prof-detail-title{font-size:14px}
+  .dm-bubble{max-width:82%}
+  .forecast{gap:4px}
+  .fc .fn{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -1885,10 +1942,10 @@ function reviewFirstStats() {
 }
 function reviewGoalPillsHtml() {
   const goal = reviewDailyGoalMinutes();
-  return '<div class="rf-goal"><span class="gl">하루 복습 목표 시간</span>' +
+  return '<div class="rf-goal"><span class="gl">하루 복습 목표 시간</span><div class="rf-goal-seg">' +
     REVIEW_GOAL_MINUTES_OPTIONS.map(m =>
       '<button type="button" class="pill' + (goal === m ? ' on' : '') + '" data-action="review-goal" data-goal="' + m + '">' + m + '분' + (m === 100 ? ' · 1교시' : '') + '</button>').join('') +
-    '</div>';
+    '</div></div>';
 }
 function redistributeButtonHtml(stats) {
   if (!stats.excess) return '';
@@ -2480,8 +2537,8 @@ function renderCatchup() {
       const sub = getSubject(lec.subjectId);
       return '<div class="cu-item"><span class="lec-dot" style="background:' + sub.color + '"></span>' +
         '<span class="cu-date">' + fmtDateKo(lec.date) + '</span>' +
-        '<span class="grow">' + escapeHtml(curriculumLabelFor(lec.subjectId, lec.date) || lec.title) + ' · ' + escapeHtml(lec.slot) + '</span>' +
-        '<span class="small muted">예상 ' + CATCHUP_MINUTES + '분</span></div>';
+        '<span class="cu-title">' + escapeHtml(curriculumLabelFor(lec.subjectId, lec.date) || lec.title) + ' · ' + escapeHtml(lec.slot) + '</span>' +
+        '<span class="cu-est">예상 ' + CATCHUP_MINUTES + '분</span></div>';
     }).join('') + '</div>';
     if (targets.length > 6) {
       html += '<p class="small muted" style="margin:6px 0 0">외 ' + (targets.length - 6) + '건 더 있어요 (날짜순).</p>';
@@ -2972,7 +3029,7 @@ function renderAll() {
   safeStep('dueBadge', () => {
     const due = dueReviews().length;
     const badge = $('dueBadge');
-    if (badge) { badge.textContent = due; badge.classList.toggle('hidden', due === 0); }
+    if (badge) { badge.textContent = due > 99 ? '99+' : due; badge.classList.toggle('hidden', due === 0); }
   });
   safeStep('dm', () => { ensureDmToday(); renderDmBadge(); });
   safeStep('updateSyncStatusUI', updateSyncStatusUI);
