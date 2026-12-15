@@ -775,6 +775,11 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 .story-slide.s4{background:linear-gradient(160deg,#047857,#0095f6 70%,#4f5bd5)}
 .story-slide.s5{background:linear-gradient(160deg,#111827,#4f5bd5 60%,#962fbf)}
 .story-slide.timetable{justify-content:flex-start;padding-top:104px}
+.story-slide.subject{background:#000}
+.story-head-av.subj{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:-.03em}
+.story-slide .story-qbtn{position:relative;z-index:3;margin-top:16px}
+.story-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin:4px 0 18px}
+.story-bar i{display:block;height:100%;border-radius:999px;background:#fff}
 .story-tt{display:flex;flex-direction:column;gap:7px}
 .story-tt-row{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 13px}
 .story-tt-row.meal{background:rgba(255,255,255,.07);border-style:dashed;padding:6px 13px}
@@ -813,11 +818,11 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
   <div class="story-row" aria-label="과목 스토리">
     <div class="highlights">
       <button type="button" class="hl hl-mine" id="btnMyStory" aria-label="내 스토리 오늘 요약 보기"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0f6ef;color:#047857">재무</div></div><span>재무회계</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#fef0da;color:#b45309">세법</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#f0eafe;color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#fde9f3;color:#be185d">재정</div></div><span>재정학</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0efff;color:#005ecb">상법</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0f6ef;color:#047857">재무</div></div><span>재무회계</span></button>
+      <button type="button" class="hl" data-highlight="tax" aria-label="세법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#fef0da;color:#b45309">세법</div></div><span>세법</span></button>
+      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#f0eafe;color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
+      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#fde9f3;color:#be185d">재정</div></div><span>재정학</span></button>
+      <button type="button" class="hl" data-highlight="law" aria-label="상법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0efff;color:#005ecb">상법</div></div><span>상법</span></button>
     </div>
   </div>
   <div class="card" id="todayPlanCard">
@@ -952,11 +957,11 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
     <div class="prof-bio" id="ddayTitle"></div>
     <div class="prof-date" id="bannerDate"></div>
     <div class="highlights">
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(16,185,129,.13);color:#047857">재무</div></div><span>재무회계</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(245,158,11,.15);color:#b45309">세법</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(139,92,246,.13);color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(236,72,153,.12);color:#be185d">재정</div></div><span>재정학</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,122,255,.12);color:#005ecb">상법</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(16,185,129,.13);color:#047857">재무</div></div><span>재무회계</span></button>
+      <button type="button" class="hl" data-highlight="tax" aria-label="세법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(245,158,11,.15);color:#b45309">세법</div></div><span>세법</span></button>
+      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(139,92,246,.13);color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
+      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(236,72,153,.12);color:#be185d">재정</div></div><span>재정학</span></button>
+      <button type="button" class="hl" data-highlight="law" aria-label="상법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,122,255,.12);color:#005ecb">상법</div></div><span>상법</span></button>
     </div>
   </div>
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -1165,7 +1170,7 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 <!-- 내 스토리 뷰어 (오늘 타임테이블 + 요약 4장) -->
 <div class="story-viewer" id="storyViewer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="내 스토리 오늘 요약"><div class="story-viewer-in">
   <div class="story-progress" id="storyProgress" aria-hidden="true"></div>
-  <div class="story-head"><span class="story-head-av"><img class="mine-avatar" alt=""></span><b>da.panda</b><span class="sub" id="storyHeadSub"></span><button type="button" class="story-close" id="storyClose" aria-label="스토리 닫기">&times;</button></div>
+  <div class="story-head"><span class="story-head-av" id="storyHeadAv"><img class="mine-avatar" alt=""></span><b id="storyHeadName">da.panda</b><span class="sub" id="storyHeadSub"></span><button type="button" class="story-close" id="storyClose" aria-label="스토리 닫기">&times;</button></div>
   <div class="story-slide s1" id="storySlide"></div>
   <button type="button" class="story-tap prev" id="storyPrev" aria-label="이전 장"></button>
   <button type="button" class="story-tap next" id="storyNext" aria-label="다음 장"></button>
@@ -2024,6 +2029,8 @@ let bannerIdx = 0;
 /* history 연동(트랙패드 뒤로가기): 탭·DM·설정·시트·스토리를 pushState로 쌓는다 */
 let navReady = false, navApplying = false, navIndex = 0, navReplaceNext = false;
 let storySlideIdx = 0;
+let storyMode = 'mine'; /* 'mine' 또는 과목 id(fin/tax/cost/pub/law) */
+let storySlideCount = 5;
 const STORY_SLIDE_COUNT = 5;
 
 function logsOn(date) { return state.logs.filter(l => l.date === date); }
@@ -3560,17 +3567,114 @@ function storySlidesHtml() {
     '<p class="story-empty" style="margin-top:16px">공부 큐 ' + d.queue.length + '건 대기 중</p>';
   return [storyTimetableHtml(d, st), s1, s2, s3, s4];
 }
+
+/* ===== 과목 스토리: 검은 배경 전체화면 4장 (다음 강의·커리큘럼·복습·최근 기록) ===== */
+function subjectStorySlidesHtml(subjectId) {
+  const sub = getSubject(subjectId);
+  const name = subjectId === 'fin' ? '재무회계 · 중급회계' : sub.name;
+  const logs = (state.logs || []).filter(l => l.subjectId === subjectId);
+  const totalMins = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+  const next = HACKERS_LECTURES.filter(e => e[2] === subjectId && e[0] >= TODAY).map(lectureFromEntry)
+    .sort((a, b) => a.date.localeCompare(b.date) ||
+      (LECTURE_SLOT_ORDER[a.slot] || 0) - (LECTURE_SLOT_ORDER[b.slot] || 0)).slice(0, 3);
+  const s1 = '<div class="story-kicker">' + escapeHtml(name) + ' · 다음 강의</div>' +
+    '<h2 class="story-title">' + (next.length
+      ? escapeHtml(fmtDateKo(next[0].date)) + ' ' + escapeHtml(next[0].slot) : '남은 강의<br>없음') + '</h2>' +
+    (next.length
+      ? '<div class="story-rows">' + next.map(lec =>
+          storyRowHtml(lec.title, fmtDateKo(lec.date) + ' ' + lec.slot + ' · ' +
+            lectureUploadNote(lec, TODAY))).join('') + '</div>' +
+        '<button type="button" class="btn primary block story-qbtn" data-lec-queue="' +
+        escapeHtml(lectureKey(next[0])) + '"' + (lectureInQueue(next[0]) ? ' disabled' : '') + '>' +
+        (lectureInQueue(next[0]) ? '다음 강의가 큐에 있어요' : '다음 강의 큐에 담기') + '</button>'
+      : '<p class="story-empty">내장 일정에 남은 강의가 없어요. 복습·문제풀이로 채우는 시기예요.</p>');
+  const curr = curriculumOf(subjectId);
+  let s2;
+  if (curr) {
+    const latest = curriculumLatestNo(subjectId);
+    const pct = curr.total ? Math.round(latest / curr.total * 100) : 0;
+    s2 = '<div class="story-kicker">커리큘럼 진행</div>' +
+      '<h2 class="story-title">' + latest + '/' + curr.total + '강 · ' + pct + '%</h2>' +
+      '<div class="story-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="story-rows">' + curriculumRecent(subjectId, 3).map(l =>
+        storyRowHtml((Number(l.no) || '') + '강 ' + l.title,
+          '수업일 ' + fmtDateKo(l.date) + (l.minutes ? ' · ' + l.minutes + '분' : ''))).join('') + '</div>' +
+      '<p class="story-empty" style="margin-top:16px">누적 ' + formatShortTime(totalMins) +
+      ' · 기록 ' + logs.length + '건</p>';
+  } else {
+    s2 = '<div class="story-kicker">커리큘럼 진행</div>' +
+      '<h2 class="story-title">' + escapeHtml(HIGHLIGHT_INSTRUCTOR[subjectId] || '') + '</h2>' +
+      '<p class="story-empty">아직 커리큘럼이 연동되지 않았어요.' +
+      (next.length ? ' 다음 강의는 ' + escapeHtml(fmtDateKo(next[0].date)) + ' ' +
+        escapeHtml(next[0].slot) + '예요.' : '') + '</p>' +
+      '<p class="story-empty" style="margin-top:16px">누적 ' + formatShortTime(totalMins) +
+      ' · 기록 ' + logs.length + '건</p>';
+  }
+  const due = visibleReviews((state.reviews || []).filter(r => r.isSpaced && r.status === 'pending' &&
+    r.subjectId === subjectId && r.nextReviewDate <= TODAY))
+    .sort((a, b) => String(a.nextReviewDate).localeCompare(String(b.nextReviewDate)));
+  const s3 = '<div class="story-kicker">오늘 · 밀린 복습</div>' +
+    '<h2 class="story-title">' + (due.length ? due.length + '건' : '오늘 할 복습<br>없음') + '</h2>' +
+    (due.length
+      ? '<div class="story-rows">' + due.slice(0, 5).map(r => {
+          const late = diffDays(r.nextReviewDate, TODAY);
+          return storyRowHtml(reviewDisplayTitle(r), reviewStageLabel(r) + ' · ' +
+            (late > 0 ? late + '일 밀림' : '오늘') + ' · 약 ' + reviewEstimatedMinutes(r) + '분');
+        }).join('') + '</div>' +
+        (due.length > 5 ? '<p class="story-empty" style="margin-top:16px">외 ' + (due.length - 5) +
+          '건은 복습 탭에서 확인하세요.</p>' : '')
+      : '<p class="story-empty">이 과목은 오늘 복습이 없어요. 진도를 나가도 돼요.</p>');
+  const recent = logs.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4);
+  const s4 = '<div class="story-kicker">최근 기록</div>' +
+    '<h2 class="story-title">누적 ' + formatShortTime(totalMins) + '<br>' + logs.length + '건</h2>' +
+    (recent.length
+      ? '<div class="story-rows">' + recent.map(l =>
+          storyRowHtml(l.content || '공부 내용 미입력',
+            fmtDateKo(l.date) + ' · ' + formatShortTime(l.durationMinutes))).join('') + '</div>'
+      : '<p class="story-empty">아직 기록이 없어요. 공부 끝나고 열품타 시간에 맞춰 기록하면 여기에 쌓여요.</p>');
+  return [s1, s2, s3, s4];
+}
+function openSubjectStory(subjectId) { openStoryViewer(0, subjectId); }
 function renderStorySlide() {
-  const slides = storySlidesHtml();
-  storySlideIdx = Math.min(Math.max(storySlideIdx, 0), STORY_SLIDE_COUNT - 1);
+  const isSubject = storyMode !== 'mine';
+  const slides = isSubject ? subjectStorySlidesHtml(storyMode) : storySlidesHtml();
+  storySlideCount = slides.length;
+  storySlideIdx = Math.min(Math.max(storySlideIdx, 0), storySlideCount - 1);
   const slide = $('storySlide');
-  slide.className = 'story-slide s' + (storySlideIdx + 1) + (storySlideIdx === 0 ? ' timetable' : '');
+  if (isSubject) {
+    const sub = getSubject(storyMode);
+    slide.className = 'story-slide subject';
+    slide.style.background = 'radial-gradient(120% 90% at 50% 0%, ' +
+      hexToRgba(sub.color, 0.38) + ', #000 62%)';
+    const av = $('storyHeadAv');
+    av.className = 'story-head-av subj';
+    av.style.background = hexToRgba(sub.color, 0.25);
+    av.style.color = '#fff';
+    av.textContent = subjectShortName(sub);
+    $('storyHeadName').textContent = sub.name;
+    $('storyHeadSub').textContent = (HIGHLIGHT_INSTRUCTOR[storyMode] || '') +
+      ' · ' + (storySlideIdx + 1) + '/' + storySlideCount;
+    $('storyViewer').setAttribute('aria-label', sub.name + ' 스토리');
+  } else {
+    slide.className = 'story-slide s' + (storySlideIdx + 1) + (storySlideIdx === 0 ? ' timetable' : '');
+    slide.style.background = '';
+    const av = $('storyHeadAv');
+    av.className = 'story-head-av';
+    av.style.background = '';
+    av.style.color = '';
+    av.innerHTML = '<img class="mine-avatar" alt="">';
+    const img = av.querySelector('img');
+    if (img && typeof AVATAR_PHOTO !== 'undefined') img.src = AVATAR_PHOTO;
+    $('storyHeadName').textContent = 'da.panda';
+    $('storyHeadSub').textContent = fmtDateKo(TODAY) + ' · ' + (storySlideIdx + 1) + '/' + storySlideCount;
+    $('storyViewer').setAttribute('aria-label', '내 스토리 오늘 요약');
+  }
   slide.innerHTML = slides[storySlideIdx];
   $('storyProgress').innerHTML = slides.map((_, i) =>
     '<i class="' + (i <= storySlideIdx ? 'on' : '') + '"></i>').join('');
-  $('storyHeadSub').textContent = fmtDateKo(TODAY) + ' · ' + (storySlideIdx + 1) + '/' + STORY_SLIDE_COUNT;
 }
-function openStoryViewer(idx) {
+function openStoryViewer(idx, mode) {
+  storyMode = mode || 'mine';
   storySlideIdx = (typeof idx === 'number') ? idx : 0;
   renderStorySlide();
   const ov = $('storyViewer');
@@ -3584,7 +3688,7 @@ function closeStoryViewer() {
 }
 function storyGo(delta) {
   const next = storySlideIdx + delta;
-  if (next >= STORY_SLIDE_COUNT) { navBack(closeStoryViewer); return; }
+  if (next >= storySlideCount) { navBack(closeStoryViewer); return; }
   if (next < 0) return;
   storySlideIdx = next;
   renderStorySlide();
@@ -3605,7 +3709,7 @@ function navOverlayState() {
 function navSnapshot() {
   return { liteNav: 1, idx: navIndex, view, profTab, profDetail,
     overlay: navOverlayState(), dmScreen, dmThread: currentDmThread,
-    highlight: currentHighlight, storySlide: storySlideIdx };
+    highlight: currentHighlight, storySlide: storySlideIdx, storyMode };
 }
 function pushNavState() {
   if (!navReady || navApplying) return;
@@ -3646,7 +3750,7 @@ function applyNavState(s) {
     currentHighlight = s.highlight || null;
     switchView(s.view || 'home');
     const ov = s.overlay;
-    if (ov === 'story') openStoryViewer(s.storySlide || 0);
+    if (ov === 'story') openStoryViewer(s.storySlide || 0, s.storyMode || 'mine');
     else if (ov === 'dm') {
       openDm();
       if (s.dmScreen === 'thread') openDmThread(s.dmThread || 'coach');
@@ -5020,6 +5124,23 @@ function initEvents() {
   if ($('storyClose')) $('storyClose').addEventListener('click', () => navBack(closeStoryViewer));
   if ($('storyPrev')) $('storyPrev').addEventListener('click', () => storyGo(-1));
   if ($('storyNext')) $('storyNext').addEventListener('click', () => storyGo(1));
+  /* 스토리 스와이프: 왼쪽으로 밀면 다음 장, 오른쪽으로 밀면 이전 장 (내·과목 스토리 공통) */
+  const storyOv = $('storyViewer');
+  if (storyOv) {
+    let swipeX = null, swipeY = null;
+    storyOv.addEventListener('touchstart', e => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t) { swipeX = t.clientX; swipeY = t.clientY; }
+    }, { passive: true });
+    storyOv.addEventListener('touchend', e => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t || swipeX === null) return;
+      const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+      swipeX = swipeY = null;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      storyGo(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
   document.addEventListener('keydown', e => {
     if (!$('storyViewer') || !$('storyViewer').classList.contains('on')) return;
     if (e.key === 'Escape') navBack(closeStoryViewer);
@@ -5112,11 +5233,12 @@ function initEvents() {
       return;
     }
     const hlBtn = e.target.closest('[data-highlight]');
-    if (hlBtn) { openHighlightSheet(hlBtn.dataset.highlight); return; }
+    if (hlBtn) { if (hlBtn.dataset.highlight === 'dday') openHighlightSheet('dday'); else openSubjectStory(hlBtn.dataset.highlight); return; }
     const lecQueue = e.target.closest('[data-lec-queue]');
     if (lecQueue) {
       if (!lecQueue.disabled) addLectureToQueue(lecQueue.dataset.lecQueue);
       if (currentHighlight && $('highlightModal').classList.contains('on')) openHighlightSheet(currentHighlight);
+      if ($('storyViewer') && $('storyViewer').classList.contains('on')) renderStorySlide();
       return;
     }
     const profWeek = e.target.closest('[data-prof-week]');
@@ -5438,8 +5560,9 @@ window.__lite = {
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
-  openStoryViewer, closeStoryViewer, storyGo, storySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, storySlidesHtml, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   get storySlideIdx() { return storySlideIdx; },
+  get storyMode() { return storyMode; },
   get navIndex() { return navIndex; },
   get dmScreen() { return dmScreen; },
   get currentDmThread() { return currentDmThread; },
