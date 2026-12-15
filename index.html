@@ -359,8 +359,9 @@ header.top{background:color-mix(in srgb,var(--card) 92%,transparent);border-bott
 .highlights{display:flex;gap:18px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
 .highlights::-webkit-scrollbar{display:none}
 .hl{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
-.hl-ring{width:62px;height:62px;border-radius:999px;background:var(--ig-grad);padding:2.5px}
-.hl-in{width:100%;height:100%;border-radius:999px;background:var(--card);border:2.5px solid var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:-.03em;white-space:nowrap}
+.hl-ring{width:62px;height:62px;border-radius:999px;background:transparent;border:1.5px solid #d9d9d9;padding:3px}
+html.dark .hl-ring{border-color:#3d3d3d}
+.hl-in{width:100%;height:100%;border-radius:999px;background:var(--fill);border:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:-.03em;white-space:nowrap}
 .hl-in.dday-hl{font-size:14px;letter-spacing:-.02em}
 .hl span{font-size:11px;white-space:nowrap;letter-spacing:-.04em}
 .banner{aspect-ratio:3/1;border-radius:0;margin:6px 0 10px;background:var(--fill)}
@@ -547,7 +548,7 @@ img{max-width:100%}
 .bottom button.on .nav-avatar img{border:1.5px solid var(--card)}
 /* 홈 스토리 행 맨 앞 내 프로필 */
 .hl .hl-in img{width:100%;height:100%;object-fit:cover;border-radius:999px;display:block}
-.hl-mine .hl-ring{background:var(--ig-grad)}
+.hl-mine .hl-ring{background:transparent}
 .hl-mine .hl-plus{position:absolute;right:-1px;bottom:14px;width:20px;height:20px;border-radius:999px;
   background:var(--accent);color:#fff;border:2.5px solid var(--card);font-size:14px;font-weight:800;
   display:flex;align-items:center;justify-content:center;line-height:1}
@@ -713,11 +714,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
   <div class="story-row" aria-label="과목 스토리">
     <div class="highlights">
       <button type="button" class="hl hl-mine" data-goto="more" aria-label="내 프로필로 이동"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재무</div></div><span>재무회계</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세법</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원가</div></div><span>원가관리회계</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#EC4899,#fa7e1e)"><div class="hl-in">재정</div></div><span>재정학</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#007AFF,#962fbf)"><div class="hl-in">상법</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(16,185,129,.13);color:#047857">재무</div></div><span>재무회계</span></button>
+      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(245,158,11,.15);color:#b45309">세법</div></div><span>세법</span></button>
+      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(139,92,246,.13);color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
+      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(236,72,153,.12);color:#be185d">재정</div></div><span>재정학</span></button>
+      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,122,255,.12);color:#005ecb">상법</div></div><span>상법</span></button>
     </div>
   </div>
   <div class="card" id="todayPlanCard">
@@ -843,11 +844,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
     <div class="prof-bio" id="ddayTitle"></div>
     <div class="prof-date" id="bannerDate"></div>
     <div class="highlights">
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재무</div></div><span>재무회계</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세법</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원가</div></div><span>원가관리회계</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#EC4899,#fa7e1e)"><div class="hl-in">재정</div></div><span>재정학</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#007AFF,#962fbf)"><div class="hl-in">상법</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(16,185,129,.13);color:#047857">재무</div></div><span>재무회계</span></button>
+      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(245,158,11,.15);color:#b45309">세법</div></div><span>세법</span></button>
+      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(139,92,246,.13);color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
+      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(236,72,153,.12);color:#be185d">재정</div></div><span>재정학</span></button>
+      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,122,255,.12);color:#005ecb">상법</div></div><span>상법</span></button>
     </div>
   </div>
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -2466,10 +2467,10 @@ function addLectureToQueue(key) {
 /* ===== 스토리 하이라이트 시트 ===== */
 const HIGHLIGHT_ORDER = ['fin', 'tax', 'cost', 'pub', 'law'];
 const HIGHLIGHT_INSTRUCTOR = { tax: '이훈엽', cost: '강경태', fin: '정윤돈', pub: '서호성', law: '하영태' };
-const HIGHLIGHT_RING = {
-  dday: '', tax: 'linear-gradient(45deg,#F59E0B,#d62976)',
-  cost: 'linear-gradient(45deg,#8B5CF6,#d62976)', fin: 'linear-gradient(45deg,#10B981,#0095f6)',
-  pub: 'linear-gradient(45deg,#EC4899,#fa7e1e)', law: 'linear-gradient(45deg,#007AFF,#962fbf)'
+const HIGHLIGHT_TINT = {
+  dday: '', tax: 'background:rgba(245,158,11,.15);color:#b45309',
+  cost: 'background:rgba(139,92,246,.13);color:#6d28d9', fin: 'background:rgba(16,185,129,.13);color:#047857',
+  pub: 'background:rgba(236,72,153,.12);color:#be185d', law: 'background:rgba(0,122,255,.12);color:#005ecb'
 };
 const EXAM_SCHEDULE = [
   ['1차 원서접수', '2027-03-22', '2027-03-22 ~ 03-26'],
@@ -2485,8 +2486,8 @@ function hlStoryBarsHtml(key) {
   return HIGHLIGHT_ORDER.map((k, i) => '<i' + (i <= idx ? ' class="on"' : '') + '></i>').join('');
 }
 function hlHeadHtml(key, inner, title, sub) {
-  const ring = HIGHLIGHT_RING[key] ? ' style="background:' + HIGHLIGHT_RING[key] + '"' : '';
-  return '<div class="hl-sheet-head"><div class="hl-ring"' + ring + '><div class="hl-in">' + inner + '</div></div>' +
+  const tint = HIGHLIGHT_TINT[key] ? ' style="' + HIGHLIGHT_TINT[key] + '"' : '';
+  return '<div class="hl-sheet-head"><div class="hl-ring"><div class="hl-in"' + tint + '>' + inner + '</div></div>' +
     '<div class="grow"><h3>' + escapeHtml(title) + '</h3>' +
     '<div class="small muted">' + escapeHtml(sub) + '</div></div></div>';
 }
