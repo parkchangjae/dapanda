@@ -755,14 +755,29 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 @media(min-width:768px){nav.bottom{bottom:calc(16px + env(safe-area-inset-bottom))}}
 
 /* ===== 내 스토리 뷰어 (인스타 스토리 전체화면) ===== */
-.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none}
+.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px}
 .story-viewer.on{display:block}
-.story-viewer-in{position:relative;height:100dvh;max-width:600px;margin:0 auto;overflow:hidden;background:#111}
+.story-viewer-in{position:relative;height:100dvh;max-width:600px;margin:0 auto;overflow:hidden;background:#111;transform-style:preserve-3d;backface-visibility:hidden}
 @media(min-width:768px){.story-viewer-in{max-width:520px}}
-.story-progress{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:5px;z-index:3}
-.story-progress i{flex:1;height:3px;border-radius:999px;background:rgba(255,255,255,.35);overflow:hidden}
-.story-progress i.on{background:#fff}
-.story-head{position:absolute;top:calc(24px + env(safe-area-inset-top));left:14px;right:10px;display:flex;align-items:center;gap:9px;color:#fff;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.story-progress{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:5px;z-index:3;transition:opacity .25s}
+.story-progress i{position:relative;flex:1;height:3px;border-radius:999px;background:rgba(255,255,255,.35);overflow:hidden}
+.story-progress i b{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;border-radius:999px}
+.story-progress i.on b{width:100%}
+.story-head{position:absolute;top:calc(24px + env(safe-area-inset-top));left:14px;right:10px;display:flex;align-items:center;gap:9px;color:#fff;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.45);transition:opacity .25s,transform .25s}
+/* 누르고 있는 동안(일시정지) 헤더는 살짝 숨기고 진행바는 흐리게 */
+.story-viewer.paused .story-head{opacity:.15;transform:translateY(-6px)}
+.story-viewer.paused .story-progress{opacity:.6}
+/* 계정 전환 큐브 회전: 이전 계정 복제본이 돌아 나가고 새 계정이 돌아 들어옴 */
+.story-cube-old{position:absolute;inset:0;z-index:5;pointer-events:none}
+.story-viewer-in.cube-in-next{animation:storyCubeInNext .48s cubic-bezier(.22,.61,.21,1) both}
+.story-viewer-in.cube-in-prev{animation:storyCubeInPrev .48s cubic-bezier(.22,.61,.21,1) both}
+.story-cube-old.cube-out-next{animation:storyCubeOutNext .48s cubic-bezier(.22,.61,.21,1) both}
+.story-cube-old.cube-out-prev{animation:storyCubeOutPrev .48s cubic-bezier(.22,.61,.21,1) both}
+@keyframes storyCubeInNext{from{transform:rotateY(62deg) translateX(24%) scale(.96);opacity:.55;filter:brightness(.55)}to{transform:rotateY(0) translateX(0) scale(1);opacity:1;filter:brightness(1)}}
+@keyframes storyCubeOutNext{from{transform:rotateY(0) translateX(0) scale(1);opacity:1;filter:brightness(1)}to{transform:rotateY(-62deg) translateX(-24%) scale(.96);opacity:.55;filter:brightness(.45)}}
+@keyframes storyCubeInPrev{from{transform:rotateY(-62deg) translateX(-24%) scale(.96);opacity:.55;filter:brightness(.55)}to{transform:rotateY(0) translateX(0) scale(1);opacity:1;filter:brightness(1)}}
+@keyframes storyCubeOutPrev{from{transform:rotateY(0) translateX(0) scale(1);opacity:1;filter:brightness(1)}to{transform:rotateY(62deg) translateX(24%) scale(.96);opacity:.55;filter:brightness(.45)}}
+@media(prefers-reduced-motion:reduce){.story-viewer-in.cube-in-next,.story-viewer-in.cube-in-prev,.story-cube-old.cube-out-next,.story-cube-old.cube-out-prev{animation:none}}
 .story-head-av{width:36px;height:36px;border-radius:999px;background:var(--ig-grad);padding:2px;flex-shrink:0}
 .story-head-av img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.9);box-sizing:border-box}
 .story-head b{font-size:14.5px}
@@ -2072,6 +2087,20 @@ function sanitizeStoryChain(chain, mode) {
 }
 let storySlideCount = 5;
 const STORY_SLIDE_COUNT = 5;
+/* 스토리 자동 재생(인스타 방식): 장마다 약 5초, 긴 타임테이블 장은 10초.
+   진행바가 차오르고 다 차면 다음 장(계정 경계·광고 포함)으로 자동 이동.
+   누르고 있으면 일시정지(진행바 멈춤+헤더 살짝 숨김), 떼면 이어서 재생. */
+const STORY_SLIDE_MS = 5000;
+const STORY_TIMETABLE_MS = 10000;
+let storyPlayTimer = null;
+let storyPlayDuration = STORY_SLIDE_MS;
+let storyPlayElapsed = 0;
+let storyPlayStartedAt = 0;
+let storyPlayPaused = false;
+let storyHoldPaused = false;
+let storyVisibilityPaused = false;
+let storySuppressTapUntil = 0;
+let storyCubeTimer = null;
 
 function logsOn(date) { return state.logs.filter(l => l.date === date); }
 function minutesOn(date) { return logsOn(date).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0); }
@@ -4030,6 +4059,103 @@ function subjectStorySlidesHtml(subjectId) {
   return [s1, s2, s3, s4];
 }
 function openSubjectStory(subjectId) { openStoryViewer(0, subjectId); }
+/* 장별 재생 시간: 타임테이블(긴 장)만 10초, 광고 포함 나머지는 5초 */
+function storyDurationForSlide(sl) {
+  if (sl && (sl.kind === 'timetable' ||
+      /(^|\s)timetable(\s|$)/.test(sl.cls || ''))) return STORY_TIMETABLE_MS;
+  return STORY_SLIDE_MS;
+}
+function storyViewerOn() {
+  const ov = $('storyViewer');
+  return !!(ov && ov.classList.contains('on'));
+}
+function updateStoryProgressFill() {
+  const fill = $('storyProgressFill');
+  if (!fill) return;
+  const pct = storyPlayDuration
+    ? Math.min(100, Math.max(0, storyPlayElapsed / storyPlayDuration * 100)) : 0;
+  fill.style.width = pct + '%';
+}
+function stopStoryPlayTimer() {
+  if (storyPlayTimer) { clearInterval(storyPlayTimer); storyPlayTimer = null; }
+}
+function storyPlayTick() {
+  if (!storyViewerOn() || storyPlayPaused) return;
+  const now = Date.now();
+  storyPlayElapsed += now - storyPlayStartedAt;
+  storyPlayStartedAt = now;
+  if (storyPlayElapsed >= storyPlayDuration) {
+    storyPlayElapsed = storyPlayDuration;
+    updateStoryProgressFill();
+    stopStoryPlayTimer();
+    storyGo(1); /* 다음 장·다음 계정(광고 포함), 체인 끝이면 닫힘 */
+    return;
+  }
+  updateStoryProgressFill();
+}
+function startStoryPlay() {
+  stopStoryPlayTimer();
+  const ov = $('storyViewer');
+  storyPlayPaused = storyHoldPaused || storyVisibilityPaused;
+  if (ov) ov.classList.toggle('paused', storyPlayPaused);
+  updateStoryProgressFill();
+  if (!storyViewerOn() || storyPlayPaused) return;
+  storyPlayStartedAt = Date.now();
+  storyPlayTimer = setInterval(storyPlayTick, 50);
+}
+function restartStoryPlay() {
+  storyPlayElapsed = 0;
+  updateStoryProgressFill();
+  startStoryPlay();
+}
+/* reason: 'hold'(누르고 있음) | 'visibility'(앱이 가려짐) */
+function pauseStoryPlay(reason) {
+  if (reason === 'hold') storyHoldPaused = true;
+  else if (reason === 'visibility') storyVisibilityPaused = true;
+  if (!storyPlayPaused && storyPlayTimer) {
+    storyPlayElapsed = Math.min(storyPlayDuration,
+      storyPlayElapsed + (Date.now() - storyPlayStartedAt));
+  }
+  storyPlayPaused = true;
+  stopStoryPlayTimer();
+  const ov = $('storyViewer');
+  if (ov) ov.classList.add('paused');
+  updateStoryProgressFill();
+}
+function resumeStoryPlay(reason) {
+  if (reason === 'hold') storyHoldPaused = false;
+  else if (reason === 'visibility') storyVisibilityPaused = false;
+  if (storyHoldPaused || storyVisibilityPaused) return;
+  startStoryPlay();
+}
+/* 계정 전환 큐브 회전: 현재 화면 복제본을 돌려 내보내고 새 계정을 돌려 들임 */
+function cleanupStoryCube() {
+  if (storyCubeTimer) { clearTimeout(storyCubeTimer); storyCubeTimer = null; }
+  const ov = $('storyViewer');
+  if (!ov) return;
+  ov.querySelectorAll('.story-cube-old').forEach(el => el.remove());
+  const inner = ov.querySelector('.story-viewer-in');
+  if (inner) inner.classList.remove('cube-in-next', 'cube-in-prev');
+}
+function startStoryCubeTransition(dir) {
+  const ov = $('storyViewer');
+  if (!ov || !ov.classList.contains('on')) return;
+  cleanupStoryCube();
+  if (window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const inner = ov.querySelector('.story-viewer-in');
+  if (!inner) return;
+  const clone = inner.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  clone.setAttribute('aria-hidden', 'true');
+  clone.classList.remove('cube-in-next', 'cube-in-prev');
+  clone.classList.add('story-cube-old', 'cube-out-' + dir);
+  ov.appendChild(clone);
+  void inner.offsetWidth; /* 애니메이션 재시작을 위한 리플로우 */
+  inner.classList.add('cube-in-' + dir);
+  storyCubeTimer = setTimeout(cleanupStoryCube, 520);
+}
 function renderStorySlide() {
   const isAd = storyMode === 'ad';
   const isSubject = !isAd && storyMode !== 'mine';
@@ -4081,18 +4207,16 @@ function renderStorySlide() {
     $('storyViewer').setAttribute('aria-label', '내 스토리 오늘 요약');
   }
   slide.innerHTML = slides[storySlideIdx];
-  const nowMin = storyNowMinutes();
+  storyPlayDuration = storyDurationForSlide(slideData[storySlideIdx]);
+  /* 진행바: 지난 장은 꽉 차고, 현재 장은 재생 시간에 맞춰 차오르며,
+     다음 장은 비어 있다(자동 재생·일시정지가 이 채움을 제어) */
   $('storyProgress').innerHTML = slideData.map((sl, i) => {
-    if (i < storySlideIdx) return '<i class="on"></i>';
-    if (i > storySlideIdx) return '<i></i>';
-    let pct = 100;
-    if (!isSubject && !isAd && sl.endMin && sl.endMin > sl.startMin) {
-      pct = Math.min(100, Math.max(6,
-        Math.round((nowMin - sl.startMin) / (sl.endMin - sl.startMin) * 100)));
-    }
-    return '<i style="background:linear-gradient(90deg,#fff ' + pct +
-      '%,rgba(255,255,255,.35) ' + pct + '%)"></i>';
+    if (i < storySlideIdx) return '<i class="on"><b></b></i>';
+    if (i > storySlideIdx) return '<i><b></b></i>';
+    return '<i class="current"><b id="storyProgressFill"></b></i>';
   }).join('');
+  if (storyViewerOn()) restartStoryPlay();
+  else { storyPlayElapsed = 0; updateStoryProgressFill(); }
 }
 /* 스토리 뷰어가 열려 있는 동안 상단 상태바 영역까지 검게 보이도록
    theme-color 메타(light/dark 모두)를 #000000으로 바꾸고, 닫을 때 원래 값 복원.
@@ -4114,8 +4238,8 @@ function restoreStoryThemeColor() {
   });
   storyThemeColorOriginals = null;
 }
-let storyAutoTimer = null;
-function storyAutoTick() {
+let storyUnlockTimer = null;
+function storyUnlockTick() {
   const ov = $('storyViewer');
   if (!ov || !ov.classList.contains('on') || storyMode !== 'mine') return;
   const slides = storySlidesData();
@@ -4146,15 +4270,20 @@ function openStoryViewer(idx, mode, chain) {
   const ov = $('storyViewer');
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
   setStoryThemeColorBlack();
-  if (!storyAutoTimer) storyAutoTimer = setInterval(storyAutoTick, 30000);
+  if (!storyUnlockTimer) storyUnlockTimer = setInterval(storyUnlockTick, 30000);
+  restartStoryPlay(); /* 열자마자 현재 장부터 자동 재생 시작 */
   pushNavState();
 }
 function closeStoryViewer() {
   const ov = $('storyViewer');
-  if (storyAutoTimer) { clearInterval(storyAutoTimer); storyAutoTimer = null; }
+  if (storyUnlockTimer) { clearInterval(storyUnlockTimer); storyUnlockTimer = null; }
+  stopStoryPlayTimer();
+  storyPlayElapsed = 0;
+  storyPlayPaused = storyHoldPaused = storyVisibilityPaused = false;
+  cleanupStoryCube();
   restoreStoryThemeColor();
   if (!ov) return;
-  ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
+  ov.classList.remove('on', 'paused'); ov.setAttribute('aria-hidden', 'true');
 }
 function storySlideCountFor(mode) {
   if (mode === 'mine') return storySlidesData().length;
@@ -4172,6 +4301,7 @@ function storyGo(delta) {
       if (delta > 0) navBack(closeStoryViewer);
       return;
     }
+    startStoryCubeTransition(delta > 0 ? 'next' : 'prev');
     storyMode = target;
     storySlideIdx = delta > 0 ? 0 : storySlideCountFor(target) - 1;
     renderStorySlide();
@@ -5611,9 +5741,15 @@ function initEvents() {
   if ($('btnMyStory')) $('btnMyStory').addEventListener('click', () => openStoryViewer());
   if ($('btnProfileStory')) $('btnProfileStory').addEventListener('click', () => openStoryViewer());
   if ($('storyClose')) $('storyClose').addEventListener('click', () => navBack(closeStoryViewer));
-  if ($('storyPrev')) $('storyPrev').addEventListener('click', () => storyGo(-1));
-  if ($('storyNext')) $('storyNext').addEventListener('click', () => storyGo(1));
-  /* 스토리 스와이프: 왼쪽으로 밀면 다음 장, 오른쪽으로 밀면 이전 장 (내·과목 스토리 공통) */
+  /* 짧은 탭만 이전/다음으로: 길게 누르기(일시정지)·스와이프 뒤의 클릭은 무시 */
+  const storyTapGo = delta => {
+    if (Date.now() < storySuppressTapUntil) { storySuppressTapUntil = 0; return; }
+    storyGo(delta);
+  };
+  if ($('storyPrev')) $('storyPrev').addEventListener('click', () => storyTapGo(-1));
+  if ($('storyNext')) $('storyNext').addEventListener('click', () => storyTapGo(1));
+  /* 스토리 스와이프: 왼쪽으로 밀면 다음 장, 오른쪽으로 밀면 이전 장 (내·과목·광고 공통).
+     누르고 있으면 자동 재생 일시정지(진행바 멈춤·헤더 살짝 숨김), 떼면 재개. */
   const storyOv = $('storyViewer');
   if (storyOv) {
     let swipeX = null, swipeY = null;
@@ -5627,11 +5763,40 @@ function initEvents() {
       const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
       swipeX = swipeY = null;
       if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      storySuppressTapUntil = Date.now() + 700;
       storyGo(dx < 0 ? 1 : -1);
     }, { passive: true });
+    let holdId = null, holdX = 0, holdY = 0, holdStartedAt = 0, holdMoved = false, holdType = '';
+    storyOv.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button > 0) return;
+      if (e.target.closest('#storyClose,.story-qbtn,a,input,textarea,select,[contenteditable]')) return;
+      holdId = e.pointerId; holdX = e.clientX; holdY = e.clientY;
+      holdStartedAt = Date.now(); holdMoved = false; holdType = e.pointerType || '';
+      pauseStoryPlay('hold');
+    });
+    storyOv.addEventListener('pointermove', e => {
+      if (holdId === null || e.pointerId !== holdId) return;
+      if (Math.hypot(e.clientX - holdX, e.clientY - holdY) > 12) holdMoved = true;
+    });
+    const endHold = (e, cancelled) => {
+      if (holdId === null || (e.pointerId !== undefined && e.pointerId !== holdId)) return;
+      const dx = (e.clientX || 0) - holdX, dy = (e.clientY || 0) - holdY;
+      if (holdMoved || Date.now() - holdStartedAt >= 250)
+        storySuppressTapUntil = Date.now() + 700;
+      holdId = null;
+      resumeStoryPlay('hold');
+      /* 마우스·펜 드래그도 스와이프로(터치는 touchend 스와이프가 담당해 중복 방지) */
+      if (!cancelled && holdType && holdType !== 'touch' &&
+          Math.abs(dx) >= 42 && Math.abs(dx) >= Math.abs(dy) * 1.4)
+        storyGo(dx < 0 ? 1 : -1);
+    };
+    window.addEventListener('pointerup', e => endHold(e, false));
+    window.addEventListener('pointercancel', e => endHold(e, true));
+    storyOv.addEventListener('contextmenu', e => e.preventDefault());
   }
   document.addEventListener('keydown', e => {
     if (!$('storyViewer') || !$('storyViewer').classList.contains('on')) return;
+    if (e.repeat) return; /* 키를 누르고 있어도 장이 연속으로 넘어가지 않게 */
     if (e.key === 'Escape') navBack(closeStoryViewer);
     else if (e.key === 'ArrowRight' || e.key === ' ') storyGo(1);
     else if (e.key === 'ArrowLeft') storyGo(-1);
@@ -6002,6 +6167,9 @@ function initEvents() {
   });
 
   document.addEventListener('visibilitychange', () => {
+    /* 앱이 가려지면 스토리 자동 재생도 멈추고, 돌아오면 이어서 재생 */
+    if (document.visibilityState === 'hidden') pauseStoryPlay('visibility');
+    else resumeStoryPlay('visibility');
     if (document.visibilityState === 'visible') {
       const nowToday = formatDateISO(new Date());
       if (nowToday !== TODAY) { TODAY = nowToday; renderAll(); }
@@ -6050,6 +6218,10 @@ window.__lite = {
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide,
+  get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
+    paused: storyPlayPaused, holdPaused: storyHoldPaused,
+    visibilityPaused: storyVisibilityPaused, timerRunning: !!storyPlayTimer }; },
   get storySlideIdx() { return storySlideIdx; },
   get storyMode() { return storyMode; },
   get storyChain() { return storyChain.slice(); },
