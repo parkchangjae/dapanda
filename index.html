@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="DA PANDA">
@@ -600,11 +600,18 @@ details.curr-all .curr-list{max-height:320px;overflow-y:auto;-webkit-overflow-sc
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:999px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s}
 .switch.on{background:var(--accent);border-color:var(--accent)}
 .switch.on::after{left:22px}
+/* ===== 앱처럼 단단하게: 확대·흔들림·선택 방지 ===== */
+html{overflow-x:clip;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip;max-width:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
+input,textarea,select,[contenteditable]{font-size:16px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.logo{background:none;border:0;padding:6px 4px;margin:-6px -4px;cursor:pointer;color:inherit;text-align:left}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap top-in">
-  <div class="logo">da.panda</div>
+  <button type="button" class="logo" id="btnLogo" aria-label="홈으로 이동">da.panda</button>
   <div class="top-right">
     <button class="icon-btn" id="btnDm" title="DM" aria-label="DM 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="dm-badge hidden" id="dmBadge"></span></button>
     <button class="icon-btn" id="btnSettings" title="설정 및 활동" aria-label="설정 및 활동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg><span class="sync-dot" id="syncDot"></span></button>
@@ -4024,6 +4031,21 @@ function saveMatch() {
 
 /* ===== 이벤트 ===== */
 function initEvents() {
+  /* 로고 클릭: 홈 탭으로 이동 + 맨 위로 (switchView가 스크롤을 맨 위로 올림) */
+  const logoBtn = $('btnLogo');
+  if (logoBtn) logoBtn.addEventListener('click', () => switchView('home'));
+  /* 확대 제스처 차단 (스크롤은 유지) */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev =>
+    document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', e => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('dblclick', e => {
+    if (!e.target.closest('input,textarea,select,[contenteditable]')) e.preventDefault();
+  });
+  document.addEventListener('wheel', e => {
+    if (e.ctrlKey) e.preventDefault();
+  }, { passive: false });
   document.querySelectorAll('#bottomNav button').forEach(b =>
     b.addEventListener('click', () =>
       switchView(b.dataset.view)));
