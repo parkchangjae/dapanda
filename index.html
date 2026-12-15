@@ -551,7 +551,9 @@ img{max-width:100%}
 .prof-tile .pt-meta{font-size:11.5px;color:var(--muted)}
 .prof-tile .pt-dots{display:flex;gap:3px;margin-top:5px}
 .prof-tile .pt-dots i{width:7px;height:7px;border-radius:999px;display:block}
-.prof-detail-back{display:flex;align-items:center;gap:6px;margin:10px 0}
+.prof-detail-controls{display:flex;align-items:center;gap:6px;margin:10px 0;flex-wrap:wrap}
+.prof-detail-controls .spacer{flex:1}
+.prof-detail-title{font-size:15px;white-space:nowrap;margin:0 2px}
 /* 상세(주간플래너·월간캘린더)에서는 인스타 게시물처럼 작은 프로필만 남김 */
 #profileCard.compact{display:flex;align-items:center;gap:10px;padding:10px 4px 6px}
 #profileCard.compact .avatar-ring{width:36px;height:36px;padding:2px}
@@ -783,8 +785,9 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div id="profWeekGrid" class="prof-grid" aria-label="주간 기록 그리드"></div>
   <div id="profMonthGrid" class="prof-grid hidden" aria-label="월간 기록 그리드"></div>
   <div id="weeklyPlannerPane" class="prof-detail hidden">
-  <div class="prof-detail-back"><button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 주간 목록</button><b>주간플래너</b></div>
-  <div class="wp-controls">
+  <div class="wp-controls prof-detail-controls">
+    <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 주간 목록</button>
+    <b class="prof-detail-title">주간플래너</b>
     <button class="nav-arrow" data-action="week-prev" aria-label="이전 주">‹</button>
     <button class="btn" data-action="week-this" type="button" style="padding:7px 12px">이번 주</button>
     <button class="nav-arrow" data-action="week-next" aria-label="다음 주">›</button>
@@ -803,9 +806,10 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <p class="wp-hint">카드를 누르면 기록 수정 · 이미지 저장 시 7일 전체가 한 장으로 저장돼요.</p>
   </div>
   <div id="weeklyCalendarPane" class="prof-detail hidden">
-  <div class="prof-detail-back"><button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 월간 목록</button><b>월간 캘린더</b></div>
   <div class="card">
-    <div class="row" style="margin-bottom:12px">
+    <div class="prof-detail-controls" style="margin:0 0 12px">
+      <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 월간 목록</button>
+      <b class="prof-detail-title">월간 캘린더</b>
       <button class="nav-arrow" data-action="cal-prev" aria-label="이전">‹</button>
       <div class="grow" style="text-align:center"><span class="dlabel bold" id="calTitle"></span></div>
       <button class="btn" data-action="cal-today" type="button" style="padding:7px 12px">오늘</button>
@@ -3434,6 +3438,8 @@ function renderProfileGrids() {
   if (!weekGrid || !monthGrid) return;
   document.querySelectorAll('#profTabs button').forEach(b =>
     b.classList.toggle('on', b.dataset.proftab === profTab));
+  const profTabs = $('profTabs');
+  if (profTabs) profTabs.classList.toggle('hidden', !!profDetail);
   weekGrid.classList.toggle('hidden', profTab !== 'weekly' || !!profDetail);
   monthGrid.classList.toggle('hidden', profTab !== 'monthly' || !!profDetail);
   const profCard = $('profileCard');
