@@ -741,7 +741,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <section class="view" id="view-review">
   <div class="card">
     <div class="row post-head"><span class="post-av grad-red">복</span><h2 class="grow">복습 · 일정</h2><button class="btn dark" data-action="add-review" type="button" style="padding:8px 14px">+ 추가</button></div>
-    <p class="sub">망각곡선 복습(1·3·7·14·30일) · 우선순위 순</p>
+    <p class="sub">학원 강의 기준 복습(1·4·7·14일) · 오늘 몫만 먼저</p>
     <p class="sched-source" style="margin:-4px 0 10px">해커스 객관식반 시간표 (2026.12.08 ver.) · 기본반 상법 포함</p>
     <div id="catchupSection"></div>
     <div class="rev-summary" id="reviewSummary"></div>
@@ -852,7 +852,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
         <div class="field"><label>분</label><input type="number" id="fMins" min="0" max="59" inputmode="numeric" placeholder="0"></div>
       </div>
       <div class="field"><label>한 줄 회고 (선택)</label><input type="text" id="fReflection"></div>
-      <label class="check-row"><input type="checkbox" id="fAddReview"> 망각곡선 복습 큐에 등록 (1·3·7·14·30일)</label>
+      <label class="check-row"><input type="checkbox" id="fAddReview"> 복습 큐에 등록 (강의 후 1·4·7·14일)</label>
       <button class="btn primary block" type="submit" style="margin-top:8px">저장</button>
       <button class="btn danger block hidden" type="button" id="btnDeleteLog" style="margin-top:8px">이 기록 삭제</button>
       <button class="btn block" type="button" data-close="logModal" style="margin-top:8px">취소</button>
@@ -889,7 +889,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div class="row" style="margin-top:14px"><span class="bold grow">확인 · 수정</span><span class="tag" id="draftTotal"></span></div>
       <div id="draftList"></div>
       <button class="btn block" type="button" data-action="add-draft" style="margin-top:6px">+ 과목 행 추가</button>
-      <label class="check-row"><input type="checkbox" id="matchAddReview" checked> 망각곡선 복습 큐에 자동 등록</label>
+      <label class="check-row"><input type="checkbox" id="matchAddReview" checked> 복습 큐에 자동 등록 (1·4·7·14일)</label>
       <p class="small" id="matchWarn" style="color:var(--danger);margin:4px 0"></p>
       <button class="btn primary block" type="button" id="btnSaveMatch">이대로 기록하기</button>
     </div>
@@ -905,7 +905,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <input type="hidden" id="rEditId">
       <div class="field"><label>종류</label>
         <select id="rKind">
-          <option value="spaced">망각곡선 복습</option>
+          <option value="spaced">복습 (1·4·7·14일)</option>
           <option value="lecture">학원 강의</option>
           <option value="reminder">미리알림 · 일정</option>
         </select>
@@ -920,7 +920,7 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div class="field"><label>제목</label><input type="text" id="rTitle" placeholder="예: 객관식 세법 (이훈엽)" required></div>
       <div class="field" id="rEstField"><label>예상 복습 시간 (스스로 책·문제 풀기)</label>
         <select id="rEstimatedMinutes">
-          <option value="">단계 기본값 (1차 40분 · 3차 30분 · 7차 25분 · 14차 20분 · 30차 15분)</option>
+          <option value="">단계 기본값 (1일차 40분 · 4일차 30분 · 7일차 25분 · 14일차 20분)</option>
           <option value="15">15분</option><option value="25">25분</option>
           <option value="40">40분</option><option value="60">60분</option>
         </select>
@@ -1145,7 +1145,8 @@ if (typeof BANNER_PHOTOS === 'undefined') { var BANNER_PHOTOS = []; }
 const STORAGE_KEY = 'dapanda_prod_v1';
 const SYNC_CFG_KEY = 'dapanda_gist_sync_v1';
 const GIST_FILENAME = 'dapanda-planner-data.json';
-const EBBINGHAUS_STEPS = [1, 3, 7, 14, 30];
+/* 복습 주기 단순화: 학원 강의 기준 1일·4일·7일·14일 (기존 1·3·7·14·30에서 축소) */
+const EBBINGHAUS_STEPS = [1, 4, 7, 14];
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 const SUBJECTS = [
   { id: 'fin', name: '재무회계', color: '#10B981', tintBg: 'rgba(16, 185, 129, 0.08)', darkTintBg: 'rgba(16, 185, 129, 0.16)', text: '#065F46', darkText: '#6EE7B7' },
@@ -1235,7 +1236,7 @@ function getDefaultState() {
     samReminderEnabled: true, samReminderTime: '23:00', geminiApiKey: '',
     miniTestDay: 5, miniTestRound: 1, savedMiniTests: [], bookRounds: [],
     mockExams: [], logs: [], reviews: [], studyQueue: [], liteReviewDailyGoal: 5, liteReviewDailyGoalMinutes: 100,
-    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null
+    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null, liteReviewCycle: null
   };
 }
 function normalizeState(st) {
@@ -1259,6 +1260,18 @@ function normalizeState(st) {
     nextReviewDate: r.nextReviewDate || TODAY,
     status: r.status || 'pending'
   }));
+  /* 복습 주기 마이그레이션 1·3·7·14·30 → 1·4·7·14:
+     단계 번호는 그대로 이어지고(1→1일, 3→4일, 7→7일, 14→14일),
+     옛 30일차(stepIndex 4)만 마지막 14일차로 접는다. 데이터는 지우지 않고
+     옛 단계는 liteLegacyStepIndex에 남긴다. 병합으로 옛 데이터가 섞여도
+     stepIndex 4는 항상 접히므로 멱등하다. */
+  st.reviews.forEach(r => {
+    if (r.isSpaced && Number(r.stepIndex) > EBBINGHAUS_STEPS.length - 1) {
+      if (r.liteLegacyStepIndex == null) r.liteLegacyStepIndex = Number(r.stepIndex);
+      r.stepIndex = EBBINGHAUS_STEPS.length - 1;
+    }
+  });
+  st.liteReviewCycle = '1-4-7-14';
   if (![0, 3, 5, 8].includes(Number(st.liteReviewDailyGoal))) st.liteReviewDailyGoal = 5;
   else st.liteReviewDailyGoal = Number(st.liteReviewDailyGoal);
   /* 교시 기준 전환: 기존 기본값 90분은 1교시 100분으로 마이그레이션.
@@ -1696,12 +1709,12 @@ function reviewIntervalDays(r) {
   return EBBINGHAUS_STEPS[step];
 }
 /* 복습 우선순위: 밀린 일수/현재 간격 비율이 클수록, 초기 단계일수록 우선.
-   초기 망각이 빠르므로 1·3차에 가중치를 크게, 14·30차는 낮게 둔다. */
+   초기 망각이 빠르므로 1·4일차에 가중치를 크게, 14일차는 낮게 둔다. */
 function reviewPriorityScore(r) {
   const overdue = reviewOverdueDays(r);
   if (!r.isSpaced) return 0.9 + overdue / 14;
   const step = Math.min(Math.max(r.stepIndex || 0, 0), EBBINGHAUS_STEPS.length - 1);
-  const earlyWeight = [1.6, 1.35, 1.1, 0.85, 0.65][step];
+  const earlyWeight = [1.6, 1.35, 1.1, 0.85][step];
   const ratio = overdue / reviewIntervalDays(r);
   return (1 + ratio) * earlyWeight + overdue * 0.02;
 }
@@ -1807,7 +1820,7 @@ function periodTimetableHtml(dateStr, now) {
 /* 하루 복습 목표는 건수가 아니라 시간(분)으로 자른다. 기본값은 1교시 100분.
    복습 = 강의 다시 보기가 아니라 스스로 책 보고 문제 풀기라 건당 시간이 길다. */
 const REVIEW_GOAL_MINUTES_OPTIONS = [60, 100, 120, 180];
-const REVIEW_STEP_MINUTES = [40, 30, 25, 20, 15]; /* 1·3·7·14·30차 기본 예상 시간 */
+const REVIEW_STEP_MINUTES = [40, 30, 25, 20]; /* 1·4·7·14일차 기본 예상 시간 */
 function reviewDailyGoalMinutes() {
   const g = Number(state.liteReviewDailyGoalMinutes);
   return REVIEW_GOAL_MINUTES_OPTIONS.includes(g) ? g : 100;
@@ -1984,6 +1997,50 @@ function curriculumRecent(subjectId, n) {
   const c = curriculumOf(subjectId);
   if (!c) return [];
   return c.lectures.slice().sort((a, b) => (Number(b.no) || 0) - (Number(a.no) || 0)).slice(0, n || 3);
+}
+/* 학원 강의 날짜 → 커리큘럼 단원명. 같은 날 올라온 강의들을 묶어
+   "세법 13~15강 문제 27번 · 공통사용 재화 공급가액 · 겸용주택 임대"처럼 만든다. */
+function curriculumLecturesOn(subjectId, dateStr) {
+  const c = curriculumOf(subjectId);
+  if (!c || !dateStr) return [];
+  return c.lectures.filter(l => l.date === dateStr)
+    .sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+}
+function curriculumShortTitle(title) {
+  return String(title || '')
+    .replace(/\s*\([^()]*p\.[^()]*\)\s*/g, ' ')
+    .replace(/^\s*(?:CH\s*)?\d+(?:[-.]\d+)?\.?\s*/i, '')
+    .replace(/\s+/g, ' ').trim();
+}
+function curriculumLabelFor(subjectId, dateStr) {
+  const lecs = curriculumLecturesOn(subjectId, dateStr);
+  if (!lecs.length) return null;
+  const label = LECTURE_SUBJECT_LABEL[subjectId] || getSubject(subjectId).name;
+  const range = lecs.length > 1 ? lecs[0].no + '~' + lecs[lecs.length - 1].no + '강' : lecs[0].no + '강';
+  const names = lecs.map(l => { const t = curriculumShortTitle(l.title);
+    return t.length > 22 ? t.slice(0, 21) + '…' : t; }).filter(Boolean);
+  return label + ' ' + range + (names.length ? ' ' + names.join(' · ') : '');
+}
+function reviewLectureDate(r) {
+  if (!r) return null;
+  if (r.liteLectureDate) return r.liteLectureDate;
+  if (r.liteStudyDate) return r.liteStudyDate;
+  if (r.liteLectureKey) return String(r.liteLectureKey).split('|')[0] || null;
+  const m = /^\[따라잡기\]\s*(\d{1,2})\/(\d{1,2})/.exec(String(r.title || ''));
+  if (m) {
+    const y = parseISO(r.nextReviewDate || TODAY).getFullYear();
+    return y + '-' + String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0');
+  }
+  return null;
+}
+/* 복습 표시 제목: 커리큘럼이 있는 과목은 실제 단원명으로, 없으면 저장된 제목 그대로 */
+function reviewDisplayTitle(r) {
+  const curr = curriculumLabelFor(r.subjectId, reviewLectureDate(r));
+  return curr || cleanScheduleTitle(r.title, r.subjectId);
+}
+function reviewStageLabel(r) {
+  const step = Math.min(Math.max((r && r.stepIndex) || 0, 0), EBBINGHAUS_STEPS.length - 1);
+  return EBBINGHAUS_STEPS[step] + '일차 복습';
 }
 function curriculumRowHtml(l) {
   const d = parseISO(l.date);
@@ -2233,8 +2290,8 @@ function subjectHighlightHtml(subjectId) {
   html += '<div class="hl-sec"><h4>오늘 · 밀린 복습 ' + due.length + '건</h4>';
   html += due.length ? due.slice(0, 6).map(r => {
     const late = diffDays(r.nextReviewDate, TODAY);
-    return '<div class="hl-row"><div class="grow"><div style="font-size:14px">' + escapeHtml(cleanScheduleTitle(r.title, r.subjectId)) + '</div>' +
-      '<div class="small muted">' + (late > 0 ? late + '일 밀림' : '오늘') +
+    return '<div class="hl-row"><div class="grow"><div style="font-size:14px">' + escapeHtml(reviewDisplayTitle(r)) + '</div>' +
+      '<div class="small muted">' + reviewStageLabel(r) + ' · ' + (late > 0 ? late + '일 밀림' : '오늘') +
       ' · 약 ' + reviewEstimatedMinutes(r) + '분</div></div></div>';
   }).join('') + (due.length > 6 ? '<p class="small muted" style="margin:8px 0 0">외 ' + (due.length - 6) + '건은 복습 탭에서 확인하세요.</p>' : '')
     : '<p class="empty">오늘 할 복습이 없어요.</p>';
@@ -2360,6 +2417,8 @@ function catchupPlan(refDate) {
 }
 function catchupReviewTitle(lec) {
   const d = parseISO(lec.date);
+  const curr = curriculumLabelFor(lec.subjectId, lec.date);
+  if (curr) return '[따라잡기] ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + curr + ' 복습';
   return '[따라잡기] ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
     LECTURE_SUBJECT_LABEL[lec.subjectId] + ' 강의 복습';
 }
@@ -2412,7 +2471,7 @@ function renderCatchup() {
       const sub = getSubject(lec.subjectId);
       return '<div class="cu-item"><span class="lec-dot" style="background:' + sub.color + '"></span>' +
         '<span class="cu-date">' + fmtDateKo(lec.date) + '</span>' +
-        '<span class="grow">' + escapeHtml(lec.title) + ' · ' + escapeHtml(lec.slot) + '</span>' +
+        '<span class="grow">' + escapeHtml(curriculumLabelFor(lec.subjectId, lec.date) || lec.title) + ' · ' + escapeHtml(lec.slot) + '</span>' +
         '<span class="small muted">예상 ' + CATCHUP_MINUTES + '분</span></div>';
     }).join('') + '</div>';
     if (targets.length > 6) {
@@ -2499,7 +2558,7 @@ const DM_THREADS = [
   { id: 'coach', name: 'Muse 코치', sub: '오늘 할 일 · 복습 코칭', avatar: 'panda',
     quick: [['review', '복습 시작'], ['compose', '큐 담기']],
     reply: '확인했어요. 오늘 계획대로 한 칸씩 갑시다 🥊' },
-  { id: 'review', name: '복습알림이', sub: '망각곡선 복습 알림', avatar: '복',
+  { id: 'review', name: '복습알림이', sub: '강의 후 1·4·7·14일 복습 알림', avatar: '복',
     quick: [['review', '복습 시작']],
     reply: '알겠어요. 복습 탭에서 우선순위대로 체크해 주세요 🔔' },
   { id: 'official', name: 'da.panda', sub: '공식 계정 · 시험 일정 안내', avatar: '판', verified: true,
@@ -2530,12 +2589,16 @@ function dmCoachText() {
     lines.push('① ' + (isSunday ? '자율 복습' : '1교시 복습') + ' 먼저 · 우선순위 ' +
       st.withinGoal.length + '건 · 약 ' + st.withinMinutes + '분 (목표 ' + st.goalMinutes + '분)');
     st.withinGoal.forEach(r => {
-      lines.push('· ' + (LECTURE_SUBJECT_SHORT[r.subjectId] || getSubject(r.subjectId).name) + ' ' +
-        dmTruncate(r.title, 34) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
+      lines.push('· 오늘 복습: ' + dmTruncate(reviewDisplayTitle(r), 48) +
+        ' (' + reviewStageLabel(r) + ') · 약 ' + reviewEstimatedMinutes(r) + '분' +
         (r.nextReviewDate < TODAY ? ' (' + reviewOverdueDays(r) + '일 밀림)' : ''));
     });
-    if (st.overGoal.length) lines.push('목표 넘는 복습 ' + st.overGoal.length + '건 · ' +
-      st.overMinutes + '분은 내일 이후로 나눠도 돼요.');
+    if (st.overGoal.length) {
+      lines.push('목표 넘는 복습 ' + st.overGoal.length + '건 · ' +
+        st.overMinutes + '분은 내일 이후로 나눠도 돼요.');
+      st.overGoal.slice(0, 3).forEach(r => lines.push('· 목표 넘음: ' +
+        dmTruncate(reviewDisplayTitle(r), 48) + ' (' + reviewStageLabel(r) + ')'));
+    }
     if (st.doneToday) lines.push('오늘 이미 복습 ' + st.doneToday + '건 · ' + st.doneMinutes + '분 완료했어요.');
   } else if (st.doneToday) {
     lines.push('① 복습 완료 · 오늘 ' + st.doneToday + '건 · ' + st.doneMinutes + '분 했어요. 이제 진도 차례예요.');
@@ -2581,7 +2644,7 @@ function dmCoachText() {
 function dmReviewText() {
   const st = reviewFirstStats();
   const cs = catchupStats(TODAY);
-  const lines = ['🔔 ' + fmtDateKo(TODAY) + ' 복습 알림이에요.', ''];
+  const lines = ['🔔 ' + fmtDateKo(TODAY) + ' 복습 알림이에요. (학원 강의 기준 1·4·7·14일)', ''];
   if (st.due.length) {
     lines.push('오늘 도래 ' + st.dueToday.length + '건 · 밀린 복습 ' + st.overdue.length + '건' +
       (st.maxOverdue ? ' (최대 ' + st.maxOverdue + '일 밀림)' : '') +
@@ -2589,14 +2652,20 @@ function dmReviewText() {
     lines.push('오늘 몫은 목표 ' + st.goalMinutes + '분 안에서 ' + st.withinGoal.length +
       '건 · 약 ' + st.withinMinutes + '분이에요.');
     st.withinGoal.forEach(r => {
-      lines.push('· ' + (LECTURE_SUBJECT_SHORT[r.subjectId] || getSubject(r.subjectId).name) + ' ' +
-        dmTruncate(r.title, 34) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
+      lines.push('· 오늘 복습: ' + dmTruncate(reviewDisplayTitle(r), 48) +
+        ' (' + reviewStageLabel(r) + ') · 약 ' + reviewEstimatedMinutes(r) + '분' +
         (r.nextReviewDate < TODAY ? ' (' + reviewOverdueDays(r) + '일 밀림)' : ' (오늘)'));
     });
-    if (st.overGoal.length) lines.push('목표 넘는 ' + st.overGoal.length + '건 · ' + st.overMinutes +
-      '분은 재배치해서 나눠도 돼요.');
+    if (st.overGoal.length) {
+      lines.push('목표 넘는 ' + st.overGoal.length + '건 · ' + st.overMinutes +
+        '분은 재배치해서 나눠도 돼요.');
+      st.overGoal.slice(0, 3).forEach(r => lines.push('· 목표 넘음: ' +
+        dmTruncate(reviewDisplayTitle(r), 48) + ' (' + reviewStageLabel(r) + ') · 약 ' +
+        reviewEstimatedMinutes(r) + '분'));
+      if (st.overGoal.length > 3) lines.push('· 외 ' + (st.overGoal.length - 3) + '건은 복습 탭 접힌 목록에 있어요.');
+    }
   } else {
-    lines.push('오늘 도래하거나 밀린 복습이 없어요. 망각곡선이 잘 돌고 있어요.');
+    lines.push('오늘 도래하거나 밀린 복습이 없어요. 1·4·7·14일 주기가 잘 돌고 있어요.');
   }
   if (st.doneToday) lines.push('오늘 이미 ' + st.doneToday + '건 · ' + st.doneMinutes + '분 완료했어요.');
   lines.push('');
@@ -3567,7 +3636,7 @@ function reviewItemHtml(r, compact) {
   const sub = getSubject(r.subjectId);
   const overdue = r.status === 'pending' && r.nextReviewDate < TODAY;
   const dueToday = r.status === 'pending' && r.nextReviewDate === TODAY;
-  const kindTag = r.isSpaced ? '<span class="tag">망각곡선 ' + ((r.stepIndex || 0) + 1) + '차</span>'
+  const kindTag = r.isSpaced ? '<span class="tag">' + reviewStageLabel(r) + '</span>'
     : (isLecture(r) ? '<span class="tag lecture">학원 강의' + (r.slot ? ' · ' + escapeHtml(r.slot) : '') + '</span>' : '<span class="tag">일정</span>');
   const od = reviewOverdueDays(r);
   const dateTag = r.status === 'done' ? '<span class="tag">완료</span>'
@@ -3580,7 +3649,7 @@ function reviewItemHtml(r, compact) {
   const estTag = estMinutes ? '<span class="tag">예상 ' + estMinutes + '분</span>' : '';
   return '<div class="rev-item">' +
     '<button type="button" class="rev-check' + (r.status === 'done' ? ' done' : '') + '" data-rev-toggle="' + escapeHtml(r.id) + '" aria-label="완료 토글">' + (r.status === 'done' ? '✓' : '') + '</button>' +
-    '<div class="grow"><div class="bold" style="font-size:14px;' + (r.status === 'done' ? 'text-decoration:line-through;color:var(--faint)' : '') + '">' + escapeHtml(cleanScheduleTitle(r.title, r.subjectId)) + '</div>' +
+    '<div class="grow"><div class="bold" style="font-size:14px;' + (r.status === 'done' ? 'text-decoration:line-through;color:var(--faint)' : '') + '">' + escapeHtml(reviewDisplayTitle(r)) + '</div>' +
     '<div class="small muted">' + escapeHtml(sub.name) + (r.memo ? ' · ' + escapeHtml(r.memo) : '') + '</div>' +
     '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + kindTag + dateTag + estTag + urgencyTag + '</div></div>' +
     (compact ? '' : '<div style="flex-shrink:0;text-align:right">' +
@@ -3619,7 +3688,28 @@ function renderReview() {
   renderReviewSummary();
   let list;
   if (reviewFilter === 'due') {
-    list = dueReviews();
+    /* 기본 화면은 오늘 몫(목표 시간 안 우선순위 + 오늘 일정)만 펼치고,
+       목표 넘는 밀린 복습과 예정 복습은 접어 둔다. */
+    const st = reviewFirstStats();
+    const schedules = dueReviews().filter(r => !r.isSpaced);
+    const upcoming = state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY)
+      .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') ||
+        reviewPriorityScore(b) - reviewPriorityScore(a));
+    let html = (st.withinGoal.length || schedules.length)
+      ? st.withinGoal.map(r => reviewItemHtml(r, false)).join('') +
+        schedules.map(r => reviewItemHtml(r, false)).join('')
+      : '<p class="empty">오늘 몫 복습이 없어요.</p>';
+    if (st.overGoal.length) {
+      html += '<details class="fold"><summary>목표 넘는 밀린 복습 ' + st.overGoal.length +
+        '건 · ' + st.overMinutes + '분 (재배치 가능)</summary><div>' +
+        st.overGoal.map(r => reviewItemHtml(r, false)).join('') + '</div></details>';
+    }
+    if (upcoming.length) {
+      html += '<details class="fold"><summary>예정 복습·일정 ' + upcoming.length + '건</summary><div>' +
+        upcoming.map(r => reviewItemHtml(r, false)).join('') + '</div></details>';
+    }
+    $('reviewList').innerHTML = html;
+    return;
   } else if (reviewFilter === 'upcoming') {
     list = state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY)
       .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') ||
@@ -3662,12 +3752,12 @@ function toggleReview(id) {
       item.nextReviewDate = addDays(TODAY, days);
       delete item.liteOverdueDaysAtRedistribute;
       delete item.litePlannedDate;
-      showToast((cur + 1) + '차 복습 완료! 다음 복습 ' + item.nextReviewDate + ' (+' + days + '일)');
+      showToast(EBBINGHAUS_STEPS[cur] + '일차 복습 완료! 다음은 ' + days + '일차 · ' + item.nextReviewDate);
     } else {
       item.status = 'done';
       item.reviewCount = (item.reviewCount || 0) + 1;
       item.lastReviewedDate = TODAY;
-      showToast('망각곡선 복습 주기를 모두 마쳤어요!');
+      showToast('14일차 복습까지 모두 마쳤어요!');
     }
   } else {
     item.status = item.status === 'pending' ? 'done' : 'pending';
@@ -4445,7 +4535,7 @@ window.__lite = {
   reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview,
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
-  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, todayPlanData, renderTodayPlan, periodNowHtml,
+  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, sendDmMessage, openSettings, closeSettings,
   get dmScreen() { return dmScreen; },
   get currentDmThread() { return currentDmThread; },
