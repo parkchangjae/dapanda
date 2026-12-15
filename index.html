@@ -3673,16 +3673,38 @@ function renderStorySlide() {
   $('storyProgress').innerHTML = slides.map((_, i) =>
     '<i class="' + (i <= storySlideIdx ? 'on' : '') + '"></i>').join('');
 }
+/* 스토리 뷰어가 열려 있는 동안 상단 상태바 영역까지 검게 보이도록
+   theme-color 메타(light/dark 모두)를 #000000으로 바꾸고, 닫을 때 원래 값 복원.
+   이미 열려 있는 상태에서 다시 열려도 원래 값을 검은색으로 덮어쓰지 않는다. */
+let storyThemeColorOriginals = null;
+function setStoryThemeColorBlack() {
+  if (storyThemeColorOriginals) return;
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  storyThemeColorOriginals = Array.from(metas).map(m => m.getAttribute('content'));
+  metas.forEach(m => m.setAttribute('content', '#000000'));
+}
+function restoreStoryThemeColor() {
+  if (!storyThemeColorOriginals) return;
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  metas.forEach((m, i) => {
+    const v = storyThemeColorOriginals[i];
+    if (v == null) m.removeAttribute('content');
+    else m.setAttribute('content', v);
+  });
+  storyThemeColorOriginals = null;
+}
 function openStoryViewer(idx, mode) {
   storyMode = mode || 'mine';
   storySlideIdx = (typeof idx === 'number') ? idx : 0;
   renderStorySlide();
   const ov = $('storyViewer');
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+  setStoryThemeColorBlack();
   pushNavState();
 }
 function closeStoryViewer() {
   const ov = $('storyViewer');
+  restoreStoryThemeColor();
   if (!ov) return;
   ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
 }
