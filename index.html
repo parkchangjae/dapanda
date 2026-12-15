@@ -332,6 +332,7 @@ header.top{background:color-mix(in srgb,var(--card) 92%,transparent);border-bott
 .prof-stats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
 .prof-stats b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
 .prof-stats span{font-size:12.5px;color:var(--text)}
+.prof-stat-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
 .prof-name{font-weight:700;font-size:14.5px;margin-top:12px}
 .prof-name span{font-weight:400;color:var(--muted)}
 .prof-bio{font-size:13.5px;margin-top:2px}
@@ -631,7 +632,6 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="story-row" aria-label="과목 스토리">
     <div class="highlights">
       <button type="button" class="hl hl-mine" data-goto="more" aria-label="내 프로필로 이동"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
-      <button type="button" class="hl" data-highlight="dday" aria-label="시험 일정 보기"><div class="hl-ring"><div class="hl-in dday-hl" id="ddayNum">D-—</div></div><span>D-day</span></button>
       <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재</div></div><span>재무</span></button>
       <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세</div></div><span>세법</span></button>
       <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원</div></div><span>원가</span></button>
@@ -762,15 +762,14 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       <div class="avatar-ring"><div class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="26" r="15" fill="#111"/><circle cx="72" cy="26" r="15" fill="#111"/><circle cx="50" cy="54" r="34" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="38" cy="50" rx="7" ry="9" fill="#111" transform="rotate(-18 38 50)"/><ellipse cx="62" cy="50" rx="7" ry="9" fill="#111" transform="rotate(18 62 50)"/><ellipse cx="50" cy="66" rx="6" ry="4.5" fill="#111"/></svg><img id="avatarImg" class="hidden" alt="da.panda 프로필 사진"></div></div>
       <div class="prof-stats">
         <div><b id="profPosts">0</b><span>기록</span></div>
-        <div><b id="profWeek">0m</b><span>이번 주 공부</span></div>
-        <div><b id="todayTotal">0m</b><span>오늘 공부</span></div>
+        <div><b id="profMinutes">0</b><span>누적 공부(분)</span></div>
+        <button type="button" class="prof-stat-btn" data-highlight="dday" aria-label="시험 일정 보기"><b id="profDday">—</b><span>시험까지</span></button>
       </div>
     </div>
     <div class="prof-name">da.panda <span>세무사 2027 공스타</span></div>
     <div class="prof-bio" id="ddayTitle"></div>
     <div class="prof-date" id="bannerDate"></div>
     <div class="highlights">
-      <button type="button" class="hl" data-highlight="dday" aria-label="시험 일정 보기"><div class="hl-ring"><div class="hl-in dday-hl" id="ddayNumProfile">D-—</div></div><span>D-day</span></button>
       <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#10B981,#0095f6)"><div class="hl-in">재</div></div><span>재무</span></button>
       <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#F59E0B,#d62976)"><div class="hl-in">세</div></div><span>세법</span></button>
       <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring" style="background:linear-gradient(45deg,#8B5CF6,#d62976)"><div class="hl-in">원</div></div><span>원가</span></button>
@@ -2231,7 +2230,7 @@ function addLectureToQueue(key) {
 }
 
 /* ===== 스토리 하이라이트 시트 ===== */
-const HIGHLIGHT_ORDER = ['dday', 'fin', 'tax', 'cost', 'pub', 'law'];
+const HIGHLIGHT_ORDER = ['fin', 'tax', 'cost', 'pub', 'law'];
 const HIGHLIGHT_INSTRUCTOR = { tax: '이훈엽', cost: '강경태', fin: '정윤돈', pub: '서호성', law: '하영태' };
 const HIGHLIGHT_RING = {
   dday: '', tax: 'linear-gradient(45deg,#F59E0B,#d62976)',
@@ -2248,7 +2247,7 @@ const EXAM_SCHEDULE = [
 ];
 let currentHighlight = null;
 function hlStoryBarsHtml(key) {
-  const idx = HIGHLIGHT_ORDER.indexOf(key);
+  const idx = key === 'dday' ? HIGHLIGHT_ORDER.length - 1 : HIGHLIGHT_ORDER.indexOf(key);
   return HIGHLIGHT_ORDER.map((k, i) => '<i' + (i <= idx ? ' class="on"' : '') + '></i>').join('');
 }
 function hlHeadHtml(key, inner, title, sub) {
@@ -2360,7 +2359,7 @@ function lectureProgressHtml() {
 }
 /* ===== 따라잡기 계획 (관리형 복습) =====
    오늘까지 진행된 학원 강의 중 복습 항목이 없는 강의를 날짜순으로 모아,
-   강의당 45분씩 하루 목표 시간에 맞춰 오늘부터 배치한다(일요일은 절반 이하).
+   강의당 45분씩 하루 목표 시간에 맞춰 내일부터 배치한다(일요일은 절반 이하).
    등록된 항목에는 liteLectureKey를 남겨 중복 등록을 막고 진행률을 센다. */
 const CATCHUP_MINUTES = 45;
 function catchupReviewForLecture(lec) {
@@ -2392,24 +2391,24 @@ function catchupStats(refDate) {
     completed, unregistered: lectures.length - registered.length,
     lastPlannedDate: pendingDates.length ? pendingDates[pendingDates.length - 1] : null };
 }
-/* 미등록 강의를 오늘부터 하루 목표 시간 안에 나눠 배치하는 계획(미리보기용, 저장 안 함).
-   이미 예정된 복습과 오늘 완료한 복습 시간을 그날 부하로 차감한다. */
+/* 미등록 강의를 내일부터 하루 목표 시간 안에 나눠 배치하는 계획(미리보기용, 저장 안 함).
+   이미 오늘 배치된 기존 항목은 그대로 두고, 내일 이후 예정된 복습 시간을 그날 부하로 차감한다.
+   밀린(오늘 이전) 예정 복습은 내일 부하로 계산한다. */
 function catchupPlan(refDate) {
   const ref = refDate || TODAY;
+  const start = addDays(ref, 1);
   const goal = reviewDailyGoalMinutes();
   const load = {};
   state.reviews.forEach(r => {
     if (!r.isSpaced) return;
-    if (r.status === 'pending') {
-      const d = r.nextReviewDate < ref ? ref : r.nextReviewDate;
+    if (r.status === 'pending' && r.nextReviewDate !== ref) {
+      const d = r.nextReviewDate < start ? start : r.nextReviewDate;
       load[d] = (load[d] || 0) + reviewEstimatedMinutes(r);
     }
   });
-  load[ref] = (load[ref] || 0) + reviewsDoneTodayList()
-    .reduce((a, r) => a + reviewDoneMinutes(r), 0);
   const placedToday = {};
   const items = catchupTargets(ref).map(lec => {
-    let cursor = ref;
+    let cursor = start;
     for (;;) {
       const cap = parseISO(cursor).getDay() === 0 ? Math.floor(goal / 2) : goal;
       const used = load[cursor] || 0;
@@ -2422,7 +2421,7 @@ function catchupPlan(refDate) {
   });
   const byDate = {};
   items.forEach(it => { (byDate[it.plannedDate] = byDate[it.plannedDate] || []).push(it); });
-  return { items, byDate, goalMinutes: goal,
+  return { items, byDate, goalMinutes: goal, startDate: start,
     endDate: items.length ? items[items.length - 1].plannedDate : null };
 }
 function catchupReviewTitle(lec) {
@@ -2488,7 +2487,7 @@ function renderCatchup() {
       html += '<p class="small muted" style="margin:6px 0 0">외 ' + (targets.length - 6) + '건 더 있어요 (날짜순).</p>';
     }
     html += '<p class="cu-plan">하루 ' + plan.goalMinutes + '분 목표(일요일 ' +
-      Math.floor(plan.goalMinutes / 2) + '분 이하)로 오늘부터 배치하면 <b>' +
+      Math.floor(plan.goalMinutes / 2) + '분 이하)로 내일(' + fmtDateKo(plan.startDate) + ')부터 배치하면 <b>' +
       fmtDateKo(plan.endDate) + '</b>까지 끝나요.<br>' +
       escapeHtml(catchupPlanText(plan)).replace(/\n/g, '<br>') + '</p>' +
       '<button type="button" class="btn primary block" data-action="catchup-register" style="margin-top:10px">' +
@@ -3011,14 +3010,11 @@ function initBanner() {
 }
 function renderHome() {
   const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
-  $('ddayNum').textContent = dday > 0 ? 'D-' + dday : (dday === 0 ? 'D-DAY' : 'D+' + (-dday));
-  if ($('ddayNumProfile')) $('ddayNumProfile').textContent = $('ddayNum').textContent;
+  if ($('profDday')) $('profDday').textContent = String(dday);
   $('ddayTitle').textContent = (state.ddayTitle || '') + ' · ' + (state.ddayDate || '');
   $('bannerDate').textContent = fmtDateKo(TODAY);
-  $('todayTotal').textContent = formatShortTime(minutesOn(TODAY));
   if ($('profPosts')) $('profPosts').textContent = (state.logs || []).length;
-  if ($('profWeek')) { const wkMon = getMondayOfWeek(TODAY), wkSun = addDays(wkMon, 6);
-    $('profWeek').textContent = formatShortTime((state.logs || []).filter(l => l.date >= wkMon && l.date <= wkSun).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0)); }
+  if ($('profMinutes')) $('profMinutes').textContent = (state.logs || []).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0).toLocaleString('ko-KR');
   if (document.activeElement !== $('matchDateHome') && !$('matchDateHome').value) $('matchDateHome').value = TODAY;
 
   /* 큐 */
@@ -4346,7 +4342,7 @@ function initEvents() {
       if (!plan.items.length) { showToast('등록할 따라잡기 복습이 없어요.'); return; }
       askConfirm('따라잡기 복습 ' + plan.items.length + '건을 강의당 ' + CATCHUP_MINUTES +
         '분씩, 하루 ' + plan.goalMinutes + '분 목표(일요일 ' + Math.floor(plan.goalMinutes / 2) +
-        '분 이하)로 배치해 등록할까요?\n\n' + catchupPlanText(plan) +
+        '분 이하)로 내일(' + fmtDateKo(plan.startDate) + ')부터 배치해 등록할까요?\n\n' + catchupPlanText(plan) +
         '\n\n예상 완료: ' + fmtDateKo(plan.endDate)).then(ok => {
         if (!ok) return;
         const res = registerCatchupReviews(TODAY);
