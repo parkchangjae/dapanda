@@ -640,6 +640,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .prof-tile .pt-period{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prof-tile .pt-total{font-size:clamp(16px,4.4vw,26px);white-space:nowrap}
 .prof-tile .pt-meta{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.prof-tile .pt-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}
+.prof-tile .pt-bottom .pt-meta{min-width:0}
+.prof-tile .pt-badge{flex-shrink:0;font-size:10px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:var(--text);color:var(--bg);white-space:nowrap}
 /* 따라잡기 목록 행 */
 .cu-item{align-items:flex-start;gap:8px}
 .cu-item .lec-dot{width:12px;height:12px;border:0;margin-top:4px;flex-shrink:0}
@@ -3705,10 +3708,11 @@ function renderProfileGrids() {
     const md = d => (parseISO(d).getMonth() + 1) + '/' + parseISO(d).getDate();
     return '<button type="button" class="prof-tile' + (monday === THIS_MONDAY ? ' this' : '') +
       '" data-prof-week="' + monday + '" aria-label="' + md(monday) + ' 주간플래너 열기">' +
-      '<span class="pt-period">' + (monday === THIS_MONDAY ? '이번 주' : md(monday) + ' – ' + md(sunday)) + '</span>' +
+      '<span class="pt-period">' + md(monday) + ' – ' + md(sunday) + '</span>' +
       '<span><span class="pt-total">' + formatShortTime(total) + '</span>' +
       '<span class="pt-dots">' + subIds.map(id => '<i style="background:' + getSubject(id).color + '"></i>').join('') + '</span></span>' +
-      '<span class="pt-meta">기록 ' + wlogs.length + '건</span></button>';
+      '<span class="pt-bottom"><span class="pt-meta">기록 ' + wlogs.length + '건</span>' +
+      (monday === THIS_MONDAY ? '<span class="pt-badge">이번 주</span>' : '') + '</span></button>';
   }).join('');
 
   const months = new Set([TODAY.slice(0, 7)]);
@@ -3721,11 +3725,11 @@ function renderProfileGrids() {
     const subIds = getAllSubjects().map(x => x.id).filter(id => mlogs.some(l => l.subjectId === id));
     return '<button type="button" class="prof-tile' + (ym === TODAY.slice(0, 7) ? ' this' : '') +
       '" data-prof-month="' + ym + '" aria-label="' + ym + ' 월간 캘린더 열기">' +
-      '<span class="pt-period">' + ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월' +
-      (ym === TODAY.slice(0, 7) ? ' · 이번 달' : '') + '</span>' +
+      '<span class="pt-period">' + ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월</span>' +
       '<span><span class="pt-total">' + formatShortTime(total) + '</span>' +
       '<span class="pt-dots">' + subIds.map(id => '<i style="background:' + getSubject(id).color + '"></i>').join('') + '</span></span>' +
-      '<span class="pt-meta">기록한 날 ' + days + '일 · ' + mlogs.length + '건</span></button>';
+      '<span class="pt-bottom"><span class="pt-meta">기록한 날 ' + days + '일 · ' + mlogs.length + '건</span>' +
+      (ym === TODAY.slice(0, 7) ? '<span class="pt-badge">이번 달</span>' : '') + '</span></button>';
   }).join('');
 }
 
