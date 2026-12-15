@@ -563,11 +563,19 @@ img{max-width:100%}
 .hl-sheet-head .hl-in{white-space:nowrap;font-size:13px;letter-spacing:-.03em;padding:0 1px}
 .mcell{aspect-ratio:1/.8;min-height:0}
 @media(max-width:767px){.mcell{aspect-ratio:1/.95}}
-.prof-tabs{display:flex;border-top:1px solid var(--line);margin-top:14px}
-.prof-tabs button{flex:1;min-height:46px;background:none;border:0;border-top:2px solid transparent;margin-top:-1px;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.prof-tabs{display:flex;border-top:1px solid var(--line);margin-top:14px;position:relative;touch-action:pan-y}
+.prof-tabs button{flex:1;min-height:46px;background:none;border:0;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:color .25s}
 .prof-tabs button svg{width:20px;height:20px}
-.prof-tabs button.on{color:var(--text);border-top-color:var(--text)}
-.prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:3px -2px 14px}
+.prof-tabs button.on{color:var(--text)}
+/* 인스타 프로필 탭처럼 검은 표시 바가 부드럽게 이동 */
+.prof-tab-indicator{position:absolute;top:-1px;left:0;width:50%;height:2px;background:var(--text);pointer-events:none;z-index:1;transition:transform .34s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.prof-tab-indicator.dragging{transition:none}
+.prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:3px -2px 14px;touch-action:pan-y}
+@keyframes prof-grid-in-left{from{transform:translateX(22px);opacity:.35}to{transform:translateX(0);opacity:1}}
+@keyframes prof-grid-in-right{from{transform:translateX(-22px);opacity:.35}to{transform:translateX(0);opacity:1}}
+.prof-grid.prof-grid-in-left{animation:prof-grid-in-left .3s cubic-bezier(.22,.61,.36,1)}
+.prof-grid.prof-grid-in-right{animation:prof-grid-in-right .3s cubic-bezier(.22,.61,.36,1)}
+@media(prefers-reduced-motion:reduce){.prof-tab-indicator{transition:none}.prof-grid.prof-grid-in-left,.prof-grid.prof-grid-in-right{animation:none}}
 .prof-tile{aspect-ratio:1/1;border:0;border-radius:4px;background:var(--fill);color:var(--text);font:inherit;cursor:pointer;padding:10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-width:0;-webkit-tap-highlight-color:transparent}
 .prof-tile:active{opacity:.75}
 .prof-tile.this{outline:2px solid var(--text);outline-offset:-2px}
@@ -746,7 +754,13 @@ html.dark .story-row .hl-mine .hl-plus{background:#fff;color:#000}
 
 /* ===== 하단 탭: 떠 있는 알약 바 (인스타 참고) ===== */
 body{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
-nav.bottom{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
+/* 위치 고정: bottom 기준이면 콘텐츠 높이에 따라 iOS 툴바가 접히고 펴지며
+   바가 위아래로 움직여 보인다. 변하지 않는 100svh 기준으로 top을 잡아
+   주간/월간·스크롤 여부와 무관하게 항상 같은 자리에 둔다.
+   높이 68px(패딩 6+버튼 54+패딩 6+테두리 2) + 아래 여백 12px = 80px */
+nav.bottom{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+  top:calc(100svh - 80px - env(safe-area-inset-bottom));height:68px;
+  transform:translateZ(0);max-width:560px;margin:0 auto;
   border:1px solid var(--line);border-radius:999px;padding:6px;
   background:color-mix(in srgb,var(--card) 82%,transparent);
   backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
@@ -758,7 +772,9 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 .bottom button:active{background:var(--fill)}
 .bottom .bdg{top:6px}
 #toast{bottom:calc(104px + env(safe-area-inset-bottom))}
-@media(min-width:768px){nav.bottom{bottom:calc(16px + env(safe-area-inset-bottom))}}
+@media(min-width:768px){nav.bottom{bottom:calc(16px + env(safe-area-inset-bottom));top:calc(100svh - 84px - env(safe-area-inset-bottom))}}
+/* 스크롤바 유무로 폭이 바뀌어 바가 흔들리지 않게 */
+html{scrollbar-gutter:stable}
 
 /* ===== 내 스토리 뷰어 (인스타 스토리 전체화면) ===== */
 .story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px}
@@ -999,8 +1015,9 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
     </div>
   </div>
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
-    <button type="button" data-proftab="weekly" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>주간</button>
-    <button type="button" data-proftab="monthly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>월간</button>
+    <span class="prof-tab-indicator" id="profTabIndicator" aria-hidden="true"></span>
+    <button type="button" data-proftab="weekly" class="on" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>주간</button>
+    <button type="button" data-proftab="monthly" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>월간</button>
   </div>
   <div id="profWeekGrid" class="prof-grid" aria-label="주간 기록 그리드"></div>
   <div id="profMonthGrid" class="prof-grid hidden" aria-label="월간 기록 그리드"></div>
@@ -5037,11 +5054,93 @@ function renderCalendar() {
 }
 
 /* ===== 프로필 주간·월간 3열 그리드 ===== */
+function profTabIndex(tab) { return tab === 'monthly' ? 1 : 0; }
+function updateProfTabIndicator(progress) {
+  const ind = $('profTabIndicator');
+  if (!ind) return;
+  const p = (typeof progress === 'number') ? progress : profTabIndex(profTab);
+  ind.style.transform = 'translateX(' + (p * 100) + '%)';
+}
+function setProfTab(tab, dir) {
+  if (tab !== 'weekly' && tab !== 'monthly') return false;
+  if (tab === profTab) { updateProfTabIndicator(); return false; }
+  profTab = tab;
+  weeklyPane = profTab === 'monthly' ? 'calendar' : 'planner';
+  state.liteWeeklyPane = weeklyPane;
+  profDetail = null;
+  saveState(true); renderProfileGrids(); pushNavState();
+  const grid = $(profTab === 'monthly' ? 'profMonthGrid' : 'profWeekGrid');
+  if (grid && dir) {
+    grid.classList.remove('prof-grid-in-left', 'prof-grid-in-right');
+    void grid.offsetWidth;
+    grid.classList.add(dir === 'left' ? 'prof-grid-in-left' : 'prof-grid-in-right');
+  }
+  return true;
+}
+/* 인스타 프로필처럼 좌우 스와이프로 주간/월간 전환.
+   touch-action:pan-y라 세로 스크롤은 그대로, 가로로 우세할 때만 잡는다.
+   스와이프 뒤 따라오는 클릭은 막아 타일이 열리지 않게 한다. */
+let profSwipeSuppressClickUntil = 0;
+function setupProfTabSwipe() {
+  const areas = [$('profTabs'), $('profWeekGrid'), $('profMonthGrid')].filter(Boolean);
+  areas.forEach(el => {
+    el.addEventListener('click', e => {
+      if (Date.now() < profSwipeSuppressClickUntil) {
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+    let start = null;
+    el.addEventListener('pointerdown', e => {
+      if (profDetail) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      start = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, locked: false };
+    });
+    el.addEventListener('pointermove', e => {
+      if (!start || e.pointerId !== start.id) return;
+      start.dx = e.clientX - start.x;
+      start.dy = e.clientY - start.y;
+      if (!start.locked) {
+        if (Math.abs(start.dx) < 14 || Math.abs(start.dx) < Math.abs(start.dy) * 1.4) return;
+        start.locked = true;
+        const ind = $('profTabIndicator');
+        if (ind) ind.classList.add('dragging');
+      }
+      const tabs = $('profTabs');
+      const w = (tabs && tabs.clientWidth) || el.clientWidth || 320;
+      let p = profTabIndex(profTab) - start.dx / w;
+      if (p < 0) p = p * 0.25;
+      if (p > 1) p = 1 + (p - 1) * 0.25;
+      updateProfTabIndicator(p);
+    });
+    const end = e => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = start.dx, dy = start.dy, locked = start.locked;
+      start = null;
+      const ind = $('profTabIndicator');
+      if (ind) ind.classList.remove('dragging');
+      if (!locked) return;
+      profSwipeSuppressClickUntil = Date.now() + 400;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (!setProfTab(dx < 0 ? 'monthly' : 'weekly', dx < 0 ? 'left' : 'right')) {
+          updateProfTabIndicator();
+        }
+      } else {
+        updateProfTabIndicator();
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  });
+}
 function renderProfileGrids() {
   const weekGrid = $('profWeekGrid'), monthGrid = $('profMonthGrid');
   if (!weekGrid || !monthGrid) return;
-  document.querySelectorAll('#profTabs button').forEach(b =>
-    b.classList.toggle('on', b.dataset.proftab === profTab));
+  document.querySelectorAll('#profTabs button').forEach(b => {
+    const on = b.dataset.proftab === profTab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  updateProfTabIndicator();
   const profTabs = $('profTabs');
   if (profTabs) profTabs.classList.toggle('hidden', !!profDetail);
   weekGrid.classList.toggle('hidden', profTab !== 'weekly' || !!profDetail);
@@ -5876,12 +5975,10 @@ function initEvents() {
   if ($('profTabs')) $('profTabs').addEventListener('click', e => {
     const btn = e.target.closest('[data-proftab]');
     if (!btn) return;
-    profTab = btn.dataset.proftab;
-    weeklyPane = profTab === 'monthly' ? 'calendar' : 'planner';
-    state.liteWeeklyPane = weeklyPane;
-    profDetail = null;
-    saveState(true); renderProfileGrids(); pushNavState();
+    setProfTab(btn.dataset.proftab,
+      profTabIndex(btn.dataset.proftab) > profTabIndex(profTab) ? 'left' : 'right');
   });
+  setupProfTabSwipe();
   $('dailyNote').addEventListener('input', e => {
     if (!state.dailyNotes) state.dailyNotes = {};
     state.dailyNotes[state.selectedDate || TODAY] = e.target.value;
@@ -6234,7 +6331,7 @@ window.__lite = {
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
-  setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
+  setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
