@@ -707,9 +707,13 @@ header.top.home-top .logo{position:absolute;left:50%;transform:translateX(-50%)}
 .story-row .highlights{gap:16px;padding:10px 2px 6px}
 .story-row .hl-ring{width:76px;height:76px}
 .story-row .hl:not(.hl-mine) .hl-ring{background:var(--ig-grad);border:0;padding:3px}
-.story-row .hl:not(.hl-mine) .hl-in{border:3px solid var(--bg);font-size:16px}
-.story-row .hl-mine .hl-ring{border:0;padding:0;background:transparent}
-.story-row .hl-mine .hl-in{overflow:hidden}
+.story-row .hl:not(.hl-mine) .hl-in{border:3px solid var(--bg);font-size:16px;font-weight:900}
+.story-row .hl-mine .hl-ring{border:1.5px solid #c9c9cf;padding:3px;background:#f2f2f7}
+html.dark .story-row .hl-mine .hl-ring{border-color:#48484a;background:#1c1c1e}
+.story-row .hl-mine .hl-in{overflow:hidden;background:#e9e9ee;padding:4px}
+html.dark .story-row .hl-mine .hl-in{background:#2c2c2e}
+.story-row .hl-mine .hl-in img{border-radius:999px;border:1px solid rgba(0,0,0,.1);object-fit:cover}
+html.dark .story-row .hl-mine .hl-in img{border-color:rgba(255,255,255,.18)}
 .story-row .hl-mine .hl-plus{background:#000;color:#fff;border:2.5px solid var(--bg);width:25px;height:25px;right:0;bottom:17px;font-size:17px}
 html.dark .story-row .hl-mine .hl-plus{background:#fff;color:#000}
 .story-row .hl>span:not(.hl-plus){font-size:12px}
@@ -750,11 +754,11 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
   <div class="story-row" aria-label="과목 스토리">
     <div class="highlights">
       <button type="button" class="hl hl-mine" data-goto="more" aria-label="내 프로필로 이동"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(16,185,129,.13);color:#047857">재무</div></div><span>재무회계</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(245,158,11,.15);color:#b45309">세법</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(139,92,246,.13);color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(236,72,153,.12);color:#be185d">재정</div></div><span>재정학</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,122,255,.12);color:#005ecb">상법</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0f6ef;color:#047857">재무</div></div><span>재무회계</span></button>
+      <button type="button" class="hl" data-highlight="tax" aria-label="세법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#fef0da;color:#b45309">세법</div></div><span>세법</span></button>
+      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#f0eafe;color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
+      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#fde9f3;color:#be185d">재정</div></div><span>재정학</span></button>
+      <button type="button" class="hl" data-highlight="law" aria-label="상법 일정 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0efff;color:#005ecb">상법</div></div><span>상법</span></button>
     </div>
   </div>
   <div class="card" id="todayPlanCard">
