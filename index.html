@@ -778,6 +778,13 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 .story-slide.ad{background:linear-gradient(160deg,#f59e0b,#d62976 60%,#962fbf)}
 .story-slide.meal{background:linear-gradient(160deg,#065f46,#047857 55%,#0095f6)}
 .story-ad-badge{display:inline-block;background:#fff;color:#111;font-size:12px;font-weight:900;border-radius:6px;padding:3px 8px;margin-bottom:12px}
+.story-slide.ad{justify-content:flex-start;padding-top:104px;overflow-y:auto}
+.ad-place{font-size:15px;font-weight:800;opacity:.95;margin:-12px 0 14px;word-break:keep-all}
+.ad-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ad-chip{background:#fff;color:#111;font-size:13px;font-weight:900;border-radius:999px;padding:6px 12px}
+.ad-map{background:rgba(255,255,255,.94);border-radius:18px;padding:10px 10px 6px;margin-bottom:12px;color:#111}
+.ad-map svg{display:block;width:100%;height:auto}
+.ad-map-cap{font-size:12px;font-weight:700;color:#444;padding:4px 4px 6px;word-break:keep-all}
 .story-slide.subject{background:#000}
 .story-head-av.subj{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:-.03em}
 .story-slide .story-qbtn{position:relative;z-index:3;margin-top:16px}
@@ -3734,32 +3741,66 @@ function storyNowMinutes(now) {
 /* 점심 광고 추천: 減量日記 규칙(상남·혼밥·15,900원 이하·주간 로테이션) 기반 요일별 고정.
    햄버거 주 2~3회(월·목), 떡순튀 주 1회(금), 샐러드/랩 주 1회(수), 나머지는 김밥일번지. */
 function lunchAdForDow(dow) {
+  /* dx/dy: 독서실(원이대로 654) 기준 미니 지도 상대 위치(가게 핀 오프셋) */
+  const burger = { name: '버거킹 창원상남FS점', menu: '치즈와퍼 단품 + 제로콜라',
+    price: '행사 5,500원', kcal: '약 799kcal', address: '창원시 성산구 상남동',
+    dx: 62, dy: -34, walk: '독서실에서 도보권 · 키오스크 혼밥 OK',
+    reason: '주간 로테이션 햄버거 · 감튀 대신 단품+제로로 가볍게' };
+  const kimbap = { name: '김밥일번지 상남점', menu: '새우김밥 + 떡볶이',
+    price: '12,500원', kcal: '약 800kcal 추정', address: '창원시 성산구 상남동',
+    dx: -58, dy: 30, walk: '독서실에서 도보권 · 분식 혼밥 OK',
+    reason: '고정 조합 · 떡순튀 쿼터와 별개 · 예산 여유' };
   const table = {
-    1: { menu: '햄버거 세트 · 제로콜라', price: '15,900원 이하로 맞추기',
-      reason: '주간 로테이션 햄버거 1회차 · 상남에서 혼밥하기 편한 날' },
-    2: { menu: '김밥일번지 새우김밥 + 떡볶이', price: '12,500원',
-      reason: '예산 여유 있는 조합 · 혼밥 OK · 오후 교시 전에 가볍게' },
-    3: { menu: '샐러드 또는 랩', price: '15,900원 이하로 맞추기',
-      reason: '주간 로테이션 샐러드/랩 1회 · 주중 한 번은 가볍게' },
-    4: { menu: '햄버거 세트 · 제로콜라', price: '15,900원 이하로 맞추기',
-      reason: '주간 로테이션 햄버거 2회차 · 목요일은 든든하게' },
-    5: { menu: '떡순튀 (떡볶이·순대·튀김)', price: '15,900원 이하로 맞추기',
+    1: burger,
+    2: kimbap,
+    3: { name: '상남 보울스 포케샐러드', menu: '닭가슴살 현미밥 포케 · 소스 1개만',
+      price: '12,500원', kcal: '520kcal · 단백질 35g', address: '마디미로4번길 9',
+      dx: 18, dy: 44, walk: '독서실에서 도보권 · 피망·파프리카·브로콜리 제외 요청',
+      reason: '주간 로테이션 샐러드/랩 1회 · 대안 슬로우캘리 상남점(상남로 126)' },
+    4: burger,
+    5: { name: '상남동 분식', menu: '떡순튀 (떡볶이·순대·튀김)',
+      price: '15,900원 이하', kcal: '국물 제외 · 떡 조금 남기기', address: '창원시 성산구 상남동',
+      dx: -70, dy: -26, walk: '독서실에서 도보권 · 분식 혼밥 OK',
       reason: '주간 로테이션 떡순튀 1회 · 금요일 보상 메뉴' },
-    6: { menu: '김밥일번지 새우김밥 + 떡볶이', price: '12,500원',
-      reason: '토요일 짧은 점심 · 예산 12,500원으로 가볍게' }
+    6: kimbap
   };
   return table[dow] || table[2];
+}
+function lunchAdMapSvg(ad) {
+  const sx = 130, sy = 92; /* 독서실 ★ */
+  const px = sx + ad.dx, py = sy + ad.dy;
+  return '<svg viewBox="0 0 320 180" role="img" aria-label="독서실에서 ' + escapeHtml(ad.name) + '까지 위치 지도">' +
+    '<rect x="0" y="0" width="320" height="180" rx="12" fill="#eef3ea"/>' +
+    '<path d="M0 92 H320" stroke="#fff" stroke-width="16"/><path d="M130 0 V180" stroke="#fff" stroke-width="14"/>' +
+    '<path d="M0 40 H320 M0 144 H320 M48 0 V180 M228 0 V180" stroke="#fff" stroke-width="7" opacity=".8"/>' +
+    '<path d="M0 92 H320" stroke="#d8d8d8" stroke-width="1.5" stroke-dasharray="7 6"/>' +
+    '<text x="12" y="84" font-size="11" fill="#888" font-weight="700">원이대로</text>' +
+    '<text x="238" y="36" font-size="11" fill="#999" font-weight="700">상남동</text>' +
+    '<path d="M' + sx + ' ' + sy + ' L' + px + ' ' + sy + ' L' + px + ' ' + py + '" fill="none" stroke="#d62976" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>' +
+    '<text x="' + sx + '" y="' + (sy + 6) + '" font-size="22" text-anchor="middle" fill="#f59e0b">★</text>' +
+    '<text x="' + sx + '" y="' + (sy + 24) + '" font-size="11" text-anchor="middle" fill="#111" font-weight="800">독서실</text>' +
+    '<path d="M' + px + ' ' + py + ' c-9-12-13-18-13-25 a13 13 0 1 1 26 0 c0 7-4 13-13 25z" fill="#d62976"/>' +
+    '<circle cx="' + px + '" cy="' + (py - 25) + '" r="5.5" fill="#fff"/>' +
+    '<text x="' + px + '" y="' + (py + 18) + '" font-size="11.5" text-anchor="middle" fill="#111" font-weight="900">' + escapeHtml(ad.name) + '</text>' +
+    '</svg>';
 }
 function storyLunchAdHtml(dow) {
   const ad = lunchAdForDow(dow);
   return '<span class="story-ad-badge">[광고]</span>' +
-    '<div class="story-kicker">점심시간 · 12:40–14:00</div>' +
-    '<h2 class="story-title">점심 뭐 먹지?</h2>' +
+    '<div class="story-kicker">점심시간 · 12:40–14:00 · 오늘의 추천</div>' +
+    '<h2 class="story-title" style="margin-bottom:10px">' + escapeHtml(ad.name) + '</h2>' +
+    '<div class="ad-place">' + escapeHtml(ad.menu) + '</div>' +
+    '<div class="ad-chips"><span class="ad-chip">' + escapeHtml(ad.price) + '</span>' +
+    '<span class="ad-chip">' + escapeHtml(ad.kcal) + '</span>' +
+    '<span class="ad-chip">혼밥 OK</span></div>' +
+    '<div class="ad-map">' + lunchAdMapSvg(ad) +
+    '<div class="ad-map-cap">★ 넥스트스파르타 창원상남 (원이대로 654) → ' +
+    escapeHtml(ad.address) + ' · ' + escapeHtml(ad.walk) + '</div></div>' +
     '<div class="story-rows">' +
-    storyRowHtml('오늘 추천 · ' + ad.menu, ad.reason) +
-    storyRowHtml('예산 · ' + ad.price, '상남 · 혼밥 OK · 12:40–14:00 안에 다녀오기') +
+    storyRowHtml('왜 오늘 이거?', ad.reason) +
+    storyRowHtml('예산 15,900원 이하', '상남 · 12:40–14:00 안에 다녀오기') +
     '</div>' +
-    '<p class="story-empty" style="margin-top:16px">減量日記 추천 참고</p>';
+    '<p class="story-empty" style="margin-top:14px">減量日記 추천 참고</p>';
 }
 function storyPeriodSlideHtml(p, task, nextLabel, nowMin, extraRows) {
   const start = timeToMinutes(p.start), end = timeToMinutes(p.end);
