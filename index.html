@@ -24,7 +24,11 @@ input,select,textarea{background:var(--fill);border:1px solid transparent;border
 input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--card)}
 .wrap{max-width:760px;margin:0 auto;padding:0 14px}
 header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.top-in{display:flex;align-items:center;gap:8px;padding:12px 0 10px}
+.top-in{display:flex;align-items:center;gap:8px;padding:12px 0 10px;position:relative}
+.top-id{display:none;position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;align-items:center;gap:3px}
+.top-id .chev{font-size:12px;font-weight:700}
+header.top.profile-top .top-id{display:flex}
+header.top.profile-top .logo{visibility:hidden}
 .logo{font-weight:900;letter-spacing:-.02em;font-size:17px}
 .logo span{color:inherit}
 .lite-badge{font-size:10px;font-weight:800;background:var(--text);color:var(--bg);border-radius:999px;padding:2px 7px}
@@ -336,7 +340,7 @@ header.top{background:color-mix(in srgb,var(--card) 92%,transparent);border-bott
 .prof-stat-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
 .prof-name{font-weight:700;font-size:14.5px;margin-top:12px}
 .prof-name span{font-weight:400;color:var(--muted)}
-.prof-bio{font-size:13.5px;margin-top:2px}
+.prof-bio{font-size:13.5px;margin-top:12px}
 .prof-date{font-size:12.5px;color:var(--muted)}
 .highlights{display:flex;gap:18px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
 .highlights::-webkit-scrollbar{display:none}
@@ -682,6 +686,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <body>
 <header class="top"><div class="wrap top-in">
   <button type="button" class="logo" id="btnLogo" aria-label="홈으로 이동">da.panda</button>
+  <div class="top-id" id="topProfileId" aria-label="내 아이디">da.panda <span class="chev" aria-hidden="true">⌄</span></div>
   <div class="top-right">
     <button class="icon-btn" id="btnDm" title="DM" aria-label="DM 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="dm-badge hidden" id="dmBadge"></span></button>
     <button class="icon-btn" id="btnSettings" title="설정 및 활동" aria-label="설정 및 활동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg><span class="sync-dot" id="syncDot"></span></button>
@@ -821,7 +826,6 @@ body{word-break:keep-all;overflow-wrap:break-word}
         <button type="button" class="prof-stat-btn" data-highlight="dday" aria-label="시험 일정 보기"><b id="profDday">—</b><span>시험까지</span></button>
       </div>
     </div>
-    <div class="prof-name">da.panda <span>세무사 2027 공스타</span></div>
     <div class="prof-bio" id="ddayTitle"></div>
     <div class="prof-date" id="bannerDate"></div>
     <div class="highlights">
@@ -3211,6 +3215,8 @@ function switchView(v, opts) {
   /* 원본으로 돌아갔을 때도 자연스럽게 열리도록 원본 activeView도 맞춰둠 */
   state.activeView = (v === 'more' || v === 'compose' || v === 'explore') ? 'home' : v;
   try { saveState(true); } catch (e) {}
+  const topHeader = document.querySelector('header.top');
+  if (topHeader) topHeader.classList.toggle('profile-top', v === 'more');
   document.querySelectorAll('section.view').forEach(sec => sec.classList.toggle('on', sec.id === 'view-' + v));
   document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   renderAll();
