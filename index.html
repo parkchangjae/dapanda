@@ -203,6 +203,7 @@ section.view{display:none}section.view.on{display:block}
 .plan-step.done .plan-no{background:rgba(10,138,95,.15);color:var(--ok)}
 .plan-step .pt-t{font-weight:800;font-size:14px}
 .plan-step .pt-s{font-size:12.5px;color:var(--muted);line-height:1.45}
+.plan-step .pt-s.one-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fold{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 .fold summary{font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;list-style:none}
 .fold summary::-webkit-details-marker{display:none}
@@ -2761,6 +2762,18 @@ function todayPlanData() {
   const cu = catchupStats(TODAY);
   return { st, todayLectures: g.today, tomorrowLectures: g.tomorrow, queue, catchup: cu };
 }
+/* 오늘 계획 1교시 한 줄용 짧은 복습 제목: 강의 번호·따라잡기 표시는 빼고 단원명만 */
+function planReviewTitle(r) {
+  let t = reviewDisplayTitle(r);
+  t = t.replace(/^\[따라잡기\]\s*\d{1,2}\/\d{1,2}\s*/, '')
+    .replace(/\s*\d+~\d+강\s*/, ' ')
+    .replace(/\s*\d+강\s*/, ' ')
+    .replace(/문제\s*\d+번\s*·?\s*/g, '')
+    .replace(/\s*·\s*/g, '·')
+    .replace(/\s+/g, ' ').trim();
+  if (/강의 복습$/.test(t)) t = t.replace(/강의 복습$/, '기본 복습');
+  return t || (LECTURE_SUBJECT_SHORT[r.subjectId] || getSubject(r.subjectId).name) + ' 복습';
+}
 function renderTodayPlan() {
   const body = $('todayPlanBody'), tag = $('planPeriodTag');
   if (!body) return;
@@ -2772,8 +2785,9 @@ function renderTodayPlan() {
     : (info.current ? info.current.n + '교시 진행 중'
       : (info.next ? '다음 ' + info.next.n + '교시 ' + info.next.start : '교시 종료'));
   const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
-  const reviewNames = st.withinGoal.slice(0, 3)
-    .map(r => LECTURE_SUBJECT_SHORT[r.subjectId] || getSubject(r.subjectId).name).join(' · ');
+  const reviewTitles = st.withinGoal.map(planReviewTitle);
+  const reviewNames = reviewTitles.slice(0, 2).join(', ') +
+    (reviewTitles.length > 2 ? ' 외 ' + (reviewTitles.length - 2) + '건' : '');
   const lecNames = d.todayLectures.map(l =>
     LECTURE_SUBJECT_SHORT[l.subjectId] + ' ' + l.slot + ' (' + lectureUploadNote(l, TODAY) + ')').join(' · ');
   const tomorrowNames = d.tomorrowLectures.map(l =>
@@ -2782,19 +2796,17 @@ function renderTodayPlan() {
     ? (st.doneToday ? '복습 목표 완료 · 이제 강의·진도 차례예요.'
       : '오늘 복습은 없어요 · 강의·진도부터 가면 돼요.')
     : '복습 ' + st.remainingMinutes + '분 먼저, 그다음 강의·진도예요.';
-  const step = (no, done, title, sub) =>
+  const step = (no, done, title, sub, subClass, subTitle) =>
     '<div class="plan-step' + (done ? ' done' : '') + '"><span class="plan-no">' +
     (done ? '✓' : no) + '</span><div class="grow"><div class="pt-t">' + title +
-    '</div><div class="pt-s">' + sub + '</div></div></div>';
+    '</div><div class="pt-s' + (subClass ? ' ' + subClass : '') + '"' +
+    (subTitle ? ' title="' + escapeHtml(subTitle) + '"' : '') + '>' + sub + '</div></div></div>';
   let html = '<p class="plan-line">' + summary + '</p><div class="plan-steps">';
   html += step(1, goalMet && st.doneToday > 0,
     (isSunday ? '자율 복습' : '1교시 복습') + ' · ' +
       (goalMet ? st.doneMinutes + '분 완료' : st.remainingMinutes + '분 남음'),
-    st.due.length
-      ? '우선순위 ' + st.withinGoal.length + '건 · ' + st.withinMinutes + '분' +
-        (reviewNames ? ' (' + reviewNames + ')' : '') +
-        (st.overdue.length ? ' · 밀림 ' + st.overdue.length + '건 포함' : '')
-      : '오늘·밀린 복습 없음');
+    st.due.length ? escapeHtml(reviewNames) : '오늘·밀린 복습 없음',
+    st.due.length ? 'one-line' : '', reviewTitles.join(', '));
   html += step(2, false, '오늘 강의 · 진도',
     d.todayLectures.length ? lecNames : '오늘 학원 강의 없음 · 큐 진도로 채우세요');
   html += step(3, false, '예습 한 줄',
