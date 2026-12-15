@@ -463,6 +463,12 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 .fa-btn svg{width:25px;height:25px}
 .fa-btn.liked{color:#ff3040}
 .fa-btn.liked svg path{fill:#ff3040;stroke:#ff3040}
+/* 피드 사진 더블탭 좋아요: 인스타처럼 큰 하트가 가운데서 터졌다 사라짐 */
+.banner-heart{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;z-index:4;pointer-events:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));animation:bannerHeart .72s cubic-bezier(.22,1,.36,1) both}
+@keyframes bannerHeart{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.12);opacity:1}45%{transform:scale(.96)}70%{transform:scale(1);opacity:1}100%{transform:scale(1.05) translateY(-8px);opacity:0}}
+.fa-btn.like-pop svg{animation:likePop .38s cubic-bezier(.22,1,.36,1)}
+@keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.banner-heart,.fa-btn.like-pop svg{animation:none}}
 .feed-caption{margin:2px 0 0;font-size:13.5px}
 .pin-tag{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 7px;vertical-align:2px}
 .feed-recent-title{margin:14px 0 4px;font-size:13px;color:var(--muted)}
@@ -6237,10 +6243,35 @@ window.__lite = {
 };
 
 
-/* 피드 액션: 좋아요 토글 + 작성/주간 이동 */
+/* 피드 액션: 좋아요 토글 + 작성/주간 이동.
+   인스타처럼 배너(사진)를 더블탭하면 큰 하트가 터지며 좋아요가 켜진다
+   (더블탭으로는 꺼지지 않고, 하트 버튼으로만 취소). */
+function setFeedLiked(btn, on) {
+  if (!btn) return;
+  btn.classList.toggle('liked', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (on) { btn.classList.remove('like-pop'); void btn.offsetWidth; btn.classList.add('like-pop'); }
+}
+let bannerLastTapAt = 0;
 document.addEventListener('click', e => {
   const like = e.target.closest('[data-like]');
-  if (like) { like.classList.toggle('liked'); return; }
+  if (like) { setFeedLiked(like, !like.classList.contains('liked')); return; }
+  const banner = e.target.closest('#banner');
+  if (banner) {
+    const now = Date.now();
+    if (now - bannerLastTapAt < 340) {
+      bannerLastTapAt = 0;
+      const heart = document.createElement('span');
+      heart.className = 'banner-heart';
+      heart.setAttribute('aria-hidden', 'true');
+      heart.innerHTML = '<svg viewBox="0 0 24 24" width="92" height="92"><path fill="#fff" d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg>';
+      banner.appendChild(heart);
+      setTimeout(() => heart.remove(), 760);
+      const post = banner.closest('.feed-post');
+      setFeedLiked(post && post.querySelector('[data-like]'), true);
+    } else bannerLastTapAt = now;
+    return;
+  }
   const go = e.target.closest('[data-goto]');
   if (go) switchView(go.dataset.goto);
 });
