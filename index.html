@@ -3447,39 +3447,228 @@ function storyRowHtml(title, sub) {
     (sub ? '<span>' + escapeHtml(sub) + '</span>' : '') + '</div>';
 }
 
-/* 오늘 전체 스케줄 타임테이블 장: 매일 그날 교시·강의·복습·큐로 자동 생성 */
+/* 오늘 전체 스케줄 타임테이블 장: 매일 그날 교시·강의·복습·큐로 자동 생성.
+   '진도·문제풀이·강의' 같은 막연한 문구는 쓰지 않는다. 내장 학원 시간표와
+   커리큘럼(최근 업로드 단원명·페이지·러닝타임), 복습 항목, 큐를 판단해
+   교시마다 실제 할 일을 적는다. 빈 교시는 미수강 업로드 강의 → 당일 강의
+   문제풀이(직전 단원+페이지) → 다음 강의 예습(단원명) → 약한 과목 문제풀이 순.
+   재정학 객관식 시작(2027-01-05) 전에는 화·금 한 교시를 재정학 감각 유지로
+   고정하고, 그 교시에 강의가 있으면 다음 빈 교시로 옮긴다. */
+const KNOWN_LECTURE_UNITS = {
+  '2026-12-16|tax': '부가가치세법 마무리 · 소득세법 시작'
+};
+function ttPagesOf(lecs) {
+  const pages = [];
+  (lecs || []).forEach(l => {
+    const m = String(l.title || '').match(/\(([^()]*p\.[^()]*)\)/);
+    if (m && !pages.includes(m[1])) pages.push(m[1]);
+  });
+  return pages.join(', ');
+}
+function ttBatch(subjectId, dateStr) {
+  const lecs = curriculumLecturesOn(subjectId, dateStr);
+  if (!lecs.length) return null;
+  const names = [];
+  lecs.forEach(l => {
+    const t = curriculumShortTitle(l.title).replace(/\s*문제\s*\d+.*$/, '').trim();
+    if (t && !/^문제\s*\d+번$/.test(t) && t !== '프린트물' && !names.includes(t)) names.push(t);
+  });
+  const minutes = lecs.reduce((a, l) => a + (Number(l.minutes) || 0), 0);
+  return { lecs, date: dateStr, names: names.length ? names : lecs.map(l => curriculumShortTitle(l.title)),
+    pages: ttPagesOf(lecs), minutes, fastMinutes: minutes ? Math.ceil(minutes / 1.5) : 0,
+    range: lecs.length > 1 ? lecs[0].no + '~' + lecs[lecs.length - 1].no + '강' : lecs[0].no + '강' };
+}
+function ttLatestBatch(subjectId) {
+  const c = curriculumOf(subjectId);
+  if (!c || !c.lectures.length) return null;
+  const date = c.lectures.map(l => l.date).sort().slice(-1)[0];
+  return ttBatch(subjectId, date);
+}
+function ttBatchLabel(subjectId, batch) {
+  return LECTURE_SUBJECT_LABEL[subjectId] + ' ' + batch.names.join('·') +
+    ' (' + batch.range + (batch.pages ? ', ' + batch.pages : '') + ')';
+}
+function ttNextUnitLabel(lec) {
+  const known = KNOWN_LECTURE_UNITS[lec.date + '|' + lec.subjectId];
+  if (known) return LECTURE_SUBJECT_LABEL[lec.subjectId] + ' ' + known;
+  if (lec.subjectId === 'fin' && lec.date <= '2026-12-22')
+    return '중급회계 첫 강의 · 교재 목차와 재무제표 파트';
+  if (lec.subjectId === 'pub' && lec.date <= '2027-01-05')
+    return '재정학 객관식 첫 강의 · 교재 목차와 공공재·외부성 파트';
+  if (lec.subjectId === 'law' && lec.date >= '2027-01-18' && lec.date <= '2027-01-20')
+    return '상법 객관식 첫 강의 · 회사법 통칙';
+  const batch = ttLatestBatch(lec.subjectId);
+  if (batch) {
+    const nextNo = Math.max.apply(null, batch.lecs.map(l => Number(l.no) || 0)) + 1;
+    return LECTURE_SUBJECT_LABEL[lec.subjectId] + ' ' + nextNo + '강부터 · ' +
+      batch.names[batch.names.length - 1] + ' 다음 단원';
+  }
+  return lec.title.replace(/\s*\([^()]*\)\s*$/, '') + ' ' + fmtDateKo(lec.date) + ' ' + lec.slot + '분';
+}
+function ttLectureTask(lec) {
+  const batch = ttBatch(lec.subjectId, lec.date);
+  if (batch) return { task: ttBatchLabel(lec.subjectId, batch) + ' 강의 듣기',
+    sub: '업로드 완료 · ' + batch.minutes + '분 → 1.5배속 약 ' + batch.fastMinutes + '분',
+    fastMinutes: batch.fastMinutes };
+  const unit = ttNextUnitLabel(lec);
+  return { task: unit + (unit.indexOf(fmtDateKo(lec.date)) >= 0 ? '' :
+      ' (' + fmtDateKo(lec.date) + ' ' + lec.slot + '분)') + ' 강의 듣기',
+    sub: fmtDateKo(lec.date) + ' ' + lec.slot + ' · ' + lectureUploadNote(lec, TODAY) +
+      ' · ' + (HIGHLIGHT_INSTRUCTOR[lec.subjectId] || ''),
+    fastMinutes: 0 };
+}
+function ttProblemTask(subjectId) {
+  const batch = ttLatestBatch(subjectId);
+  if (batch) return { task: LECTURE_SUBJECT_LABEL[subjectId] + ' ' + batch.names.join('·') + ' 문제풀이',
+    sub: '직전 단원 ' + batch.range + (batch.pages ? ' · ' + batch.pages : '') + ' · 스스로 풀고 틀린 것만 표시' };
+  if (subjectId === 'law') return { task: '상법 기본 강의 문제풀이',
+    sub: TODAY < '2027-01-18' ? '기본반 최근 범위 · 회사법 통칙부터' : '객관식 최근 범위 · 회사법 통칙부터' };
+  if (subjectId === 'fin') return { task: TODAY < '2026-12-22' ? '재무회계 기출 문제풀이' : '중급회계 최근 강의 단원 문제풀이',
+    sub: TODAY < '2026-12-22' ? '중급회계 시작(12/22) 전 감각 유지' : '강의 들은 단원 교재 문제부터' };
+  if (subjectId === 'pub') return { task: TODAY < '2027-01-05' ? '재정학 감각 유지: 이론요약 + 기출 문제풀이' : '재정학 객관식 단원 문제풀이',
+    sub: TODAY < '2027-01-05' ? '객관식 시작(2027-01-05) 전 주 2회 · 화·금 고정' : '객관식 최근 범위부터' };
+  return { task: getSubject(subjectId).name + ' 기출 문제풀이', sub: '최근 범위부터' };
+}
+function ttWeakSubjectId() {
+  const ids = ['fin', 'tax', 'cost', 'pub', 'law'];
+  const overdue = {}, recent = {};
+  ids.forEach(id => { overdue[id] = 0; recent[id] = 0; });
+  (state.reviews || []).forEach(r => {
+    if (!r.liteArchived && r.isSpaced && r.status === 'pending' && r.nextReviewDate < TODAY &&
+        overdue[r.subjectId] != null) overdue[r.subjectId]++;
+  });
+  const from = addDays(TODAY, -7);
+  (state.logs || []).forEach(l => {
+    if (l.date >= from && l.date <= TODAY && recent[l.subjectId] != null)
+      recent[l.subjectId] += Number(l.durationMinutes) || 0;
+  });
+  const active = ids.filter(id =>
+    (id !== 'fin' || TODAY >= '2026-12-15') && (id !== 'pub' || TODAY >= '2026-12-15'));
+  return active.slice().sort((a, b) =>
+    (overdue[b] - overdue[a]) || (recent[a] - recent[b]))[0] || 'tax';
+}
+function ttBatchWatched(subjectId, batch) {
+  const tokens = batch.names.concat(batch.lecs.map(l => l.no + '강'));
+  return (state.logs || []).some(l => l.subjectId === subjectId && l.date >= batch.date &&
+    tokens.some(t => t && String(l.content || '').indexOf(t) >= 0));
+}
 function storyTimetableHtml(d, st) {
   const dow = parseISO(TODAY).getDay();
   const info = currentPeriodInfo();
   const nowMin = info.minutes;
   const reviewNames = st.withinGoal.map(planReviewTitle).join(', ');
-  const tomorrowNames = d.tomorrowLectures.map(l =>
-    LECTURE_SUBJECT_SHORT[l.subjectId] + ' ' + l.slot).join(' · ');
+  const periods = periodsForDate(TODAY);
   const tasks = {};
-  const put = (n, task, sub) => { if (!tasks[n]) tasks[n] = { task, sub: sub || '' }; };
+  const put = (n, task, sub) => { if (n && !tasks[n]) tasks[n] = { task, sub: sub || '' }; };
+  const append = (n, task, sub) => {
+    if (!n) return;
+    if (!tasks[n]) { put(n, task, sub); return; }
+    if (tasks[n].task.indexOf(task) >= 0) return;
+    tasks[n].task += ' → ' + task;
+    if (sub) tasks[n].sub = tasks[n].sub ? tasks[n].sub + ' · ' + sub : sub;
+  };
+  const spillOnly = new Set();
+  const freePeriods = () => periods.map(p => p.n).filter(n => n > 1 && !tasks[n]);
+  const lecturePeriod = lec => lec.date < TODAY
+    ? (periods.map(p => p.n).find(n => n > 1 && (!tasks[n] || spillOnly.has(n))) || 2)
+    : lec.slot === '오전' ? (dow === 6 ? 3 : 4)
+    : (dow === 6 ? 4 : 6);
+
   if (dow !== 0) {
-    put(1, '복습 먼저' + (st.due.length ? ' · ' + st.remainingMinutes + '분' : ''),
-      st.due.length ? reviewNames : '오늘·밀린 복습 없음');
-    d.todayLectures.forEach(l => {
-      const name = LECTURE_SUBJECT_SHORT[l.subjectId] + ' 강의 · ' + l.title;
-      const note = lectureUploadNote(l, TODAY);
-      if (l.date < TODAY) put(2, name, note);
-      else if (l.slot === '오전') put(dow === 6 ? 3 : 4, name, note);
-      else if (l.slot === '오후') put(dow === 6 ? 4 : 6, name, note);
-      else put(dow === 6 ? 4 : 6, '예습 · ' + name, note);
+    if (st.due.length) put(1, '복습: ' + reviewNames,
+      '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분');
+    else {
+      const weak = ttProblemTask(ttWeakSubjectId());
+      put(1, weak.task, '오늘·밀린 복습 없음 · ' + weak.sub);
+    }
+
+    /* 1) 미수강 업로드 강의: 어제 올라온 커리큘럼 배치 중 기록에 없는 것 */
+    const uploaded = ['tax', 'cost'].map(id => ({ id, batch: ttLatestBatch(id) }))
+      .filter(x => x.batch && x.batch.date < TODAY && x.batch.date === addDays(TODAY, -1) &&
+        !ttBatchWatched(x.id, x.batch))
+      .sort((a, b) => a.batch.date.localeCompare(b.batch.date));
+    uploaded.forEach(x => {
+      const free = freePeriods()[0];
+      if (!free) return;
+      put(free, ttBatchLabel(x.id, x.batch) + ' 강의 듣기',
+        fmtDateKo(x.batch.date) + ' 업로드분 · ' + x.batch.minutes + '분 → 1.5배속 약 ' +
+        x.batch.fastMinutes + '분');
+      if (x.batch.fastMinutes > 100) {
+        const next = periods.map(p => p.n).find(n => n > free);
+        if (next) { if (!tasks[next]) spillOnly.add(next);
+          append(next, LECTURE_SUBJECT_LABEL[x.id] + ' ' +
+          x.batch.names[x.batch.names.length - 1] + ' 마무리',
+          '앞 교시에서 이어서 약 ' + (x.batch.fastMinutes - 100) + '분'); }
+      }
     });
+
+    /* 1-2) 어제 강의 중 커리큘럼이 없는 과목(상법 기본 등)은 업로드분으로 이른 교시에.
+       세법·원가는 위 커리큘럼 배치로 이미 배치되므로 중복하지 않는다. */
+    lecturesOn(addDays(TODAY, -1))
+      .filter(lec => !ttBatch(lec.subjectId, lec.date))
+      .filter(lec => !(state.logs || []).some(l => l.subjectId === lec.subjectId &&
+        l.date >= lec.date && String(l.content || '').indexOf(LECTURE_SUBJECT_LABEL[lec.subjectId]) >= 0))
+      .forEach(lec => {
+        const t = ttLectureTask(lec);
+        const target = lecturePeriod(lec);
+        if (!tasks[target]) put(target, t.task, t.sub);
+        else if (spillOnly.has(target)) { append(target, t.task, t.sub); spillOnly.delete(target); }
+        else append(freePeriods()[0] || target, t.task, t.sub);
+      });
+
+    /* 2) 학원 강의: 어제 저녁분은 이른 교시, 오늘 오전분은 오후 교시,
+          오늘 오후분은 저녁 교시(업로드 시차). 저녁 강의는 내일 시청이라 예습으로. */
+    d.todayLectures.forEach(lec => {
+      if (lec.date === TODAY && lec.slot === '저녁') return;
+      const t = ttLectureTask(lec);
+      const target = lecturePeriod(lec);
+      if (!tasks[target]) put(target, t.task, t.sub);
+      else if (spillOnly.has(target)) { append(target, t.task, t.sub); spillOnly.delete(target); }
+      else append(freePeriods()[0] || target, t.task, t.sub);
+      if (t.fastMinutes > 100) {
+        const next = periods.map(p => p.n).find(n => n > target);
+        if (next) { if (!tasks[next]) spillOnly.add(next);
+          append(next, LECTURE_SUBJECT_LABEL[lec.subjectId] + ' 강의 마무리',
+          '앞 교시에서 이어서 약 ' + (t.fastMinutes - 100) + '분'); }
+      }
+    });
+
+    /* 3) 재정학 주 2회(화·금) 고정: 객관식 시작 전까지, 강의 교시면 다음 빈 교시로 */
+    if ((dow === 2 || dow === 5) && TODAY < '2027-01-05') {
+      const pref = [5, 3, 4, 2, 6].find(n => periods.some(p => p.n === n) && !tasks[n]);
+      const pub = ttProblemTask('pub');
+      if (pref) put(pref, pub.task, pub.sub);
+    }
+
+    /* 4) 공부 큐: 사용자가 담은 실제 내용 */
     (d.queue || []).forEach(q => {
-      const free = periodsForDate(TODAY).map(p => p.n).find(n => n > 1 && !tasks[n]);
-      if (free) put(free, '큐 · ' + (q.text || '공부 내용'),
-        getSubject(q.subjectId).name);
+      const free = freePeriods()[0];
+      if (free) put(free, getSubject(q.subjectId).name + ' ' + (q.text || '큐 내용'),
+        '공부 큐 · 끝나면 열품타 매칭으로 기록');
     });
-    const last = dow === 6 ? 4 : 6;
-    if (!tasks[last] && tomorrowNames) put(last, '예습 한 줄', '내일 ' + tomorrowNames + ' 제목·범위 훑기');
-    periodsForDate(TODAY).forEach(p => {
-      if (!tasks[p.n]) put(p.n, p.n === 2 ? '진도 · 문제풀이' : '강의 · 진도',
-        d.queue.length ? '큐 끝나면 문제풀이' : '큐에 오늘 할 내용 담기');
+
+    /* 5) 빈 교시 우선순위 채움 */
+    const fills = [];
+    const seenFill = new Set(Object.values(tasks).map(t => t.task));
+    const addFill = t => { if (t && !seenFill.has(t.task)) { seenFill.add(t.task); fills.push(t); } };
+    d.todayLectures.forEach(lec => addFill(ttProblemTask(lec.subjectId)));
+    uploaded.forEach(x => addFill(ttProblemTask(x.id)));
+    d.tomorrowLectures.forEach(lec => addFill({
+      task: ttNextUnitLabel(lec) + ' 예습',
+      sub: '내일 ' + lec.slot + ' 강의 · 제목·범위 훑고 막히는 곳 표시' }));
+    d.todayLectures.filter(l => l.date === TODAY && l.slot === '저녁').forEach(lec => addFill({
+      task: ttNextUnitLabel(lec) + ' 예습',
+      sub: '오늘 저녁 강의 · ' + lectureUploadNote(lec, TODAY) + ' 후 시청' }));
+    addFill(ttProblemTask(ttWeakSubjectId()));
+    ['tax', 'cost', 'law', 'fin', 'pub'].forEach(id => addFill(ttProblemTask(id)));
+    periods.forEach(p => {
+      if (!tasks[p.n]) {
+        const f = fills.shift() || ttProblemTask(ttWeakSubjectId());
+        put(p.n, f.task, f.sub);
+      }
     });
   }
+
   const row = (time, task, sub, cls, isNow) =>
     '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + escapeHtml(time) +
     '</span><span class="story-tt-task">' + escapeHtml(task) +
@@ -3487,15 +3676,22 @@ function storyTimetableHtml(d, st) {
     (isNow ? '<span class="story-tt-now">지금</span>' : '') + '</div>';
   let rows = '';
   if (dow === 0) {
-    rows = row('자율', '가볍게 복습', st.due.length ? reviewNames : '밀린 복습 없음', '', false) +
-      row('자율', '공부 큐 진도', d.queue.length ? d.queue.length + '건 대기 중' : '큐 비어 있음', '', false) +
-      row('자율', '예습 한 줄', tomorrowNames ? '내일 ' + tomorrowNames : '내일 강의 없음', '', false) +
+    const weak = ttProblemTask(ttWeakSubjectId());
+    const tomorrow = d.tomorrowLectures[0];
+    rows = row('자율', st.due.length ? '복습: ' + reviewNames : weak.task,
+        st.due.length ? '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분' : weak.sub, '', false) +
+      row('자율', d.queue.length
+          ? getSubject(d.queue[0].subjectId).name + ' ' + (d.queue[0].text || '큐 내용')
+          : ttProblemTask('tax').task,
+        d.queue.length ? '공부 큐 · 끝나면 열품타 매칭으로 기록' : ttProblemTask('tax').sub, '', false) +
+      row('자율', tomorrow ? ttNextUnitLabel(tomorrow) + ' 예습' : ttProblemTask('cost').task,
+        tomorrow ? '내일 ' + tomorrow.slot + ' 강의 · 제목·범위 훑기' : ttProblemTask('cost').sub, '', false) +
       row('자율', '휴식', '일요일은 쉬는 날', 'meal', false);
   } else {
     const mealAfter = dow === 6 ? { 2: ['12:40–14:00', '점심'] }
       : { 2: ['12:40–14:00', '점심'], 4: ['17:40–18:40', '저녁'] };
     info.periods.forEach(p => {
-      const t = tasks[p.n] || { task: p.kind, sub: '' };
+      const t = tasks[p.n] || ttProblemTask(ttWeakSubjectId());
       rows += row(p.n + '교시 ' + p.start + '–' + p.end, t.task, t.sub,
         p.status === 'current' ? 'current' : (p.status === 'done' ? 'done' : ''),
         p.status === 'current');
