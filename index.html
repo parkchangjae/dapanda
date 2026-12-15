@@ -651,7 +651,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .rf-goal{display:block}
 .rf-goal .gl{display:block;margin:0 0 6px}
 .rf-goal-seg{display:flex;background:var(--fill);border-radius:10px;padding:3px;gap:3px}
-.rf-goal-seg .pill{flex:1;min-width:0;min-height:38px;padding:6px 2px;border-radius:8px;font-size:12.5px;white-space:nowrap;justify-content:center}
+.rf-goal-seg .pill{flex:1;min-width:0;min-height:38px;padding:6px 0;border-radius:8px;font-size:13px;white-space:nowrap;justify-content:center;overflow:hidden}
 .rf-goal-seg .pill.on{background:var(--text);color:var(--bg)}
 /* 토스트: 작고 둥근 알약 */
 #toast{width:max-content;max-width:min(84vw,420px);padding:9px 15px;font-size:13px;line-height:1.35;border-radius:999px;bottom:calc(80px + env(safe-area-inset-bottom));word-break:keep-all;box-shadow:0 6px 20px rgba(0,0,0,.18)}
@@ -1937,7 +1937,7 @@ function reviewGoalPillsHtml() {
   const goal = reviewDailyGoalMinutes();
   return '<div class="rf-goal"><span class="gl">하루 복습 목표 시간</span><div class="rf-goal-seg">' +
     REVIEW_GOAL_MINUTES_OPTIONS.map(m =>
-      '<button type="button" class="pill' + (goal === m ? ' on' : '') + '" data-action="review-goal" data-goal="' + m + '">' + m + '분' + (m === 100 ? ' · 1교시' : '') + '</button>').join('') +
+      '<button type="button" class="pill' + (goal === m ? ' on' : '') + '" data-action="review-goal" data-goal="' + m + '">' + m + '분' + '</button>').join('') +
     '</div></div>';
 }
 function redistributeButtonHtml(stats) {
@@ -2613,17 +2613,15 @@ function renderCatchup() {
   const plan = catchupPlan(TODAY);
   const parts = ['fin', 'tax', 'cost', 'pub', 'law'].filter(id => st.bySubject[id])
     .map(id => LECTURE_SUBJECT_LABEL[id] + ' ' + st.bySubject[id] + '회').join(' · ');
-  let html = '<div class="catchup"><div class="row"><h3 class="grow">따라잡기 계획</h3>' +
+  let html = '<div class="catchup"><div class="row"><h3 class="grow">따라잡기</h3>' +
     '<span class="tag' + (st.unregistered ? ' due' : '') + '">' +
     (st.unregistered ? '미등록 ' + st.unregistered + '건' : '전부 등록됨') + '</span></div>' +
-    '<p class="small muted" style="margin:4px 0 0">오늘까지 진행된 강의 ' + st.total + '회' +
-    (parts ? ' (' + parts + ')' : '') + ' 중 복습 등록 ' + st.registered + '건 · 1차 이상 완료 ' +
-    st.completed + '건</p>';
+    '<p class="small muted" style="margin:4px 0 0">강의 ' + st.total + '회 중 등록 ' + st.registered + '건 · 완료 ' + st.completed + '건</p>';
   if (st.total) {
     html += '<div class="rf-progress"><i class="ok" style="width:' +
       Math.round(st.completed / st.total * 100) + '%"></i></div>' +
-      '<p class="small muted" style="margin:0">따라잡기 진행률 ' + st.completed + ' / ' + st.total + '건' +
-      (st.lastPlannedDate ? ' · 등록분 마지막 예정 ' + fmtDateKo(st.lastPlannedDate) : '') + '</p>';
+      '<p class="small muted" style="margin:0">' + st.completed + ' / ' + st.total + '건' +
+      (st.lastPlannedDate ? ' · 마지막 예정 ' + fmtDateKo(st.lastPlannedDate) : '') + '</p>';
   }
   if (targets.length) {
     html += '<div class="cu-list">' + targets.slice(0, 6).map(lec => {
@@ -2636,23 +2634,18 @@ function renderCatchup() {
     if (targets.length > 6) {
       html += '<p class="small muted" style="margin:6px 0 0">외 ' + (targets.length - 6) + '건 더 있어요 (날짜순).</p>';
     }
-    html += '<p class="cu-plan">하루 ' + plan.goalMinutes + '분 목표(일요일 ' +
-      Math.floor(plan.goalMinutes / 2) + '분 이하)로 내일(' + fmtDateKo(plan.startDate) + ')부터 배치하면 <b>' +
-      fmtDateKo(plan.endDate) + '</b>까지 끝나요.<br>' +
-      escapeHtml(catchupPlanText(plan)).replace(/\n/g, '<br>') + '</p>' +
+    html += '<p class="cu-plan">내일(' + fmtDateKo(plan.startDate) + ')부터 배치하면 <b>' + fmtDateKo(plan.endDate) + '</b>까지 끝나요.</p>' +
       '<button type="button" class="btn primary block" data-action="catchup-register" style="margin-top:10px">' +
-      '따라잡기 복습 ' + targets.length + '건 일괄 등록</button>';
+      targets.length + '건 일괄 등록</button>';
   } else if (st.total) {
     html += '<p class="small muted" style="margin:8px 0 0">진행된 강의는 전부 복습 큐에 들어가 있어요. ' +
       '새 강의가 지나면 여기에 다시 나타나요.</p>';
   }
   const pull = catchupPullForwardPlan(TODAY);
   if (pull.changed.length) {
-    html += '<p class="cu-plan">보관 정리로 빈 날짜가 생겼어요. 따라잡기 ' + pull.changed.length +
-      '건을 내일(' + fmtDateKo(pull.startDate) + ')부터 앞당겨 배치하면 <b>' +
-      fmtDateKo(pull.endDate) + '</b>까지 끝나요.</p>' +
+    html += '<p class="cu-plan">빈 날짜가 생겼어요. 앞당기면 <b>' + fmtDateKo(pull.endDate) + '</b>까지 끝나요.</p>' +
       '<button type="button" class="btn primary block" data-action="catchup-pull-forward" style="margin-top:10px">' +
-      '따라잡기 내일부터 앞당겨 재배치</button>';
+      '내일부터 앞당겨 재배치</button>';
   }
   el.innerHTML = html + '</div>';
 }
@@ -3712,7 +3705,7 @@ function renderProfileGrids() {
     const md = d => (parseISO(d).getMonth() + 1) + '/' + parseISO(d).getDate();
     return '<button type="button" class="prof-tile' + (monday === THIS_MONDAY ? ' this' : '') +
       '" data-prof-week="' + monday + '" aria-label="' + md(monday) + ' 주간플래너 열기">' +
-      '<span class="pt-period">' + md(monday) + ' – ' + md(sunday) + (monday === THIS_MONDAY ? ' · 이번 주' : '') + '</span>' +
+      '<span class="pt-period">' + (monday === THIS_MONDAY ? '이번 주' : md(monday) + ' – ' + md(sunday)) + '</span>' +
       '<span><span class="pt-total">' + formatShortTime(total) + '</span>' +
       '<span class="pt-dots">' + subIds.map(id => '<i style="background:' + getSubject(id).color + '"></i>').join('') + '</span></span>' +
       '<span class="pt-meta">기록 ' + wlogs.length + '건</span></button>';
