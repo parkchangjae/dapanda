@@ -3800,8 +3800,20 @@ function storyNowMinutes(now) {
   const dt = (now && typeof now.getHours === 'function') ? now : new Date();
   return dt.getHours() * 60 + dt.getMinutes();
 }
-/* 점심 광고 추천: 減量日記 규칙(상남·혼밥·15,900원 이하·주간 로테이션) 기반 요일별 고정.
+/* 점심 광고 추천: 減量日記 오늘의 추천과 항상 같게 맞춘다.
+   날짜별 override(채팅 추천 동기화)가 있으면 그 메뉴를, 없으면
+   減量日記 규칙(상남·혼밥·15,900원 이하·주간 로테이션) 요일별 고정을 쓴다.
    햄버거 주 2~3회(월·목), 떡순튀 주 1회(금), 샐러드/랩 주 1회(수), 나머지는 김밥일번지. */
+const LUNCH_AD_OVERRIDES = {
+  '2026-12-16': { name: 'KFC 창원상남동', menu: '징거버거 단품 + 제로콜라',
+    price: '행사 3,900원', kcal: '약 553kcal · 단백질 33g', address: '원이대로 658',
+    dx: 30, dy: -20, walk: '독서실 바로 근처 · 키오스크 혼밥 OK',
+    reason: '징거 3,900원 행사(12/21까지) · 사이드 없이 단품+제로 · 버거 쿼터 이번 주 2번째' }
+};
+function lunchAdForDate(dateISO, dow) {
+  if (dateISO && LUNCH_AD_OVERRIDES[dateISO]) return LUNCH_AD_OVERRIDES[dateISO];
+  return lunchAdForDow(dow);
+}
 function lunchAdForDow(dow) {
   /* dx/dy: 독서실(원이대로 654) 기준 미니 지도 상대 위치(가게 핀 오프셋) */
   const burger = { name: '버거킹 창원상남FS점', menu: '치즈와퍼 단품 + 제로콜라',
@@ -3846,8 +3858,8 @@ function lunchAdMapSvg(ad) {
     '<text x="' + px + '" y="' + (py + 18) + '" font-size="11.5" text-anchor="middle" fill="#111" font-weight="900">' + escapeHtml(ad.name) + '</text>' +
     '</svg>';
 }
-function storyLunchAdHtml(dow) {
-  const ad = lunchAdForDow(dow);
+function storyLunchAdHtml(dow, dateISO) {
+  const ad = lunchAdForDate(dateISO || TODAY, dow);
   return '<span class="story-ad-badge">[광고]</span>' +
     '<div class="story-kicker">점심시간 · 12:40–14:00 · 오늘의 추천</div>' +
     '<h2 class="story-title" style="margin-bottom:10px">' + escapeHtml(ad.name) + '</h2>' +
@@ -6223,7 +6235,7 @@ window.__lite = {
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
-  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
     paused: storyPlayPaused, holdPaused: storyHoldPaused,
