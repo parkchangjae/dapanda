@@ -1801,10 +1801,10 @@ function prioritizedReviews(list) {
   return picked;
 }
 function dueReviews() {
-  return prioritizedReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate <= TODAY));
+  return prioritizedReviews(visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate <= TODAY)));
 }
 function spacedDueReviews() {
-  return prioritizedReviews(state.reviews.filter(r => r.isSpaced && r.status === 'pending' && r.nextReviewDate <= TODAY));
+  return prioritizedReviews(visibleReviews(state.reviews.filter(r => r.isSpaced && r.status === 'pending' && r.nextReviewDate <= TODAY)));
 }
 /* ===== 교시 시간표 (1교시 = 100분) =====
    월~금 1~6교시, 토요일 1~4교시, 일요일 자율. 1교시는 복습, 나머지는 진도/강의. */
@@ -1902,7 +1902,7 @@ function sumReviewMinutes(list) {
   return (list || []).reduce((a, r) => a + reviewEstimatedMinutes(r), 0);
 }
 function reviewsDoneTodayList() {
-  return state.reviews.filter(r => r.isSpaced && r.lastReviewedDate === TODAY &&
+  return state.reviews.filter(r => !r.liteArchived && r.isSpaced && r.lastReviewedDate === TODAY &&
     (r.status === 'done' || r.nextReviewDate > TODAY));
 }
 function reviewsDoneToday() { return reviewsDoneTodayList().length; }
@@ -1964,7 +1964,7 @@ function redistributeOverdueReviews() {
   if (!stats.excess) return { moved: 0, days: 0, endDate: null, kept: stats.withinGoal.length, keptMinutes: stats.withinMinutes, movedMinutes: 0 };
   const load = {};
   state.reviews.forEach(r => {
-    if (r.isSpaced && r.status === 'pending' && r.nextReviewDate > TODAY) {
+    if (!r.liteArchived && r.isSpaced && r.status === 'pending' && r.nextReviewDate > TODAY) {
       load[r.nextReviewDate] = (load[r.nextReviewDate] || 0) + reviewEstimatedMinutes(r);
     }
   });
@@ -2092,6 +2092,7 @@ function reviewLectureDate(r) {
   if (r.liteLectureDate) return r.liteLectureDate;
   if (r.liteStudyDate) return r.liteStudyDate;
   if (r.liteLectureKey) return String(r.liteLectureKey).split('|')[0] || null;
+  if (isLecture(r)) return r.nextReviewDate || null;
   const m = /^\[따라잡기\]\s*(\d{1,2})\/(\d{1,2})/.exec(String(r.title || ''));
   if (m) {
     const y = parseISO(r.nextReviewDate || TODAY).getFullYear();
@@ -2103,6 +2104,58 @@ function reviewLectureDate(r) {
 function reviewDisplayTitle(r) {
   const curr = curriculumLabelFor(r.subjectId, reviewLectureDate(r));
   return curr || cleanScheduleTitle(r.title, r.subjectId);
+}
+/* ===== 강의 기준 복습 정리 (2026-12-15 사용자 승인) =====
+   기본 목록·홈 카드·배지·DM에는 강의 기준 복습만 보여준다.
+   옛 복습은 지우지 않고 liteArchived로 보관해 접힌 영역에서 볼 수 있게 한다. */
+function isLectureBasedReview(r) {
+  if (!r) return false;
+  if (r.liteCatchup || r.liteLectureKey || r.liteLectureDate) return true;
+  return !!curriculumLabelFor(r.subjectId, reviewLectureDate(r));
+}
+function isArchivedReview(r) { return !!(r && r.liteArchived); }
+function dedupeReviews(list) {
+  const seen = new Set(), out = [];
+  (list || []).forEach(r => {
+    const lecDate = r && r.status === 'pending' ? reviewLectureDate(r) : null;
+    if (lecDate) {
+      const key = r.subjectId + '|' + lecDate;
+      if (seen.has(key)) return;
+      seen.add(key);
+    }
+    out.push(r);
+  });
+  return out;
+}
+function visibleReviews(list) {
+  return dedupeReviews((list || []).filter(r => !isArchivedReview(r)));
+}
+function archivedReviews() {
+  return (state.reviews || []).filter(r => isArchivedReview(r) && r.status !== 'done')
+    .sort((a, b) => String(a.nextReviewDate || '').localeCompare(String(b.nextReviewDate || '')));
+}
+function cleanupLegacyReviews() {
+  if (state.liteLectureOnlyCleanupV1) return 0;
+  let n = 0;
+  (state.reviews || []).forEach(r => {
+    if (r.status !== 'done' && !isLectureBasedReview(r) && !r.liteArchived) {
+      r.liteArchived = true;
+      r.liteArchivedAt = TODAY;
+      n++;
+    }
+  });
+  state.liteLectureOnlyCleanupV1 = true;
+  saveState(true);
+  return n;
+}
+function archivedReviewsHtml() {
+  const arch = archivedReviews();
+  if (!arch.length) return '';
+  return '<details class="fold"><summary>보관된 복습 ' + arch.length +
+    '건 (강의 기준 정리로 접어둠 · 삭제 아님)</summary><div>' +
+    arch.slice(0, 30).map(r => reviewItemHtml(r, false)).join('') + '</div>' +
+    (arch.length > 30 ? '<p class="small muted">외 ' + (arch.length - 30) + '건 더 보관 중이에요.</p>' : '') +
+    '</details>';
 }
 function reviewStageLabel(r) {
   const step = Math.min(Math.max((r && r.stepIndex) || 0, 0), EBBINGHAUS_STEPS.length - 1);
@@ -2350,8 +2403,8 @@ function subjectHighlightHtml(subjectId) {
     html += '</div>';
   }
 
-  const due = (state.reviews || []).filter(r => r.isSpaced && r.status === 'pending' &&
-    r.subjectId === subjectId && r.nextReviewDate <= TODAY)
+  const due = visibleReviews((state.reviews || []).filter(r => r.isSpaced && r.status === 'pending' &&
+    r.subjectId === subjectId && r.nextReviewDate <= TODAY))
     .sort((a, b) => String(a.nextReviewDate).localeCompare(String(b.nextReviewDate)));
   html += '<div class="hl-sec"><h4>오늘 · 밀린 복습 ' + due.length + '건</h4>';
   html += due.length ? due.slice(0, 6).map(r => {
@@ -2421,7 +2474,7 @@ function lectureProgressHtml() {
 const CATCHUP_MINUTES = 45;
 function catchupReviewForLecture(lec) {
   const key = lectureKey(lec);
-  return state.reviews.find(r => r.isSpaced && (r.liteLectureKey === key ||
+  return state.reviews.find(r => !r.liteArchived && r.isSpaced && (r.liteLectureKey === key ||
     (r.liteStudyDate === lec.date && r.subjectId === lec.subjectId))) || null;
 }
 function catchupLectures(refDate) {
@@ -2457,7 +2510,7 @@ function catchupPlan(refDate) {
   const goal = reviewDailyGoalMinutes();
   const load = {};
   state.reviews.forEach(r => {
-    if (!r.isSpaced) return;
+    if (!r.isSpaced || r.liteArchived) return;
     if (r.status === 'pending' && r.nextReviewDate !== ref) {
       const d = r.nextReviewDate < start ? start : r.nextReviewDate;
       load[d] = (load[d] || 0) + reviewEstimatedMinutes(r);
@@ -2512,6 +2565,53 @@ function catchupPlanText(plan) {
       (parseISO(it.lec.date).getMonth() + 1) + '/' + parseISO(it.lec.date).getDate()).join(', ') +
     ' (' + plan.byDate[d].length * CATCHUP_MINUTES + '분)').join('\n');
 }
+/* 보관 정리로 빈 날짜가 생기면 이미 등록된 따라잡기를 내일부터 앞당겨 재배치.
+   오늘·밀린 항목은 그대로 두고, 미래 항목만 강의 날짜순으로 다시 배치한다.
+   현재 날짜보다 늦어지는 항목은 기존 날짜를 유지한다. */
+function catchupPullForwardPlan(refDate) {
+  const ref = refDate || TODAY;
+  const start = addDays(ref, 1);
+  const goal = reviewDailyGoalMinutes();
+  const items = state.reviews.filter(r => r.liteCatchup && !r.liteArchived &&
+    r.status === 'pending' && r.nextReviewDate > ref)
+    .sort((a, b) => String(reviewLectureDate(a) || '').localeCompare(String(reviewLectureDate(b) || '')) ||
+      String(a.nextReviewDate).localeCompare(String(b.nextReviewDate)));
+  const load = {};
+  state.reviews.forEach(r => {
+    if (!r.isSpaced || r.liteArchived || r.status !== 'pending') return;
+    if (items.includes(r)) return;
+    const d = r.nextReviewDate < start ? start : r.nextReviewDate;
+    if (r.nextReviewDate === ref) return;
+    load[d] = (load[d] || 0) + reviewEstimatedMinutes(r);
+  });
+  const placed = {};
+  const moves = items.map(r => {
+    const est = reviewEstimatedMinutes(r) || CATCHUP_MINUTES;
+    let cursor = start;
+    for (;;) {
+      const cap = parseISO(cursor).getDay() === 0 ? Math.floor(goal / 2) : goal;
+      const used = load[cursor] || 0;
+      if (used + est <= cap || (!placed[cursor] && used === 0)) break;
+      cursor = addDays(cursor, 1);
+    }
+    const to = cursor < r.nextReviewDate ? cursor : r.nextReviewDate;
+    load[to] = (load[to] || 0) + est;
+    placed[to] = true;
+    return { review: r, from: r.nextReviewDate, to };
+  });
+  const changed = moves.filter(m => m.to !== m.from);
+  return { moves, changed, startDate: start,
+    endDate: moves.length ? moves.map(m => m.to).sort().slice(-1)[0] : null };
+}
+function applyCatchupPullForward(refDate) {
+  const plan = catchupPullForwardPlan(refDate);
+  plan.changed.forEach(m => {
+    m.review.nextReviewDate = m.to;
+    m.review.litePlannedDate = m.to;
+  });
+  if (plan.changed.length) { saveState(); renderAll(); }
+  return plan;
+}
 function renderCatchup() {
   const el = $('catchupSection');
   if (!el) return;
@@ -2552,6 +2652,14 @@ function renderCatchup() {
   } else if (st.total) {
     html += '<p class="small muted" style="margin:8px 0 0">진행된 강의는 전부 복습 큐에 들어가 있어요. ' +
       '새 강의가 지나면 여기에 다시 나타나요.</p>';
+  }
+  const pull = catchupPullForwardPlan(TODAY);
+  if (pull.changed.length) {
+    html += '<p class="cu-plan">보관 정리로 빈 날짜가 생겼어요. 따라잡기 ' + pull.changed.length +
+      '건을 내일(' + fmtDateKo(pull.startDate) + ')부터 앞당겨 배치하면 <b>' +
+      fmtDateKo(pull.endDate) + '</b>까지 끝나요.</p>' +
+      '<button type="button" class="btn primary block" data-action="catchup-pull-forward" style="margin-top:10px">' +
+      '따라잡기 내일부터 앞당겨 재배치</button>';
   }
   el.innerHTML = html + '</div>';
 }
@@ -3017,6 +3125,7 @@ function safeStep(name, fn) {
   try { fn(); } catch (e) { if (window.console) console.error('[lite] ' + name + ' 실패', e); }
 }
 function renderAll() {
+  safeStep('cleanupLegacyReviews', cleanupLegacyReviews);
   /* 한 화면 렌더링이 실패해도 나머지와 본문 표시는 유지 */
   safeStep('renderHome', renderHome);
   safeStep('renderWeekly', renderWeekly);
@@ -3027,7 +3136,7 @@ function renderAll() {
   safeStep('renderStats', renderStats);
   safeStep('renderMore', renderMore);
   safeStep('dueBadge', () => {
-    const due = dueReviews().length;
+    const due = dueReviews().filter(isLectureBasedReview).length;
     const badge = $('dueBadge');
     if (badge) { badge.textContent = due > 99 ? '99+' : due; badge.classList.toggle('hidden', due === 0); }
   });
@@ -3123,7 +3232,7 @@ function renderHome() {
   renderReviewFirst();
 
   /* 오늘 일정 (복습은 위 카드에서, 여기서는 강의·미리알림만) */
-  const due = dueReviews().filter(r => !r.isSpaced);
+  const due = dueReviews().filter(r => !r.isSpaced && isLectureBasedReview(r));
   const dueCard = $('homeDueCard');
   if (dueCard) dueCard.classList.toggle('hidden', due.length === 0);
   $('homeDue').innerHTML = due.length ? due.slice(0, 5).map(r => reviewItemHtml(r, true)).join('') +
@@ -3235,7 +3344,7 @@ function weeklyPlannerData() {
     const d = addDays(monday, i);
     const logs = logsOn(d);
     const dayTotal = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
-    const reminders = state.showRemindersInWeek ? state.reviews.filter(r => r.nextReviewDate === d) : [];
+    const reminders = state.showRemindersInWeek ? visibleReviews(state.reviews.filter(r => r.nextReviewDate === d)) : [];
     weekTotal += dayTotal; weekCount += logs.length;
     days.push({ date: d, dayName: dayNames[i], dateNum: parseISO(d).getDate(), logs, reminders, dayTotal, isSat: i === 5, isSun: i === 6, isToday: d === TODAY });
   }
@@ -3535,7 +3644,7 @@ function renderCalendar() {
     for (let i = 0; i < 7; i++) {
       const d = addDays(monday, i);
       const logs = logsOn(d);
-      const revs = state.reviews.filter(r => r.nextReviewDate === d && r.status === 'pending');
+      const revs = visibleReviews(state.reviews.filter(r => r.nextReviewDate === d && r.status === 'pending'));
       const lecs = lecturesOn(d);
       const summary = logs.length ? logs.map(l => escapeHtml(getSubject(l.subjectId).name) + ' ' + formatShortTime(l.durationMinutes)).join(' · ') : '기록 없음';
       html += '<button type="button" class="week-row' + (d === sel ? ' sel' : '') + '" data-cal-day="' + d + '">' +
@@ -3577,7 +3686,7 @@ function renderCalendar() {
   $('calDayLectures').innerHTML = dayLecs.length
     ? '<p class="small muted bold" style="margin:12px 0 0">이 날짜의 학원 강의</p>' +
       dayLecs.map(l => lectureItemHtml(l, TODAY)).join('') : '';
-  const revs = state.reviews.filter(r => r.nextReviewDate === sel);
+  const revs = visibleReviews(state.reviews.filter(r => r.nextReviewDate === sel));
   $('calDayRevs').innerHTML = revs.length
     ? '<p class="small muted bold" style="margin:12px 0 0">이 날짜의 복습·일정</p>' + revs.map(r => reviewItemHtml(r, true)).join('') : '';
 }
@@ -3734,7 +3843,8 @@ function reviewItemHtml(r, compact) {
     '<div class="small muted">' + escapeHtml(sub.name) + (r.memo ? ' · ' + escapeHtml(r.memo) : '') + '</div>' +
     '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + kindTag + dateTag + estTag + urgencyTag + '</div></div>' +
     (compact ? '' : '<div style="flex-shrink:0;text-align:right">' +
-      (r.status === 'pending' ? '<button type="button" class="mini-btn" data-rev-snooze="' + escapeHtml(r.id) + '">+3일</button>' : '') +
+      (r.liteArchived ? '<button type="button" class="mini-btn" data-action="unarchive-review" data-rev-id="' + escapeHtml(r.id) + '">보관 해제</button>' : '') +
+      (r.status === 'pending' && !r.liteArchived ? '<button type="button" class="mini-btn" data-rev-snooze="' + escapeHtml(r.id) + '">+3일</button>' : '') +
       '<button type="button" class="mini-btn gray" data-rev-edit="' + escapeHtml(r.id) + '">수정</button></div>') +
     '</div>';
 }
@@ -3746,7 +3856,7 @@ function renderReviewSummary() {
   for (let i = 0; i < 7; i++) {
     const d = addDays(TODAY, i);
     const items = i === 0 ? st.due
-      : state.reviews.filter(r => r.isSpaced && r.status === 'pending' && r.nextReviewDate === d);
+      : visibleReviews(state.reviews.filter(r => r.isSpaced && r.status === 'pending' && r.nextReviewDate === d));
     forecast.push({ d, n: items.length, minutes: sumReviewMinutes(items), dow: parseISO(d).getDay() });
   }
   el.innerHTML =
@@ -3772,8 +3882,8 @@ function renderReview() {
     /* 기본 화면은 오늘 몫(목표 시간 안 우선순위 + 오늘 일정)만 펼치고,
        목표 넘는 밀린 복습과 예정 복습은 접어 둔다. */
     const st = reviewFirstStats();
-    const schedules = dueReviews().filter(r => !r.isSpaced);
-    const upcoming = state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY)
+    const schedules = dueReviews().filter(r => !r.isSpaced && isLectureBasedReview(r));
+    const upcoming = visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY))
       .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') ||
         reviewPriorityScore(b) - reviewPriorityScore(a));
     let html = (st.withinGoal.length || schedules.length)
@@ -3789,10 +3899,10 @@ function renderReview() {
       html += '<details class="fold"><summary>예정 복습·일정 ' + upcoming.length + '건</summary><div>' +
         upcoming.map(r => reviewItemHtml(r, false)).join('') + '</div></details>';
     }
-    $('reviewList').innerHTML = html;
+    $('reviewList').innerHTML = html + archivedReviewsHtml();
     return;
   } else if (reviewFilter === 'upcoming') {
-    list = state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY)
+    list = visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY))
       .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') ||
         reviewPriorityScore(b) - reviewPriorityScore(a));
   } else if (reviewFilter === 'done') {
@@ -3800,13 +3910,14 @@ function renderReview() {
       .sort((a, b) => String(b.lastReviewedDate || '').localeCompare(String(a.lastReviewedDate || '')));
   } else {
     const due = dueReviews();
-    const upcoming = state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY)
+    const upcoming = visibleReviews(state.reviews.filter(r => r.status === 'pending' && r.nextReviewDate > TODAY))
       .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || ''));
     const done = state.reviews.filter(r => r.status === 'done');
     list = due.concat(upcoming, done);
   }
-  $('reviewList').innerHTML = list.length ? list.map(r => reviewItemHtml(r, false)).join('')
-    : '<p class="empty">' + ({ due: '오늘·밀린 복습·일정이 없어요.', upcoming: '예정된 복습·일정이 없어요.', all: '등록된 복습·일정이 없어요.', done: '완료한 항목이 없어요.' })[reviewFilter] + '</p>';
+  $('reviewList').innerHTML = (list.length ? list.map(r => reviewItemHtml(r, false)).join('')
+    : '<p class="empty">' + ({ due: '오늘·밀린 복습·일정이 없어요.', upcoming: '예정된 복습·일정이 없어요.', all: '등록된 복습·일정이 없어요.', done: '완료한 항목이 없어요.' })[reviewFilter] + '</p>') +
+    (reviewFilter === 'done' ? '' : archivedReviewsHtml());
 }
 function toggleReview(id) {
   const item = state.reviews.find(r => r.id === id);
@@ -3938,7 +4049,7 @@ function registerSpacedReview(opts) {
   const date = opts.date || TODAY;
   const title = String(opts.title || '').trim() || '공부 내용 미입력';
   const norm = normalizeReviewTitle(title);
-  const pending = state.reviews.filter(r => r.isSpaced && r.status === 'pending' && r.subjectId === opts.subjectId);
+  const pending = state.reviews.filter(r => !r.liteArchived && r.isSpaced && r.status === 'pending' && r.subjectId === opts.subjectId);
   let existing = pending.find(r => normalizeReviewTitle(r.title) === norm);
   let exact = !!existing;
   if (!existing) {
@@ -4407,6 +4518,25 @@ function initEvents() {
           ? '따라잡기 복습 ' + res.items.length + '건을 등록했어요. ' + fmtDateKo(res.endDate) + '까지 배치됐어요.'
           : '등록할 따라잡기 복습이 없어요.');
       });
+    } else if (a === 'catchup-pull-forward') {
+      const plan = catchupPullForwardPlan(TODAY);
+      if (!plan.changed.length) { showToast('앞당길 따라잡기 복습이 없어요.'); return; }
+      askConfirm('따라잡기 복습 ' + plan.changed.length + '건을 내일(' + fmtDateKo(plan.startDate) +
+        ')부터 앞당겨 배치할까요?\n\n예상 완료: ' + fmtDateKo(plan.endDate)).then(ok => {
+        if (!ok) return;
+        const res = applyCatchupPullForward(TODAY);
+        showToast(res.changed.length
+          ? '따라잡기 ' + res.changed.length + '건을 앞당겨 ' + fmtDateKo(res.endDate) + '까지 배치했어요.'
+          : '앞당길 따라잡기 복습이 없어요.');
+      });
+    } else if (a === 'unarchive-review') {
+      const item = state.reviews.find(r => r.id === act.dataset.revId);
+      if (item) {
+        delete item.liteArchived;
+        delete item.liteArchivedAt;
+        saveState(); renderAll();
+        showToast('보관을 해제했어요. 기본 목록에 다시 보여요.');
+      }
     } else if (a === 'add-log-selected') {
       openLogModal({ date: state.selectedDate || TODAY });
     } else if (a === 'prof-back') {
@@ -4616,7 +4746,7 @@ window.__lite = {
   reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview,
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
-  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
+  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, renderExplore, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, sendDmMessage, openSettings, closeSettings,
   get dmScreen() { return dmScreen; },
   get currentDmThread() { return currentDmThread; },
