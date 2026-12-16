@@ -481,6 +481,7 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 @keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.banner-heart,.fa-btn.like-pop svg{animation:none}}
 .feed-caption{margin:2px 0 0;font-size:13.5px}
+.feed-like-line{margin:0 0 2px;font-size:13.5px;font-weight:700}.feed-like-line.hidden{display:none}
 /* 홈 피드 타임테이블 게시물: 스토리 타임테이블 행을 밝은 피드 카드용으로 */
 /* 피드 게시물에는 인스타에 없는 큰 제목('지금 N교시')·키커를 넣지 않는다 */
 .feed-tt .story-kicker,.feed-tt .story-title{display:none}
@@ -6950,11 +6951,28 @@ window.__lite = {
 /* 피드 액션: 좋아요 토글 + 작성/주간 이동.
    인스타처럼 배너(사진)를 더블탭하면 큰 하트가 터지며 좋아요가 켜진다
    (더블탭으로는 꺼지지 않고, 하트 버튼으로만 취소). */
+function updateFeedLikeLine(btn) {
+  /* 인스타그램 피드처럼 액션 행 아래에 '좋아요 1개' 줄을 표시한다.
+     좋아요를 취소하면 줄이 사라지고, 캡션은 그 아래 그대로 이어진다. */
+  const actions = btn && btn.closest('.feed-actions');
+  if (!actions) return;
+  let line = actions.nextElementSibling;
+  if (!line || !line.classList.contains('feed-like-line')) {
+    line = document.createElement('p');
+    line.className = 'feed-like-line hidden';
+    line.setAttribute('aria-live', 'polite');
+    actions.after(line);
+  }
+  const liked = btn.classList.contains('liked');
+  line.textContent = liked ? '좋아요 1개' : '';
+  line.classList.toggle('hidden', !liked);
+}
 function setFeedLiked(btn, on) {
   if (!btn) return;
   btn.classList.toggle('liked', on);
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   if (on) { btn.classList.remove('like-pop'); void btn.offsetWidth; btn.classList.add('like-pop'); }
+  updateFeedLikeLine(btn);
 }
 /* 공유(종이비행기): 인스타처럼 댓글 옆에 두고, 오늘 공부 요약을
    공유 시트로 보내거나 클립보드에 복사한다. 기록 데이터는 바꾸지 않는다. */
