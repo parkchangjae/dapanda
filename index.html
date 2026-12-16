@@ -3828,23 +3828,32 @@ function ttWeakSubjectId() {
     (overdue[b] - overdue[a]) || (recent[a] - recent[b]))[0] || 'tax';
 }
 function ttBatchWatched(subjectId, batch) {
-  const tokens = batch.names.concat(batch.lecs.map(l => l.no + '강'),
-    [batch.range, LECTURE_SUBJECT_LABEL[subjectId] + ' 강의']);
-  if ((state.logs || []).some(l => l.subjectId === subjectId && l.date >= batch.date &&
-    tokens.some(t => t && String(l.content || '').indexOf(t) >= 0))) return true;
-  /* 복습이 등록돼 있으면 이미 들은 강의다(1일차 복습이 그 증거) */
-  if ((state.reviews || []).some(r => r.subjectId === subjectId &&
-    reviewLectureDate(r) === batch.date)) return true;
   /* 실시간 반영: 오전 수업은 당일 오후~저녁 업로드라 그날 저녁에 듣는 것이
      기본 흐름이다. 다음 날 타임테이블에 같은 강의를 다시 배치하지 않는다
      (예: 12/16 오전 세법 26~28강은 12/16 저녁 수강 → 12/17 재배치 금지).
      오후·저녁 수업은 밤/다음 날 업로드라 다음 날 이른 교시에 배치한다
      (예: 12/16 오후 원가 18~21강 → 12/17 2교시). */
-  if (batch.date < TODAY) {
-    const slot = (lecturesOn(batch.date).find(l => l.subjectId === subjectId) || {}).slot;
-    if (slot === '오전') return true;
-  }
-  return false;
+  const slot = (lecturesOn(batch.date).find(l => l.subjectId === subjectId) || {}).slot;
+  if (batch.date < TODAY && slot === '오전') return true;
+  /* 수강 증거는 명시적인 기록만 센다. '원가관리회계 강의' 같은 일반 기록이나
+     단원명만 있는 복습·문제풀이 기록은 이 배치를 들었다는 증거가 아니다.
+     (그런 기록 때문에 12/17 원가 18~21강이 타임테이블에서 사라졌었다.) */
+  const noTokens = batch.lecs.map(l => l.no + '강');
+  const watchedLog = (state.logs || []).some(l => {
+    if (l.subjectId !== subjectId || l.date < batch.date) return false;
+    const c = String(l.content || '');
+    if (!/강의 듣기|강의 시청|수강/.test(c)) return false;
+    return c.indexOf(batch.range) >= 0 ||
+      noTokens.some(t => c.indexOf(t) >= 0) ||
+      batch.names.some(t => t && c.indexOf(t) >= 0);
+  });
+  if (watchedLog) return true;
+  /* 복습 '등록'만으로는 수강 증거가 아니다. 따라잡기는 듣기 전에 미리
+     등록·보관될 수 있어(보관된 항목 포함), 실제로 복습을 진행한 경우에만
+     이미 들은 강의로 본다. */
+  return (state.reviews || []).some(r => !r.liteArchived &&
+    r.subjectId === subjectId && reviewLectureDate(r) === batch.date &&
+    (r.status === 'done' || Number(r.reviewCount) > 0 || Number(r.stepIndex) > 0));
 }
 let storyTtCache = null;
 function storyTimetableHtml(d, st, opts) {
@@ -7109,7 +7118,7 @@ window.__lite = {
   reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview, homeDueData,
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
-  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml,
+  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml, ttBatch, ttLatestBatch, ttBatchWatched,
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
