@@ -592,13 +592,13 @@ img{max-width:100%}
 /* 인스타 프로필 탭처럼 검은 표시 바가 부드럽게 이동 */
 .prof-tab-indicator{position:absolute;top:-1px;left:0;width:50%;height:2px;background:var(--text);pointer-events:none;z-index:1;transition:transform .34s cubic-bezier(.22,.61,.36,1);will-change:transform}
 .prof-tab-indicator.dragging{transition:none}
-.prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:3px -2px 14px;touch-action:pan-y}
+.prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:3px -2px 14px;touch-action:pan-y}
 @keyframes prof-grid-in-left{from{transform:translateX(22px);opacity:.35}to{transform:translateX(0);opacity:1}}
 @keyframes prof-grid-in-right{from{transform:translateX(-22px);opacity:.35}to{transform:translateX(0);opacity:1}}
 .prof-grid.prof-grid-in-left{animation:prof-grid-in-left .3s cubic-bezier(.22,.61,.36,1)}
 .prof-grid.prof-grid-in-right{animation:prof-grid-in-right .3s cubic-bezier(.22,.61,.36,1)}
 @media(prefers-reduced-motion:reduce){.prof-tab-indicator{transition:none}.prof-grid.prof-grid-in-left,.prof-grid.prof-grid-in-right{animation:none}}
-.prof-tile{aspect-ratio:1/1;border:0;border-radius:4px;background:var(--fill);color:var(--text);font:inherit;cursor:pointer;padding:10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-width:0;-webkit-tap-highlight-color:transparent}
+.prof-tile{aspect-ratio:3/4;border:0;border-radius:2px;background:var(--fill);color:var(--text);font:inherit;cursor:pointer;padding:10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;min-width:0;-webkit-tap-highlight-color:transparent}
 .prof-tile:active{opacity:.75}
 .prof-tile.this{outline:2px solid var(--text);outline-offset:-2px}
 .prof-tile .pt-period{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
@@ -713,14 +713,17 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .highlights{gap:8px}
   .hl-ring{width:52px;height:52px}
 }
-/* 주간/월간 그리드 타일 텍스트가 밖으로 나가지 않게 */
-.prof-tile{overflow:hidden;padding:9px}
-.prof-tile .pt-period{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prof-tile .pt-total{font-size:clamp(16px,4.4vw,26px);white-space:nowrap}
-.prof-tile .pt-meta{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.prof-tile .pt-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}
-.prof-tile .pt-bottom .pt-meta{min-width:0}
+/* 프로필 주간/월간 그리드: 인스타그램 3:4 세로 타일, 텍스트 잘림 없이 */
+.prof-tile{aspect-ratio:3/4;overflow:hidden;padding:11px 10px;gap:8px}
+.prof-tile .pt-period{display:block;font-size:11.5px;line-height:1.35;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+.prof-tile>span:nth-child(2){display:block;width:100%;min-width:0}
+.prof-tile .pt-total{display:block;font-size:clamp(18px,5vw,28px);line-height:1.12;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+.prof-tile .pt-dots{margin-top:7px;flex-wrap:wrap}
+.prof-tile .pt-meta{font-size:11px;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:break-word;max-width:100%}
+.prof-tile .pt-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;width:100%;min-width:0}
+.prof-tile .pt-bottom .pt-meta{flex:1;min-width:0}
 .prof-tile .pt-badge{flex-shrink:0;font-size:10px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:var(--text);color:var(--bg);white-space:nowrap}
+@media(max-width:374px){.prof-tile{padding:9px 8px}.prof-tile .pt-period{font-size:10.5px}.prof-tile .pt-total{font-size:clamp(16px,4.8vw,20px)}.prof-tile .pt-meta{font-size:10.5px}}
 /* 따라잡기 목록 행 */
 .cu-item{align-items:flex-start;gap:8px}
 .cu-item .lec-dot{width:12px;height:12px;border:0;margin-top:4px;flex-shrink:0}
