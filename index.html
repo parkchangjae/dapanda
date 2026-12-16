@@ -118,6 +118,15 @@ section.view{display:none}section.view.on{display:block}
 .rev-item:first-of-type{border-top:0}
 .rev-check{width:26px;height:26px;border-radius:999px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;margin-top:1px}
 .rev-check.done{background:var(--ok);border-color:var(--ok)}
+.home-due-guide{font-size:12.5px;font-weight:800;color:var(--muted);margin:2px 0 8px}
+.home-due-now{border:1.5px solid rgba(0,122,255,.45);background:rgba(0,122,255,.07);border-radius:14px;padding:9px 11px 2px;margin:0 0 4px}
+.home-due-now .rev-item{border-top:0;padding-top:7px}
+.home-due-now-label{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:var(--accent);background:rgba(0,122,255,.12);border-radius:999px;padding:3px 8px}
+.home-due-next-label{font-size:11px;font-weight:900;color:var(--faint);margin:8px 0 0}
+.home-due-fold{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;text-align:left;border-top:1px solid var(--line);padding:10px 2px 2px;font-size:13px;font-weight:800;color:var(--muted)}
+.home-due-fold b{color:var(--text)}
+.home-due-fold .arrow{color:var(--accent);font-weight:900;white-space:nowrap}
+.home-due-empty{margin:0}
 .tag{display:inline-block;font-size:10px;font-weight:900;border-radius:999px;padding:2px 7px;background:var(--fill);color:var(--muted)}
 .tag.due{background:rgba(224,49,49,.12);color:var(--danger)}
 .tag.lecture{background:rgba(0,122,255,.12);color:var(--accent)}
@@ -4602,6 +4611,15 @@ function initBanner() {
     applyBannerPos();
   }, 6000);
 }
+/* 홈 오늘 일정: 오늘 것만 최대 2건. 밀린 일정은 홈에 쌓지 않고 한 줄로 접는다.
+   순서는 dueReviews의 우선순위(Muse 판단)로 정하고 첫 건을 '지금 할 것'으로 강조한다. */
+function homeDueData() {
+  const due = dueReviews().filter(r => !r.isSpaced && isLectureBasedReview(r));
+  const today = due.filter(r => r.nextReviewDate === TODAY);
+  const overdue = due.filter(r => r.nextReviewDate < TODAY);
+  return { due, today, overdue, now: today[0] || null, shown: today.slice(0, 2),
+    hiddenTodayCount: Math.max(0, today.length - 2) };
+}
 function renderHome() {
   updateStorySeenRings();
   const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
@@ -4662,13 +4680,35 @@ function renderHome() {
   renderTodayPlan();
   renderReviewFirst();
 
-  /* 오늘 일정 (복습은 위 카드에서, 여기서는 강의·미리알림만) */
-  const due = dueReviews().filter(r => !r.isSpaced && isLectureBasedReview(r));
+  /* 오늘 일정 (복습은 위 카드에서, 여기서는 강의·미리알림만)
+     오늘 것만 최대 2건 보여주고, 밀린 일정은 한 줄로 접어 전체 보기에서만 보이게 한다. */
+  const dueData = homeDueData();
   const dueCard = $('homeDueCard');
-  if (dueCard) dueCard.classList.toggle('hidden', due.length === 0);
-  $('homeDue').innerHTML = due.length ? due.slice(0, 5).map(r => reviewItemHtml(r, true)).join('') +
-    (due.length > 5 ? '<p class="small muted">외 ' + (due.length - 5) + '건 더 있어요.</p>' : '')
-    : '<p class="empty">오늘 일정이 없어요.</p>';
+  if (dueCard) dueCard.classList.toggle('hidden', dueData.due.length === 0);
+  let dueHtml = '';
+  if (dueData.shown.length) {
+    dueHtml += '<p class="home-due-guide">순서는 Muse가 정했어요. 지금 할 것부터 하나씩 보면 돼요.</p>';
+    dueHtml += '<div class="home-due-now" data-home-due-now="' + escapeHtml(dueData.now.id) + '">' +
+      '<span class="home-due-now-label">지금 할 것 1건 · Muse 판단</span>' +
+      reviewItemHtml(dueData.shown[0], true) + '</div>';
+    if (dueData.shown[1]) {
+      dueHtml += '<div class="home-due-next-label">다음 순서</div>' + reviewItemHtml(dueData.shown[1], true);
+    }
+    if (dueData.hiddenTodayCount) {
+      dueHtml += '<button type="button" class="home-due-fold" data-action="go-review">' +
+        '<span>오늘 일정 외 <b>' + dueData.hiddenTodayCount + '건</b>은 접어뒀어요</span>' +
+        '<span class="arrow">전체 보기 ›</span></button>';
+    }
+  } else if (dueData.overdue.length) {
+    dueHtml += '<p class="empty home-due-empty">오늘 일정은 없어요. 밀린 일정은 접어뒀어요.</p>';
+  }
+  if (dueData.overdue.length) {
+    dueHtml += '<button type="button" class="home-due-fold" data-action="go-review" aria-label="밀린 일정 ' +
+      dueData.overdue.length + '건 전체 보기에서 확인">' +
+      '<span>밀린 일정 <b>' + dueData.overdue.length + '건</b></span>' +
+      '<span class="arrow">전체 보기 ›</span></button>';
+  }
+  $('homeDue').innerHTML = dueHtml || '<p class="empty">오늘 일정이 없어요.</p>';
 
   /* 학원 강의 (오늘·내일 + 업로드 시차) */
   renderHomeLectures();
@@ -6411,7 +6451,7 @@ window.__lite = {
   detectCtaSubjectId, switchView, handleBottomNavTap, saveState, renderAll, snapshotLocalState, sanitizeStateForSnapshot, cleanupLegacyStorage, persistMainState,
   weeklyPlannerData, renderWeekly, captureWeeklyCalendar,
   reviewPriorityScore, prioritizedReviews, reviewFirstStats, redistributeOverdueReviews, toggleReview,
-  reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview,
+  reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview, homeDueData,
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
