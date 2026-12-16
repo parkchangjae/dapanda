@@ -2520,7 +2520,7 @@ function isLecture(r) { return !r.isSpaced && (r.memo && r.memo.indexOf('학원 
    lectures 배열 뒤에 { no, title, date, minutes } 항목을 추가하고 updated를 바꾼다.
    중급회계·재정학·상법은 커리큘럼 링크가 생기면 같은 형식으로 과목을 추가한다. */
 const CURRICULUM = {
-  tax: { total: 90, updated: '2026-12-15', source: 'https://ecpa.hackers.com/lecture/49963', lectures: [
+  tax: { total: 90, updated: '2026-12-16', source: 'https://ecpa.hackers.com/lecture/49963', lectures: [
       { no: 1, title: 'OT + 부가가치세법 (마스터 p.8)', date: '2026-11-30', minutes: 54 },
       { no: 2, title: '신탁 관련 납세의무 (마스터 p.10)', date: '2026-11-30', minutes: 67 },
       { no: 3, title: '주사업장총괄납부 (마스터 p.15)', date: '2026-11-30', minutes: 69 },
@@ -2545,9 +2545,12 @@ const CURRICULUM = {
       { no: 22, title: '03 면세사업 등을 위한 감가상각자산의 과세사업 전환 시 매입세액공제 특례 (마스터 p.108)', date: '2026-12-14', minutes: 37 },
       { no: 23, title: '문제 30번 (객관식 p.228)', date: '2026-12-15', minutes: 50 },
       { no: 24, title: '대리납부 (마스터 p.119)', date: '2026-12-15', minutes: 53 },
-      { no: 25, title: '환급 (마스터 p.126)', date: '2026-12-15', minutes: 84 }
+      { no: 25, title: '환급 (마스터 p.126)', date: '2026-12-15', minutes: 84 },
+      { no: 26, title: '04 간이과세자의 과세표준과 세액 (마스터 p.138)', date: '2026-12-16', minutes: 68 },
+      { no: 27, title: '간이과세자 세액계산(과세, 면세 겸영) (객관식 p.278)', date: '2026-12-16', minutes: 54 },
+      { no: 28, title: '07 간이과세자의 신고와 납부 (마스터 p.144)', date: '2026-12-16', minutes: 77 }
   ] },
-  cost: { total: 60, updated: '2026-12-15', source: 'https://ecpa.hackers.com/lecture/50154', lectures: [
+  cost: { total: 60, updated: '2026-12-16', source: 'https://ecpa.hackers.com/lecture/50154', lectures: [
       { no: 1, title: '객관식OT 원가관리회계 개관 (p.4)', date: '2026-12-03', minutes: 77 },
       { no: 2, title: '원가의 분류 - 종합정리 / ch1-1. 원가의 분류 (p.5/8)', date: '2026-12-03', minutes: 67 },
       { no: 3, title: 'CH1-2 제조원가의 흐름 (p.17)', date: '2026-12-03', minutes: 65 },
@@ -2564,7 +2567,11 @@ const CURRICULUM = {
       { no: 14, title: 'CH 5. 연산품과 부산물 문제18 (p.150)', date: '2026-12-14', minutes: 62 },
       { no: 15, title: 'CH 6. 정상원가계산 문제5 (p.167)', date: '2026-12-14', minutes: 59 },
       { no: 16, title: 'CH 6. 문제15 (p.180)', date: '2026-12-14', minutes: 40 },
-      { no: 17, title: 'CH 7. 표준원가계산 (p.194)', date: '2026-12-14', minutes: 58 }
+      { no: 17, title: 'CH 7. 표준원가계산 (p.194)', date: '2026-12-14', minutes: 58 },
+      { no: 18, title: 'CH 7-2. 표준원가계산 원가차이 분석 / 문제 1 (p.195)', date: '2026-12-16', minutes: 62 },
+      { no: 19, title: 'CH 7. 문제 8 (p.208)', date: '2026-12-16', minutes: 58 },
+      { no: 20, title: 'CH 7. 문제 21 (p.221)', date: '2026-12-16', minutes: 56 },
+      { no: 21, title: 'CH 7. 문제 31 (p.234)', date: '2026-12-16', minutes: 33 }
   ] }
 };
 function curriculumOf(subjectId) {
