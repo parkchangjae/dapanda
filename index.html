@@ -494,7 +494,7 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 .feed-tt .story-tt-task small{color:var(--muted);opacity:1}
 .feed-tt .story-tt-row.current .story-tt-task small{color:rgba(255,255,255,.88)}
 .feed-tt .story-tt-now{background:#fff;color:#d62976}
-@media(max-width:430px){.feed-tt .story-tt-row{flex-direction:row;gap:10px}.feed-tt .story-tt-time{flex:0 0 74px;width:74px;min-width:74px;display:block}.feed-tt .story-tt-time .tt-period,.feed-tt .story-tt-time .tt-range{display:block}.feed-tt .story-tt-task{flex:1 1 auto;width:auto}.feed-tt .story-tt-now{position:static}}
+@media(max-width:430px){.feed-tt .story-tt-row{flex-direction:row;gap:10px}.feed-tt .story-tt-time{flex:0 0 76px;width:76px;min-width:76px;display:block;overflow:hidden}.feed-tt .story-tt-time .tt-period,.feed-tt .story-tt-time .tt-range{display:block}.feed-tt .story-tt-task{flex:1 1 auto;width:auto}.feed-tt .story-tt-now{position:static}}
 .pin-tag{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 7px;vertical-align:2px}
 .feed-recent-title{margin:14px 0 4px;font-size:13px;color:var(--muted)}
 .recent-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:44px;color:var(--text);font:inherit;cursor:pointer}
@@ -796,7 +796,7 @@ html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 /* 위치: 화면 맨 아래에 붙인다. 예전 100svh top 기준은 아이패드에서 실제 보이는
    화면보다 위에 떠서 독바 아래로 콘텐츠가 비쳐 어색했으므로 bottom 기준으로 고정.
    높이 68px(패딩 6+버튼 54+패딩 6+테두리 2), 아래 여백 12px */
-nav.bottom{position:fixed;left:12px;right:12px;bottom:10px;
+nav.bottom{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
   top:auto;height:58px;
   transform:translateZ(0);transition:transform .28s cubic-bezier(.2,.8,.25,1);max-width:560px;margin:0 auto;
   border:1px solid var(--line);border-radius:999px;padding:6px;
@@ -805,7 +805,7 @@ nav.bottom{position:fixed;left:12px;right:12px;bottom:10px;
   box-shadow:0 10px 32px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08)}
 html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.4)}
 /* 인스타식 독바: 아래로 스크롤해도 완전히 사라지지 않고 살짝 축소돼 남는다(사용자 실기기 확인) */
-nav.bottom.dock-hidden{transform:translateY(7px) scale(.93);transform-origin:50% 100%;opacity:.94}
+nav.bottom.dock-hidden{transform:translateY(3px) scale(.93);transform-origin:50% 100%;opacity:.94}
 @media(prefers-reduced-motion:reduce){nav.bottom{transition:none}}
 .bottom-in{max-width:none;gap:2px}
 .bottom button{border-radius:999px;min-height:44px;padding:5px 0 4px;justify-content:center;transition:background .18s}
@@ -901,13 +901,13 @@ html{scrollbar-gutter:stable}
 .story-slide.timetable .story-tt::-webkit-scrollbar{display:none}
 .story-slide.timetable .story-tt-row{flex:1 1 auto;min-height:min-content;align-items:center;gap:8px;padding:4px 9px;border-radius:11px;overflow:visible}
 .story-slide.timetable .story-tt-row.meal{flex:.38 1 auto;min-height:min-content;padding:2px 9px}
-.story-slide.timetable .story-tt-time{flex:0 0 60px;width:60px;min-width:60px;padding-top:0;font-size:var(--tt-time,11px);line-height:1.22}
+.story-slide.timetable .story-tt-time{flex:0 0 74px;width:74px;min-width:74px;overflow:hidden;padding-top:0;font-size:var(--tt-time,11px);line-height:1.22}
 .story-slide.timetable .story-tt-time .tt-period,.story-slide.timetable .story-tt-time .tt-range{display:block;white-space:nowrap}
-.story-slide.timetable .story-tt-time .tt-range{font-size:calc(var(--tt-time,11px) - 1px)}
+.story-slide.timetable .story-tt-time .tt-range{font-size:calc(var(--tt-time,11px) - 1.5px);letter-spacing:-.04em}
 .story-slide.timetable .story-tt-task{display:block;max-height:none;font-size:var(--tt-task,12px);line-height:1.26;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;text-overflow:clip;-webkit-line-clamp:unset}
 .story-slide.timetable .story-tt-task small{display:block;max-height:none;font-size:var(--tt-sub,10.5px);line-height:1.24;white-space:normal;text-overflow:clip;-webkit-line-clamp:unset;overflow-wrap:anywhere}
 .story-slide.timetable .story-tt-now{position:static;font-size:10px;padding:2px 7px}
-@media(max-width:430px){.story-slide.timetable{padding-left:12px;padding-right:12px}.story-slide.timetable .story-tt-row{flex-direction:row;gap:7px;padding:4px 8px}.story-slide.timetable .story-tt-time{flex:0 0 58px;width:58px;min-width:58px;display:block;font-size:10.5px}.story-slide.timetable .story-tt-task{flex:1 1 auto;width:auto}.story-slide.timetable .story-tt-now{position:static}}
+@media(max-width:430px){.story-slide.timetable{padding-left:12px;padding-right:12px}.story-slide.timetable .story-tt-row{flex-direction:row;gap:8px;padding:4px 8px}.story-slide.timetable .story-tt-time{flex:0 0 72px;width:72px;min-width:72px;display:block;font-size:10.5px;overflow:hidden}.story-slide.timetable .story-tt-task{flex:1 1 auto;width:auto}.story-slide.timetable .story-tt-now{position:static}}
 @media(min-width:768px){.story-slide.timetable{padding-left:20px;padding-right:20px}.story-slide.timetable .story-title{font-size:21px !important}}
 @media(max-height:700px){.story-slide.timetable{padding-top:calc(66px + env(safe-area-inset-top));padding-bottom:calc(74px + env(safe-area-inset-bottom))}.story-slide.timetable .story-kicker{display:none}.story-slide.timetable .story-title{font-size:17px !important;margin-bottom:5px !important}.story-slide.timetable .story-tt{gap:2px}}
 
