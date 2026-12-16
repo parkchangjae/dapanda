@@ -723,6 +723,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .rf-goal-seg .pill.on{background:var(--text);color:var(--bg)}
 /* 토스트: 작고 둥근 알약 */
 #toast{width:max-content;max-width:min(84vw,420px);padding:9px 15px;font-size:13px;line-height:1.35;border-radius:999px;bottom:calc(80px + env(safe-area-inset-bottom));word-break:keep-all;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+/* 실행취소 토스트: 인스타처럼 오른쪽에 파란 실행취소 버튼, 눌릴 수 있게 pointer-events 해제 */
+#toast.has-undo{display:flex;align-items:center;gap:14px;text-align:left;pointer-events:auto}
+#toast.has-undo>span{flex:1;min-width:0}
+#toast .toast-undo{flex-shrink:0;background:none;border:0;padding:6px 2px;margin:-6px -2px;
+  font:inherit;font-weight:800;color:#0095f6;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* 하단 탭 배지: 인스타식 작은 배지 */
 .bottom .bdg{min-width:16px;height:16px;font-size:9.5px;padding:0 4px;top:5px;right:calc(50% - 21px)}
 .dm-badge{min-width:16px;height:16px;font-size:9.5px}
@@ -785,6 +790,13 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 .bottom button:active{background:var(--fill)}
 .bottom .bdg{top:6px}
 #toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+/* 홈 당겨서 새로고침 (인스타식): 홈 맨 위에서만, 스피너는 헤더 아래 고정 */
+#ptrSpinner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:40;transform:translateY(-14px) scale(.7)}
+#ptrSpinner svg{width:20px;height:20px;display:block}
+#ptrSpinner.spinning svg{animation:ptrSpin .7s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+#view-home.ptr-anim{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
+@media(prefers-reduced-motion:reduce){#view-home.ptr-anim{transition:none}#ptrSpinner.spinning svg{animation-duration:1.6s}}
 @media(min-width:768px){nav.bottom{bottom:calc(16px + env(safe-area-inset-bottom));top:calc(100svh - 84px - env(safe-area-inset-bottom))}}
 /* 스크롤바 유무로 폭이 바뀌어 바가 흔들리지 않게 */
 html{scrollbar-gutter:stable}
@@ -875,6 +887,7 @@ html{scrollbar-gutter:stable}
   </div>
 </div></header>
 
+<div id="ptrSpinner" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" stroke="url(#ptrGrad)"/><defs><linearGradient id="ptrGrad" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs></svg></div>
 <main class="wrap">
 <!-- 홈 -->
 <section class="view on" id="view-home">
@@ -1504,6 +1517,7 @@ function escapeHtml(str) {
 function uid(prefix) { return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6); }
 const $ = id => document.getElementById(id);
 let toastTimer = null;
+let toastUndoSnapshot = null;
 function askConfirm(msg) {
   return new Promise(resolve => {
     const m = $('confirmModal');
@@ -1516,8 +1530,41 @@ function askConfirm(msg) {
   });
 }
 function showToast(msg) {
-  const el = $('toast'); el.textContent = msg; el.classList.add('on');
+  toastUndoSnapshot = null; /* 다른 토스트가 뜨면 실행취소는 무효 */
+  const el = $('toast'); el.classList.remove('has-undo'); el.textContent = msg; el.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+/* 복습 완료 실행취소: 변경 전 항목 전체를 스냅샷으로 들고 있다가 토스트 버튼으로 정확히 복원.
+   망각곡선 항목은 다시 눌러도 다음 단계로 또 넘어가므로 이게 유일한 되돌리기 경로다. */
+function showToastWithUndo(msg, snapshot) {
+  const el = $('toast');
+  toastUndoSnapshot = snapshot;
+  el.textContent = '';
+  const span = document.createElement('span'); span.textContent = msg;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'toast-undo'; btn.textContent = '실행취소';
+  btn.setAttribute('aria-label', '복습 완료 실행취소');
+  btn.onclick = undoReviewToggle;
+  el.appendChild(span); el.appendChild(btn);
+  el.classList.add('on', 'has-undo');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('on', 'has-undo'); toastUndoSnapshot = null;
+  }, 8000);
+}
+function undoReviewToggle() {
+  const snap = toastUndoSnapshot;
+  if (!snap) return;
+  toastUndoSnapshot = null;
+  clearTimeout(toastTimer);
+  $('toast').classList.remove('on', 'has-undo');
+  const idx = state.reviews.findIndex(r => r.id === snap.id);
+  if (idx < 0) { showToast('이미 삭제된 항목이에요.'); return; }
+  /* 통째로 교체해야 삭제됐던 필드(litePlannedDate 등)는 돌아오고,
+     새로 생긴 필드(liteLastEstimatedMinutes 등)는 사라져 변경 전과 정확히 같아진다 */
+  state.reviews[idx] = JSON.parse(JSON.stringify(snap.before));
+  saveState(); renderAll();
+  showToast('실행취소했어요. 다시 풀 수 있어요.');
 }
 
 /* ===== 상태: 원본 스키마 그대로, 모르는 필드는 절대 버리지 않음 ===== */
@@ -5520,6 +5567,8 @@ function renderReview() {
 function toggleReview(id) {
   const item = state.reviews.find(r => r.id === id);
   if (!item) return;
+  const before = JSON.parse(JSON.stringify(item)); /* 실행취소용 변경 전 스냅샷 */
+  let msg = '';
   if (item.status === 'pending' && item.isSpaced) {
     item.liteLastEstimatedMinutes = reviewEstimatedMinutes(item);
     const cur = Math.min(Math.max(item.stepIndex || 0, 0), EBBINGHAUS_STEPS.length - 1);
@@ -5533,7 +5582,7 @@ function toggleReview(id) {
       item.nextReviewDate = addDays(TODAY, days);
       delete item.liteOverdueDaysAtRedistribute;
       delete item.litePlannedDate;
-      showToast('많이 밀려서 완료했어요. ' + days + '일 뒤 한 번 더 복습하고 다음 단계로 넘어가요.');
+      msg = '많이 밀려서 완료했어요. ' + days + '일 뒤 한 번 더 복습하고 다음 단계로 넘어가요.';
     } else if (cur < EBBINGHAUS_STEPS.length - 1) {
       const next = cur + 1, days = EBBINGHAUS_STEPS[next];
       item.stepIndex = next;
@@ -5542,19 +5591,20 @@ function toggleReview(id) {
       item.nextReviewDate = addDays(TODAY, days);
       delete item.liteOverdueDaysAtRedistribute;
       delete item.litePlannedDate;
-      showToast(EBBINGHAUS_STEPS[cur] + '일차 복습 완료! 다음은 ' + days + '일차 · ' + item.nextReviewDate);
+      msg = EBBINGHAUS_STEPS[cur] + '일차 복습 완료! 다음은 ' + days + '일차 · ' + item.nextReviewDate;
     } else {
       item.status = 'done';
       item.reviewCount = (item.reviewCount || 0) + 1;
       item.lastReviewedDate = TODAY;
-      showToast(EBBINGHAUS_STEPS[cur] + '일차 복습까지 모두 마쳤어요!');
+      msg = EBBINGHAUS_STEPS[cur] + '일차 복습까지 모두 마쳤어요!';
     }
   } else {
     item.status = item.status === 'pending' ? 'done' : 'pending';
     item.lastReviewedDate = item.status === 'done' ? TODAY : null;
-    showToast(item.status === 'done' ? '완료했습니다.' : '다시 대기중으로 열었습니다.');
+    msg = item.status === 'done' ? '완료했습니다.' : '다시 대기중으로 열었습니다.';
   }
   saveState(); renderAll();
+  showToastWithUndo(msg, { id: item.id, before: before });
 }
 
 /* ===== 통계 ===== */
@@ -5965,6 +6015,97 @@ function saveMatch() {
   closeModal('matchModal');
   switchView('home');
   showToast(fmtDateKo(date) + ' 기록 ' + drafts.length + '건 저장, 큐를 비웠어요.' + (mergedReviews ? ' 복습 ' + mergedReviews + '건은 기존 항목에 합쳤어요.' : ''));
+}
+
+
+/* ===== 홈 당겨서 새로고침 (인스타식) =====
+   홈 화면 맨 위(scrollY=0)에서 아래로 당길 때만 동작한다. 다른 탭·오버레이·
+   모달이 열려 있거나 가로 우세 움직임이면 가로채지 않아 스크롤을 방해하지 않는다.
+   새로고침은 날짜 갱신 + 전체 재렌더링, Gist 토큰이 있으면 기존 안전 동기화
+   (양쪽 기록 병합, 덮어쓰기 없음)까지 수행한다. 데이터는 지우지 않는다. */
+let ptrStartX = null, ptrStartY = null, ptrPull = 0, ptrRefreshing = false, ptrSuppressClickUntil = 0;
+const PTR_THRESHOLD = 72;
+function ptrEligible() {
+  return view === 'home' && !ptrRefreshing && (window.scrollY || 0) <= 0 &&
+    !navOverlayState() && !document.querySelector('.modal.on');
+}
+function ptrSetVisual(pull, spinning) {
+  const sp = $('ptrSpinner'), home = $('view-home');
+  const shown = Math.min(pull, 96);
+  if (sp) {
+    const ratio = Math.min(1, pull / PTR_THRESHOLD);
+    sp.style.opacity = pull > 4 ? String(Math.min(1, ratio + .25)) : '0';
+    sp.style.transform = 'translateY(' + (-14 + shown * .55) + 'px) scale(' + (.7 + ratio * .3) + ')';
+    const svg = sp.querySelector('svg');
+    if (svg && !spinning) svg.style.transform = 'rotate(' + (pull * 2.6) + 'deg)';
+    if (svg && spinning) svg.style.transform = '';
+    sp.classList.toggle('spinning', !!spinning);
+    sp.setAttribute('aria-hidden', pull > 4 || spinning ? 'false' : 'true');
+  }
+  if (home) home.style.transform = pull > 0 ? 'translateY(' + (shown * .45) + 'px)' : '';
+}
+function ptrReset(animate) {
+  const home = $('view-home');
+  if (home) {
+    home.classList.toggle('ptr-anim', !!animate);
+    home.style.transform = '';
+    if (animate) setTimeout(() => home.classList.remove('ptr-anim'), 320);
+  }
+  ptrSetVisual(0, false);
+  ptrStartX = ptrStartY = null; ptrPull = 0;
+}
+async function ptrRefresh() {
+  if (ptrRefreshing) return;
+  ptrRefreshing = true;
+  ptrSetVisual(PTR_THRESHOLD, true);
+  const started = Date.now();
+  try {
+    TODAY = formatDateISO(new Date());
+    renderAll();
+    const cfg = loadSyncCfg();
+    if (cfg && cfg.token) {
+      await Promise.race([syncWithGist(false),
+        new Promise(r => setTimeout(r, 4000))]);
+      renderAll();
+    }
+  } catch (e) { /* 동기화 실패해도 화면 새로고침은 유지 */ }
+  const wait = Math.max(0, 650 - (Date.now() - started));
+  setTimeout(() => { ptrRefreshing = false; ptrReset(true); }, wait);
+}
+function initPullToRefresh() {
+  document.addEventListener('touchstart', e => {
+    if (!ptrEligible() || !e.touches || e.touches.length !== 1) { ptrStartX = ptrStartY = null; return; }
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) { ptrStartX = ptrStartY = null; return; }
+    ptrStartX = e.touches[0].clientX; ptrStartY = e.touches[0].clientY; ptrPull = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (ptrStartY === null || !e.touches || e.touches.length !== 1) return;
+    if (!ptrEligible()) { ptrReset(false); return; }
+    const dx = e.touches[0].clientX - ptrStartX;
+    const dy = e.touches[0].clientY - ptrStartY;
+    if (dy <= 0) { if (ptrPull > 0) ptrSetVisual(0, false); ptrPull = 0; return; }
+    if (Math.abs(dx) > dy) return; /* 가로 우세(스토리 줄 등)는 건드리지 않음 */
+    if (dy > 8) {
+      if (e.cancelable) e.preventDefault();
+      ptrPull = dy;
+      const home = $('view-home'); if (home) home.classList.remove('ptr-anim');
+      ptrSetVisual(ptrPull, false);
+    }
+  }, { passive: false });
+  const end = () => {
+    if (ptrStartY === null) return;
+    const pull = ptrPull;
+    ptrStartX = ptrStartY = null; ptrPull = 0;
+    if (pull >= PTR_THRESHOLD && ptrEligible()) {
+      ptrSuppressClickUntil = Date.now() + 500;
+      ptrRefresh();
+    } else if (pull > 0) ptrReset(true);
+  };
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', () => ptrReset(true), { passive: true });
+  document.addEventListener('click', e => {
+    if (Date.now() < ptrSuppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 }
 
 /* ===== 이벤트 ===== */
@@ -6425,6 +6566,7 @@ safeStep('darkMode', () => document.documentElement.classList.toggle('dark', !!s
 safeStep('switchView', () => switchView(view));
 safeStep('initHistory', initHistory);
 safeStep('initEvents', initEvents);
+safeStep('initPullToRefresh', initPullToRefresh);
 safeStep('syncSettingsInputs', syncSettingsInputs);
 safeStep('matchDateHome', () => { if (!$('matchDateHome').value) $('matchDateHome').value = TODAY; });
 safeStep('avatar', () => {
@@ -6450,7 +6592,9 @@ window.__lite = {
   addQueueItem, applyStudyQueueToYptDrafts, consumeStudyQueueForSubjects,
   detectCtaSubjectId, switchView, handleBottomNavTap, saveState, renderAll, snapshotLocalState, sanitizeStateForSnapshot, cleanupLegacyStorage, persistMainState,
   weeklyPlannerData, renderWeekly, captureWeeklyCalendar,
-  reviewPriorityScore, prioritizedReviews, reviewFirstStats, redistributeOverdueReviews, toggleReview,
+  reviewPriorityScore, prioritizedReviews, reviewFirstStats, redistributeOverdueReviews, toggleReview, undoReviewToggle, showToast,
+  ptrRefresh, ptrEligible, get ptrRefreshing() { return ptrRefreshing; },
+  get hasToastUndo() { return !!toastUndoSnapshot; },
   reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview, homeDueData,
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
