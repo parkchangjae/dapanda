@@ -479,6 +479,19 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 @keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.banner-heart,.fa-btn.like-pop svg{animation:none}}
 .feed-caption{margin:2px 0 0;font-size:13.5px}
+/* 홈 피드 타임테이블 게시물: 스토리 타임테이블 행을 밝은 피드 카드용으로 */
+.feed-tt .story-kicker{display:none}
+.feed-tt .story-title{font-size:19px;margin:2px 0 12px;color:var(--text)}
+.feed-tt .story-tt{gap:6px;padding-bottom:0}
+.feed-tt .story-tt-row{background:var(--fill);border-color:var(--line);color:var(--text);border-radius:12px;padding:8px 12px}
+.feed-tt .story-tt-row.meal{background:transparent}
+.feed-tt .story-tt-row.current{background:var(--ig-grad);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(214,41,118,.28)}
+.feed-tt .story-tt-row.done{opacity:.5}
+.feed-tt .story-tt-task{font-size:13.5px}
+.feed-tt .story-tt-task small{color:var(--muted);opacity:1}
+.feed-tt .story-tt-row.current .story-tt-task small{color:rgba(255,255,255,.88)}
+.feed-tt .story-tt-now{background:#fff;color:#d62976}
+@media(max-width:430px){.feed-tt .story-tt-row{flex-direction:row;gap:10px}.feed-tt .story-tt-time{flex:0 0 74px;width:74px;min-width:74px;display:block}.feed-tt .story-tt-time .tt-period,.feed-tt .story-tt-time .tt-range{display:block}.feed-tt .story-tt-task{flex:1 1 auto;width:auto}.feed-tt .story-tt-now{position:static}}
 .pin-tag{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 7px;vertical-align:2px}
 .feed-recent-title{margin:14px 0 4px;font-size:13px;color:var(--muted)}
 .recent-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:44px;color:var(--text);font:inherit;cursor:pointer}
@@ -906,6 +919,13 @@ html{scrollbar-gutter:stable}
     <div id="todayPlanBody"><p class="empty">오늘 계획을 구성하는 중이에요.</p></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
   </div>
+
+  <article class="card feed-post" id="homeTimetablePost">
+    <div class="row post-head"><span class="post-av grad-blue">시</span><div class="grow"><b class="feed-user">da.panda</b><div class="feed-sub" id="homeTimetableSub">오늘 타임테이블</div></div><span class="tag" id="homeTimetableTag"></span></div>
+    <div class="feed-tt" id="homeTimetableBody"><p class="empty">오늘 타임테이블을 구성하는 중이에요.</p></div>
+    <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
+    <p class="feed-caption"><b>da.panda</b> 오늘 스케줄 한눈에. 지금 교시부터 하나씩.</p>
+  </article>
 
   <div class="card review-first" id="reviewFirstCard">
     <div class="rf-head post-head"><span class="post-av grad-red">복</span><h2 class="grow" style="margin:0">1교시 복습 먼저 <span class="pin-tag">고정</span></h2><span class="rf-badge" id="rfBadge"></span></div>
@@ -4667,6 +4687,20 @@ function homeDueData() {
   return { due, today, overdue, now: today[0] || null, shown: today.slice(0, 2),
     hiddenTodayCount: Math.max(0, today.length - 2) };
 }
+/* 홈 피드 타임테이블 게시물: 스토리 타임테이블과 같은 데이터·행 HTML 재사용 */
+function renderHomeTimetable() {
+  const body = $('homeTimetableBody');
+  if (!body) return;
+  const d = todayPlanData();
+  body.innerHTML = storyTimetableHtml(d, d.st);
+  const info = currentPeriodInfo();
+  const isSunday = parseISO(TODAY).getDay() === 0;
+  if ($('homeTimetableSub')) $('homeTimetableSub').textContent =
+    fmtDateKo(TODAY) + ' · 오늘 타임테이블';
+  if ($('homeTimetableTag')) $('homeTimetableTag').textContent = isSunday ? '자율'
+    : (info.current ? '지금 ' + info.current.n + '교시'
+      : (info.next ? '다음 ' + info.next.n + '교시 ' + info.next.start : '교시 종료'));
+}
 function renderHome() {
   updateStorySeenRings();
   const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
@@ -4725,6 +4759,7 @@ function renderHome() {
 
   /* 오늘 계획 + 복습 우선 카드 + 큐 순서 안내 */
   renderTodayPlan();
+  renderHomeTimetable();
   renderReviewFirst();
 
   /* 오늘 일정 (복습은 위 카드에서, 여기서는 강의·미리알림만)
@@ -6608,7 +6643,7 @@ safeStep('avatar', () => {
 safeStep('initBanner', initBanner);
 setTimeout(() => { try { syncWithGist(false); } catch (e) {} }, 400);
 /* 교시 경계를 넘으면 진행 중 강조가 따라오도록 1분마다 복습 카드만 갱신 */
-setInterval(() => { safeStep('periodTick', () => { if (view === 'home') { renderTodayPlan(); renderReviewFirst(); } }); }, 60000);
+setInterval(() => { safeStep('periodTick', () => { if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); } }); }, 60000);
 
 /* 테스트·점검용 노출 */
 window.__lite = {
@@ -6622,7 +6657,7 @@ window.__lite = {
   reviewEstimatedMinutes, reviewDailyGoalMinutes, registerSpacedReview, homeDueData,
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
-  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
+  catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
