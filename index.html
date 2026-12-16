@@ -438,6 +438,9 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 .hl-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .hl-row:last-child{border-bottom:0}
 .hl-row .grow{min-width:0}
+.archive-row{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;padding:10px 0;-webkit-tap-highlight-color:transparent}
+.archive-row:last-child{border-bottom:0}
+.archive-row:active{opacity:.65}
 .hl-exam-date{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 @media(min-width:768px){
   #highlightModal .sheet{top:50%;bottom:auto;transform:translateY(-50%);border-radius:20px;max-height:86dvh}
@@ -1063,6 +1066,8 @@ html{scrollbar-gutter:stable}
       <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(139,92,246,.13);color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
       <button type="button" class="hl" data-highlight="pub" aria-label="재정학 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(236,72,153,.12);color:#be185d">재정</div></div><span>재정학</span></button>
       <button type="button" class="hl" data-highlight="law" aria-label="상법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,122,255,.12);color:#005ecb">상법</div></div><span>상법</span></button>
+      <button type="button" class="hl" data-archive="timetable" aria-label="지난 타임테이블 하이라이트 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">시간표</div></div><span>타임테이블</span></button>
+      <button type="button" class="hl" data-archive="story" aria-label="지난 스토리 아카이브 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">보관</div></div><span>스토리 보관</span></button>
     </div>
   </div>
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -1522,6 +1527,35 @@ function getMondayOfWeek(dateStr) {
   return formatDateISO(dt);
 }
 let TODAY = formatDateISO(new Date());
+/* 타임테이블·내 스토리 날짜 기준: 새벽 4시에 새 날짜로 바뀐다.
+   04:00 전에는 전날 타임테이블·스토리가 그대로 유지되고(게시 04:00 + 24시간),
+   04:00가 되면 전날 것은 하이라이트 아카이브로 넘어가고 새것이 게시된다. */
+function planDateFor(now) {
+  const dt = (now && typeof now.getHours === 'function') ? now : new Date();
+  const d = formatDateISO(dt);
+  return dt.getHours() < 4 ? addDays(d, -1) : d;
+}
+function planNowMinutes(now) {
+  const dt = (now && typeof now.getHours === 'function') ? now : new Date();
+  const m = dt.getHours() * 60 + dt.getMinutes();
+  return m < 240 ? m + 1440 : m;
+}
+function storyPublishedAt(dateStr) {
+  const d = parseISO(dateStr); d.setHours(4, 0, 0, 0); return d.getTime();
+}
+function storyExpiresAt(dateStr) { return storyPublishedAt(dateStr) + 24 * 60 * 60 * 1000; }
+function isStoryExpired(dateStr, now) {
+  const t = (now && typeof now.getTime === 'function') ? now.getTime() : Date.now();
+  return t >= storyExpiresAt(dateStr);
+}
+/* 타임테이블·스토리 생성은 TODAY를 참조하므로, 새벽 시간대에는 전날 날짜로
+   잠시 바꿔 생성하고 원래 날짜로 되돌린다(기록·복습 날짜 자체는 안 건드림). */
+function withPlanDate(fn) {
+  const pd = planDateFor();
+  if (pd === TODAY) return fn();
+  const old = TODAY; TODAY = pd;
+  try { return fn(); } finally { TODAY = old; }
+}
 const THIS_MONDAY = getMondayOfWeek(TODAY);
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 function fmtDateKo(dateStr) {
@@ -1606,7 +1640,7 @@ function getDefaultState() {
     miniTestDay: 5, miniTestRound: 1, savedMiniTests: [], bookRounds: [],
     mockExams: [], logs: [], reviews: [], studyQueue: [], liteReviewDailyGoal: 5, liteReviewDailyGoalMinutes: 100,
     liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null, liteReviewCycle: null,
-    liteStorySeen: null
+    liteStorySeen: null, liteArchive: []
   };
 }
 function normalizeState(st) {
@@ -1665,6 +1699,8 @@ function normalizeState(st) {
   if (!st.liteDmReadDates || typeof st.liteDmReadDates !== 'object' || Array.isArray(st.liteDmReadDates)) st.liteDmReadDates = {};
   if (!st.liteSeenCurriculum || typeof st.liteSeenCurriculum !== 'object' || Array.isArray(st.liteSeenCurriculum)) st.liteSeenCurriculum = null;
   if (!st.liteStorySeen || typeof st.liteStorySeen !== 'object' || Array.isArray(st.liteStorySeen)) st.liteStorySeen = null;
+  if (!Array.isArray(st.liteArchive)) st.liteArchive = [];
+  st.liteArchive = st.liteArchive.filter(e => e && typeof e.date === 'string' && Array.isArray(e.storySlides));
   if (!st.selectedDate) st.selectedDate = TODAY;
   return st;
 }
@@ -1857,6 +1893,8 @@ function mergeStates(local, remote) {
   merged.logs = unionByKey(newer.logs, older.logs, l => l.id || [l.date, l.subjectId, l.minutes, l.title].join('|'));
   merged.reviews = unionByKey(newer.reviews, older.reviews, r => r.id || [r.subjectId, r.title, r.nextReviewDate].join('|'));
   merged.dailyNotes = Object.assign({}, older.dailyNotes || {}, newer.dailyNotes || {});
+  merged.liteArchive = unionByKey(newer.liteArchive, older.liteArchive, e => e.date)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-45);
   merged.updatedAt = Math.max(localTs, remoteTs, Date.now());
   return merged;
 }
@@ -1883,7 +1921,10 @@ async function fetchGistFileJson(fileObj) {
 function applyRemoteState(remote) {
   const prevKey = state.geminiApiKey || '';
   /* 로컬에만 있는 모르는 필드는 원격 아래에 깔아 보존, 원격이 우선 */
+  const localArchive = state.liteArchive || [];
   state = normalizeState(Object.assign(getDefaultState(), state, remote));
+  state.liteArchive = unionByKey(state.liteArchive, localArchive, e => e.date)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-45);
   if (prevKey) state.geminiApiKey = prevKey;
   saveState(true);
   syncSettingsInputs();
@@ -2914,6 +2955,9 @@ function ddayHighlightHtml() {
   return html;
 }
 function openHighlightSheet(key) {
+  if (key === 'archive-timetable' || key === 'archive-story') {
+    openArchiveSheet(key.slice(8)); return;
+  }
   currentHighlight = key;
   $('hlStoryBars').innerHTML = hlStoryBarsHtml(key);
   $('highlightBody').innerHTML = key === 'dday' ? ddayHighlightHtml() : subjectHighlightHtml(key);
@@ -3735,7 +3779,13 @@ function ttBatchWatched(subjectId, batch) {
 let storyTtCache = null;
 function storyTimetableHtml(d, st) {
   const dow = parseISO(TODAY).getDay();
-  const info = currentPeriodInfo();
+  const rawInfo = currentPeriodInfo();
+  /* 새벽 4시 전 전날 타임테이블을 그릴 때는 그날 교시가 모두 지난 것으로 표시 */
+  const info = rawInfo.date === TODAY ? rawInfo : {
+    date: TODAY, dow, isSunday: dow === 0, minutes: 1440,
+    periods: periodsForDate(TODAY).map(p => Object.assign({}, p, { status: 'done' })),
+    current: null, next: null
+  };
   const nowMin = info.minutes;
   const reviewNames = st.withinGoal.map(planReviewTitle).join(', ');
   const periods = periodsForDate(TODAY);
@@ -4007,6 +4057,8 @@ function storyMealSlideHtml(label, timeLabel, nextLabel) {
    현재 장이 되고, 저녁 장은 4교시 시작 때 추가돼 저녁시간에 현재 장이 된다.
    오늘 기록 장은 마지막 교시 시작 때 추가된다. */
 function storySlidesData(nowMinOverride) {
+  if (typeof nowMinOverride !== 'number' && planDateFor() !== TODAY)
+    return withPlanDate(() => storySlidesData(planNowMinutes()));
   const nowMin = (typeof nowMinOverride === 'number') ? nowMinOverride : storyNowMinutes();
   const d = todayPlanData();
   const st = d.st;
@@ -4279,24 +4331,98 @@ function startStoryCubeTransition(dir) {
   inner.classList.add('cube-in-' + dir);
   storyCubeTimer = setTimeout(cleanupStoryCube, 520);
 }
+/* ===== 하이라이트 아카이브: 지난 타임테이블·지난 스토리 보관 =====
+   매일 새벽 4시에 게시되는 타임테이블·내 스토리를 날짜별로 스냅샷해 둔다.
+   그날 안에서는 최신 내용으로 갱신되고, 다음 날 04:00(게시+24시간)이 지나면
+   홈 스토리에서는 사라지지만 프로필 하이라이트(타임테이블·스토리 보관)에서
+   날짜별로 다시 볼 수 있다. 저장 공간을 위해 최근 45일치만 보관한다. */
+const ARCHIVE_MAX_DAYS = 45;
+let archiveCapturing = false;
+function archiveEntries() {
+  return (state.liteArchive || []).slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+function archiveEntryFor(dateStr) {
+  return (state.liteArchive || []).find(e => e.date === dateStr) || null;
+}
+function captureDailyArchive() {
+  if (archiveCapturing) return null;
+  archiveCapturing = true;
+  try {
+    const date = planDateFor();
+    const slides = withPlanDate(() => storySlidesData(1439))
+      .map(sl => ({ html: sl.html, cls: sl.cls || '', kind: sl.kind || '' }));
+    const prev = archiveEntryFor(date);
+    const entry = { date, publishedAt: storyPublishedAt(date),
+      expiresAt: storyExpiresAt(date), updatedAt: Date.now(), storySlides: slides };
+    const same = prev && JSON.stringify(prev.storySlides) === JSON.stringify(slides);
+    if (!same) {
+      state.liteArchive = (state.liteArchive || []).filter(e => e.date !== date)
+        .concat([entry])
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+        .slice(-ARCHIVE_MAX_DAYS);
+      try { saveState(); } catch (e) {}
+    }
+    return archiveEntryFor(date);
+  } catch (e) { return null; }
+  finally { archiveCapturing = false; }
+}
+function archiveSheetHtml(kind) {
+  const isTt = kind === 'timetable';
+  const title = isTt ? '타임테이블 하이라이트' : '스토리 보관';
+  const sub = isTt ? '매일 새벽 4시에 새 타임테이블이 올라와요'
+    : '스토리는 24시간 뒤 사라지고 여기에 보관돼요';
+  let html = hlHeadHtml('dday', isTt ? '시간표' : '보관', title, sub);
+  const entries = archiveEntries();
+  html += '<div class="hl-sec"><h4>날짜별 아카이브 · 최근 ' + ARCHIVE_MAX_DAYS + '일</h4>';
+  html += entries.length ? entries.map(e => {
+    const isCurrent = e.date === planDateFor();
+    const count = isTt ? 1 : (e.storySlides || []).length;
+    return '<button type="button" class="hl-row archive-row" data-archive-date="' +
+      escapeHtml(e.date) + '" data-archive-kind="' + kind + '">' +
+      '<span class="grow"><span class="bold" style="font-size:14px">' +
+      escapeHtml(fmtDateKo(e.date)) + ' ' + (isTt ? '타임테이블' : '스토리') + '</span><br>' +
+      '<span class="small muted">' + (isCurrent ? '지금 게시 중 · 새벽 4시에 교체' : '보관됨') +
+      ' · ' + count + '장</span></span><span class="tag">보기</span></button>';
+  }).join('') : '<p class="empty">아직 보관된 날짜가 없어요.</p>';
+  html += '</div>';
+  return html;
+}
+function openArchiveSheet(kind) {
+  captureDailyArchive();
+  currentHighlight = 'archive-' + kind;
+  $('hlStoryBars').innerHTML = '';
+  $('highlightBody').innerHTML = archiveSheetHtml(kind);
+  openModal('highlightModal');
+}
+let storyArchiveDate = null;
+let storyArchiveKind = 'story';
+function openArchiveStory(dateStr, kind) {
+  if (!archiveEntryFor(dateStr)) return;
+  storyArchiveDate = dateStr;
+  storyArchiveKind = kind === 'timetable' ? 'timetable' : 'story';
+  closeModal('highlightModal');
+  openStoryViewer(0, 'archive');
+}
+
 /* 내 스토리를 끝 장까지 봤는지(날짜·그때 장 수) 기억한다.
    다 본 뒤 다시 열면 마지막 장이 아니라 타임테이블 첫 장부터 보여주고,
    그 뒤 새 교시 장이 추가돼 장 수가 늘면 현재 시간 장 규칙으로 돌아간다.
    시청 표시는 updatedAt·Gist 동기화를 건드리지 않고 로컬에만 저장한다. */
 function storySeenMineCount() {
   const seen = state.liteStorySeen;
-  if (!seen || seen.date !== TODAY) return 0;
+  if (!seen || seen.date !== planDateFor()) return 0;
   return Number(seen.mineCount) || 0;
 }
 function storySeenRecord() {
   const seen = state.liteStorySeen;
-  if (!seen || seen.date !== TODAY) return { date: TODAY, mineCount: 0, subjects: {} };
+  if (!seen || seen.date !== planDateFor()) return { date: planDateFor(), mineCount: 0, subjects: {} };
   if (!seen.subjects || typeof seen.subjects !== 'object' || Array.isArray(seen.subjects)) seen.subjects = {};
   return seen;
 }
 function storySubjectSeen(id) {
   const seen = state.liteStorySeen;
-  return !!(seen && seen.date === TODAY && seen.subjects && seen.subjects[id]);
+  return !!(seen && seen.date === planDateFor() && seen.subjects && seen.subjects[id]);
 }
 function updateStorySeenRings() {
   const mine = document.getElementById('btnMyStory');
@@ -4333,8 +4459,15 @@ function markStorySubjectSeen(id) {
 }
 function renderStorySlide() {
   const isAd = storyMode === 'ad';
-  const isSubject = !isAd && storyMode !== 'mine';
-  const slideData = isAd
+  const isArchive = storyMode === 'archive';
+  const isSubject = !isAd && !isArchive && storyMode !== 'mine';
+  const archiveEntry = isArchive ? archiveEntryFor(storyArchiveDate) : null;
+  const archiveSlides = archiveEntry ? (storyArchiveKind === 'timetable'
+    ? (archiveEntry.storySlides || []).filter(sl => sl.kind === 'timetable').slice(0, 1)
+    : (archiveEntry.storySlides || [])) : [];
+  const slideData = isArchive
+    ? (archiveSlides.length ? archiveSlides : [{ html: '<p class="story-empty">보관된 내용이 없어요.</p>', cls: 's1', kind: 'archive' }])
+    : isAd
     ? [{ html: storyLunchAdHtml(parseISO(TODAY).getDay()), cls: 'ad', startMin: 0, endMin: 0 }]
     : isSubject
       ? subjectStorySlidesHtml(storyMode).map(html => ({ html, cls: 'subject', startMin: 0, endMin: 0 }))
@@ -4382,8 +4515,11 @@ function renderStorySlide() {
     const img = av.querySelector('img');
     if (img && typeof AVATAR_PHOTO !== 'undefined') img.src = AVATAR_PHOTO;
     $('storyHeadName').textContent = 'da.panda';
-    $('storyHeadSub').textContent = fmtDateKo(TODAY);
-    $('storyViewer').setAttribute('aria-label', '내 스토리 오늘 요약');
+    $('storyHeadSub').textContent = isArchive
+      ? fmtDateKo(storyArchiveDate) + ' · ' + (storyArchiveKind === 'timetable' ? '타임테이블 보관' : '스토리 보관')
+      : fmtDateKo(planDateFor());
+    $('storyViewer').setAttribute('aria-label',
+      isArchive ? '보관된 스토리' : '내 스토리 오늘 요약');
   }
   slide.innerHTML = slides[storySlideIdx];
   storyPlayDuration = storyDurationForSlide(slideData[storySlideIdx]);
@@ -4446,7 +4582,7 @@ function openStoryViewer(idx, mode, chain) {
     const slides = storySlidesData();
     /* 아직 끝까지 안 봤으면 현재 시간 장부터, 다 봤으면 첫 장(타임테이블)부터 */
     storySlideIdx = storySeenMineCount() >= slides.length
-      ? 0 : storyStartIndex(slides, storyNowMinutes());
+      ? 0 : storyStartIndex(slides, planNowMinutes());
   }
   else storySlideIdx = 0;
   renderStorySlide();
@@ -4473,6 +4609,11 @@ function closeStoryViewer() {
   ov.classList.remove('on', 'paused'); ov.setAttribute('aria-hidden', 'true');
 }
 function storySlideCountFor(mode) {
+  if (mode === 'archive') {
+    const e = archiveEntryFor(storyArchiveDate);
+    if (!e) return 1;
+    return storyArchiveKind === 'timetable' ? 1 : Math.max(1, (e.storySlides || []).length);
+  }
   if (mode === 'mine') return storySlidesData().length;
   if (mode === 'ad') return 1;
   return subjectStorySlidesHtml(mode).length;
@@ -4483,6 +4624,10 @@ function storyGo(delta) {
     /* 내 스토리는 끝나면 다음 계정으로 넘어가지 않고 홈화면으로 돌아간다.
        자동 진행·탭·스와이프·키보드 모두 storyGo를 거치므로 여기서 한 번에 처리.
        현재 history 항목(스토리)을 홈으로 교체해 뒤로가기도 어긋나지 않게 한다. */
+    if (storyMode === 'archive') {
+      if (delta > 0) navBack(closeStoryViewer);
+      return;
+    }
     if (storyMode === 'mine') {
       if (delta > 0) {
         closeStoryViewer();
@@ -4696,10 +4841,14 @@ function homeDueData() {
 function renderHomeTimetable() {
   const body = $('homeTimetableBody');
   if (!body) return;
-  const d = todayPlanData();
-  body.innerHTML = storyTimetableHtml(d, d.st);
+  captureDailyArchive();
+  const pd = planDateFor();
+  body.innerHTML = withPlanDate(() => {
+    const d = todayPlanData();
+    return storyTimetableHtml(d, d.st);
+  });
   if ($('homeTimetableSub')) $('homeTimetableSub').textContent =
-    fmtDateKo(TODAY) + ' · 오늘 타임테이블';
+    fmtDateKo(pd) + ' · ' + (pd === TODAY ? '오늘 타임테이블' : '타임테이블 · 새벽 4시에 새 날짜로 교체');
 }
 function renderHome() {
   updateStorySeenRings();
@@ -6325,6 +6474,13 @@ function initEvents() {
       if (log) openLogModal({ log });
       return;
     }
+    const archiveBtn = e.target.closest('[data-archive]');
+    if (archiveBtn) { openArchiveSheet(archiveBtn.dataset.archive); return; }
+    const archiveDateBtn = e.target.closest('[data-archive-date]');
+    if (archiveDateBtn) {
+      openArchiveStory(archiveDateBtn.dataset.archiveDate, archiveDateBtn.dataset.archiveKind);
+      return;
+    }
     const hlBtn = e.target.closest('[data-highlight]');
     if (hlBtn) { if (hlBtn.dataset.highlight === 'dday') openHighlightSheet('dday'); else openSubjectStory(hlBtn.dataset.highlight); return; }
     const lecQueue = e.target.closest('[data-lec-queue]');
@@ -6643,7 +6799,7 @@ safeStep('avatar', () => {
 safeStep('initBanner', initBanner);
 setTimeout(() => { try { syncWithGist(false); } catch (e) {} }, 400);
 /* 교시 경계를 넘으면 진행 중 강조가 따라오도록 1분마다 복습 카드만 갱신 */
-setInterval(() => { safeStep('periodTick', () => { if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); } }); }, 60000);
+setInterval(() => { safeStep('periodTick', () => { if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); } }); }, 60000);
 
 /* 테스트·점검용 노출 */
 window.__lite = {
@@ -6661,6 +6817,7 @@ window.__lite = {
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
+  planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveStory,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
     paused: storyPlayPaused, holdPaused: storyHoldPaused,
     visibilityPaused: storyVisibilityPaused, timerRunning: !!storyPlayTimer }; },
