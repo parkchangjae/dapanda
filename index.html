@@ -894,6 +894,7 @@ html{scrollbar-gutter:stable}
 /* 인스타 스토리 하단 답장 바: 답장 입력 + 좋아요 하트 + 보내기(종이비행기) */
 .story-reply{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:14px;transition:opacity .25s}
 .story-viewer.paused .story-reply{opacity:.25}
+.story-reply:focus-within{opacity:1}
 .story-reply input{flex:1 1 auto;min-width:0;height:44px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-size:14px;padding:0 16px;outline:none;box-sizing:border-box}
 .story-reply input::placeholder{color:rgba(255,255,255,.88)}
 .story-reply input:focus{border-color:#fff;background:rgba(0,0,0,.18)}
