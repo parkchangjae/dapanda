@@ -3824,9 +3824,23 @@ function ttWeakSubjectId() {
     (overdue[b] - overdue[a]) || (recent[a] - recent[b]))[0] || 'tax';
 }
 function ttBatchWatched(subjectId, batch) {
-  const tokens = batch.names.concat(batch.lecs.map(l => l.no + '강'));
-  return (state.logs || []).some(l => l.subjectId === subjectId && l.date >= batch.date &&
-    tokens.some(t => t && String(l.content || '').indexOf(t) >= 0));
+  const tokens = batch.names.concat(batch.lecs.map(l => l.no + '강'),
+    [batch.range, LECTURE_SUBJECT_LABEL[subjectId] + ' 강의']);
+  if ((state.logs || []).some(l => l.subjectId === subjectId && l.date >= batch.date &&
+    tokens.some(t => t && String(l.content || '').indexOf(t) >= 0))) return true;
+  /* 복습이 등록돼 있으면 이미 들은 강의다(1일차 복습이 그 증거) */
+  if ((state.reviews || []).some(r => r.subjectId === subjectId &&
+    reviewLectureDate(r) === batch.date)) return true;
+  /* 실시간 반영: 오전 수업은 당일 오후~저녁 업로드라 그날 저녁에 듣는 것이
+     기본 흐름이다. 다음 날 타임테이블에 같은 강의를 다시 배치하지 않는다
+     (예: 12/16 오전 세법 26~28강은 12/16 저녁 수강 → 12/17 재배치 금지).
+     오후·저녁 수업은 밤/다음 날 업로드라 다음 날 이른 교시에 배치한다
+     (예: 12/16 오후 원가 18~21강 → 12/17 2교시). */
+  if (batch.date < TODAY) {
+    const slot = (lecturesOn(batch.date).find(l => l.subjectId === subjectId) || {}).slot;
+    if (slot === '오전') return true;
+  }
+  return false;
 }
 let storyTtCache = null;
 function storyTimetableHtml(d, st, opts) {
