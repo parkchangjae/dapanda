@@ -1066,8 +1066,8 @@ html{scrollbar-gutter:stable}
       <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(139,92,246,.13);color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
       <button type="button" class="hl" data-highlight="pub" aria-label="재정학 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(236,72,153,.12);color:#be185d">재정</div></div><span>재정학</span></button>
       <button type="button" class="hl" data-highlight="law" aria-label="상법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,122,255,.12);color:#005ecb">상법</div></div><span>상법</span></button>
-      <button type="button" class="hl" data-archive="timetable" aria-label="지난 타임테이블 하이라이트 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">시간표</div></div><span>타임테이블</span></button>
-      <button type="button" class="hl" data-archive="story" aria-label="지난 스토리 아카이브 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">보관</div></div><span>스토리 보관</span></button>
+      <button type="button" class="hl" data-archive="timetable" aria-label="Schedule 하이라이트 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">시간표</div></div><span>Schedule</span></button>
+      <button type="button" class="hl" data-archive="story" aria-label="Stories 하이라이트 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">스토리</div></div><span>Stories</span></button>
     </div>
   </div>
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -4369,22 +4369,22 @@ function captureDailyArchive() {
 }
 function archiveSheetHtml(kind) {
   const isTt = kind === 'timetable';
-  const title = isTt ? '타임테이블 하이라이트' : '스토리 보관';
+  const title = isTt ? 'Schedule' : 'Stories';
   const sub = isTt ? '매일 새벽 4시에 새 타임테이블이 올라와요'
-    : '스토리는 24시간 뒤 사라지고 여기에 보관돼요';
-  let html = hlHeadHtml('dday', isTt ? '시간표' : '보관', title, sub);
+    : '스토리는 24시간 뒤 사라지고 여기에 모여요';
+  let html = hlHeadHtml('dday', isTt ? '시간표' : '스토리', title, sub);
   const entries = archiveEntries();
-  html += '<div class="hl-sec"><h4>날짜별 아카이브 · 최근 ' + ARCHIVE_MAX_DAYS + '일</h4>';
+  html += '<div class="hl-sec"><h4>날짜별 · 최근 ' + ARCHIVE_MAX_DAYS + '일</h4>';
   html += entries.length ? entries.map(e => {
     const isCurrent = e.date === planDateFor();
     const count = isTt ? 1 : (e.storySlides || []).length;
     return '<button type="button" class="hl-row archive-row" data-archive-date="' +
       escapeHtml(e.date) + '" data-archive-kind="' + kind + '">' +
       '<span class="grow"><span class="bold" style="font-size:14px">' +
-      escapeHtml(fmtDateKo(e.date)) + ' ' + (isTt ? '타임테이블' : '스토리') + '</span><br>' +
-      '<span class="small muted">' + (isCurrent ? '지금 게시 중 · 새벽 4시에 교체' : '보관됨') +
+      escapeHtml(fmtDateKo(e.date)) + ' ' + (isTt ? 'Schedule' : 'Stories') + '</span><br>' +
+      '<span class="small muted">' + (isCurrent ? '지금 게시 중 · 새벽 4시에 교체' : '지난 날짜') +
       ' · ' + count + '장</span></span><span class="tag">보기</span></button>';
-  }).join('') : '<p class="empty">아직 보관된 날짜가 없어요.</p>';
+  }).join('') : '<p class="empty">아직 모인 날짜가 없어요.</p>';
   html += '</div>';
   return html;
 }
@@ -4516,10 +4516,10 @@ function renderStorySlide() {
     if (img && typeof AVATAR_PHOTO !== 'undefined') img.src = AVATAR_PHOTO;
     $('storyHeadName').textContent = 'da.panda';
     $('storyHeadSub').textContent = isArchive
-      ? fmtDateKo(storyArchiveDate) + ' · ' + (storyArchiveKind === 'timetable' ? '타임테이블 보관' : '스토리 보관')
+      ? fmtDateKo(storyArchiveDate) + ' · ' + (storyArchiveKind === 'timetable' ? 'Schedule' : 'Stories')
       : fmtDateKo(planDateFor());
     $('storyViewer').setAttribute('aria-label',
-      isArchive ? '보관된 스토리' : '내 스토리 오늘 요약');
+      isArchive ? (storyArchiveKind === 'timetable' ? 'Schedule' : 'Stories') : '내 스토리 오늘 요약');
   }
   slide.innerHTML = slides[storySlideIdx];
   storyPlayDuration = storyDurationForSlide(slideData[storySlideIdx]);
