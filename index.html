@@ -849,7 +849,7 @@ html{scrollbar-gutter:stable}
 .story-head b{font-size:14.5px}
 .story-head span.sub{font-size:12.5px;opacity:.85}
 .story-close{margin-left:auto;width:44px;height:44px;border:0;background:none;color:#fff;font-size:30px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.story-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(96px + env(safe-area-inset-top)) 30px calc(56px + env(safe-area-inset-bottom));color:#fff;box-sizing:border-box}
+.story-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(96px + env(safe-area-inset-top)) 30px calc(92px + env(safe-area-inset-bottom));color:#fff;box-sizing:border-box}
 .story-slide.s1{background:linear-gradient(160deg,#4f5bd5,#962fbf 55%,#d62976)}
 .story-slide.s2{background:linear-gradient(160deg,#fa7e1e,#d62976 60%,#962fbf)}
 .story-slide.s3{background:linear-gradient(160deg,#0095f6,#4f5bd5 55%,#962fbf)}
@@ -891,6 +891,19 @@ html{scrollbar-gutter:stable}
 .story-rowline span{font-size:13.5px;opacity:.92;word-break:keep-all}
 .story-empty{font-size:16px;opacity:.92;line-height:1.6;word-break:keep-all}
 .story-tap{position:absolute;top:0;bottom:0;width:38%;border:0;background:none;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+/* 인스타 스토리 하단 답장 바: 답장 입력 + 좋아요 하트 + 보내기(종이비행기) */
+.story-reply{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:14px;transition:opacity .25s}
+.story-viewer.paused .story-reply{opacity:.25}
+.story-reply input{flex:1 1 auto;min-width:0;height:44px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-size:14px;padding:0 16px;outline:none;box-sizing:border-box}
+.story-reply input::placeholder{color:rgba(255,255,255,.88)}
+.story-reply input:focus{border-color:#fff;background:rgba(0,0,0,.18)}
+.story-reply-btn{flex:0 0 auto;width:40px;height:40px;border:0;background:none;color:#fff;cursor:pointer;padding:6px;-webkit-tap-highlight-color:transparent}
+.story-reply-btn svg{width:100%;height:100%;display:block}
+.story-reply-btn:disabled{opacity:.35;cursor:default}
+#storyLikeBtn.liked{color:#ff3040}
+#storyLikeBtn.liked svg{fill:#ff3040;animation:storyLikePop .35s ease}
+@keyframes storyLikePop{0%{transform:scale(.6)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#storyLikeBtn.liked svg{animation:none}}
 .story-tap.prev{left:0}
 .story-tap.next{right:0;width:62%}
 </style>
@@ -1279,6 +1292,11 @@ html{scrollbar-gutter:stable}
   <div class="story-slide s1" id="storySlide"></div>
   <button type="button" class="story-tap prev" id="storyPrev" aria-label="이전 장"></button>
   <button type="button" class="story-tap next" id="storyNext" aria-label="다음 장"></button>
+  <form class="story-reply" id="storyReplyForm">
+    <input id="storyReplyInput" type="text" placeholder="da.panda에게 답장..." autocomplete="off" aria-label="스토리 답장 입력">
+    <button type="button" class="story-reply-btn" id="storyLikeBtn" aria-label="스토리 좋아요" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.572 12 20l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.572"/></svg></button>
+    <button type="submit" class="story-reply-btn" id="storyReplySend" aria-label="답장 보내기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></button>
+  </form>
 </div></div>
 
 <!-- DM (인스타그램 메시지) -->
@@ -1638,7 +1656,7 @@ function getDefaultState() {
     miniTestDay: 5, miniTestRound: 1, savedMiniTests: [], bookRounds: [],
     mockExams: [], logs: [], reviews: [], studyQueue: [], liteReviewDailyGoal: 5, liteReviewDailyGoalMinutes: 100,
     liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null, liteReviewCycle: null,
-    liteStorySeen: null, liteArchive: []
+    liteStorySeen: null, liteArchive: [], liteStoryLikes: {}
   };
 }
 function normalizeState(st) {
@@ -1698,6 +1716,7 @@ function normalizeState(st) {
   if (!st.liteSeenCurriculum || typeof st.liteSeenCurriculum !== 'object' || Array.isArray(st.liteSeenCurriculum)) st.liteSeenCurriculum = null;
   if (!st.liteStorySeen || typeof st.liteStorySeen !== 'object' || Array.isArray(st.liteStorySeen)) st.liteStorySeen = null;
   if (!Array.isArray(st.liteArchive)) st.liteArchive = [];
+  if (!st.liteStoryLikes || typeof st.liteStoryLikes !== 'object' || Array.isArray(st.liteStoryLikes)) st.liteStoryLikes = {};
   st.liteArchive = st.liteArchive.filter(e => e && typeof e.date === 'string' && Array.isArray(e.storySlides));
   if (!st.selectedDate) st.selectedDate = TODAY;
   return st;
@@ -1893,6 +1912,7 @@ function mergeStates(local, remote) {
   merged.dailyNotes = Object.assign({}, older.dailyNotes || {}, newer.dailyNotes || {});
   merged.liteArchive = unionByKey(newer.liteArchive, older.liteArchive, e => e.date)
     .sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-45);
+  merged.liteStoryLikes = Object.assign({}, older.liteStoryLikes || {}, newer.liteStoryLikes || {});
   merged.updatedAt = Math.max(localTs, remoteTs, Date.now());
   return merged;
 }
@@ -1920,7 +1940,9 @@ function applyRemoteState(remote) {
   const prevKey = state.geminiApiKey || '';
   /* 로컬에만 있는 모르는 필드는 원격 아래에 깔아 보존, 원격이 우선 */
   const localArchive = state.liteArchive || [];
+  const localStoryLikes = state.liteStoryLikes || {};
   state = normalizeState(Object.assign(getDefaultState(), state, remote));
+  state.liteStoryLikes = Object.assign({}, localStoryLikes, state.liteStoryLikes || {});
   state.liteArchive = unionByKey(state.liteArchive, localArchive, e => e.date)
     .sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-45);
   if (prevKey) state.geminiApiKey = prevKey;
@@ -4441,6 +4463,45 @@ function markStorySubjectSeen(id) {
   try { persistMainState(); } catch (e) {}
   updateStorySeenRings();
 }
+/* 스토리 하단 답장 바: 계정별 답장 placeholder·좋아요 상태.
+   답장은 muse.coach DM에 [스토리 답장 · 계정] 접두로 남아 나중에 확인할 수 있고,
+   좋아요는 날짜+계정 키로 liteStoryLikes에 저장돼 다시 열어도 유지된다. */
+function storyReplyTargetName() {
+  if (storyMode === 'ad') return '점심 추천';
+  if (storyMode === 'mine' || storyMode === 'archive') return 'da.panda';
+  return getSubject(storyMode).name;
+}
+function storyLikeKey() {
+  if (storyMode === 'archive') return (storyArchiveDate || planDateFor()) + '|archive-' + storyArchiveKind;
+  return planDateFor() + '|' + storyMode;
+}
+function syncStoryReplyBar() {
+  const input = $('storyReplyInput'), like = $('storyLikeBtn'), send = $('storyReplySend');
+  if (!input || !like || !send) return;
+  input.placeholder = storyReplyTargetName() + '에게 답장...';
+  const liked = !!(state.liteStoryLikes && state.liteStoryLikes[storyLikeKey()]);
+  like.classList.toggle('liked', liked);
+  like.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  send.disabled = !input.value.trim();
+}
+function toggleStoryLike() {
+  if (!state.liteStoryLikes || typeof state.liteStoryLikes !== 'object') state.liteStoryLikes = {};
+  const key = storyLikeKey();
+  if (state.liteStoryLikes[key]) delete state.liteStoryLikes[key];
+  else state.liteStoryLikes[key] = true;
+  saveState();
+  syncStoryReplyBar();
+}
+function sendStoryReply() {
+  const input = $('storyReplyInput');
+  const txt = input ? input.value.trim() : '';
+  if (!txt) return false;
+  sendDmMessage('[스토리 답장 · ' + storyReplyTargetName() + '] ' + txt, 'coach');
+  input.value = '';
+  syncStoryReplyBar();
+  showToast('답장을 보냈어요 · DM에서 확인할 수 있어요');
+  return true;
+}
 function renderStorySlide() {
   const isAd = storyMode === 'ad';
   const isArchive = storyMode === 'archive';
@@ -4506,6 +4567,7 @@ function renderStorySlide() {
       isArchive ? (storyArchiveKind === 'timetable' ? 'Schedule' : 'Stories') : '내 스토리 오늘 요약');
   }
   slide.innerHTML = slides[storySlideIdx];
+  syncStoryReplyBar();
   storyPlayDuration = storyDurationForSlide(slideData[storySlideIdx]);
   /* 진행바: 지난 장은 꽉 차고, 현재 장은 재생 시간에 맞춰 차오르며,
      다음 장은 비어 있다(자동 재생·일시정지가 이 채움을 제어) */
@@ -6333,6 +6395,14 @@ function initEvents() {
   if ($('btnMyStory')) $('btnMyStory').addEventListener('click', () => openStoryViewer());
   if ($('btnProfileStory')) $('btnProfileStory').addEventListener('click', () => openStoryViewer());
   if ($('storyClose')) $('storyClose').addEventListener('click', () => navBack(closeStoryViewer));
+  /* 스토리 답장 바: 입력 중에는 인스타처럼 자동 재생 일시정지, 보내면 DM에 기록 */
+  if ($('storyReplyForm')) {
+    $('storyReplyForm').addEventListener('submit', e => { e.preventDefault(); sendStoryReply(); });
+    $('storyReplyInput').addEventListener('input', syncStoryReplyBar);
+    $('storyReplyInput').addEventListener('focus', () => pauseStoryPlay('hold'));
+    $('storyReplyInput').addEventListener('blur', () => resumeStoryPlay('hold'));
+    $('storyLikeBtn').addEventListener('click', toggleStoryLike);
+  }
   /* 짧은 탭만 이전/다음으로: 길게 누르기(일시정지)·스와이프 뒤의 클릭은 무시 */
   const storyTapGo = delta => {
     if (Date.now() < storySuppressTapUntil) { storySuppressTapUntil = 0; return; }
@@ -6361,7 +6431,7 @@ function initEvents() {
     let holdId = null, holdX = 0, holdY = 0, holdStartedAt = 0, holdMoved = false, holdType = '';
     storyOv.addEventListener('pointerdown', e => {
       if (e.button !== undefined && e.button > 0) return;
-      if (e.target.closest('#storyClose,.story-qbtn,a,input,textarea,select,[contenteditable]')) return;
+      if (e.target.closest('#storyClose,.story-qbtn,.story-reply,a,input,textarea,select,[contenteditable]')) return;
       holdId = e.pointerId; holdX = e.clientX; holdY = e.clientY;
       holdStartedAt = Date.now(); holdMoved = false; holdType = e.pointerType || '';
       pauseStoryPlay('hold');
@@ -6388,6 +6458,7 @@ function initEvents() {
   }
   document.addEventListener('keydown', e => {
     if (!$('storyViewer') || !$('storyViewer').classList.contains('on')) return;
+    if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
     if (e.repeat) return; /* 키를 누르고 있어도 장이 연속으로 넘어가지 않게 */
     if (e.key === 'Escape') navBack(closeStoryViewer);
     else if (e.key === 'ArrowRight' || e.key === ' ') storyGo(1);
@@ -6817,7 +6888,7 @@ window.__lite = {
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
-  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
   planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveHighlight, openArchiveStory,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
