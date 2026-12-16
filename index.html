@@ -6024,6 +6024,7 @@ function saveMatch() {
    새로고침은 날짜 갱신 + 전체 재렌더링, Gist 토큰이 있으면 기존 안전 동기화
    (양쪽 기록 병합, 덮어쓰기 없음)까지 수행한다. 데이터는 지우지 않는다. */
 let ptrStartX = null, ptrStartY = null, ptrPull = 0, ptrRefreshing = false, ptrSuppressClickUntil = 0;
+let ptrWheelPull = 0, ptrWheelTimer = null;
 const PTR_THRESHOLD = 72;
 function ptrEligible() {
   return view === 'home' && !ptrRefreshing && (window.scrollY || 0) <= 0 &&
@@ -6052,7 +6053,7 @@ function ptrReset(animate) {
     if (animate) setTimeout(() => home.classList.remove('ptr-anim'), 320);
   }
   ptrSetVisual(0, false);
-  ptrStartX = ptrStartY = null; ptrPull = 0;
+  ptrStartX = ptrStartY = null; ptrPull = 0; ptrWheelPull = 0;
 }
 async function ptrRefresh() {
   if (ptrRefreshing) return;
@@ -6103,6 +6104,29 @@ function initPullToRefresh() {
   };
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', () => ptrReset(true), { passive: true });
+  /* 트랙패드·마우스 휠: 홈 맨 위에서 위로 스크롤(overscroll)하면 당김으로 누적.
+     휠이 멈추면 임계값 이상일 때 새로고침, 아니면 제자리로 복귀. */
+  document.addEventListener('wheel', e => {
+    if (e.ctrlKey || !ptrEligible()) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    const unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerHeight : 1);
+    const dy = e.deltaY * unit, dx = e.deltaX * unit;
+    if (Math.abs(dx) > Math.abs(dy)) return; /* 가로 우세는 건드리지 않음 */
+    if (dy >= 0) {
+      if (ptrWheelPull > 0) { ptrWheelPull = 0; ptrReset(true); }
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    ptrWheelPull = Math.min(140, ptrWheelPull + (-dy) * .6);
+    const home = $('view-home'); if (home) home.classList.remove('ptr-anim');
+    ptrSetVisual(ptrWheelPull, false);
+    clearTimeout(ptrWheelTimer);
+    ptrWheelTimer = setTimeout(() => {
+      const pull = ptrWheelPull; ptrWheelPull = 0;
+      if (pull >= PTR_THRESHOLD && ptrEligible()) ptrRefresh();
+      else if (pull > 0) ptrReset(true);
+    }, 140);
+  }, { passive: false });
   document.addEventListener('click', e => {
     if (Date.now() < ptrSuppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
   }, true);
