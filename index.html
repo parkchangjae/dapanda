@@ -891,21 +891,21 @@ html{scrollbar-gutter:stable}
 @media(max-width:430px){.story-slide.timetable{padding-left:18px;padding-right:18px}.story-tt-row{flex-direction:column;gap:3px;padding:9px 12px;position:relative}.story-tt-time{flex:none;width:auto;min-width:0;padding-top:0;font-size:12px;display:flex;gap:7px;align-items:baseline}.story-tt-time .tt-period,.story-tt-time .tt-range{display:inline;white-space:nowrap}.story-tt-time .tt-range{font-size:11.5px}.story-tt-task{flex:none;width:100%;min-width:0;font-size:13.5px;overflow-wrap:anywhere}.story-tt-task small{overflow-wrap:anywhere}.story-tt-now{position:absolute;top:8px;right:10px}}
 /* 스토리 타임테이블 한 화면 맞춤(긴급): 6교시+점심·저녁 8행이 답장 바 위에 전부 보이게
    행을 남은 높이에 나눠 채우고 글자를 줄인다. 스크롤·잘림 없이 한 장에 들어간다. */
-.story-slide.timetable{padding:calc(74px + env(safe-area-inset-top)) 16px calc(82px + env(safe-area-inset-bottom));overflow:hidden}
-.story-slide.timetable .story-kicker{font-size:11px;margin-bottom:3px}
-.story-slide.timetable .story-title{font-size:21px !important;line-height:1.15;margin-bottom:8px !important}
-.story-slide.timetable .story-tt{flex:1 1 auto;min-height:0;gap:4px;padding-bottom:0}
-.story-slide.timetable .story-tt-row{flex:1 1 0;min-height:0;align-items:center;gap:9px;padding:4px 10px;border-radius:11px;overflow:hidden}
-.story-slide.timetable .story-tt-row.meal{flex:.52 1 0;padding:2px 10px}
-.story-slide.timetable .story-tt-time{flex:0 0 66px;width:66px;min-width:66px;padding-top:0;font-size:11.5px;line-height:1.25}
+.story-slide.timetable{padding:calc(70px + env(safe-area-inset-top)) 14px calc(78px + env(safe-area-inset-bottom));overflow:hidden}
+.story-slide.timetable .story-kicker{font-size:10.5px;margin-bottom:2px}
+.story-slide.timetable .story-title{font-size:19px !important;line-height:1.12;margin-bottom:6px !important}
+.story-slide.timetable .story-tt{flex:1 1 auto;min-height:0;gap:3px;padding-bottom:0}
+.story-slide.timetable .story-tt-row{flex:1 1 0;min-height:0;align-items:center;gap:8px;padding:3px 9px;border-radius:11px;overflow:hidden}
+.story-slide.timetable .story-tt-row.meal{flex:.38 1 0;padding:2px 9px}
+.story-slide.timetable .story-tt-time{flex:0 0 60px;width:60px;min-width:60px;padding-top:0;font-size:11px;line-height:1.22}
 .story-slide.timetable .story-tt-time .tt-period,.story-slide.timetable .story-tt-time .tt-range{display:block;white-space:nowrap}
-.story-slide.timetable .story-tt-time .tt-range{font-size:10.5px}
-.story-slide.timetable .story-tt-task{font-size:12.5px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.story-slide.timetable .story-tt-task small{font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-slide.timetable .story-tt-time .tt-range{font-size:10px}
+.story-slide.timetable .story-tt-task{font-size:11.5px;line-height:1.24;word-break:keep-all;overflow-wrap:anywhere}
+.story-slide.timetable .story-tt-task small{font-size:10px;line-height:1.22;white-space:normal;overflow-wrap:anywhere}
 .story-slide.timetable .story-tt-now{position:static;font-size:10px;padding:2px 7px}
-@media(max-width:430px){.story-slide.timetable{padding-left:14px;padding-right:14px}.story-slide.timetable .story-tt-row{flex-direction:row;gap:8px;padding:4px 9px}.story-slide.timetable .story-tt-time{flex:0 0 62px;width:62px;min-width:62px;display:block;font-size:11px}.story-slide.timetable .story-tt-task{flex:1 1 auto;width:auto;font-size:12px}.story-slide.timetable .story-tt-now{position:static}}
-@media(min-width:768px){.story-slide.timetable{padding-left:24px;padding-right:24px}.story-slide.timetable .story-title{font-size:24px !important}.story-slide.timetable .story-tt-task{font-size:13.5px}.story-slide.timetable .story-tt-task small{font-size:11.5px}}
-@media(max-height:700px){.story-slide.timetable{padding-top:calc(68px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}.story-slide.timetable .story-title{font-size:18px !important;margin-bottom:6px !important}.story-slide.timetable .story-tt{gap:3px}.story-slide.timetable .story-tt-task{font-size:11.5px}.story-slide.timetable .story-tt-task small{font-size:10px}}
+@media(max-width:430px){.story-slide.timetable{padding-left:12px;padding-right:12px}.story-slide.timetable .story-tt-row{flex-direction:row;gap:7px;padding:3px 8px}.story-slide.timetable .story-tt-time{flex:0 0 58px;width:58px;min-width:58px;display:block;font-size:10.5px}.story-slide.timetable .story-tt-task{flex:1 1 auto;width:auto;font-size:11px}.story-slide.timetable .story-tt-task small{font-size:9.5px}.story-slide.timetable .story-tt-now{position:static}}
+@media(min-width:768px){.story-slide.timetable{padding-left:20px;padding-right:20px}.story-slide.timetable .story-title{font-size:21px !important}.story-slide.timetable .story-tt-task{font-size:12px}.story-slide.timetable .story-tt-task small{font-size:10.5px}}
+@media(max-height:700px){.story-slide.timetable{padding-top:calc(66px + env(safe-area-inset-top));padding-bottom:calc(74px + env(safe-area-inset-bottom))}.story-slide.timetable .story-kicker{display:none}.story-slide.timetable .story-title{font-size:17px !important;margin-bottom:5px !important}.story-slide.timetable .story-tt{gap:2px}.story-slide.timetable .story-tt-task{font-size:10.5px;line-height:1.2}.story-slide.timetable .story-tt-task small{font-size:9.5px;line-height:1.18}}
 
 .story-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;opacity:.85;margin-bottom:10px}
 .story-title{font-size:34px;font-weight:900;line-height:1.2;margin:0 0 22px;word-break:keep-all}
@@ -6542,6 +6542,7 @@ function initEvents() {
       storyGo(dx < 0 ? 1 : -1);
     }, { passive: true });
     let holdId = null, holdX = 0, holdY = 0, holdStartedAt = 0, holdMoved = false, holdType = '';
+    let pointerDragDy = 0, pointerDragActive = false;
     storyOv.addEventListener('pointerdown', e => {
       if (e.button !== undefined && e.button > 0) return;
       if (e.target.closest('#storyClose,.story-qbtn,.story-reply,a,input,textarea,select,[contenteditable]')) return;
@@ -6551,7 +6552,25 @@ function initEvents() {
     });
     storyOv.addEventListener('pointermove', e => {
       if (holdId === null || e.pointerId !== holdId) return;
-      if (Math.hypot(e.clientX - holdX, e.clientY - holdY) > 12) holdMoved = true;
+      const dx = e.clientX - holdX, dy = e.clientY - holdY;
+      if (Math.hypot(dx, dy) > 12) holdMoved = true;
+      /* 마우스·트랙패드·펜 포인터로 아래로 끌면 터치와 동일하게 닫기 드래그 */
+      if (holdType && holdType !== 'touch') {
+        const slide = storyOv.querySelector('.story-slide');
+        const scrolled = slide && slide.scrollTop > 2;
+        if (!pointerDragActive && dy > 14 && dy > Math.abs(dx) * 1.2 && !scrolled)
+          pointerDragActive = true;
+        if (pointerDragActive) {
+          pointerDragDy = Math.max(0, dy);
+          if (storyIn) {
+            storyIn.style.transition = 'none';
+            storyIn.style.transform = 'translateY(' + pointerDragDy + 'px) scale(' +
+              Math.max(.92, 1 - pointerDragDy / 2400) + ')';
+            storyIn.style.opacity = String(Math.max(.55, 1 - pointerDragDy / 520));
+          }
+          if (e.cancelable) e.preventDefault();
+        }
+      }
     });
     const endHold = (e, cancelled) => {
       if (holdId === null || (e.pointerId !== undefined && e.pointerId !== holdId)) return;
@@ -6560,6 +6579,15 @@ function initEvents() {
         storySuppressTapUntil = Date.now() + 700;
       holdId = null;
       resumeStoryPlay('hold');
+      if (pointerDragActive) {
+        const shouldClose = !cancelled && pointerDragDy > 90;
+        pointerDragActive = false; pointerDragDy = 0;
+        storySuppressTapUntil = Date.now() + 700;
+        /* navBack이 원래 화면(홈/프로필 등 연 위치)으로 복귀시킨다 */
+        if (shouldClose) { resetDrag(false); navBack(closeStoryViewer); }
+        else resetDrag(true);
+        return;
+      }
       /* 마우스·펜 드래그도 스와이프로(터치는 touchend 스와이프가 담당해 중복 방지) */
       if (!cancelled && holdType && holdType !== 'touch' &&
           Math.abs(dx) >= 42 && Math.abs(dx) >= Math.abs(dy) * 1.4)
