@@ -1520,7 +1520,8 @@ function getDefaultState() {
     samReminderEnabled: true, samReminderTime: '23:00', geminiApiKey: '',
     miniTestDay: 5, miniTestRound: 1, savedMiniTests: [], bookRounds: [],
     mockExams: [], logs: [], reviews: [], studyQueue: [], liteReviewDailyGoal: 5, liteReviewDailyGoalMinutes: 100,
-    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null, liteReviewCycle: null
+    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null, liteReviewCycle: null,
+    liteStorySeen: null
   };
 }
 function normalizeState(st) {
@@ -1578,6 +1579,7 @@ function normalizeState(st) {
   if (typeof st.liteDmReadDate !== 'string') st.liteDmReadDate = '';
   if (!st.liteDmReadDates || typeof st.liteDmReadDates !== 'object' || Array.isArray(st.liteDmReadDates)) st.liteDmReadDates = {};
   if (!st.liteSeenCurriculum || typeof st.liteSeenCurriculum !== 'object' || Array.isArray(st.liteSeenCurriculum)) st.liteSeenCurriculum = null;
+  if (!st.liteStorySeen || typeof st.liteStorySeen !== 'object' || Array.isArray(st.liteStorySeen)) st.liteStorySeen = null;
   if (!st.selectedDate) st.selectedDate = TODAY;
   return st;
 }
@@ -4191,6 +4193,20 @@ function startStoryCubeTransition(dir) {
   inner.classList.add('cube-in-' + dir);
   storyCubeTimer = setTimeout(cleanupStoryCube, 520);
 }
+/* 내 스토리를 끝 장까지 봤는지(날짜·그때 장 수) 기억한다.
+   다 본 뒤 다시 열면 마지막 장이 아니라 타임테이블 첫 장부터 보여주고,
+   그 뒤 새 교시 장이 추가돼 장 수가 늘면 현재 시간 장 규칙으로 돌아간다.
+   시청 표시는 updatedAt·Gist 동기화를 건드리지 않고 로컬에만 저장한다. */
+function storySeenMineCount() {
+  const seen = state.liteStorySeen;
+  if (!seen || seen.date !== TODAY) return 0;
+  return Number(seen.mineCount) || 0;
+}
+function markStoryMineSeen(count) {
+  if (!count || storySeenMineCount() >= count) return;
+  state.liteStorySeen = { date: TODAY, mineCount: count };
+  try { persistMainState(); } catch (e) {}
+}
 function renderStorySlide() {
   const isAd = storyMode === 'ad';
   const isSubject = !isAd && storyMode !== 'mine';
@@ -4202,6 +4218,8 @@ function renderStorySlide() {
   const slides = slideData.map(sl => sl.html);
   storySlideCount = slides.length;
   storySlideIdx = Math.min(Math.max(storySlideIdx, 0), storySlideCount - 1);
+  if (storyMode === 'mine' && storySlideIdx >= storySlideCount - 1)
+    markStoryMineSeen(storySlideCount);
   const slide = $('storySlide');
   if (isAd) {
     slide.className = 'story-slide ad';
@@ -4298,8 +4316,12 @@ function openStoryViewer(idx, mode, chain) {
       storyChain = sanitizeStoryChain(storyChain, 'ad');
   }
   if (typeof idx === 'number') storySlideIdx = idx;
-  else if (storyMode === 'mine')
-    storySlideIdx = storyStartIndex(storySlidesData(), storyNowMinutes());
+  else if (storyMode === 'mine') {
+    const slides = storySlidesData();
+    /* 아직 끝까지 안 봤으면 현재 시간 장부터, 다 봤으면 첫 장(타임테이블)부터 */
+    storySlideIdx = storySeenMineCount() >= slides.length
+      ? 0 : storyStartIndex(slides, storyNowMinutes());
+  }
   else storySlideIdx = 0;
   renderStorySlide();
   const ov = $('storyViewer');
@@ -4317,6 +4339,10 @@ function closeStoryViewer() {
   storyPlayPaused = storyHoldPaused = storyVisibilityPaused = false;
   cleanupStoryCube();
   restoreStoryThemeColor();
+  /* 닫은 뒤 다시 열 때 마지막으로 본 장이 남지 않게 초기화
+     (뒤로가기 복원은 openStoryViewer에 장을 명시해 그대로 복원됨) */
+  storySlideIdx = 0;
+  storyMode = 'mine';
   if (!ov) return;
   ov.classList.remove('on', 'paused'); ov.setAttribute('aria-hidden', 'true');
 }
@@ -6333,7 +6359,7 @@ window.__lite = {
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
-  pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide,
+  pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
     paused: storyPlayPaused, holdPaused: storyHoldPaused,
     visibilityPaused: storyVisibilityPaused, timerRunning: !!storyPlayTimer }; },
