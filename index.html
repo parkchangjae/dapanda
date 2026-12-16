@@ -438,9 +438,6 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 .hl-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .hl-row:last-child{border-bottom:0}
 .hl-row .grow{min-width:0}
-.archive-row{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;padding:10px 0;-webkit-tap-highlight-color:transparent}
-.archive-row:last-child{border-bottom:0}
-.archive-row:active{opacity:.65}
 .hl-exam-date{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 @media(min-width:768px){
   #highlightModal .sheet{top:50%;bottom:auto;transform:translateY(-50%);border-radius:20px;max-height:86dvh}
@@ -485,8 +482,8 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 @media(prefers-reduced-motion:reduce){.banner-heart,.fa-btn.like-pop svg{animation:none}}
 .feed-caption{margin:2px 0 0;font-size:13.5px}
 /* 홈 피드 타임테이블 게시물: 스토리 타임테이블 행을 밝은 피드 카드용으로 */
-.feed-tt .story-kicker{display:none}
-.feed-tt .story-title{font-size:19px;margin:2px 0 12px;color:var(--text)}
+/* 피드 게시물에는 인스타에 없는 큰 제목('지금 N교시')·키커를 넣지 않는다 */
+.feed-tt .story-kicker,.feed-tt .story-title{display:none}
 .feed-tt .story-tt{gap:6px;padding-bottom:0}
 .feed-tt .story-tt-row{background:var(--fill);border-color:var(--line);color:var(--text);border-radius:12px;padding:8px 12px}
 .feed-tt .story-tt-row.meal{background:transparent}
@@ -792,13 +789,14 @@ html.dark .story-row .hl.seen .hl-ring{background:#363636}
 @media(max-width:374px){.story-row .hl-ring{width:68px;height:68px}.story-row .highlights{gap:12px}}
 
 /* ===== 하단 탭: 떠 있는 알약 바 (인스타 참고) ===== */
-body{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
-/* 위치 고정: bottom 기준이면 콘텐츠 높이에 따라 iOS 툴바가 접히고 펴지며
-   바가 위아래로 움직여 보인다. 변하지 않는 100svh 기준으로 top을 잡아
-   주간/월간·스크롤 여부와 무관하게 항상 같은 자리에 둔다.
-   높이 68px(패딩 6+버튼 54+패딩 6+테두리 2) + 아래 여백 12px = 80px */
+/* 독바 높이(68px)+아래 여백(12px)보다 넉넉히 비워 마지막 콘텐츠가 가려지지 않게 */
+body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+/* 위치: 화면 맨 아래에 붙인다. 예전 100svh top 기준은 아이패드에서 실제 보이는
+   화면보다 위에 떠서 독바 아래로 콘텐츠가 비쳐 어색했으므로 bottom 기준으로 고정.
+   높이 68px(패딩 6+버튼 54+패딩 6+테두리 2), 아래 여백 12px */
 nav.bottom{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
-  top:calc(100svh - 80px - env(safe-area-inset-bottom));height:68px;
+  top:auto;height:68px;
   transform:translateZ(0);max-width:560px;margin:0 auto;
   border:1px solid var(--line);border-radius:999px;padding:6px;
   background:color-mix(in srgb,var(--card) 82%,transparent);
@@ -818,7 +816,7 @@ html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 #view-home.ptr-anim{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
 @media(prefers-reduced-motion:reduce){#view-home.ptr-anim{transition:none}#ptrSpinner.spinning svg{animation-duration:1.6s}}
-@media(min-width:768px){nav.bottom{max-width:440px;height:60px;bottom:calc(16px + env(safe-area-inset-bottom));top:calc(100svh - 76px - env(safe-area-inset-bottom))}.bottom button{min-height:46px;padding:5px 0 4px}.bottom .bdg{top:3px}}
+@media(min-width:768px){nav.bottom{max-width:440px;height:60px;bottom:calc(16px + env(safe-area-inset-bottom));top:auto}.bottom button{min-height:46px;padding:5px 0 4px}.bottom .bdg{top:3px}}
 /* 스크롤바 유무로 폭이 바뀌어 바가 흔들리지 않게 */
 html{scrollbar-gutter:stable}
 
@@ -2956,7 +2954,7 @@ function ddayHighlightHtml() {
 }
 function openHighlightSheet(key) {
   if (key === 'archive-timetable' || key === 'archive-story') {
-    openArchiveSheet(key.slice(8)); return;
+    openArchiveHighlight(key.slice(8)); return;
   }
   currentHighlight = key;
   $('hlStoryBars').innerHTML = hlStoryBarsHtml(key);
@@ -3777,7 +3775,7 @@ function ttBatchWatched(subjectId, batch) {
     tokens.some(t => t && String(l.content || '').indexOf(t) >= 0));
 }
 let storyTtCache = null;
-function storyTimetableHtml(d, st) {
+function storyTimetableHtml(d, st, opts) {
   const dow = parseISO(TODAY).getDay();
   const rawInfo = currentPeriodInfo();
   /* 새벽 4시 전 전날 타임테이블을 그릴 때는 그날 교시가 모두 지난 것으로 표시 */
@@ -3944,6 +3942,8 @@ function storyTimetableHtml(d, st) {
       }
     });
   }
+  /* 피드 게시물용: 큰 제목·키커 없이 행만(현재 교시는 행 강조+'지금' 배지) */
+  if (opts && opts.feed) return '<div class="story-tt">' + rows + '</div>';
   const curLabel = dow === 0 ? '일요일 자율'
     : (info.current ? '지금 ' + info.current.n + '교시'
       : (info.next ? '다음 ' + info.next.n + '교시 ' + info.next.start : '오늘 교시 종료'));
@@ -4367,34 +4367,18 @@ function captureDailyArchive() {
   } catch (e) { return null; }
   finally { archiveCapturing = false; }
 }
-function archiveSheetHtml(kind) {
-  const isTt = kind === 'timetable';
-  const title = isTt ? 'Schedule' : 'Stories';
-  const sub = isTt ? '매일 새벽 4시에 새 타임테이블이 올라와요'
-    : '스토리는 24시간 뒤 사라지고 여기에 모여요';
-  let html = hlHeadHtml('dday', isTt ? '시간표' : '스토리', title, sub);
-  const entries = archiveEntries();
-  html += '<div class="hl-sec"><h4>날짜별 · 최근 ' + ARCHIVE_MAX_DAYS + '일</h4>';
-  html += entries.length ? entries.map(e => {
-    const isCurrent = e.date === planDateFor();
-    const count = isTt ? 1 : (e.storySlides || []).length;
-    return '<button type="button" class="hl-row archive-row" data-archive-date="' +
-      escapeHtml(e.date) + '" data-archive-kind="' + kind + '">' +
-      '<span class="grow"><span class="bold" style="font-size:14px">' +
-      escapeHtml(fmtDateKo(e.date)) + ' ' + (isTt ? 'Schedule' : 'Stories') + '</span><br>' +
-      '<span class="small muted">' + (isCurrent ? '지금 게시 중 · 새벽 4시에 교체' : '지난 날짜') +
-      ' · ' + count + '장</span></span><span class="tag">보기</span></button>';
-  }).join('') : '<p class="empty">아직 모인 날짜가 없어요.</p>';
-  html += '</div>';
-  return html;
-}
-function openArchiveSheet(kind) {
+/* 인스타 하이라이트처럼 날짜 목록 모달 없이 바로 스토리 뷰어로 연다.
+   최신 날짜부터 시작하고, 마지막 장 다음은 이전 날짜 첫 장,
+   첫 장 이전은 다음(더 최신) 날짜 마지막 장으로 이어진다(storyGo). */
+function openArchiveHighlight(kind) {
   captureDailyArchive();
+  const entries = archiveEntries();
+  if (!entries.length) { showToast('아직 모인 날짜가 없어요.'); return; }
   currentHighlight = 'archive-' + kind;
-  $('hlStoryBars').innerHTML = '';
-  $('highlightBody').innerHTML = archiveSheetHtml(kind);
-  openModal('highlightModal');
+  openArchiveStory(entries[0].date, kind);
 }
+/* 옛 이름 호환: 이제 시트가 아니라 뷰어를 바로 연다 */
+function openArchiveSheet(kind) { openArchiveHighlight(kind); }
 let storyArchiveDate = null;
 let storyArchiveKind = 'story';
 function openArchiveStory(dateStr, kind) {
@@ -4625,7 +4609,20 @@ function storyGo(delta) {
        자동 진행·탭·스와이프·키보드 모두 storyGo를 거치므로 여기서 한 번에 처리.
        현재 history 항목(스토리)을 홈으로 교체해 뒤로가기도 어긋나지 않게 한다. */
     if (storyMode === 'archive') {
-      if (delta > 0) navBack(closeStoryViewer);
+      /* 날짜 이동: entries는 최신순. 다음=이전 날짜 첫 장, 이전=더 최신 날짜 마지막 장.
+         가장 오래된 날짜 끝에서 다음을 누르면 닫히고, 최신 날짜 첫 장 이전은 그대로 둔다. */
+      const entries = archiveEntries();
+      const pos = entries.findIndex(e => e.date === storyArchiveDate);
+      const target = pos >= 0 ? entries[pos + (delta > 0 ? 1 : -1)] : null;
+      if (!target) {
+        if (delta > 0) navBack(closeStoryViewer);
+        return;
+      }
+      startStoryCubeTransition(delta > 0 ? 'next' : 'prev');
+      storyArchiveDate = target.date;
+      storySlideIdx = delta > 0 ? 0 : storySlideCountFor('archive') - 1;
+      renderStorySlide();
+      replaceNavState();
       return;
     }
     if (storyMode === 'mine') {
@@ -4672,6 +4669,7 @@ function navSnapshot() {
   return { liteNav: 1, idx: navIndex, view, profTab, profDetail,
     overlay: navOverlayState(), dmScreen, dmThread: currentDmThread,
     highlight: currentHighlight, storySlide: storySlideIdx, storyMode,
+    storyArchiveDate, storyArchiveKind,
     storyChain: storyChain.slice() };
 }
 function pushNavState() {
@@ -4713,7 +4711,11 @@ function applyNavState(s) {
     currentHighlight = s.highlight || null;
     switchView(s.view || 'home');
     const ov = s.overlay;
-    if (ov === 'story') openStoryViewer(s.storySlide || 0, s.storyMode || 'mine', s.storyChain);
+    if (ov === 'story') {
+      if (s.storyArchiveDate) storyArchiveDate = s.storyArchiveDate;
+      if (s.storyArchiveKind) storyArchiveKind = s.storyArchiveKind;
+      openStoryViewer(s.storySlide || 0, s.storyMode || 'mine', s.storyChain);
+    }
     else if (ov === 'dm') {
       openDm();
       if (s.dmScreen === 'thread') openDmThread(s.dmThread || 'coach');
@@ -4845,7 +4847,7 @@ function renderHomeTimetable() {
   const pd = planDateFor();
   body.innerHTML = withPlanDate(() => {
     const d = todayPlanData();
-    return storyTimetableHtml(d, d.st);
+    return storyTimetableHtml(d, d.st, { feed: true });
   });
   if ($('homeTimetableSub')) $('homeTimetableSub').textContent =
     fmtDateKo(pd) + ' · ' + (pd === TODAY ? '오늘 타임테이블' : '타임테이블 · 새벽 4시에 새 날짜로 교체');
@@ -6475,7 +6477,7 @@ function initEvents() {
       return;
     }
     const archiveBtn = e.target.closest('[data-archive]');
-    if (archiveBtn) { openArchiveSheet(archiveBtn.dataset.archive); return; }
+    if (archiveBtn) { openArchiveHighlight(archiveBtn.dataset.archive); return; }
     const archiveDateBtn = e.target.closest('[data-archive-date]');
     if (archiveDateBtn) {
       openArchiveStory(archiveDateBtn.dataset.archiveDate, archiveDateBtn.dataset.archiveKind);
@@ -6817,12 +6819,14 @@ window.__lite = {
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
-  planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveStory,
+  planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveHighlight, openArchiveStory,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
     paused: storyPlayPaused, holdPaused: storyHoldPaused,
     visibilityPaused: storyVisibilityPaused, timerRunning: !!storyPlayTimer }; },
   get storySlideIdx() { return storySlideIdx; },
   get storyMode() { return storyMode; },
+  get storyArchiveDate() { return storyArchiveDate; },
+  get storyArchiveKind() { return storyArchiveKind; },
   get storyChain() { return storyChain.slice(); },
   get STORY_CHAIN() { return storyChain.slice(); },
   get navIndex() { return navIndex; },
