@@ -749,6 +749,10 @@ header.top.home-top .logo{position:absolute;left:50%;transform:translateX(-50%)}
 .story-row .hl-mine .hl-plus{background:#000;color:#fff;border:2.5px solid var(--bg);width:25px;height:25px;right:0;bottom:17px;font-size:17px}
 html.dark .story-row .hl-mine .hl-plus{background:#fff;color:#000}
 .story-row .hl>span:not(.hl-plus){font-size:12px}
+/* 인스타처럼 끝까지 본 스토리는 그라데이션 링이 회색으로 바뀐다(다음 날 새 장이 생기면 다시 그라데이션) */
+.story-row .hl.seen .hl-ring{background:#dbdbdb}
+html.dark .story-row .hl.seen .hl-ring{background:#363636}
+.story-row .hl.seen>span:not(.hl-plus){color:var(--muted)}
 @media(max-width:430px){.story-row .hl-ring{width:72px;height:72px}}
 @media(max-width:374px){.story-row .hl-ring{width:68px;height:68px}.story-row .highlights{gap:12px}}
 
@@ -4202,10 +4206,48 @@ function storySeenMineCount() {
   if (!seen || seen.date !== TODAY) return 0;
   return Number(seen.mineCount) || 0;
 }
+function storySeenRecord() {
+  const seen = state.liteStorySeen;
+  if (!seen || seen.date !== TODAY) return { date: TODAY, mineCount: 0, subjects: {} };
+  if (!seen.subjects || typeof seen.subjects !== 'object' || Array.isArray(seen.subjects)) seen.subjects = {};
+  return seen;
+}
+function storySubjectSeen(id) {
+  const seen = state.liteStorySeen;
+  return !!(seen && seen.date === TODAY && seen.subjects && seen.subjects[id]);
+}
+function updateStorySeenRings() {
+  const mine = document.getElementById('btnMyStory');
+  if (mine) {
+    let total = 0;
+    try { total = storySlidesData().length; } catch (e) {}
+    const seenMine = total > 0 && storySeenMineCount() >= total;
+    mine.classList.toggle('seen', seenMine);
+    mine.setAttribute('aria-label', '내 스토리 오늘 요약 보기' + (seenMine ? ' (다 봄)' : ''));
+  }
+  document.querySelectorAll('.story-row .hl[data-highlight]').forEach(btn => {
+    const seenSub = storySubjectSeen(btn.getAttribute('data-highlight'));
+    btn.classList.toggle('seen', seenSub);
+    const label = btn.querySelector('span');
+    if (label) btn.setAttribute('aria-label',
+      label.textContent + ' 스토리 보기' + (seenSub ? ' (다 봄)' : ''));
+  });
+}
 function markStoryMineSeen(count) {
   if (!count || storySeenMineCount() >= count) return;
-  state.liteStorySeen = { date: TODAY, mineCount: count };
+  const rec = storySeenRecord();
+  rec.mineCount = count;
+  state.liteStorySeen = rec;
   try { persistMainState(); } catch (e) {}
+  updateStorySeenRings();
+}
+function markStorySubjectSeen(id) {
+  if (!id || storySubjectSeen(id)) return;
+  const rec = storySeenRecord();
+  rec.subjects[id] = true;
+  state.liteStorySeen = rec;
+  try { persistMainState(); } catch (e) {}
+  updateStorySeenRings();
 }
 function renderStorySlide() {
   const isAd = storyMode === 'ad';
@@ -4220,6 +4262,8 @@ function renderStorySlide() {
   storySlideIdx = Math.min(Math.max(storySlideIdx, 0), storySlideCount - 1);
   if (storyMode === 'mine' && storySlideIdx >= storySlideCount - 1)
     markStoryMineSeen(storySlideCount);
+  if (isSubject && storySlideIdx >= storySlideCount - 1)
+    markStorySubjectSeen(storyMode);
   const slide = $('storySlide');
   if (isAd) {
     slide.className = 'story-slide ad';
@@ -4546,6 +4590,7 @@ function initBanner() {
   }, 6000);
 }
 function renderHome() {
+  updateStorySeenRings();
   const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
   if ($('profDday')) $('profDday').textContent = String(dday);
   $('ddayTitle').textContent = (state.ddayTitle || '') + ' · ' + (state.ddayDate || '');
@@ -6359,7 +6404,7 @@ window.__lite = {
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
-  pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount,
+  pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
     paused: storyPlayPaused, holdPaused: storyHoldPaused,
     visibilityPaused: storyVisibilityPaused, timerRunning: !!storyPlayTimer }; },
