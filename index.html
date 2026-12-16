@@ -2087,7 +2087,8 @@ let bannerIdx = 0;
 let navReady = false, navApplying = false, navIndex = 0, navReplaceNext = false;
 let storySlideIdx = 0;
 let storyMode = 'mine'; /* 'mine' | 'ad' | 과목 id(fin/tax/cost/pub/law) */
-/* 스토리 연속 보기 순서: 내 스토리 → 재무 → 세법 → 원가 → 재정 → 상법.
+/* 스토리 연속 보기 순서: 재무 → 세법 → 원가 → 재정 → 상법.
+   내 스토리는 체인과 분리돼 끝나면 다음 계정으로 넘어가지 않고 홈으로 돌아간다.
    [광고] 점심 추천은 열 때마다 새로 뽑는다: 약 75% 확률로 과목 사이
    임의 위치(재무~세법, 세법~원가, 원가~재정, 재정~상법 중 하나)에 끼고,
    나머지 약 25%는 광고 없이 과목만 이어진다. Gemini 키 없이 Math.random만 사용. */
@@ -4398,11 +4399,23 @@ function storySlideCountFor(mode) {
 function storyGo(delta) {
   const next = storySlideIdx + delta;
   if (next >= storySlideCount || next < 0) {
+    /* 내 스토리는 끝나면 다음 계정으로 넘어가지 않고 홈화면으로 돌아간다.
+       자동 진행·탭·스와이프·키보드 모두 storyGo를 거치므로 여기서 한 번에 처리.
+       현재 history 항목(스토리)을 홈으로 교체해 뒤로가기도 어긋나지 않게 한다. */
+    if (storyMode === 'mine') {
+      if (delta > 0) {
+        closeStoryViewer();
+        navReplaceNext = true;
+        switchView('home');
+      }
+      return;
+    }
     /* 계정 경계: 마지막 장 다음은 다음 계정 첫 장, 첫 장 이전은 이전 계정 마지막 장.
-       체인 끝(상법 마지막)에서 다음을 누르면 닫힌다. */
+       체인 끝(상법 마지막)에서 다음을 누르면 닫힌다.
+       과목 체인에서 거꾸로 내 스토리로는 들어가지 않는다. */
     const pos = storyChain.indexOf(storyMode);
     const target = pos >= 0 ? storyChain[pos + (delta > 0 ? 1 : -1)] : null;
-    if (!target) {
+    if (!target || target === 'mine') {
       if (delta > 0) navBack(closeStoryViewer);
       return;
     }
