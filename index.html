@@ -791,24 +791,24 @@ html.dark .story-row .hl.seen .hl-ring{background:#363636}
 
 /* ===== 하단 탭: 떠 있는 알약 바 (인스타 참고) ===== */
 /* 독바 높이(68px)+아래 여백(12px)보다 넉넉히 비워 마지막 콘텐츠가 가려지지 않게 */
-body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
-html{scroll-padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 /* 위치: 화면 맨 아래에 붙인다. 예전 100svh top 기준은 아이패드에서 실제 보이는
    화면보다 위에 떠서 독바 아래로 콘텐츠가 비쳐 어색했으므로 bottom 기준으로 고정.
    높이 68px(패딩 6+버튼 54+패딩 6+테두리 2), 아래 여백 12px */
-nav.bottom{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
-  top:auto;height:68px;
+nav.bottom{position:fixed;left:12px;right:12px;bottom:10px;
+  top:auto;height:58px;
   transform:translateZ(0);transition:transform .28s cubic-bezier(.2,.8,.25,1);max-width:560px;margin:0 auto;
   border:1px solid var(--line);border-radius:999px;padding:6px;
   background:color-mix(in srgb,var(--card) 82%,transparent);
   backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
   box-shadow:0 10px 32px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08)}
 html.dark nav.bottom{box-shadow:0 10px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.4)}
-/* 인스타식 독바: 아래로 스크롤하면 숨고 위로 올리면 나타남 */
-nav.bottom.dock-hidden{transform:translateY(calc(100% + 28px));pointer-events:none}
+/* 인스타식 독바: 아래로 스크롤해도 완전히 사라지지 않고 살짝 축소돼 남는다(사용자 실기기 확인) */
+nav.bottom.dock-hidden{transform:translateY(7px) scale(.93);transform-origin:50% 100%;opacity:.94}
 @media(prefers-reduced-motion:reduce){nav.bottom{transition:none}}
 .bottom-in{max-width:none;gap:2px}
-.bottom button{border-radius:999px;min-height:54px;padding:7px 0 5px;justify-content:center;transition:background .18s}
+.bottom button{border-radius:999px;min-height:44px;padding:5px 0 4px;justify-content:center;transition:background .18s}
 .bottom button.on{background:var(--fill)}
 .bottom button:active{background:var(--fill)}
 .bottom .bdg{top:6px}
@@ -820,7 +820,7 @@ nav.bottom.dock-hidden{transform:translateY(calc(100% + 28px));pointer-events:no
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 #view-home.ptr-anim{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
 @media(prefers-reduced-motion:reduce){#view-home.ptr-anim{transition:none}#ptrSpinner.spinning svg{animation-duration:1.6s}}
-@media(min-width:768px){nav.bottom{max-width:440px;height:60px;bottom:calc(16px + env(safe-area-inset-bottom));top:auto}.bottom button{min-height:46px;padding:5px 0 4px}.bottom .bdg{top:3px}}
+@media(min-width:768px){nav.bottom{max-width:440px;height:58px;bottom:16px;top:auto}.bottom button{min-height:44px;padding:5px 0 4px}.bottom .bdg{top:3px}}
 /* 스크롤바 유무로 폭이 바뀌어 바가 흔들리지 않게 */
 html{scrollbar-gutter:stable}
 
@@ -853,13 +853,13 @@ html{scrollbar-gutter:stable}
 .story-head b{font-size:14.5px}
 .story-head span.sub{font-size:12.5px;opacity:.85}
 .story-close{margin-left:auto;width:44px;height:44px;border:0;background:none;color:#fff;font-size:30px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.story-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(96px + env(safe-area-inset-top)) 30px calc(92px + env(safe-area-inset-bottom));color:#fff;box-sizing:border-box}
+.story-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(96px + env(safe-area-inset-top)) 30px calc(118px + env(safe-area-inset-bottom));color:#fff;box-sizing:border-box}
 .story-slide.s1{background:linear-gradient(160deg,#4f5bd5,#962fbf 55%,#d62976)}
 .story-slide.s2{background:linear-gradient(160deg,#fa7e1e,#d62976 60%,#962fbf)}
 .story-slide.s3{background:linear-gradient(160deg,#0095f6,#4f5bd5 55%,#962fbf)}
 .story-slide.s4{background:linear-gradient(160deg,#047857,#0095f6 70%,#4f5bd5)}
 .story-slide.s5{background:linear-gradient(160deg,#111827,#4f5bd5 60%,#962fbf)}
-.story-slide.timetable{justify-content:flex-start;padding-top:calc(82px + env(safe-area-inset-top));padding-bottom:calc(86px + env(safe-area-inset-bottom));overflow-y:auto}
+.story-slide.timetable{justify-content:flex-start;padding-top:calc(82px + env(safe-area-inset-top));padding-bottom:calc(118px + env(safe-area-inset-bottom));overflow-y:auto}
 .story-slide.timetable .story-kicker{margin-bottom:6px}
 .story-slide.timetable .story-title{margin-bottom:12px !important}
 .story-slide.ad{background:linear-gradient(160deg,#f59e0b,#d62976 60%,#962fbf)}
@@ -889,6 +889,24 @@ html{scrollbar-gutter:stable}
 .story-tt-task small{display:block;min-width:0;font-size:12px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
 .story-tt-now{flex:0 0 auto;margin-left:0;font-size:11px;font-weight:900;background:#d62976;color:#fff;border-radius:999px;padding:3px 8px;white-space:nowrap}
 @media(max-width:430px){.story-slide.timetable{padding-left:18px;padding-right:18px}.story-tt-row{flex-direction:column;gap:3px;padding:9px 12px;position:relative}.story-tt-time{flex:none;width:auto;min-width:0;padding-top:0;font-size:12px;display:flex;gap:7px;align-items:baseline}.story-tt-time .tt-period,.story-tt-time .tt-range{display:inline;white-space:nowrap}.story-tt-time .tt-range{font-size:11.5px}.story-tt-task{flex:none;width:100%;min-width:0;font-size:13.5px;overflow-wrap:anywhere}.story-tt-task small{overflow-wrap:anywhere}.story-tt-now{position:absolute;top:8px;right:10px}}
+/* 스토리 타임테이블 한 화면 맞춤(긴급): 6교시+점심·저녁 8행이 답장 바 위에 전부 보이게
+   행을 남은 높이에 나눠 채우고 글자를 줄인다. 스크롤·잘림 없이 한 장에 들어간다. */
+.story-slide.timetable{padding:calc(74px + env(safe-area-inset-top)) 16px calc(82px + env(safe-area-inset-bottom));overflow:hidden}
+.story-slide.timetable .story-kicker{font-size:11px;margin-bottom:3px}
+.story-slide.timetable .story-title{font-size:21px !important;line-height:1.15;margin-bottom:8px !important}
+.story-slide.timetable .story-tt{flex:1 1 auto;min-height:0;gap:4px;padding-bottom:0}
+.story-slide.timetable .story-tt-row{flex:1 1 0;min-height:0;align-items:center;gap:9px;padding:4px 10px;border-radius:11px;overflow:hidden}
+.story-slide.timetable .story-tt-row.meal{flex:.52 1 0;padding:2px 10px}
+.story-slide.timetable .story-tt-time{flex:0 0 66px;width:66px;min-width:66px;padding-top:0;font-size:11.5px;line-height:1.25}
+.story-slide.timetable .story-tt-time .tt-period,.story-slide.timetable .story-tt-time .tt-range{display:block;white-space:nowrap}
+.story-slide.timetable .story-tt-time .tt-range{font-size:10.5px}
+.story-slide.timetable .story-tt-task{font-size:12.5px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.story-slide.timetable .story-tt-task small{font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-slide.timetable .story-tt-now{position:static;font-size:10px;padding:2px 7px}
+@media(max-width:430px){.story-slide.timetable{padding-left:14px;padding-right:14px}.story-slide.timetable .story-tt-row{flex-direction:row;gap:8px;padding:4px 9px}.story-slide.timetable .story-tt-time{flex:0 0 62px;width:62px;min-width:62px;display:block;font-size:11px}.story-slide.timetable .story-tt-task{flex:1 1 auto;width:auto;font-size:12px}.story-slide.timetable .story-tt-now{position:static}}
+@media(min-width:768px){.story-slide.timetable{padding-left:24px;padding-right:24px}.story-slide.timetable .story-title{font-size:24px !important}.story-slide.timetable .story-tt-task{font-size:13.5px}.story-slide.timetable .story-tt-task small{font-size:11.5px}}
+@media(max-height:700px){.story-slide.timetable{padding-top:calc(68px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}.story-slide.timetable .story-title{font-size:18px !important;margin-bottom:6px !important}.story-slide.timetable .story-tt{gap:3px}.story-slide.timetable .story-tt-task{font-size:11.5px}.story-slide.timetable .story-tt-task small{font-size:10px}}
+
 .story-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;opacity:.85;margin-bottom:10px}
 .story-title{font-size:34px;font-weight:900;line-height:1.2;margin:0 0 22px;word-break:keep-all}
 .story-rows{display:flex;flex-direction:column;gap:12px}
@@ -898,7 +916,7 @@ html{scrollbar-gutter:stable}
 .story-empty{font-size:16px;opacity:.92;line-height:1.6;word-break:keep-all}
 .story-tap{position:absolute;top:0;bottom:0;width:38%;border:0;background:none;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 /* 인스타 스토리 하단 답장 바: 답장 입력 + 좋아요 하트 + 보내기(종이비행기) */
-.story-reply{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:14px;transition:opacity .25s}
+.story-reply{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:14px;transition:opacity .25s;padding:26px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.45) 55%)}
 .story-viewer.paused .story-reply{opacity:.25}
 .story-reply:focus-within{opacity:1}
 .story-reply input{flex:1 1 auto;min-width:0;height:44px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-size:14px;padding:0 16px;outline:none;box-sizing:border-box}
@@ -5049,11 +5067,12 @@ function renderReviewFirst() {
       (isSunday ? '자율 시간으로 넘어가세요.' : '2교시부터 진도 큐로 넘어가세요.') +
       (st.due.length ? ' 남은 ' + st.due.length + '건 · ' + st.dueMinutes + '분은 아래에서 재배치할 수 있어요.' : '') + '</div>';
   } else {
-    const showWithin = st.withinGoal.slice(0, 4);
+    const showWithin = st.withinGoal.slice(0, 2);
     html += '<div>' + showWithin.map(r => reviewItemHtml(r, true)).join('') + '</div>';
     if (st.withinGoal.length > showWithin.length) {
-      html += '<p class="small muted" style="margin:6px 0 0">목표 안에 ' +
-        (st.withinGoal.length - showWithin.length) + '건 더 있어요. 끝내면 다음 항목이 올라와요.</p>';
+      html += '<details class="fold"><summary>오늘 복습 나머지 ' +
+        (st.withinGoal.length - showWithin.length) + '건은 접어뒀어요 · 지금은 위 2건만</summary><div>' +
+        st.withinGoal.slice(2).map(r => reviewItemHtml(r, true)).join('') + '</div></details>';
     }
     if (st.overGoal.length) {
       html += '<details class="fold"><summary>목표 넘음 · 내일 이후 ' + st.overGoal.length +
@@ -5795,9 +5814,14 @@ function renderReview() {
     .sort((a, b) => String(b.lastReviewedDate || '').localeCompare(String(a.lastReviewedDate || '')));
   /* ① 오늘 복습 */
   let html = '<div class="rf-section" style="margin-top:6px">오늘 복습</div>';
-  html += (st.withinGoal.length || schedules.length)
-    ? st.withinGoal.map(r => reviewItemHtml(r, false)).join('') +
-      schedules.map(r => reviewItemHtml(r, false)).join('')
+  const todayReviews = st.withinGoal.concat(schedules);
+  html += todayReviews.length
+    ? todayReviews.slice(0, 2).map(r => reviewItemHtml(r, false)).join('') +
+      (todayReviews.length > 2
+        ? '<details class="fold"><summary>오늘 복습 나머지 ' + (todayReviews.length - 2) +
+          '건은 접어뒀어요 · 지금은 위 2건만</summary><div>' +
+          todayReviews.slice(2).map(r => reviewItemHtml(r, false)).join('') + '</div></details>'
+        : '')
     : '<p class="empty">오늘 몫 복습이 없어요.</p>';
   if (st.overGoal.length) {
     html += '<details class="fold"><summary>목표 넘는 밀린 복습 ' + st.overGoal.length +
@@ -6335,25 +6359,44 @@ async function ptrRefresh() {
   const wait = Math.max(0, 650 - (Date.now() - started));
   setTimeout(() => { ptrRefreshing = false; ptrReset(true); }, wait);
 }
-/* ===== 하단 독바 자동 숨김 (인스타식) =====
-   아래로 스크롤하면 숨고, 위로 스크롤하거나 맨 위면 나타난다.
+/* ===== 하단 독바 자동 축소 (인스타식) =====
+   아래로 스크롤하면 완전히 사라지지 않고 살짝 축소돼 남고, 위로 스크롤하거나 맨 위면 원래 크기.
    오버레이·모달이 열려 있으면 숨기지 않는다. */
 function initDockAutoHide() {
   const nav = document.querySelector('nav.bottom');
   if (!nav) return;
-  let lastY = window.scrollY || 0, ticking = false;
-  const show = () => nav.classList.remove('dock-hidden');
-  window.addEventListener('scroll', () => {
+  let lastY = window.scrollY || document.documentElement.scrollTop || 0;
+  let acc = 0, ticking = false;
+  const show = () => { nav.classList.remove('dock-hidden'); };
+  const hide = () => { nav.classList.add('dock-hidden'); };
+  const onScroll = () => {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const y = Math.max(0, window.scrollY || 0);
-      const dy = y - lastY;
-      if (y <= 8 || navOverlayState() || document.querySelector('.modal.on')) show();
-      else if (dy > 6 && y > 80) nav.classList.add('dock-hidden');
-      else if (dy < -6) show();
-      if (Math.abs(dy) > 2) lastY = y;
+      const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      const dy = y - lastY; lastY = y;
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (y <= 8 || y >= maxY - 4 || navOverlayState() || document.querySelector('.modal.on')) { show(); acc = 0; return; }
+      if ((dy > 0 && acc < 0) || (dy < 0 && acc > 0)) acc = 0;
+      acc += dy;
+      if (acc > 24 && y > 60) { hide(); acc = 0; }
+      else if (acc < -12) { show(); acc = 0; }
     });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  /* iOS에서 스크롤 이벤트가 늦게 올 때를 대비한 터치 방향 보조 */
+  let touchY = null;
+  document.addEventListener('touchstart', e => {
+    touchY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (touchY === null || !e.touches || !e.touches[0]) return;
+    if (navOverlayState() || document.querySelector('.modal.on')) return;
+    const y = e.touches[0].clientY, dy = touchY - y; touchY = y;
+    const sy = Math.max(0, window.scrollY || 0);
+    if (dy > 14 && sy > 60) hide();
+    else if (dy < -14) show();
   }, { passive: true });
   nav.addEventListener('click', show);
 }
@@ -6450,16 +6493,50 @@ function initEvents() {
      누르고 있으면 자동 재생 일시정지(진행바 멈춤·헤더 살짝 숨김), 떼면 재개. */
   const storyOv = $('storyViewer');
   if (storyOv) {
-    let swipeX = null, swipeY = null;
+    let swipeX = null, swipeY = null, dragDy = 0, dragActive = false;
+    const storyIn = storyOv.querySelector('.story-viewer-in');
+    const resetDrag = animate => {
+      if (!storyIn) return;
+      storyIn.style.transition = animate ? 'transform .28s cubic-bezier(.2,.8,.25,1),opacity .28s' : '';
+      storyIn.style.transform = ''; storyIn.style.opacity = '';
+      if (animate) setTimeout(() => { storyIn.style.transition = ''; }, 300);
+    };
     storyOv.addEventListener('touchstart', e => {
       const t = e.changedTouches && e.changedTouches[0];
       if (t) { swipeX = t.clientX; swipeY = t.clientY; }
+      dragDy = 0; dragActive = false;
     }, { passive: true });
+    storyOv.addEventListener('touchmove', e => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t || swipeX === null) return;
+      if (e.target.closest && e.target.closest('.story-reply,input,textarea,select')) return;
+      const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+      const slide = storyOv.querySelector('.story-slide');
+      const scrolled = slide && slide.scrollTop > 2;
+      if (!dragActive && dy > 14 && dy > Math.abs(dx) * 1.2 && !scrolled) dragActive = true;
+      if (dragActive) {
+        dragDy = Math.max(0, dy);
+        if (storyIn) {
+          storyIn.style.transition = 'none';
+          storyIn.style.transform = 'translateY(' + dragDy + 'px) scale(' + Math.max(.92, 1 - dragDy / 2400) + ')';
+          storyIn.style.opacity = String(Math.max(.55, 1 - dragDy / 520));
+        }
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
     storyOv.addEventListener('touchend', e => {
       const t = e.changedTouches && e.changedTouches[0];
       if (!t || swipeX === null) return;
       const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
       swipeX = swipeY = null;
+      if (dragActive) {
+        const shouldClose = dragDy > 90;
+        dragActive = false; dragDy = 0;
+        storySuppressTapUntil = Date.now() + 700;
+        if (shouldClose) { resetDrag(false); navBack(closeStoryViewer); }
+        else resetDrag(true);
+        return;
+      }
       if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
       storySuppressTapUntil = Date.now() + 700;
       storyGo(dx < 0 ? 1 : -1);
@@ -6490,6 +6567,7 @@ function initEvents() {
     };
     window.addEventListener('pointerup', e => endHold(e, false));
     window.addEventListener('pointercancel', e => endHold(e, true));
+    storyOv.addEventListener('touchcancel', () => { dragActive = false; dragDy = 0; resetDrag(true); }, { passive: true });
     storyOv.addEventListener('contextmenu', e => e.preventDefault());
   }
   document.addEventListener('keydown', e => {
