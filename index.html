@@ -825,7 +825,7 @@ nav.bottom.dock-hidden{transform:translateY(7px) scale(.93);transform-origin:50%
 html{scrollbar-gutter:stable}
 
 /* ===== 내 스토리 뷰어 (인스타 스토리 전체화면) ===== */
-.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px}
+.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .story-viewer.on{display:block}
 .story-viewer-in{position:relative;height:100dvh;max-width:600px;margin:0 auto;overflow:hidden;background:#111;transform-style:preserve-3d;backface-visibility:hidden}
 @media(min-width:768px){.story-viewer-in{max-width:520px}}
@@ -889,23 +889,27 @@ html{scrollbar-gutter:stable}
 .story-tt-task small{display:block;min-width:0;font-size:12px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
 .story-tt-now{flex:0 0 auto;margin-left:0;font-size:11px;font-weight:900;background:#d62976;color:#fff;border-radius:999px;padding:3px 8px;white-space:nowrap}
 @media(max-width:430px){.story-slide.timetable{padding-left:18px;padding-right:18px}.story-tt-row{flex-direction:column;gap:3px;padding:9px 12px;position:relative}.story-tt-time{flex:none;width:auto;min-width:0;padding-top:0;font-size:12px;display:flex;gap:7px;align-items:baseline}.story-tt-time .tt-period,.story-tt-time .tt-range{display:inline;white-space:nowrap}.story-tt-time .tt-range{font-size:11.5px}.story-tt-task{flex:none;width:100%;min-width:0;font-size:13.5px;overflow-wrap:anywhere}.story-tt-task small{overflow-wrap:anywhere}.story-tt-now{position:absolute;top:8px;right:10px}}
-/* 스토리 타임테이블 한 화면 맞춤(긴급): 6교시+점심·저녁 8행이 답장 바 위에 전부 보이게
-   행을 남은 높이에 나눠 채우고 글자를 줄인다. 스크롤·잘림 없이 한 장에 들어간다. */
+/* 스토리 타임테이블 한 화면 맞춤: 6교시+점심·저녁 8행이 답장 바 위에 전부 보이게
+   행을 남은 높이에 나눠 채운다. 글자 잘림 방지: 행 높이는 내용만큼(min-content)
+   보장하고 말줄임·줄수 제한을 두지 않는다. 한 화면에 안 들어가면
+   fitStoryTimetable이 글자를 단계적으로 줄이고, 그래도 넘치면 행 목록만
+   스크롤된다(잘리는 대신). */
 .story-slide.timetable{padding:calc(70px + env(safe-area-inset-top)) 14px calc(78px + env(safe-area-inset-bottom));overflow:hidden}
 .story-slide.timetable .story-kicker{font-size:10.5px;margin-bottom:2px}
 .story-slide.timetable .story-title{font-size:19px !important;line-height:1.12;margin-bottom:6px !important}
-.story-slide.timetable .story-tt{flex:1 1 auto;min-height:0;gap:3px;padding-bottom:0}
-.story-slide.timetable .story-tt-row{flex:1 1 0;min-height:0;align-items:center;gap:8px;padding:3px 9px;border-radius:11px;overflow:hidden}
-.story-slide.timetable .story-tt-row.meal{flex:.38 1 0;padding:2px 9px}
-.story-slide.timetable .story-tt-time{flex:0 0 60px;width:60px;min-width:60px;padding-top:0;font-size:11px;line-height:1.22}
+.story-slide.timetable .story-tt{flex:1 1 auto;min-height:0;gap:3px;padding-bottom:0;overflow-y:auto;scrollbar-width:none}
+.story-slide.timetable .story-tt::-webkit-scrollbar{display:none}
+.story-slide.timetable .story-tt-row{flex:1 1 auto;min-height:min-content;align-items:center;gap:8px;padding:4px 9px;border-radius:11px;overflow:visible}
+.story-slide.timetable .story-tt-row.meal{flex:.38 1 auto;min-height:min-content;padding:2px 9px}
+.story-slide.timetable .story-tt-time{flex:0 0 60px;width:60px;min-width:60px;padding-top:0;font-size:var(--tt-time,11px);line-height:1.22}
 .story-slide.timetable .story-tt-time .tt-period,.story-slide.timetable .story-tt-time .tt-range{display:block;white-space:nowrap}
-.story-slide.timetable .story-tt-time .tt-range{font-size:10px}
-.story-slide.timetable .story-tt-task{font-size:11.5px;line-height:1.24;word-break:keep-all;overflow-wrap:anywhere}
-.story-slide.timetable .story-tt-task small{font-size:10px;line-height:1.22;white-space:normal;overflow-wrap:anywhere}
+.story-slide.timetable .story-tt-time .tt-range{font-size:calc(var(--tt-time,11px) - 1px)}
+.story-slide.timetable .story-tt-task{display:block;max-height:none;font-size:var(--tt-task,12px);line-height:1.26;word-break:keep-all;overflow-wrap:anywhere;white-space:normal;text-overflow:clip;-webkit-line-clamp:unset}
+.story-slide.timetable .story-tt-task small{display:block;max-height:none;font-size:var(--tt-sub,10.5px);line-height:1.24;white-space:normal;text-overflow:clip;-webkit-line-clamp:unset;overflow-wrap:anywhere}
 .story-slide.timetable .story-tt-now{position:static;font-size:10px;padding:2px 7px}
-@media(max-width:430px){.story-slide.timetable{padding-left:12px;padding-right:12px}.story-slide.timetable .story-tt-row{flex-direction:row;gap:7px;padding:3px 8px}.story-slide.timetable .story-tt-time{flex:0 0 58px;width:58px;min-width:58px;display:block;font-size:10.5px}.story-slide.timetable .story-tt-task{flex:1 1 auto;width:auto;font-size:11px}.story-slide.timetable .story-tt-task small{font-size:9.5px}.story-slide.timetable .story-tt-now{position:static}}
-@media(min-width:768px){.story-slide.timetable{padding-left:20px;padding-right:20px}.story-slide.timetable .story-title{font-size:21px !important}.story-slide.timetable .story-tt-task{font-size:12px}.story-slide.timetable .story-tt-task small{font-size:10.5px}}
-@media(max-height:700px){.story-slide.timetable{padding-top:calc(66px + env(safe-area-inset-top));padding-bottom:calc(74px + env(safe-area-inset-bottom))}.story-slide.timetable .story-kicker{display:none}.story-slide.timetable .story-title{font-size:17px !important;margin-bottom:5px !important}.story-slide.timetable .story-tt{gap:2px}.story-slide.timetable .story-tt-task{font-size:10.5px;line-height:1.2}.story-slide.timetable .story-tt-task small{font-size:9.5px;line-height:1.18}}
+@media(max-width:430px){.story-slide.timetable{padding-left:12px;padding-right:12px}.story-slide.timetable .story-tt-row{flex-direction:row;gap:7px;padding:4px 8px}.story-slide.timetable .story-tt-time{flex:0 0 58px;width:58px;min-width:58px;display:block;font-size:10.5px}.story-slide.timetable .story-tt-task{flex:1 1 auto;width:auto}.story-slide.timetable .story-tt-now{position:static}}
+@media(min-width:768px){.story-slide.timetable{padding-left:20px;padding-right:20px}.story-slide.timetable .story-title{font-size:21px !important}}
+@media(max-height:700px){.story-slide.timetable{padding-top:calc(66px + env(safe-area-inset-top));padding-bottom:calc(74px + env(safe-area-inset-bottom))}.story-slide.timetable .story-kicker{display:none}.story-slide.timetable .story-title{font-size:17px !important;margin-bottom:5px !important}.story-slide.timetable .story-tt{gap:2px}}
 
 .story-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;opacity:.85;margin-bottom:10px}
 .story-title{font-size:34px;font-weight:900;line-height:1.2;margin:0 0 22px;word-break:keep-all}
@@ -919,7 +923,7 @@ html{scrollbar-gutter:stable}
 .story-reply{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:14px;transition:opacity .25s;padding:26px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.45) 55%)}
 .story-viewer.paused .story-reply{opacity:.25}
 .story-reply:focus-within{opacity:1}
-.story-reply input{flex:1 1 auto;min-width:0;height:44px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-size:14px;padding:0 16px;outline:none;box-sizing:border-box}
+.story-reply input{touch-action:auto;user-select:text;-webkit-user-select:text;flex:1 1 auto;min-width:0;height:44px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-size:14px;padding:0 16px;outline:none;box-sizing:border-box}
 .story-reply input::placeholder{color:rgba(255,255,255,.88)}
 .story-reply input:focus{border-color:#fff;background:rgba(0,0,0,.18)}
 .story-reply-btn{flex:0 0 auto;width:40px;height:40px;border:0;background:none;color:#fff;cursor:pointer;padding:6px;-webkit-tap-highlight-color:transparent}
@@ -4548,6 +4552,31 @@ function sendStoryReply() {
   showToast('답장을 보냈어요 · DM에서 확인할 수 있어요');
   return true;
 }
+/* 타임테이블 장 글자 맞춤: 전체 문구가 잘리지 않게, 행 목록이 답장 바 위
+   남은 높이를 넘으면 글자 크기를 0.5px씩 줄여 한 화면에 넣는다.
+   최소 크기에서도 넘치면 CSS의 overflow-y:auto로 스크롤해 전부 볼 수 있다. */
+function fitStoryTimetable() {
+  const slide = $('storySlide');
+  if (!slide || !slide.classList.contains('timetable')) return;
+  if (typeof storyViewerOn === 'function' && !storyViewerOn()) return;
+  const tt = slide.querySelector('.story-tt');
+  if (!tt || !tt.clientHeight) return;
+  let task = 12, sub = 10.5, time = 11;
+  const apply = () => {
+    slide.style.setProperty('--tt-task', task + 'px');
+    slide.style.setProperty('--tt-sub', sub + 'px');
+    slide.style.setProperty('--tt-time', time + 'px');
+  };
+  apply();
+  tt.scrollTop = 0;
+  let guard = 0;
+  while (tt.scrollHeight > tt.clientHeight + 1 && task > 8.5 && guard++ < 20) {
+    task -= 0.5;
+    sub = Math.max(8, sub - 0.5);
+    time = Math.max(9, time - 0.25);
+    apply();
+  }
+}
 function renderStorySlide() {
   const isAd = storyMode === 'ad';
   const isArchive = storyMode === 'archive';
@@ -4622,7 +4651,7 @@ function renderStorySlide() {
     if (i > storySlideIdx) return '<i><b></b></i>';
     return '<i class="current"><b id="storyProgressFill"></b></i>';
   }).join('');
-  if (storyViewerOn()) restartStoryPlay();
+  if (storyViewerOn()) { fitStoryTimetable(); restartStoryPlay(); }
   else { storyPlayElapsed = 0; updateStoryProgressFill(); }
 }
 /* 스토리 뷰어가 열려 있는 동안 상단 상태바 영역까지 검게 보이도록
@@ -4680,6 +4709,7 @@ function openStoryViewer(idx, mode, chain) {
   renderStorySlide();
   const ov = $('storyViewer');
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+  fitStoryTimetable();
   setStoryThemeColorBlack();
   if (!storyUnlockTimer) storyUnlockTimer = setInterval(storyUnlockTick, 30000);
   restartStoryPlay(); /* 열자마자 현재 장부터 자동 재생 시작 */
@@ -6544,7 +6574,7 @@ function initEvents() {
       const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
       swipeX = swipeY = null;
       if (dragActive) {
-        const shouldClose = dragDy > 90;
+        const shouldClose = dragDy > 64;
         dragActive = false; dragDy = 0;
         storySuppressTapUntil = Date.now() + 700;
         if (shouldClose) { resetDrag(false); navBack(closeStoryViewer); }
@@ -6562,9 +6592,13 @@ function initEvents() {
       if (e.target.closest('#storyClose,.story-qbtn,.story-reply,a,input,textarea,select,[contenteditable]')) return;
       holdId = e.pointerId; holdX = e.clientX; holdY = e.clientY;
       holdStartedAt = Date.now(); holdMoved = false; holdType = e.pointerType || '';
+      /* 커서가 뷰어 밖으로 나가도 드래그가 끊기지 않게 캡처(마우스·펜) */
+      if (holdType !== 'touch' && storyOv.setPointerCapture) {
+        try { storyOv.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       pauseStoryPlay('hold');
     });
-    storyOv.addEventListener('pointermove', e => {
+    window.addEventListener('pointermove', e => {
       if (holdId === null || e.pointerId !== holdId) return;
       const dx = e.clientX - holdX, dy = e.clientY - holdY;
       if (Math.hypot(dx, dy) > 12) holdMoved = true;
@@ -6594,7 +6628,7 @@ function initEvents() {
       holdId = null;
       resumeStoryPlay('hold');
       if (pointerDragActive) {
-        const shouldClose = !cancelled && pointerDragDy > 90;
+        const shouldClose = !cancelled && pointerDragDy > 64;
         pointerDragActive = false; pointerDragDy = 0;
         storySuppressTapUntil = Date.now() + 700;
         /* navBack이 원래 화면(홈/프로필 등 연 위치)으로 복귀시킨다 */
@@ -6609,6 +6643,38 @@ function initEvents() {
     };
     window.addEventListener('pointerup', e => endHold(e, false));
     window.addEventListener('pointercancel', e => endHold(e, true));
+    /* 트랙패드 두 손가락으로 아래로 쓸기(휠 overscroll)도 아래로 닫기.
+       클릭 드래그와 같은 시각 효과·임계값을 쓰고, 닫히면 연 화면
+       (홈에서 열면 홈, 프로필 하이라이트에서 열면 프로필)으로 돌아간다. */
+    let wheelDy = 0, wheelTimer = null;
+    storyOv.addEventListener('wheel', e => {
+      if (e.ctrlKey) return; /* 핀치 줌 제스처는 건드리지 않는다 */
+      if (e.target.closest && e.target.closest('.story-reply,input,textarea,select')) return;
+      const slide = storyOv.querySelector('.story-slide');
+      const tt = slide ? slide.querySelector('.story-tt') : null;
+      const scrolled = (slide && slide.scrollTop > 2) || (tt && tt.scrollTop > 2);
+      if (scrolled || e.deltaY >= 0) {
+        if (wheelDy) { wheelDy = 0; resetDrag(true); }
+        return;
+      }
+      wheelDy = Math.min(160, wheelDy + Math.abs(e.deltaY));
+      if (storyIn) {
+        storyIn.style.transition = 'none';
+        storyIn.style.transform = 'translateY(' + wheelDy + 'px) scale(' +
+          Math.max(.92, 1 - wheelDy / 2400) + ')';
+        storyIn.style.opacity = String(Math.max(.55, 1 - wheelDy / 520));
+      }
+      if (e.cancelable) e.preventDefault();
+      clearTimeout(wheelTimer);
+      if (wheelDy > 64) {
+        wheelDy = 0;
+        storySuppressTapUntil = Date.now() + 700;
+        resetDrag(false);
+        navBack(closeStoryViewer);
+        return;
+      }
+      wheelTimer = setTimeout(() => { wheelDy = 0; resetDrag(true); }, 220);
+    }, { passive: false });
     storyOv.addEventListener('touchcancel', () => { dragActive = false; dragDy = 0; resetDrag(true); }, { passive: true });
     storyOv.addEventListener('contextmenu', e => e.preventDefault());
   }
@@ -7045,7 +7111,7 @@ window.__lite = {
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml,
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
-  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
   planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveHighlight, openArchiveStory,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
