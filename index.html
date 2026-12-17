@@ -1004,6 +1004,15 @@ html.dark .story-row .hl.blk.done .hl-ring{background:#363636}
 .feed-tt .story-tt-row.current .tt-state{background:#fff;color:#d62976}
 .feed-tt .story-tt-row.done .tt-state{background:transparent;color:var(--faint)}
 @media(max-width:430px){.feed-tt .story-tt-row{flex-direction:row;align-items:center;gap:8px;padding:7px 10px}.feed-tt .story-tt-time{flex:0 0 68px;width:68px;min-width:68px;display:block;font-size:11px}.feed-tt .story-tt-task{flex:1 1 auto;width:auto;min-width:0;font-size:12.5px}.feed-tt .tt-av{width:22px;height:22px;font-size:9.5px}}
+/* 전담 플래너 코칭 피드 카드 */
+.coach-badge{margin-left:auto;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--fill);color:var(--text);border:1px solid var(--line)}
+.coach-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.coach-metric{background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.coach-metric b{display:block;font-size:14px;font-weight:900;color:var(--text)}
+.coach-metric span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.coach-body{font-size:13.5px;line-height:1.55;color:var(--text);word-break:keep-all;white-space:pre-line}
+.coach-rx{margin-top:10px;background:var(--fill);border-left:3px solid #d62976;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;word-break:keep-all}
+.coach-rx b{display:block;font-size:11.5px;color:#d62976;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -1045,6 +1054,8 @@ html.dark .story-row .hl.blk.done .hl-ring{background:#363636}
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
     <p class="feed-caption"><b>da.panda</b> 오늘 스케줄 한눈에. 지금 교시부터 하나씩. <span class="feed-tags" id="homeTimetableTags"></span> <span class="feed-tags" id="backupStamp"></span></p>
   </article>
+
+  <div id="coachFeedList"></div>
 
   <div class="card review-first" id="reviewFirstCard">
     <div class="rf-head post-head"><span class="post-av grad-red">복</span><h2 class="grow" style="margin:0">1교시 복습 먼저 <span class="pin-tag">고정</span></h2><span class="rf-badge" id="rfBadge"></span></div>
@@ -5489,9 +5500,35 @@ function renderHomeTimetable() {
   if ($('homeTimetableTags')) $('homeTimetableTags').textContent = timetableTagsText();
   if ($('backupStamp')) $('backupStamp').textContent = backupSnapshotUsed ? '· 백업 ' + backupSnapshotUsed : '';
 }
+function renderCoachFeed() {
+  const box = $('coachFeedList');
+  if (!box) return;
+  const posts = Array.isArray(state.coachFeed) ? state.coachFeed.slice().reverse().slice(0, 5) : [];
+  if (!posts.length) { box.innerHTML = ''; return; }
+  box.innerHTML = posts.map(p => {
+    const metrics = Array.isArray(p.metrics) && p.metrics.length
+      ? '<div class="coach-metrics">' + p.metrics.slice(0, 3).map(m =>
+          '<div class="coach-metric"><b>' + escapeHtml(m.value || '') + '</b><span>' + escapeHtml(m.label || '') + '</span></div>'
+        ).join('') + '</div>' : '';
+    const rx = p.prescription
+      ? '<div class="coach-rx"><b>전담 코치 처방</b>' + escapeHtml(p.prescription) + '</div>' : '';
+    const tags = p.tags ? ' <span class="feed-tags">' + escapeHtml(p.tags) + '</span>' : '';
+    return '<article class="card feed-post coach-post">' +
+      '<div class="row post-head"><span class="post-av grad">코</span><div class="grow"><b class="feed-user">da.panda · 전담 플래너</b><div class="feed-sub">' + escapeHtml((p.date || '') + (p.time ? ' · ' + p.time : '')) + '</div></div>' +
+      (p.badge ? '<span class="coach-badge">' + escapeHtml(p.badge) + '</span>' : '') + '</div>' +
+      (p.title ? '<h3 style="margin:2px 0 6px;font-size:15.5px;line-height:1.35;word-break:keep-all">' + escapeHtml(p.title) + '</h3>' : '') +
+      metrics +
+      (p.body ? '<div class="coach-body">' + escapeHtml(p.body) + '</div>' : '') +
+      rx +
+      '<div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><span class="spacer"></span></div>' +
+      '<p class="feed-caption"><b>da.panda</b> ' + escapeHtml(p.caption || '오늘도 페이스 유지.') + tags + '</p>' +
+      '</article>';
+  }).join('');
+}
 function renderHome() {
   updateStorySeenRings();
   renderHomeBlockStories();
+  renderCoachFeed();
   const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
   if ($('profDday')) $('profDday').textContent = String(dday);
   $('ddayTitle').textContent = (state.ddayTitle || '') + ' · ' + (state.ddayDate || '');
