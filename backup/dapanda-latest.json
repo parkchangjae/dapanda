@@ -1,7 +1,7 @@
 {
  "app": "Da Panda Planner (Pickle 미니앱)",
- "savedAt": "2026-12-18 01:18",
- "savedAtIso": "2026-12-18T01:18:15+09:00",
+ "savedAt": "2026-12-18 01:20",
+ "savedAtIso": "2026-12-18T01:20:06+09:00",
  "source": "mini-app state get eda55f95-8b47-48b8-81e4-f162c563f8ff dapanda_prod_v1",
  "counts": {
   "logs": 67,
@@ -8067,6 +8067,33 @@
     "kind": "curriculum",
     "text": "🐼 새 강의 올라왔어요! · 12월 17일 (목)\n\n세법 29~32강 업로드 · 커리큘럼 32/90강\n· 29강 문제01 (객관식 p.290) (수업일 12월 17일 (목) · 57분)\n· 30강 종합소득 과세표준 흐름도 (마스터 p.157) (수업일 12월 17일 (목) · 56분)\n· 31강 (7) 비영업대금의 이익 (마스터 p.162) (수업일 12월 17일 (목) · 48분)\n· 32강 신탁이익에 대한 소득구분 (마스터 p.170) (수업일 12월 17일 (목) · 31분)\n합계 192분 · 1.5배속 약 128분\n\n1교시 복습은 유지하고 2교시부터 배치하세요. 탐색 탭 커리큘럼 진행에서 전체 목록을 볼 수 있어요.",
     "ts": 1797505724931
+   },
+   {
+    "id": "dm-1797524316539-vxwq",
+    "date": "2026-12-18",
+    "thread": "coach",
+    "from": "coach",
+    "auto": true,
+    "text": "12월 18일 (금) 오늘 할 일 정리해서 보냅니다.\n\n① 1교시 복습 먼저 · 우선순위 2건 · 약 85분 (목표 100분)\n· 오늘 복습: 세법 26~28강 간이과세자의 과세표준과 세액 · 간이과세자 세액계산(과세, 면세 겸… (1일차 복습) · 약 40분 (1일 밀림)\n· 오늘 복습: 원가관리회계 1~3강 객관식OT 원가관리회계 개관 · 원가의 분류 - 종합정리 / c… (1일차 복습) · 약 45분 (1일 밀림)\n목표 넘는 복습 6건 · 255분은 내일 이후로 나눠도 돼요.\n· 목표 넘음: 세법 4~6강 위탁매매 · 판매장려금 · 문제 27번 (1일차 복습)\n· 목표 넘음: 10분 복습 (1일차 복습)\n· 목표 넘음: 7장. 표준원가계산 (1일차 복습)\n따라잡기 미등록 1건이 있어요. 복습 탭에서 일괄 등록부터 해두세요.\n\n② 오늘 강의\n· 상법 오전 · 기본 상법 (하영태) (오늘 오후~저녁 업로드)\n· 세법 오후 · 객관식 세법 (이훈엽) (오늘 저녁 업로드)\n\n③ 예습 한 줄: 내일 상법 오전 — 제목·범위만 훑고 막히는 곳 표시해두세요.\n\n④ 공부 큐가 비어 있어요. 오늘 할 내용을 미리 담아두세요.\n\n1교시 복습부터 시작하세요. 오늘도 한 칸씩 갑시다 🥊",
+    "ts": 1797524316542
+   },
+   {
+    "id": "dm-1797524316542-jbxr",
+    "date": "2026-12-18",
+    "thread": "review",
+    "from": "review",
+    "auto": true,
+    "text": "🔔 12월 18일 (금) 복습 알림이에요. (학원 강의 기준 에빙하우스 1·3·7·14·30일)\n\n오늘 도래 5건 · 밀린 복습 3건 (최대 1일 밀림) · 총 약 340분\n오늘 몫은 목표 100분 안에서 2건 · 약 85분이에요.\n· 오늘 복습: 세법 26~28강 간이과세자의 과세표준과 세액 · 간이과세자 세액계산(과세, 면세 겸… (1일차 복습) · 약 40분 (1일 밀림)\n· 오늘 복습: 원가관리회계 1~3강 객관식OT 원가관리회계 개관 · 원가의 분류 - 종합정리 / c… (1일차 복습) · 약 45분 (1일 밀림)\n목표 넘는 6건 · 255분은 재배치해서 나눠도 돼요.\n· 목표 넘음: 세법 4~6강 위탁매매 · 판매장려금 · 문제 27번 (1일차 복습) · 약 45분\n· 목표 넘음: 10분 복습 (1일차 복습) · 약 40분\n· 목표 넘음: 7장. 표준원가계산 (1일차 복습) · 약 40분\n· 외 3건은 복습 탭 접힌 목록에 있어요.\n\n따라잡기 진행: 전체 18건 중 등록 17건 · 완료 3건 · 미등록 1건 · 배치 완료 예정 12월 22일 (화)\n\n1교시에 오늘 몫부터 꺼내 보세요. 책 보고 스스로 문제 풀기!",
+    "ts": 1797524316543
+   },
+   {
+    "id": "dm-1797524316543-qyfb",
+    "date": "2026-12-18",
+    "thread": "official",
+    "from": "official",
+    "auto": true,
+    "text": "🐼 da.panda.official 안내 · 12월 18일 (금)\n\nCTA 1차까지 D-127 남았어요.\n다음 일정: 1차 원서접수 2027-03-22 ~ 03-26 (D-94) · 사전공고 기준\n📅 중급회계(정윤돈) 강의 시작까지 4일 · 12월 22일 (화) 오전\n\n오늘도 공스타 한 칸 채워봅시다 🥊",
+    "ts": 1797524316543
    }
   ],
   "liteDmReadDate": "2026-12-17",
@@ -8165,7 +8192,7 @@
     "date": "2026-12-17",
     "publishedAt": 1797447600000,
     "expiresAt": 1797534000000,
-    "updatedAt": 1797516117647,
+    "updatedAt": 1797524316522,
     "storySlides": [
      {
       "html": "<div class=\"story-kicker\">오늘 타임테이블 · 12월 17일 (목)</div><h2 class=\"story-title\" style=\"font-size:28px;margin-bottom:16px\">오늘 교시 종료</h2><div class=\"story-tt\"><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">1교시</span><span class=\"tt-range\">09:00–10:40</span></span><span class=\"story-tt-task\">복습: 세법 간이과세자의 과세표준과 세액·간이과세자…, 원가관리회계 객관식OT 원가관리회계… 외 1건<small>오늘 복습 목표 125분 완료</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">2교시</span><span class=\"tt-range\">11:00–12:40</span></span><span class=\"story-tt-task\">원가관리회계 표준원가계산 원가차이 분석 / (18~21강, p.195, p.208, p.221, p.234) 강의 듣기<small>12월 16일 (수) 업로드분 · 209분 → 1.5배속 약 140분</small></span></div><div class=\"story-tt-row meal\"><span class=\"story-tt-time\"><span class=\"tt-range\">12:40–14:00</span></span><span class=\"story-tt-task\">점심</span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">3교시</span><span class=\"tt-range\">14:00–15:40</span></span><span class=\"story-tt-task\">원가관리회계 표준원가계산 원가차이 분석 / 마무리<small>앞 교시에서 이어서 약 40분</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">4교시</span><span class=\"tt-range\">16:00–17:40</span></span><span class=\"story-tt-task\">세법 종합소득 과세표준 흐름도·(7) 비영업대금의 이익·신탁이익에 대한 소득구분 (29~32강, 객관식 p.290, 마스터 p.157, 마스터 p.162, 마스터 p.170) 강의 듣기<small>업로드 완료 · 192분 → 1.5배속 약 128분</small></span></div><div class=\"story-tt-row meal\"><span class=\"story-tt-time\"><span class=\"tt-range\">17:40–18:40</span></span><span class=\"story-tt-task\">저녁</span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">5교시</span><span class=\"tt-range\">18:40–20:20</span></span><span class=\"story-tt-task\">세법 강의 마무리<small>앞 교시에서 이어서 약 28분</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">6교시</span><span class=\"tt-range\">20:40–22:20</span></span><span class=\"story-tt-task\">세법 30·31·32강 완강 (종합소득·비영업대금·신탁이익)<small>마스터 p.157·p.162·p.170 · 135분 → 1.5배속 약 90분 + 직후 핵심 정리</small></span></div></div>",
@@ -8223,7 +8250,7 @@
       "kind": "period"
      },
      {
-      "html": "<div class=\"story-kicker\">오늘 기록</div><h2 class=\"story-title\">아직 오늘 기록<br>없음</h2><p class=\"story-empty\">공부 끝나고 열품타 시간에 맞춰 기록하면 여기에 쌓여요.</p><p class=\"story-empty\" style=\"margin-top:16px\">공부 큐 0건 대기 중</p>",
+      "html": "<div class=\"story-kicker\">오늘 기록</div><h2 class=\"story-title\">오늘 10h 17m<br>3건 기록</h2><div class=\"story-rows\"><div class=\"story-rowline\"><b>10분 복습</b><span>상법 · 10m</span></div><div class=\"story-rowline\"><b>7장. 표준원가계산</b><span>원가관리회계 · 3h 24m</span></div><div class=\"story-rowline\"><b>간이과세 복습 및 소득세 납세지 ~ 이자, 배당소득</b><span>세법 · 6h 43m</span></div></div><p class=\"story-empty\" style=\"margin-top:16px\">공부 큐 0건 대기 중</p>",
       "cls": "s5",
       "kind": "record"
      }
@@ -8231,7 +8258,7 @@
    }
   ],
   "liteStoryLikes": {},
-  "updatedAt": 1797524266214,
+  "updatedAt": 1797524322103,
   "activeQuiz": {
    "title": "❌ 전 과목 누적 오답 다시 풀기 (28문항)",
    "day": 10,
@@ -8820,7 +8847,7 @@
   ],
   "lastPandaBriefDate": "2026-12-04",
   "onlineLectureLagMode": true,
-  "liteActiveView": "home",
+  "liteActiveView": "more",
   "liteWeeklyPane": "planner",
   "routineDoneToday": {
    "date": "2026-12-08",
