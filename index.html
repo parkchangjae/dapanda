@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -482,6 +482,7 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 @media(prefers-reduced-motion:reduce){.banner-heart,.fa-btn.like-pop svg{animation:none}}
 .feed-caption{margin:2px 0 0;font-size:13.5px}
 .feed-like-line{margin:0 0 2px;font-size:13.5px;font-weight:700}.feed-like-line.hidden{display:none}
+.feed-tags{color:#0095f6;font-weight:600}
 /* 홈 피드 타임테이블 게시물: 스토리 타임테이블 행을 밝은 피드 카드용으로 */
 /* 피드 게시물에는 인스타에 없는 큰 제목('지금 N교시')·키커를 넣지 않는다 */
 .feed-tt .story-kicker,.feed-tt .story-title{display:none}
@@ -825,7 +826,7 @@ nav.bottom.dock-hidden{transform:translateY(3px) scale(.93);transform-origin:50%
 html{scrollbar-gutter:stable}
 
 /* ===== 내 스토리 뷰어 (인스타 스토리 전체화면) ===== */
-.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .story-viewer.on{display:block}
 .story-viewer-in{position:relative;height:100dvh;max-width:600px;margin:0 auto;overflow:hidden;background:#111;transform-style:preserve-3d;backface-visibility:hidden}
 @media(min-width:768px){.story-viewer-in{max-width:520px}}
@@ -955,6 +956,63 @@ html{scrollbar-gutter:stable}
 @media(max-height:700px){.story-slide.ad{padding-top:calc(76px + env(safe-area-inset-top))}.story-slide.ad .story-title{font-size:24px}.story-slide.ad .ad-map svg{max-height:22dvh}.story-slide.ad .story-rowline{padding:9px 12px}}
 .story-tap.prev{left:0}
 .story-tap.next{right:0;width:62%}
+
+/* ===== 오늘 블록 스토리 (홈 스토리 트레이의 오늘 목표·교시·신규 인강 링) =====
+   링은 기존 하이라이트(.hl)와 같은 모양을 쓰고, 아직 안 한 블록은
+   인스타 그라데이션 링, 기록이 남은 블록은 회색 링으로 보여준다. */
+#homeBlockStories{display:contents}
+.hl-sep{flex:0 0 auto;width:1px;align-self:stretch;margin:12px 0 16px;background:var(--line)}
+.story-row .hl.blk .hl-ring{background:var(--ig-grad);border:0;padding:3px}
+.story-row .hl.blk .hl-in{border:3px solid var(--bg);background:var(--card);color:var(--text);font-size:13px;font-weight:900;letter-spacing:-.05em;padding:0 1px}
+.story-row .hl.blk .hl-in.tiny{font-size:11px;letter-spacing:-.06em}
+.story-row .hl.blk>span:not(.hl-plus){white-space:nowrap}
+.story-row .hl.blk.now .hl-ring{box-shadow:0 0 0 3px rgba(214,41,118,.18)}
+.story-row .hl.blk.now>span:not(.hl-plus){font-weight:800;color:var(--text)}
+.story-row .hl.blk.done .hl-ring,.story-row .hl.blk.seen .hl-ring{background:#dbdbdb}
+html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl-ring{background:#363636}
+.story-row .hl.blk.done .hl-in,.story-row .hl.blk.seen .hl-in{color:var(--faint);opacity:.8}
+.story-row .hl.blk.done>span:not(.hl-plus),.story-row .hl.blk.seen>span:not(.hl-plus){color:var(--muted)}
+/* 블록 스토리 한 장: 어두운 배경에 무엇을·얼마나·어디까지, 아래에 완료 체크와 동작 */
+.story-slide.blk{top:0;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));justify-content:flex-start;padding:calc(68px + env(safe-area-inset-top)) 18px 14px;overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
+.story-slide.blk::-webkit-scrollbar{display:none}
+.story-slide.blk>*{flex:0 0 auto;min-height:min-content}
+.story-slide.blk .story-kicker{margin-bottom:4px;font-size:11.5px}
+.story-slide.blk .story-title{font-size:20px;line-height:1.22;margin:0 0 9px;word-break:keep-all}
+.blk-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.blk-chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;word-break:keep-all}
+.blk-chip.hot{background:#fff;color:#111;border-color:#fff}
+.story-slide.blk .story-rows{gap:6px}
+.story-slide.blk .story-rowline{padding:8px 12px;border-radius:13px}
+.story-slide.blk .story-rowline b{font-size:13.5px;margin-bottom:2px}
+.story-slide.blk .story-rowline span{font-size:12.5px;line-height:1.35}
+.blk-checks{display:flex;flex-direction:column;gap:6px}
+.blk-tap{position:relative;z-index:3;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:13px;padding:8px 12px;color:#fff;font:inherit;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.blk-tap .cb{width:22px;height:22px;border-radius:999px;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex:0 0 auto;box-sizing:border-box}
+.blk-tap.on .cb{background:#fff;color:#111;border-color:#fff}
+.blk-tap .grow{min-width:0}
+.blk-tap .blk-t{display:block;font-size:13.5px;font-weight:800;line-height:1.28;word-break:keep-all}
+.blk-tap .blk-s{display:block;font-size:11.5px;font-weight:600;opacity:.86;margin-top:2px;word-break:keep-all}
+.blk-actions{position:relative;z-index:3;display:flex;gap:8px;margin-top:10px;padding-bottom:4px}
+.blk-actions .btn{flex:1 1 0;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.blk-actions .btn.primary{background:#fff;color:#111;border-color:#fff}
+@media(max-height:700px){.story-slide.blk .story-title{font-size:18.5px}.story-slide.blk{padding-top:calc(62px + env(safe-area-inset-top))}}
+/* 홈 피드 타임테이블: 교시 카드마다 과목 아바타 + 상태 약(지금·예정·완료) */
+.feed-tt .story-tt-row{align-items:center}
+.feed-tt .tt-av{flex:0 0 auto;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;letter-spacing:-.04em}
+.feed-tt .tt-state{flex:0 0 auto;font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;background:var(--fill);color:var(--muted);white-space:nowrap}
+.feed-tt .story-tt-row.current .tt-av{background:#fff !important;color:#d62976 !important}
+.feed-tt .story-tt-row.current .tt-state{background:#fff;color:#d62976}
+.feed-tt .story-tt-row.done .tt-state{background:transparent;color:var(--faint)}
+@media(max-width:430px){.feed-tt .story-tt-row{flex-direction:row;align-items:center;gap:8px;padding:7px 10px}.feed-tt .story-tt-time{flex:0 0 68px;width:68px;min-width:68px;display:block;font-size:11px}.feed-tt .story-tt-task{flex:1 1 auto;width:auto;min-width:0;font-size:12.5px}.feed-tt .tt-av{width:22px;height:22px;font-size:9.5px}}
+/* 전담 플래너 코칭 피드 카드 */
+.coach-badge{margin-left:auto;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--fill);color:var(--text);border:1px solid var(--line)}
+.coach-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.coach-metric{background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.coach-metric b{display:block;font-size:14px;font-weight:900;color:var(--text)}
+.coach-metric span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.coach-body{font-size:13.5px;line-height:1.55;color:var(--text);word-break:keep-all;white-space:pre-line}
+.coach-rx{margin-top:10px;background:var(--fill);border-left:3px solid #d62976;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;word-break:keep-all}
+.coach-rx b{display:block;font-size:11.5px;color:#d62976;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -972,9 +1030,11 @@ html{scrollbar-gutter:stable}
 <main class="wrap">
 <!-- 홈 -->
 <section class="view on" id="view-home">
-  <div class="story-row" aria-label="과목 스토리">
+  <div class="story-row" aria-label="오늘 스토리">
     <div class="highlights">
       <button type="button" class="hl hl-mine" id="btnMyStory" aria-label="내 스토리 오늘 요약 보기"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
+      <div class="hl-group" id="homeBlockStories" aria-label="오늘 목표·교시·신규 인강 스토리"></div>
+      <span class="hl-sep" aria-hidden="true"></span>
       <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0f6ef;color:#047857">재무</div></div><span>재무회계</span></button>
       <button type="button" class="hl" data-highlight="tax" aria-label="세법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#fef0da;color:#b45309">세법</div></div><span>세법</span></button>
       <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#f0eafe;color:#6d28d9">원가</div></div><span>원가관리회계</span></button>
@@ -992,8 +1052,10 @@ html{scrollbar-gutter:stable}
     <div class="row post-head"><span class="post-av photo"><img class="mine-avatar" alt="da.panda 프로필 사진"></span><div class="grow"><b class="feed-user">da.panda</b><div class="feed-sub" id="homeTimetableSub">오늘 타임테이블</div></div></div>
     <div class="feed-tt" id="homeTimetableBody"><p class="empty">오늘 타임테이블을 구성하는 중이에요.</p></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
-    <p class="feed-caption"><b>da.panda</b> 오늘 스케줄 한눈에. 지금 교시부터 하나씩.</p>
+    <p class="feed-caption"><b>da.panda</b> 오늘 스케줄 한눈에. 지금 교시부터 하나씩. <span class="feed-tags" id="homeTimetableTags"></span> <span class="feed-tags" id="backupStamp"></span></p>
   </article>
+
+  <div id="coachFeedList"></div>
 
   <div class="card review-first" id="reviewFirstCard">
     <div class="rf-head post-head"><span class="post-av grad-red">복</span><h2 class="grow" style="margin:0">1교시 복습 먼저 <span class="pin-tag">고정</span></h2><span class="rf-badge" id="rfBadge"></span></div>
@@ -1539,6 +1601,9 @@ var BANNER_PHOTOS = [
   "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"
 ];
 </script>
+<!-- GitHub Pages 백업 스냅샷. 본문 스크립트보다 먼저 읽어 두고, 이 기기에 저장된 값이
+     없을 때만 화면에 쓴다. Pickle 미니앱 안에는 이 파일이 없어 그냥 넘어간다. -->
+<script src="backup/dapanda-latest.js"></script>
 <script>
 'use strict';
 if (typeof BANNER_PHOTOS === 'undefined') { var BANNER_PHOTOS = []; }
@@ -1688,6 +1753,9 @@ function undoReviewToggle() {
      새로 생긴 필드(liteLastEstimatedMinutes 등)는 사라져 변경 전과 정확히 같아진다 */
   state.reviews[idx] = JSON.parse(JSON.stringify(snap.before));
   saveState(); renderAll();
+  /* 블록 스토리를 보면서 되돌렸으면 그 장도 원래 상태로 다시 그린다 */
+  if (storyMode === 'block' && $('storyViewer') && $('storyViewer').classList.contains('on'))
+    renderStorySlide();
   showToast('실행취소했어요. 다시 풀 수 있어요.');
 }
 
@@ -1770,9 +1838,14 @@ function normalizeState(st) {
   if (!st.selectedDate) st.selectedDate = TODAY;
   return st;
 }
+/* GitHub에 올려 둔 백업 스냅샷을 이 화면이 쓰고 있으면 그 저장 시각이 들어간다 */
+let backupSnapshotUsed = '';
+/* 주소에 ?fresh=1을 붙이면 이 브라우저에 저장된 값을 건너뛰고 GitHub 백업을 보여준다
+   (예전에 이 브라우저가 저장해 둔 기록이 있을 때 최신 백업을 보고 싶을 때 쓴다) */
+const FORCE_FRESH_VIEW = /[?&]fresh=1(&|$)/.test(location.search);
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = FORCE_FRESH_VIEW ? null : localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -1780,6 +1853,13 @@ function loadState() {
       }
     }
   } catch (e) { /* 손상 시 기본값 */ }
+  /* 이 브라우저에 저장된 값이 없을 때: Pickle이 GitHub에 밀어 둔 최신 백업을 그대로 보여준다.
+     (Pickle 미니앱 안에서는 백업 파일이 없어 기본값으로 시작한다) */
+  const bk = (typeof window !== 'undefined' && window.DAPANDA_BACKUP) || null;
+  if (bk && bk.state && typeof bk.state === 'object' && !Array.isArray(bk.state)) {
+    backupSnapshotUsed = String(bk.savedAt || '');
+    return normalizeState(Object.assign(getDefaultState(), bk.state));
+  }
   return getDefaultState();
 }
 let state = loadState();
@@ -3283,7 +3363,8 @@ function renderTodayPlan() {
     : (info.current ? info.current.n + '교시 진행 중'
       : (info.next ? '다음 ' + info.next.n + '교시 ' + info.next.start : '교시 종료'));
   const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
-  const reviewTitles = st.withinGoal.map(planReviewTitle);
+  const reviewTitles = (st.withinGoal.length ? st.withinGoal : st.due.slice(0, 3))
+    .map(planReviewTitle);
   const reviewNames = reviewTitles.slice(0, 2).join(', ') +
     (reviewTitles.length > 2 ? ' 외 ' + (reviewTitles.length - 2) + '건' : '');
   const lecNames = d.todayLectures.map(l =>
@@ -3890,7 +3971,9 @@ function storyTimetableHtml(d, st, opts) {
     current: null, next: null
   };
   const nowMin = info.minutes;
-  const reviewNames = st.withinGoal.map(planReviewTitle).join(', ');
+  const reviewNames = st.withinGoal.length
+    ? st.withinGoal.map(planReviewTitle).join(', ')
+    : blockReviewSummary(st.due, 2);
   const periods = periodsForDate(TODAY);
   const tasks = {};
   const put = (n, task, sub) => { if (n && !tasks[n]) tasks[n] = { task, sub: sub || '' }; };
@@ -3910,7 +3993,9 @@ function storyTimetableHtml(d, st, opts) {
 
   if (dow !== 0) {
     if (st.due.length) put(1, '복습: ' + reviewNames,
-      '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분');
+      st.remainingMinutes > 0
+        ? '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분'
+        : '오늘 복습 목표 ' + st.doneMinutes + '분 완료');
     else {
       const weak = ttProblemTask(ttWeakSubjectId());
       put(1, weak.task, '오늘·밀린 복습 없음 · ' + weak.sub);
@@ -4003,6 +4088,14 @@ function storyTimetableHtml(d, st, opts) {
     });
   }
 
+  const ovMap = (state.timetableOverrides && state.timetableOverrides[TODAY]) || null;
+  if (ovMap && typeof ovMap === 'object') {
+    Object.keys(ovMap).forEach(k => {
+      const ov = ovMap[k];
+      if (ov && ov.task) tasks[Number(k)] = { task: ov.task, sub: ov.sub || '' };
+    });
+  }
+
   storyTtCache = { tasks, dow };
   /* 시간 칸 두 줄 표기: '1교시' / '09:00–10:40'으로 나눠 좁은 폭에서도
      내용과 겹치지 않게 한다(한 줄 nowrap은 칸을 넘쳐 겹쳤다). */
@@ -4013,12 +4106,24 @@ function storyTimetableHtml(d, st, opts) {
         '<span class="tt-range">' + escapeHtml(m[2]) + '</span>'
       : '<span class="tt-range">' + escapeHtml(time) + '</span>';
   };
+  const feedRow = (time, task, sub, cls, isNow, subjectId, statusLabel, statusCls) => {
+    const fsub = getSubject(subjectId);
+    return '<div class="story-tt-row' + (cls ? ' ' + cls : '') + '">' +
+      '<span class="tt-av" style="background:' + subjectTintBg(fsub) + ';color:' +
+      subjectTextColor(fsub) + '">' + escapeHtml(subjectShortName(fsub)) + '</span>' +
+      '<span class="story-tt-time">' + timeHtml(time) + '</span>' +
+      '<span class="story-tt-task">' + escapeHtml(task) +
+      (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</span>' +
+      '<span class="tt-state' + (statusCls ? ' ' + statusCls : '') + '">' +
+      escapeHtml(statusLabel) + '</span></div>';
+  };
   const row = (time, task, sub, cls, isNow) =>
     '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + timeHtml(time) +
     '</span><span class="story-tt-task">' + escapeHtml(task) +
     (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</span>' +
     (isNow ? '<span class="story-tt-now">지금</span>' : '') + '</div>';
   let rows = '';
+  let feedRows = '';
   if (dow === 0) {
     const weak = ttProblemTask(ttWeakSubjectId());
     const tomorrow = d.tomorrowLectures[0];
@@ -4031,6 +4136,9 @@ function storyTimetableHtml(d, st, opts) {
       row('자율', tomorrow ? ttNextUnitLabel(tomorrow) + ' 예습' : ttProblemTask('cost').task,
         tomorrow ? '내일 ' + tomorrow.slot + ' 강의 · 제목·범위 훑기' : ttProblemTask('cost').sub, '', false) +
       row('자율', '휴식', '일요일은 쉬는 날', 'meal', false);
+    feedRows = row('자율', st.due.length ? '복습: ' + reviewNames : weak.task,
+      st.due.length ? '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분' : weak.sub,
+      '', false);
   } else {
     const mealAfter = dow === 6 ? { 2: ['12:40–14:00', '점심'] }
       : { 2: ['12:40–14:00', '점심'], 4: ['17:40–18:40', '저녁'] };
@@ -4039,16 +4147,29 @@ function storyTimetableHtml(d, st, opts) {
       rows += row(p.n + '교시 ' + p.start + '–' + p.end, t.task, t.sub,
         p.status === 'current' ? 'current' : (p.status === 'done' ? 'done' : ''),
         p.status === 'current');
+      /* 피드 카드: 1교시는 복습, 나머지는 할 일 문구로 과목을 잡고,
+         지난 교시는 오늘 그 과목 기록이 있을 때만 '완료'로 보여준다. */
+      const fsid = p.n === 1
+        ? (st.withinGoal[0] ? st.withinGoal[0].subjectId : blockSubjectIdOf(t.task))
+        : blockSubjectIdOf(t.task);
+      const frecorded = p.n === 1 ? blockReviewDone(st) : hasStudyLogToday(fsid);
+      const fdone = p.status === 'done' && frecorded;
+      feedRows += feedRow(p.n + '교시 ' + p.start + '–' + p.end, t.task, t.sub,
+        p.status === 'current' ? 'current' : (fdone ? 'done' : ''),
+        p.status === 'current', fsid,
+        p.status === 'current' ? '지금' : (p.status === 'done' ? (fdone ? '완료' : '지남') : '예정'),
+        p.status === 'current' ? 'cur' : (fdone ? 'done' : ''));
       if (mealAfter[p.n]) {
         const m = mealAfter[p.n];
         const inMeal = nowMin >= timeToMinutes(m[0].slice(0, 5)) &&
           nowMin < timeToMinutes(m[0].slice(6));
         rows += row(m[0], m[1], '', 'meal' + (inMeal ? ' current' : ''), inMeal);
+        feedRows += row(m[0], m[1], '', 'meal' + (inMeal ? ' current' : ''), inMeal);
       }
     });
   }
   /* 피드 게시물용: 큰 제목·키커 없이 행만(현재 교시는 행 강조+'지금' 배지) */
-  if (opts && opts.feed) return '<div class="story-tt">' + rows + '</div>';
+  if (opts && opts.feed) return '<div class="story-tt">' + feedRows + '</div>';
   const curLabel = dow === 0 ? '일요일 자율'
     : (info.current ? '지금 ' + info.current.n + '교시'
       : (info.next ? '다음 ' + info.next.n + '교시 ' + info.next.start : '오늘 교시 종료'));
@@ -4172,7 +4293,9 @@ function storySlidesData(nowMinOverride) {
   const d = todayPlanData();
   const st = d.st;
   const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
-  const reviewNames = st.withinGoal.map(planReviewTitle).join(', ');
+  const reviewNames = st.withinGoal.length
+    ? st.withinGoal.map(planReviewTitle).join(', ')
+    : blockReviewSummary(st.due, 2);
   const lecNames = d.todayLectures.map(l =>
     LECTURE_SUBJECT_SHORT[l.subjectId] + ' ' + l.slot + ' · ' + lectureUploadNote(l, TODAY)).join(' / ');
   const tomorrowNames = d.tomorrowLectures.map(l =>
@@ -4345,6 +4468,7 @@ function subjectStorySlidesHtml(subjectId) {
 function openSubjectStory(subjectId) { openStoryViewer(0, subjectId); }
 /* 장별 재생 시간: 타임테이블(긴 장)만 10초, 광고 포함 나머지는 5초 */
 function storyDurationForSlide(sl) {
+  if (sl && sl.kind === 'block') return 9000;
   if (sl && (sl.kind === 'timetable' ||
       /(^|\s)timetable(\s|$)/.test(sl.cls || ''))) return STORY_TIMETABLE_MS;
   return STORY_SLIDE_MS;
@@ -4509,13 +4633,18 @@ function storySeenMineCount() {
 }
 function storySeenRecord() {
   const seen = state.liteStorySeen;
-  if (!seen || seen.date !== planDateFor()) return { date: planDateFor(), mineCount: 0, subjects: {} };
+  if (!seen || seen.date !== planDateFor()) return { date: planDateFor(), mineCount: 0, subjects: {}, blocks: {} };
   if (!seen.subjects || typeof seen.subjects !== 'object' || Array.isArray(seen.subjects)) seen.subjects = {};
+  if (!seen.blocks || typeof seen.blocks !== 'object' || Array.isArray(seen.blocks)) seen.blocks = {};
   return seen;
 }
 function storySubjectSeen(id) {
   const seen = state.liteStorySeen;
   return !!(seen && seen.date === planDateFor() && seen.subjects && seen.subjects[id]);
+}
+function storyBlockSeen(key) {
+  const seen = state.liteStorySeen;
+  return !!(seen && seen.date === planDateFor() && seen.blocks && seen.blocks[key]);
 }
 function updateStorySeenRings() {
   const mine = document.getElementById('btnMyStory');
@@ -4533,6 +4662,18 @@ function updateStorySeenRings() {
     if (label) btn.setAttribute('aria-label',
       label.textContent + ' 스토리 보기' + (seenSub ? ' (다 봄)' : ''));
   });
+  document.querySelectorAll('.story-row .hl.blk[data-block-story]').forEach(btn => {
+    const seenBlk = storyBlockSeen(btn.getAttribute('data-block-story'));
+    btn.classList.toggle('seen', seenBlk);
+  });
+}
+function markStoryBlockSeen(key) {
+  if (!key || storyBlockSeen(key)) return;
+  const rec = storySeenRecord();
+  rec.blocks[key] = true;
+  state.liteStorySeen = rec;
+  try { persistMainState(); } catch (e) {}
+  updateStorySeenRings();
 }
 function markStoryMineSeen(count) {
   if (!count || storySeenMineCount() >= count) return;
@@ -4555,10 +4696,12 @@ function markStorySubjectSeen(id) {
    좋아요는 날짜+계정 키로 liteStoryLikes에 저장돼 다시 열어도 유지된다. */
 function storyReplyTargetName() {
   if (storyMode === 'ad') return '점심 추천';
+  if (storyMode === 'block') return 'da.panda';
   if (storyMode === 'mine' || storyMode === 'archive') return 'da.panda';
   return getSubject(storyMode).name;
 }
 function storyLikeKey() {
+  if (storyMode === 'block') return planDateFor() + '|block';
   if (storyMode === 'archive') return (storyArchiveDate || planDateFor()) + '|archive-' + storyArchiveKind;
   return planDateFor() + '|' + storyMode;
 }
@@ -4617,7 +4760,8 @@ function fitStoryTimetable() {
 function renderStorySlide() {
   const isAd = storyMode === 'ad';
   const isArchive = storyMode === 'archive';
-  const isSubject = !isAd && !isArchive && storyMode !== 'mine';
+  const isBlock = storyMode === 'block';
+  const isSubject = !isAd && !isArchive && !isBlock && storyMode !== 'mine';
   const archiveEntry = isArchive ? archiveEntryFor(storyArchiveDate) : null;
   const archiveSlides = (archiveEntry ? (storyArchiveKind === 'timetable'
     ? (archiveEntry.storySlides || []).filter(sl => sl.kind === 'timetable').slice(0, 1)
@@ -4629,7 +4773,9 @@ function renderStorySlide() {
     ? (archiveSlides.length ? archiveSlides : [{ html: '<p class="story-empty">보관된 내용이 없어요.</p>', cls: 's1', kind: 'archive' }])
     : isAd
     ? [{ html: storyLunchAdHtml(parseISO(TODAY).getDay(), TODAY), cls: 'ad', startMin: 0, endMin: 0 }]
-    : isSubject
+    : isBlock
+      ? blockSlidesData()
+      : isSubject
       ? subjectStorySlidesHtml(storyMode).map(html => ({ html, cls: 'subject', startMin: 0, endMin: 0 }))
       : storySlidesData();
   const slides = slideData.map(sl => sl.html);
@@ -4639,6 +4785,10 @@ function renderStorySlide() {
     markStoryMineSeen(storySlideCount);
   if (isSubject && storySlideIdx >= storySlideCount - 1)
     markStorySubjectSeen(storyMode);
+  if (storyMode === 'block') {
+    const b = todayBlockList()[storySlideIdx];
+    if (b && b.key) markStoryBlockSeen(b.key);
+  }
   const slide = $('storySlide');
   if (isAd) {
     slide.className = 'story-slide ad';
@@ -4651,6 +4801,21 @@ function renderStorySlide() {
     $('storyHeadName').textContent = '점심 추천';
     $('storyHeadSub').textContent = '[광고]';
     $('storyViewer').setAttribute('aria-label', '광고 점심 추천 스토리');
+  } else if (isBlock) {
+    const b = todayBlockList()[storySlideIdx] || null;
+    const bsub = b && b.subjectId ? getSubject(b.subjectId) : null;
+    slide.className = 'story-slide blk';
+    slide.style.background = bsub
+      ? 'radial-gradient(120% 90% at 50% 0%, ' + hexToRgba(bsub.color, 0.34) + ', #000 64%)'
+      : 'radial-gradient(120% 90% at 50% 0%, #2a2a38, #000 64%)';
+    const av = $('storyHeadAv');
+    av.className = 'story-head-av subj';
+    av.style.background = bsub ? hexToRgba(bsub.color, 0.22) : 'rgba(255,255,255,.16)';
+    av.style.color = '#fff';
+    av.textContent = b ? String(b.inner || '') : '블록';
+    $('storyHeadName').textContent = '오늘 블록';
+    $('storyHeadSub').textContent = (b ? b.label + ' · ' : '') + fmtDateKo(TODAY);
+    $('storyViewer').setAttribute('aria-label', '오늘 블록 스토리');
   } else if (isSubject) {
     const sub = getSubject(storyMode);
     slide.className = 'story-slide subject';
@@ -4777,6 +4942,7 @@ function storySlideCountFor(mode) {
     return storyArchiveKind === 'timetable' ? 1 : Math.max(1, (e.storySlides || []).length);
   }
   if (mode === 'mine') return storySlidesData().length;
+  if (mode === 'block') return blockSlidesData().length;
   if (mode === 'ad') return 1;
   return subjectStorySlidesHtml(mode).length;
 }
@@ -4803,7 +4969,7 @@ function storyGo(delta) {
       replaceNavState();
       return;
     }
-    if (storyMode === 'mine') {
+    if (storyMode === 'mine' || storyMode === 'block') {
       if (delta > 0) {
         closeStoryViewer();
         navReplaceNext = true;
@@ -5008,6 +5174,327 @@ function initBanner() {
     applyBannerPos();
   }, 6000);
 }
+/* ===== 오늘 블록 스토리: 홈 스토리 트레이의 '오늘 목표 · 교시 · 신규 인강' 링 =====
+   인스타그램 스토리처럼 오늘 할 일을 링으로 세운다. 아직 안 한 블록은
+   그라데이션 링, 기록이 남은(끝낸) 블록은 회색 링. 링을 누르면 그 블록의
+   스토리가 열려 무엇을 얼마나 할지 보여주고, 완료 체크·기록으로 이어진다.
+   dapanda_prod_v1 상태는 건드리지 않고 화면에 쓸 값만 계산한다. */
+function hasStudyLogToday(subjectId) {
+  return (state.logs || []).some(l => l.date === TODAY && l.subjectId === subjectId &&
+    (Number(l.durationMinutes) || 0) > 0);
+}
+function subjectMinutesToday(subjectId) {
+  return (state.logs || []).filter(l => l.date === TODAY && l.subjectId === subjectId)
+    .reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+}
+function blockReviewDone(st) {
+  return !!(st && (st.remainingMinutes === 0 || st.due.length === 0));
+}
+/* 연속 학습일: 오늘 아직 기록이 없으면(새벽에 아직 안 했으면) 어제까지 센다 */
+function blockStudyStreak() {
+  let day = minutesOn(TODAY) > 0 ? TODAY : addDays(TODAY, -1), n = 0;
+  for (let i = 0; i < 3660 && minutesOn(day) > 0; i++) { n++; day = addDays(day, -1); }
+  return n;
+}
+function blockDday() {
+  return Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
+}
+/* 블록 과목: 할 일 문구에 나온 과목 이름을 먼저 보고, 없으면 기존 추정 함수 */
+function blockSubjectIdOf(text) {
+  const t = String(text || '');
+  const names = [['재무', 'fin'], ['중급', 'fin'], ['세법', 'tax'], ['원가', 'cost'],
+    ['재정', 'pub'], ['상법', 'law']];
+  for (let i = 0; i < names.length; i++) if (t.indexOf(names[i][0]) >= 0) return names[i][1];
+  return detectCtaSubjectId(t);
+}
+function blockEstMinutes(sub) {
+  const m = String(sub || '').match(/약\s*(\d+)\s*분/);
+  return m ? Number(m[1]) : 0;
+}
+/* 스토리 큰 제목은 짧게: 긴 단원명은 단어 경계에서 줄이고 말줄임 */
+function blockShortText(text, max) {
+  const t = String(text || '').replace(/\s*\/\s*$/, '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const sp = cut.lastIndexOf(' ');
+  return (sp > max * 0.55 ? cut.slice(0, sp) : cut).replace(/[\s,·/-]+$/, '') + '…';
+}
+/* 복습 목록 한 줄 요약: 제목 n건 + '외 N건' */
+function blockReviewSummary(list, n) {
+  const titles = (list || []).map(planReviewTitle).map(t => blockShortText(t, 26)).filter(Boolean);
+  if (!titles.length) return '';
+  return titles.slice(0, n).join(', ') + (titles.length > n ? ' 외 ' + (titles.length - n) + '건' : '');
+}
+/* 어제 올라온 커리큘럼 배치 중 아직 안 들은 강의 = '신규 인강' 링 */
+function newLectureBlocks() {
+  return ['tax', 'cost', 'fin', 'pub', 'law'].map(id => ({ id, batch: ttLatestBatch(id) }))
+    .filter(x => x.batch && x.batch.date === addDays(TODAY, -1) && !ttBatchWatched(x.id, x.batch));
+}
+function blockNextLabel(n, periods) {
+  const meals = { 2: '점심 12:40–14:00 · 쉬는 시간', 4: '저녁 17:40–18:40 · 쉬는 시간' };
+  if (meals[n] && periods.some(p => p.n === n + 1)) return meals[n];
+  const next = periods.find(p => p.n > n);
+  if (!next) return '오늘 교시 종료 · 기록 정리';
+  const t = (storyTtCache && storyTtCache.tasks && storyTtCache.tasks[next.n]);
+  return next.n + '교시 ' + next.start + (t ? ' · ' + t.task : '');
+}
+/* 오늘 스토리 트레이에 세울 블록 목록. 교시 할 일은 타임테이블과 같은 계산을 쓴다. */
+function todayBlockList() {
+  const d = todayPlanData();
+  const st = d.st;
+  try { storyTimetableHtml(d, st, { feed: true }); } catch (e) {}
+  const tasks = (storyTtCache && storyTtCache.tasks) || {};
+  const info = currentPeriodInfo();
+  /* 교시 목록에 지금/예정/지난 상태를 붙인다(periodsForDate는 상태를 주지 않는다) */
+  const periods = periodsForDate(TODAY).map(p => {
+    const ip = info.periods.find(x => x.n === p.n);
+    return Object.assign({}, p, { status: ip ? ip.status : 'upcoming' });
+  });
+  const isSunday = parseISO(TODAY).getDay() === 0;
+  const goalDone = blockReviewDone(st);
+  const dday = blockDday();
+  const streak = blockStudyStreak();
+  const reviewList = st.withinGoal.length ? st.withinGoal : st.due.slice(0, 3);
+  const reviewNames = blockReviewSummary(reviewList, 2);
+  const lecNames = d.todayLectures.map(l => LECTURE_SUBJECT_SHORT[l.subjectId] + ' ' + l.slot).join(' · ');
+  const tomorrowNames = d.tomorrowLectures.map(l =>
+    LECTURE_SUBJECT_SHORT[l.subjectId] + ' ' + l.slot).join(' · ');
+  const baseChips = ['D-' + dday, streak > 1 ? '연속 ' + streak + '일' : ''];
+  const reviewChecks = (limit) => {
+    const out = reviewList.slice(0, limit).map(r => ({
+      id: r.id, title: planReviewTitle(r),
+      sub: reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
+        (r.nextReviewDate < TODAY ? ' · ' + diffDays(r.nextReviewDate, TODAY) + '일 밀림' : '')
+    }));
+    reviewsDoneTodayList().slice(0, 2).forEach(r => {
+      if (out.some(o => o.id === r.id)) return;
+      out.push({ id: r.id, done: true, title: planReviewTitle(r),
+        sub: '오늘 완료 · ' + reviewStageLabel(r) });
+    });
+    return out.slice(0, limit + 2);
+  };
+  const blocks = [];
+
+  /* 0) 타임테이블 변경·업데이트 스토리: 오늘 업데이트 내역이 있으면 인스타 새 스토리처럼 맨 앞에 노출 */
+  const todayUpdates = Array.isArray(state.timetableUpdates)
+    ? state.timetableUpdates.filter(u => u && u.date === TODAY)
+    : [];
+  if (todayUpdates.length) {
+    const latest = todayUpdates[todayUpdates.length - 1];
+    const changeRows = (latest.changes || []).slice(0, 4).map(c =>
+      typeof c === 'string'
+        ? { t: '변경 내역', s: c }
+        : { t: c.label || '변경', s: c.detail || c.after || '' }
+    );
+    blocks.push({
+      key: 'upd-' + (latest.id || TODAY), kind: 'update',
+      label: '업데이트', inner: 'NEW', done: false, now: true,
+      kicker: '타임테이블 업데이트 · ' + fmtDateKo(TODAY) + (latest.time ? ' ' + latest.time : ''),
+      title: blockShortText(latest.title || '오늘 타임테이블이 새로 반영됐어요', 40),
+      chips: ['변경 ' + (latest.changes ? latest.changes.length : 1) + '건', '최신 반영'].concat(baseChips),
+      rows: changeRows.length ? changeRows : [{ t: '변경 내용', s: latest.summary || '최신 인강·복습 일정이 반영됐어요' }],
+      actions: [{ act: 'plan', label: '바뀐 타임테이블 보기', cls: 'primary' }]
+    });
+  }
+
+  /* 1) 오늘 목표 링 */
+  blocks.push({
+    key: 'goal', kind: 'goal', label: '오늘 목표',
+    inner: goalDone ? '완료' : (st.remainingMinutes > 0 ? st.remainingMinutes + '분' : '목표'),
+    subjectId: reviewList[0] ? reviewList[0].subjectId : null,
+    done: goalDone, now: false,
+    kicker: '오늘 목표 · ' + fmtDateKo(TODAY),
+    title: goalDone ? '복습 목표 완료, 이제 진도 차례'
+      : '복습 ' + st.remainingMinutes + '분 먼저, 그다음 진도',
+    chips: baseChips.concat([goalDone
+      ? '복습 ' + st.doneMinutes + '분 · 목표 ' + st.goalMinutes + '분 달성'
+      : '복습 ' + st.doneMinutes + ' / ' + st.goalMinutes + '분']),
+    rows: [
+      { t: (isSunday ? '자율 복습' : '1교시 복습') + ' · ' +
+          (goalDone ? st.doneMinutes + '분 완료' : st.remainingMinutes + '분 남음'),
+        s: st.due.length ? (reviewNames || '오늘 복습 ' + st.due.length + '건') : '오늘·밀린 복습 없음' },
+      { t: '오늘 강의 · 진도', s: d.todayLectures.length ? lecNames
+          : '오늘 학원 강의 없음 · 큐 진도로 채우기' },
+      { t: '예습 한 줄', s: d.tomorrowLectures.length ? '내일 ' + tomorrowNames : '내일 강의 없음' },
+      { t: '공부 큐', s: d.queue.length ? d.queue.length + '건 대기 중'
+          : '큐 비어 있음 · 오늘 할 내용 미리 담기' }
+    ],
+    checks: st.due.length ? reviewChecks(3) : [],
+    actions: [{ act: 'plan', label: '오늘 계획 열기', cls: 'primary' }]
+  });
+
+  /* 2) 일요일: 자율 링 하나 */
+  if (isSunday) {
+    const weak = ttProblemTask(ttWeakSubjectId());
+    const sub = getSubject(ttWeakSubjectId());
+    blocks.push({
+      key: 'free', kind: 'free', label: '자율', inner: '일', subjectId: sub.id,
+      done: st.due.length === 0 && st.doneToday > 0, now: false,
+      kicker: '일요일 · 자율', title: '가볍게 복습하고 쉬는 날',
+      chips: baseChips.concat(['오늘 ' + formatShortTime(minutesOn(TODAY))]),
+      rows: [
+        { t: '오늘 복습', s: st.due.length ? reviewNames : '오늘·밀린 복습 없음' },
+        { t: '문제풀이', s: weak.sub },
+        { t: '휴식', s: '일요일은 쉬는 날 · 무리하지 않기' }
+      ],
+      checks: st.due.length ? reviewChecks(3) : [],
+      actions: [{ act: 'review', label: '복습 탭 열기', cls: 'primary' }]
+    });
+  }
+
+  /* 3) 교시 블록 링: 1교시 복습 + 2~6교시 진도/강의 */
+  periods.forEach(p => {
+    const t = tasks[p.n] || ttProblemTask(ttWeakSubjectId());
+    const subjectId = p.n === 1
+      ? (st.withinGoal[0] ? st.withinGoal[0].subjectId : blockSubjectIdOf(t.task))
+      : blockSubjectIdOf(t.task);
+    const sub = getSubject(subjectId);
+    const est = blockEstMinutes(t.sub);
+    const recorded = subjectMinutesToday(subjectId);
+    const done = p.n === 1 ? goalDone : (p.status === 'done' && recorded > 0);
+    const nextLabel = blockNextLabel(p.n, periods);
+    const statusChip = p.status === 'current'
+      ? '지금 이 교시 · ' + Math.max(0, timeToMinutes(p.end) - info.minutes) + '분 남음'
+      : (p.status === 'done' ? '지난 교시'
+        : p.start + ' 시작 · ' + Math.max(0, timeToMinutes(p.start) - info.minutes) + '분 뒤');
+    blocks.push({
+      key: 'p' + p.n, kind: 'period', n: p.n,
+      label: p.n + '교시 ' + (p.n === 1 ? '복습' : subjectShortName(sub)),
+      inner: p.n === 1 ? '복습' : subjectShortName(sub),
+      subjectId, done, now: p.status === 'current', status: p.status,
+      kicker: p.n + '교시 · ' + p.start + '–' + p.end + ' · ' + (p.n === 1 ? '복습' : '진도/강의'),
+      title: p.n === 1
+        ? '복습 ' + (st.due.length || reviewList.length) + '건 · ' +
+          (goalDone ? '목표 완료' : '약 ' + st.remainingMinutes + '분')
+        : blockShortText(t.task, 42),
+      chips: [sub.name, est ? '약 ' + est + '분' : '', statusChip].concat(baseChips),
+      rows: p.n === 1
+        /* 1교시는 아래 복습 체크 목록이 '무엇을'을 대신하므로 행을 줄인다 */
+        ? [{ t: '무엇을', s: blockShortText(t.task, 130) },
+           { t: '어떻게', s: t.sub || '이 교시에 할 일' },
+           { t: '이 교시', s: statusChip },
+           { t: '다음', s: nextLabel }]
+        : [{ t: '무엇을', s: blockShortText(t.task, 120) },
+           { t: '범위·메모', s: t.sub || '이 교시에 할 일' },
+           { t: '진행 상황', s: statusChip + ' · ' + (recorded > 0 ? formatShortTime(recorded) + ' 기록됨' : '아직 기록 없음') },
+           { t: '다음', s: nextLabel }],
+      checks: p.n === 1 && st.due.length ? reviewChecks(3) : [],
+      actions: p.n === 1
+        ? [{ act: 'review', label: '복습 탭에서 시작', cls: 'primary' }]
+        : [{ act: 'log', label: '공부 기록하기', cls: 'primary', subject: subjectId, content: t.task }]
+    });
+  });
+
+  /* 4) 신규 인강 링: 어제 올라온 배치 중 아직 안 들은 강의 */
+  newLectureBlocks().forEach(x => {
+    const sub = getSubject(x.id);
+    blocks.push({
+      key: 'lec-' + x.id, kind: 'lecture', subjectId: x.id,
+      label: '신규 인강', inner: 'NEW', done: false, now: false,
+      kicker: '신규 인강 · ' + fmtDateKo(x.batch.date) + ' 업로드',
+      title: blockShortText(LECTURE_SUBJECT_LABEL[x.id] + ' ' + x.batch.names.join('·'), 40),
+      chips: [sub.name, x.batch.range, x.batch.pages ? blockShortText(x.batch.pages, 22) : '',
+        x.batch.minutes + '분', '1.5배속 ' + x.batch.fastMinutes + '분'],
+      rows: [
+        { t: '강의', s: x.batch.names.join(' · ') },
+        { t: '범위', s: x.batch.range + (x.batch.pages ? ' · ' + x.batch.pages : '') },
+        { t: '어디서 듣지', s: '타임테이블에서 이 배치를 듣는 교시가 잡혀 있어요' }
+      ],
+      actions: [{ act: 'explore', label: '탐색에서 강의 보기', cls: 'primary' }]
+    });
+  });
+  return blocks;
+}
+function blockStoryRingHtml(b) {
+  const sub = b.subjectId ? getSubject(b.subjectId) : null;
+  const tint = sub ? subjectTintBg(sub) : 'var(--fill)';
+  const fg = sub ? subjectTextColor(sub) : 'var(--text)';
+  const inner = String(b.inner || '');
+  const seenBlk = storyBlockSeen(b.key);
+  return '<button type="button" class="hl blk' + (b.done ? ' done' : '') + (seenBlk ? ' seen' : '') + (b.now ? ' now' : '') +
+    '" data-block-story="' + escapeHtml(b.key) + '" aria-label="' +
+    escapeHtml(b.label + ' 스토리 보기' + (b.done ? ' (완료)' : '')) + '">' +
+    '<div class="hl-ring"><div class="hl-in' + (inner.length > 3 ? ' tiny' : '') +
+    '" style="background:' + tint + ';color:' + fg + '">' + escapeHtml(inner) + '</div></div>' +
+    '<span>' + escapeHtml(b.label) + '</span></button>';
+}
+function renderHomeBlockStories() {
+  const box = $('homeBlockStories');
+  if (!box) return;
+  let html = '';
+  try { html = todayBlockList().map(blockStoryRingHtml).join(''); } catch (e) { html = ''; }
+  box.innerHTML = html;
+}
+/* 블록 스토리 한 장: 무엇을·얼마나·어디까지 + 오늘 복습 완료 체크 + 바로 이어지는 동작 */
+function blockSlideHtml(b) {
+  const chips = (b.chips || []).filter(Boolean).map((c, i) =>
+    '<span class="blk-chip' + (i === 0 ? ' hot' : '') + '">' + escapeHtml(c) + '</span>').join('');
+  const rows = (b.rows || []).filter(r => r && r.t).map(r =>
+    '<div class="story-rowline"><b>' + escapeHtml(r.t) + '</b>' +
+    (r.s ? '<span>' + escapeHtml(r.s) + '</span>' : '') + '</div>').join('');
+  /* 아직 안 한 복습만 누를 수 있게 한다. 이미 끝낸 항목은 체크 표시만 하고
+     누르면 되돌아가 버리는 사고를 막으려고 버튼으로 만들지 않는다. */
+  const checks = (b.checks || []).map(c => {
+    const inner = '<span class="cb" aria-hidden="true">' + (c.done ? '✓' : '') + '</span>' +
+      '<span class="grow"><span class="blk-t">' + escapeHtml(c.title) + '</span>' +
+      (c.sub ? '<span class="blk-s">' + escapeHtml(c.sub) + '</span>' : '') + '</span>';
+    return c.done
+      ? '<div class="blk-tap on" aria-label="' + escapeHtml(c.title) + ' 완료">' + inner + '</div>'
+      : '<button type="button" class="blk-tap" data-rev-toggle="' + escapeHtml(c.id) +
+        '" aria-pressed="false">' + inner + '</button>';
+  }).join('');
+  const actions = (b.actions || []).map(a =>
+    '<button type="button" class="btn block story-qbtn' + (a.cls ? ' ' + a.cls : '') +
+    '" data-block-act="' + escapeHtml(a.act) + '"' +
+    (a.subject ? ' data-subject="' + escapeHtml(a.subject) + '"' : '') +
+    (a.content ? ' data-content="' + escapeHtml(a.content) + '"' : '') + '>' +
+    escapeHtml(a.label) + '</button>').join('');
+  return '<div class="story-kicker">' + escapeHtml(b.kicker || '') + '</div>' +
+    '<h2 class="story-title">' + escapeHtml(b.title || '') + '</h2>' +
+    (chips ? '<div class="blk-chips">' + chips + '</div>' : '') +
+    (rows ? '<div class="story-rows">' + rows + '</div>' : '') +
+    (checks ? '<div class="blk-checks">' +
+      '<p class="story-kicker" style="margin:18px 0 8px">오늘 복습 체크</p>' + checks + '</div>' : '') +
+    (actions ? '<div class="blk-actions">' + actions + '</div>' : '');
+}
+function blockSlidesData() {
+  return todayBlockList().map(b => ({ html: blockSlideHtml(b), cls: 'blk', kind: 'block',
+    startMin: 0, endMin: 0 }));
+}
+function openBlockStory(key) {
+  const blocks = todayBlockList();
+  let idx = blocks.findIndex(b => b.key === key);
+  if (idx < 0) idx = 0;
+  openStoryViewer(idx, 'block');
+}
+/* 블록 스토리에서 바로 이어지는 동작: 계획·복습·탐색으로 가거나, 기록을 연다 */
+function runBlockAction(act, data) {
+  const leaveStory = () => {
+    if ($('storyViewer') && $('storyViewer').classList.contains('on')) {
+      navReplaceNext = true;
+      closeStoryViewer();
+    }
+  };
+  if (act === 'plan') {
+    leaveStory();
+    navReplaceNext = true;
+    switchView('home');
+    try {
+      const card = $('todayPlanCard');
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (e) {}
+    return;
+  }
+  if (act === 'review') { leaveStory(); navReplaceNext = true; switchView('review'); return; }
+  if (act === 'explore') { leaveStory(); navReplaceNext = true; switchView('explore'); return; }
+  if (act === 'log') {
+    leaveStory();
+    openLogModal({ subjectId: (data && data.subject) || 'fin',
+      content: (data && data.content) || '', date: TODAY });
+    return;
+  }
+}
+
 /* 홈 오늘 일정: 오늘 것만 최대 2건. 밀린 일정은 홈에 쌓지 않고 한 줄로 접는다.
    순서는 dueReviews의 우선순위(Muse 판단)로 정하고 첫 건을 '지금 할 것'으로 강조한다. */
 function homeDueData() {
@@ -5018,6 +5505,17 @@ function homeDueData() {
     hiddenTodayCount: Math.max(0, today.length - 2) };
 }
 /* 홈 피드 타임테이블 게시물: 스토리 타임테이블과 같은 데이터·행 HTML 재사용 */
+/* 피드 캡션 해시태그: 오늘 타임테이블에 나온 과목들 */
+function timetableTagsText() {
+  const tasks = (storyTtCache && storyTtCache.tasks) || {};
+  const ids = [];
+  Object.keys(tasks).forEach(n => {
+    const id = blockSubjectIdOf(tasks[n] && tasks[n].task);
+    if (id && ids.indexOf(id) < 0) ids.push(id);
+  });
+  const tags = ids.slice(0, 3).map(id => '#' + (LECTURE_SUBJECT_SHORT[id] || getSubject(id).name));
+  return ['#공스타그램'].concat(tags).join(' ');
+}
 function renderHomeTimetable() {
   const body = $('homeTimetableBody');
   if (!body) return;
@@ -5029,9 +5527,38 @@ function renderHomeTimetable() {
   });
   if ($('homeTimetableSub')) $('homeTimetableSub').textContent =
     fmtDateKo(pd) + ' · ' + (pd === TODAY ? '오늘 타임테이블' : '타임테이블 · 새벽 4시에 새 날짜로 교체');
+  if ($('homeTimetableTags')) $('homeTimetableTags').textContent = timetableTagsText();
+  if ($('backupStamp')) $('backupStamp').textContent = backupSnapshotUsed ? '· 백업 ' + backupSnapshotUsed : '';
+}
+function renderCoachFeed() {
+  const box = $('coachFeedList');
+  if (!box) return;
+  const posts = Array.isArray(state.coachFeed) ? state.coachFeed.slice().reverse().slice(0, 5) : [];
+  if (!posts.length) { box.innerHTML = ''; return; }
+  box.innerHTML = posts.map(p => {
+    const metrics = Array.isArray(p.metrics) && p.metrics.length
+      ? '<div class="coach-metrics">' + p.metrics.slice(0, 3).map(m =>
+          '<div class="coach-metric"><b>' + escapeHtml(m.value || '') + '</b><span>' + escapeHtml(m.label || '') + '</span></div>'
+        ).join('') + '</div>' : '';
+    const rx = p.prescription
+      ? '<div class="coach-rx"><b>전담 코치 처방</b>' + escapeHtml(p.prescription) + '</div>' : '';
+    const tags = p.tags ? ' <span class="feed-tags">' + escapeHtml(p.tags) + '</span>' : '';
+    return '<article class="card feed-post coach-post">' +
+      '<div class="row post-head"><span class="post-av grad">코</span><div class="grow"><b class="feed-user">da.panda · 전담 플래너</b><div class="feed-sub">' + escapeHtml((p.date || '') + (p.time ? ' · ' + p.time : '')) + '</div></div>' +
+      (p.badge ? '<span class="coach-badge">' + escapeHtml(p.badge) + '</span>' : '') + '</div>' +
+      (p.title ? '<h3 style="margin:2px 0 6px;font-size:15.5px;line-height:1.35;word-break:keep-all">' + escapeHtml(p.title) + '</h3>' : '') +
+      metrics +
+      (p.body ? '<div class="coach-body">' + escapeHtml(p.body) + '</div>' : '') +
+      rx +
+      '<div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><span class="spacer"></span></div>' +
+      '<p class="feed-caption"><b>da.panda</b> ' + escapeHtml(p.caption || '오늘도 페이스 유지.') + tags + '</p>' +
+      '</article>';
+  }).join('');
 }
 function renderHome() {
   updateStorySeenRings();
+  renderHomeBlockStories();
+  renderCoachFeed();
   const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
   if ($('profDday')) $('profDday').textContent = String(dday);
   $('ddayTitle').textContent = (state.ddayTitle || '') + ' · ' + (state.ddayDate || '');
@@ -6630,7 +7157,7 @@ function initEvents() {
     let pointerDragDy = 0, pointerDragActive = false;
     storyOv.addEventListener('pointerdown', e => {
       if (e.button !== undefined && e.button > 0) return;
-      if (e.target.closest('#storyClose,.story-qbtn,.story-reply,a,input,textarea,select,[contenteditable]')) return;
+      if (e.target.closest('#storyClose,.story-qbtn,.blk-tap,.story-reply,a,input,textarea,select,[contenteditable]')) return;
       holdId = e.pointerId; holdX = e.clientX; holdY = e.clientY;
       holdStartedAt = Date.now(); holdMoved = false; holdType = e.pointerType || '';
       /* 탭 방향은 누른 위치 기준(왼쪽 38% 이전, 나머지 다음 — .story-tap 폭과 동일) */
@@ -6834,6 +7361,10 @@ function initEvents() {
       openArchiveStory(archiveDateBtn.dataset.archiveDate, archiveDateBtn.dataset.archiveKind);
       return;
     }
+    const blkStoryBtn = e.target.closest('[data-block-story]');
+    if (blkStoryBtn) { openBlockStory(blkStoryBtn.dataset.blockStory); return; }
+    const blkAct = e.target.closest('[data-block-act]');
+    if (blkAct) { runBlockAction(blkAct.dataset.blockAct, blkAct.dataset); return; }
     const hlBtn = e.target.closest('[data-highlight]');
     if (hlBtn) { if (hlBtn.dataset.highlight === 'dday') openHighlightSheet('dday'); else openSubjectStory(hlBtn.dataset.highlight); return; }
     const lecQueue = e.target.closest('[data-lec-queue]');
@@ -6856,7 +7387,12 @@ function initEvents() {
       return;
     }
     const revToggle = e.target.closest('[data-rev-toggle]');
-    if (revToggle) { toggleReview(revToggle.dataset.revToggle); return; }
+    if (revToggle) {
+      toggleReview(revToggle.dataset.revToggle);
+      if (storyMode === 'block' && $('storyViewer') && $('storyViewer').classList.contains('on'))
+        renderStorySlide();
+      return;
+    }
     const revSnooze = e.target.closest('[data-rev-snooze]');
     if (revSnooze) {
       const item = state.reviews.find(r => r.id === revSnooze.dataset.revSnooze);
@@ -7153,7 +7689,7 @@ safeStep('avatar', () => {
 safeStep('initBanner', initBanner);
 setTimeout(() => { try { syncWithGist(false); } catch (e) {} }, 400);
 /* 교시 경계를 넘으면 진행 중 강조가 따라오도록 1분마다 복습 카드만 갱신 */
-setInterval(() => { safeStep('periodTick', () => { if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); } }); }, 60000);
+setInterval(() => { safeStep('periodTick', () => { if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); renderHomeBlockStories(); } }); }, 60000);
 
 /* 테스트·점검용 노출 */
 window.__lite = {
@@ -7169,6 +7705,7 @@ window.__lite = {
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml, ttBatch, ttLatestBatch, ttBatchWatched,
   setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
+  todayBlockList, blockSlidesData, blockSlideHtml, renderHomeBlockStories, openBlockStory, blockStudyStreak, runBlockAction,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
   planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveHighlight, openArchiveStory,
