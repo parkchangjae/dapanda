@@ -1,7 +1,7 @@
 {
  "app": "Da Panda Planner (Pickle 미니앱)",
- "savedAt": "2026-12-17 20:22",
- "savedAtIso": "2026-12-17T20:22:59+09:00",
+ "savedAt": "2026-12-17 20:33",
+ "savedAtIso": "2026-12-17T20:33:51+09:00",
  "source": "mini-app state get eda55f95-8b47-48b8-81e4-f162c563f8ff dapanda_prod_v1",
  "counts": {
   "logs": 64,
@@ -8811,7 +8811,7 @@
     "metrics": [
      {
       "label": "누적 공부",
-      "value": "0시간 0분"
+      "value": "212시간 56분"
      },
      {
       "label": "밀린 복습",
