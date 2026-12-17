@@ -4088,6 +4088,14 @@ function storyTimetableHtml(d, st, opts) {
     });
   }
 
+  const ovMap = (state.timetableOverrides && state.timetableOverrides[TODAY]) || null;
+  if (ovMap && typeof ovMap === 'object') {
+    Object.keys(ovMap).forEach(k => {
+      const ov = ovMap[k];
+      if (ov && ov.task) tasks[Number(k)] = { task: ov.task, sub: ov.sub || '' };
+    });
+  }
+
   storyTtCache = { tasks, dow };
   /* 시간 칸 두 줄 표기: '1교시' / '09:00–10:40'으로 나눠 좁은 폭에서도
      내용과 겹치지 않게 한다(한 줄 nowrap은 칸을 넘쳐 겹쳤다). */
