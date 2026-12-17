@@ -1,7 +1,7 @@
 {
  "app": "Da Panda Planner (Pickle 미니앱)",
- "savedAt": "2026-12-17 21:34",
- "savedAtIso": "2026-12-17T21:34:02+09:00",
+ "savedAt": "2026-12-17 23:12",
+ "savedAtIso": "2026-12-17T23:12:37+09:00",
  "source": "mini-app state get eda55f95-8b47-48b8-81e4-f162c563f8ff dapanda_prod_v1",
  "counts": {
   "logs": 64,
@@ -8017,6 +8017,10 @@
    "subjects": {
     "cost": true,
     "tax": true
+   },
+   "blocks": {
+    "upd-2026-12-17-law-23-25": true,
+    "goal": true
    }
   },
   "liteArchive": [
@@ -8092,10 +8096,10 @@
     "date": "2026-12-17",
     "publishedAt": 1797447600000,
     "expiresAt": 1797534000000,
-    "updatedAt": 1797505724924,
+    "updatedAt": 1797516117647,
     "storySlides": [
      {
-      "html": "<div class=\"story-kicker\">오늘 타임테이블 · 12월 17일 (목)</div><h2 class=\"story-title\" style=\"font-size:28px;margin-bottom:16px\">지금 5교시</h2><div class=\"story-tt\"><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">1교시</span><span class=\"tt-range\">09:00–10:40</span></span><span class=\"story-tt-task\">복습: 세법 간이과세자의 과세표준과 세액·간이과세자…, 원가관리회계 객관식OT 원가관리회계… 외 1건<small>오늘 복습 목표 125분 완료</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">2교시</span><span class=\"tt-range\">11:00–12:40</span></span><span class=\"story-tt-task\">원가관리회계 표준원가계산 원가차이 분석 / (18~21강, p.195, p.208, p.221, p.234) 강의 듣기<small>12월 16일 (수) 업로드분 · 209분 → 1.5배속 약 140분</small></span></div><div class=\"story-tt-row meal\"><span class=\"story-tt-time\"><span class=\"tt-range\">12:40–14:00</span></span><span class=\"story-tt-task\">점심</span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">3교시</span><span class=\"tt-range\">14:00–15:40</span></span><span class=\"story-tt-task\">원가관리회계 표준원가계산 원가차이 분석 / 마무리<small>앞 교시에서 이어서 약 40분</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">4교시</span><span class=\"tt-range\">16:00–17:40</span></span><span class=\"story-tt-task\">세법 종합소득 과세표준 흐름도·(7) 비영업대금의 이익·신탁이익에 대한 소득구분 (29~32강, 객관식 p.290, 마스터 p.157, 마스터 p.162, 마스터 p.170) 강의 듣기<small>업로드 완료 · 192분 → 1.5배속 약 128분</small></span></div><div class=\"story-tt-row meal\"><span class=\"story-tt-time\"><span class=\"tt-range\">17:40–18:40</span></span><span class=\"story-tt-task\">저녁</span></div><div class=\"story-tt-row current\"><span class=\"story-tt-time\"><span class=\"tt-period\">5교시</span><span class=\"tt-range\">18:40–20:20</span></span><span class=\"story-tt-task\">세법 강의 마무리<small>앞 교시에서 이어서 약 28분</small></span><span class=\"story-tt-now\">지금</span></div><div class=\"story-tt-row \"><span class=\"story-tt-time\"><span class=\"tt-period\">6교시</span><span class=\"tt-range\">20:40–22:20</span></span><span class=\"story-tt-task\">기본 상법 12월 17일 (목) 오후분 강의 듣기<small>12월 17일 (목) 오후 · 오늘 저녁 업로드 · 하영태</small></span></div></div>",
+      "html": "<div class=\"story-kicker\">오늘 타임테이블 · 12월 17일 (목)</div><h2 class=\"story-title\" style=\"font-size:28px;margin-bottom:16px\">오늘 교시 종료</h2><div class=\"story-tt\"><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">1교시</span><span class=\"tt-range\">09:00–10:40</span></span><span class=\"story-tt-task\">복습: 세법 간이과세자의 과세표준과 세액·간이과세자…, 원가관리회계 객관식OT 원가관리회계… 외 1건<small>오늘 복습 목표 125분 완료</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">2교시</span><span class=\"tt-range\">11:00–12:40</span></span><span class=\"story-tt-task\">원가관리회계 표준원가계산 원가차이 분석 / (18~21강, p.195, p.208, p.221, p.234) 강의 듣기<small>12월 16일 (수) 업로드분 · 209분 → 1.5배속 약 140분</small></span></div><div class=\"story-tt-row meal\"><span class=\"story-tt-time\"><span class=\"tt-range\">12:40–14:00</span></span><span class=\"story-tt-task\">점심</span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">3교시</span><span class=\"tt-range\">14:00–15:40</span></span><span class=\"story-tt-task\">원가관리회계 표준원가계산 원가차이 분석 / 마무리<small>앞 교시에서 이어서 약 40분</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">4교시</span><span class=\"tt-range\">16:00–17:40</span></span><span class=\"story-tt-task\">세법 종합소득 과세표준 흐름도·(7) 비영업대금의 이익·신탁이익에 대한 소득구분 (29~32강, 객관식 p.290, 마스터 p.157, 마스터 p.162, 마스터 p.170) 강의 듣기<small>업로드 완료 · 192분 → 1.5배속 약 128분</small></span></div><div class=\"story-tt-row meal\"><span class=\"story-tt-time\"><span class=\"tt-range\">17:40–18:40</span></span><span class=\"story-tt-task\">저녁</span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">5교시</span><span class=\"tt-range\">18:40–20:20</span></span><span class=\"story-tt-task\">세법 강의 마무리<small>앞 교시에서 이어서 약 28분</small></span></div><div class=\"story-tt-row done\"><span class=\"story-tt-time\"><span class=\"tt-period\">6교시</span><span class=\"tt-range\">20:40–22:20</span></span><span class=\"story-tt-task\">세법 30·31·32강 완강 (종합소득·비영업대금·신탁이익)<small>마스터 p.157·p.162·p.170 · 135분 → 1.5배속 약 90분 + 직후 핵심 정리</small></span></div></div>",
       "cls": "s1 timetable",
       "kind": "timetable"
      },
@@ -8140,12 +8144,12 @@
       "kind": "dinner"
      },
      {
-      "html": "<div class=\"story-kicker\">5교시 · 18:40–20:20</div><h2 class=\"story-title\" style=\"font-size:30px\">세법 강의 마무리</h2><div class=\"story-rows\"><div class=\"story-rowline\"><b>지난 교시</b><span>앞 교시에서 이어서 약 28분</span></div><div class=\"story-rowline\"><b>다음</b><span>6교시 20:40 · 기본 상법 12월 17일 (목) 오후분 강의 듣기</span></div></div>",
+      "html": "<div class=\"story-kicker\">5교시 · 18:40–20:20</div><h2 class=\"story-title\" style=\"font-size:30px\">세법 강의 마무리</h2><div class=\"story-rows\"><div class=\"story-rowline\"><b>지난 교시</b><span>앞 교시에서 이어서 약 28분</span></div><div class=\"story-rowline\"><b>다음</b><span>6교시 20:40 · 세법 30·31·32강 완강 (종합소득·비영업대금·신탁이익)</span></div></div>",
       "cls": "s1",
       "kind": "period"
      },
      {
-      "html": "<div class=\"story-kicker\">6교시 · 20:40–22:20</div><h2 class=\"story-title\" style=\"font-size:30px\">기본 상법 12월 17일 (목) 오후분 강의 듣기</h2><div class=\"story-rows\"><div class=\"story-rowline\"><b>지난 교시</b><span>12월 17일 (목) 오후 · 오늘 저녁 업로드 · 하영태</span></div><div class=\"story-rowline\"><b>다음</b><span>오늘 교시 종료 · 기록 정리</span></div></div>",
+      "html": "<div class=\"story-kicker\">6교시 · 20:40–22:20</div><h2 class=\"story-title\" style=\"font-size:30px\">세법 30·31·32강 완강 (종합소득·비영업대금·신탁이익)</h2><div class=\"story-rows\"><div class=\"story-rowline\"><b>지난 교시</b><span>마스터 p.157·p.162·p.170 · 135분 → 1.5배속 약 90분 + 직후 핵심 정리</span></div><div class=\"story-rowline\"><b>다음</b><span>오늘 교시 종료 · 기록 정리</span></div></div>",
       "cls": "s2",
       "kind": "period"
      },
@@ -8158,7 +8162,7 @@
    }
   ],
   "liteStoryLikes": {},
-  "updatedAt": 1797505748047,
+  "updatedAt": 1797516117647,
   "activeQuiz": {
    "title": "❌ 전 과목 누적 오답 다시 풀기 (28문항)",
    "day": 10,
