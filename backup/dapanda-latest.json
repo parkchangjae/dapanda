@@ -1,7 +1,7 @@
 {
  "app": "Da Panda Planner (Pickle 미니앱)",
- "savedAt": "2026-12-17 20:06",
- "savedAtIso": "2026-12-17T20:06:39+09:00",
+ "savedAt": "2026-12-17 20:07",
+ "savedAtIso": "2026-12-17T20:07:53+09:00",
  "source": "mini-app state get eda55f95-8b47-48b8-81e4-f162c563f8ff dapanda_prod_v1",
  "counts": {
   "logs": 64,
