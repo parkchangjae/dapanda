@@ -826,7 +826,7 @@ nav.bottom.dock-hidden{transform:translateY(3px) scale(.93);transform-origin:50%
 html{scrollbar-gutter:stable}
 
 /* ===== 내 스토리 뷰어 (인스타 스토리 전체화면) ===== */
-.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.story-viewer{position:fixed;inset:0;height:100dvh;z-index:72;background:#000;display:none;perspective:1200px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .story-viewer.on{display:block}
 .story-viewer-in{position:relative;height:100dvh;max-width:600px;margin:0 auto;overflow:hidden;background:#111;transform-style:preserve-3d;backface-visibility:hidden}
 @media(min-width:768px){.story-viewer-in{max-width:520px}}
@@ -973,34 +973,35 @@ html.dark .story-row .hl.blk.done .hl-ring{background:#363636}
 .story-row .hl.blk.done .hl-in{color:var(--faint);opacity:.8}
 .story-row .hl.blk.done>span:not(.hl-plus){color:var(--muted)}
 /* 블록 스토리 한 장: 어두운 배경에 무엇을·얼마나·어디까지, 아래에 완료 체크와 동작 */
-.story-slide.blk{justify-content:flex-start;padding:calc(84px + env(safe-area-inset-top)) 22px calc(112px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none}
+.story-slide.blk{justify-content:flex-start;padding:calc(76px + env(safe-area-inset-top)) 20px calc(104px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
 .story-slide.blk::-webkit-scrollbar{display:none}
 .story-slide.blk>*{flex:0 0 auto;min-height:min-content}
-.story-slide.blk .story-kicker{margin-bottom:8px}
-.story-slide.blk .story-title{font-size:26px;line-height:1.2;margin:0 0 14px;word-break:keep-all}
-.blk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.blk-chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800;word-break:keep-all}
+.story-slide.blk .story-kicker{margin-bottom:6px}
+.story-slide.blk .story-title{font-size:22px;line-height:1.22;margin:0 0 11px;word-break:keep-all}
+.blk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
+.blk-chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;word-break:keep-all}
 .blk-chip.hot{background:#fff;color:#111;border-color:#fff}
-.story-slide.blk .story-rows{gap:9px}
-.story-slide.blk .story-rowline{padding:11px 14px}
+.story-slide.blk .story-rows{gap:8px}
+.story-slide.blk .story-rowline{padding:10px 13px}
 .blk-checks{display:flex;flex-direction:column;gap:8px}
-.blk-tap{position:relative;z-index:3;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:15px;padding:11px 14px;color:#fff;font:inherit;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.blk-tap{position:relative;z-index:3;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:15px;padding:10px 13px;color:#fff;font:inherit;min-height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .blk-tap .cb{width:24px;height:24px;border-radius:999px;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex:0 0 auto;box-sizing:border-box}
 .blk-tap.on .cb{background:#fff;color:#111;border-color:#fff}
 .blk-tap .grow{min-width:0}
-.blk-tap .blk-t{display:block;font-size:14.5px;font-weight:800;line-height:1.3;word-break:keep-all}
-.blk-tap .blk-s{display:block;font-size:12px;font-weight:600;opacity:.86;margin-top:3px;word-break:keep-all}
-.blk-actions{display:flex;gap:8px;margin-top:14px}
+.blk-tap .blk-t{display:block;font-size:14px;font-weight:800;line-height:1.3;word-break:keep-all}
+.blk-tap .blk-s{display:block;font-size:11.5px;font-weight:600;opacity:.86;margin-top:2px;word-break:keep-all}
+.blk-actions{position:relative;z-index:3;display:flex;gap:8px;margin-top:12px}
 .blk-actions .btn{flex:1 1 0;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
 .blk-actions .btn.primary{background:#fff;color:#111;border-color:#fff}
-@media(max-height:700px){.story-slide.blk .story-title{font-size:22px}.story-slide.blk{padding-top:calc(76px + env(safe-area-inset-top))}}
+@media(max-height:700px){.story-slide.blk .story-title{font-size:20px}.story-slide.blk{padding-top:calc(68px + env(safe-area-inset-top))}}
 /* 홈 피드 타임테이블: 교시 카드마다 과목 아바타 + 상태 약(지금·예정·완료) */
+.feed-tt .story-tt-row{align-items:center}
 .feed-tt .tt-av{flex:0 0 auto;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;letter-spacing:-.04em}
 .feed-tt .tt-state{flex:0 0 auto;font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;background:var(--fill);color:var(--muted);white-space:nowrap}
 .feed-tt .story-tt-row.current .tt-av{background:#fff !important;color:#d62976 !important}
 .feed-tt .story-tt-row.current .tt-state{background:#fff;color:#d62976}
 .feed-tt .story-tt-row.done .tt-state{background:transparent;color:var(--faint)}
-@media(max-width:430px){.feed-tt .story-tt-row{gap:8px}.feed-tt .tt-av{width:22px;height:22px;font-size:9.5px}}
+@media(max-width:430px){.feed-tt .story-tt-row{flex-direction:row;align-items:center;gap:8px;padding:7px 10px}.feed-tt .story-tt-time{flex:0 0 68px;width:68px;min-width:68px;display:block;font-size:11px}.feed-tt .story-tt-task{flex:1 1 auto;width:auto;min-width:0;font-size:12.5px}.feed-tt .tt-av{width:22px;height:22px;font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -1040,7 +1041,7 @@ html.dark .story-row .hl.blk.done .hl-ring{background:#363636}
     <div class="row post-head"><span class="post-av photo"><img class="mine-avatar" alt="da.panda 프로필 사진"></span><div class="grow"><b class="feed-user">da.panda</b><div class="feed-sub" id="homeTimetableSub">오늘 타임테이블</div></div></div>
     <div class="feed-tt" id="homeTimetableBody"><p class="empty">오늘 타임테이블을 구성하는 중이에요.</p></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
-    <p class="feed-caption"><b>da.panda</b> 오늘 스케줄 한눈에. 지금 교시부터 하나씩. <span class="feed-tags" id="homeTimetableTags"></span></p>
+    <p class="feed-caption"><b>da.panda</b> 오늘 스케줄 한눈에. 지금 교시부터 하나씩. <span class="feed-tags" id="homeTimetableTags"></span> <span class="feed-tags" id="backupStamp"></span></p>
   </article>
 
   <div class="card review-first" id="reviewFirstCard">
@@ -1587,6 +1588,9 @@ var BANNER_PHOTOS = [
   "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"
 ];
 </script>
+<!-- GitHub Pages 백업 스냅샷. 본문 스크립트보다 먼저 읽어 두고, 이 기기에 저장된 값이
+     없을 때만 화면에 쓴다. Pickle 미니앱 안에는 이 파일이 없어 그냥 넘어간다. -->
+<script src="backup/dapanda-latest.js"></script>
 <script>
 'use strict';
 if (typeof BANNER_PHOTOS === 'undefined') { var BANNER_PHOTOS = []; }
@@ -1821,6 +1825,8 @@ function normalizeState(st) {
   if (!st.selectedDate) st.selectedDate = TODAY;
   return st;
 }
+/* GitHub에 올려 둔 백업 스냅샷을 이 화면이 쓰고 있으면 그 저장 시각이 들어간다 */
+let backupSnapshotUsed = '';
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -1831,6 +1837,13 @@ function loadState() {
       }
     }
   } catch (e) { /* 손상 시 기본값 */ }
+  /* 이 브라우저에 저장된 값이 없을 때: Pickle이 GitHub에 밀어 둔 최신 백업을 그대로 보여준다.
+     (Pickle 미니앱 안에서는 백업 파일이 없어 기본값으로 시작한다) */
+  const bk = (typeof window !== 'undefined' && window.DAPANDA_BACKUP) || null;
+  if (bk && bk.state && typeof bk.state === 'object' && !Array.isArray(bk.state)) {
+    backupSnapshotUsed = String(bk.savedAt || '');
+    return normalizeState(Object.assign(getDefaultState(), bk.state));
+  }
   return getDefaultState();
 }
 let state = loadState();
@@ -5443,6 +5456,7 @@ function renderHomeTimetable() {
   if ($('homeTimetableSub')) $('homeTimetableSub').textContent =
     fmtDateKo(pd) + ' · ' + (pd === TODAY ? '오늘 타임테이블' : '타임테이블 · 새벽 4시에 새 날짜로 교체');
   if ($('homeTimetableTags')) $('homeTimetableTags').textContent = timetableTagsText();
+  if ($('backupStamp')) $('backupStamp').textContent = backupSnapshotUsed ? '· 백업 ' + backupSnapshotUsed : '';
 }
 function renderHome() {
   updateStorySeenRings();
