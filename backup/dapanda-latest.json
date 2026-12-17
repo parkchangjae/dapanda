@@ -1,12 +1,12 @@
 {
  "app": "Da Panda Planner (Pickle 미니앱)",
- "savedAt": "2026-12-17 23:27",
- "savedAtIso": "2026-12-17T23:27:04+09:00",
+ "savedAt": "2026-12-18 01:18",
+ "savedAtIso": "2026-12-18T01:18:15+09:00",
  "source": "mini-app state get eda55f95-8b47-48b8-81e4-f162c563f8ff dapanda_prod_v1",
  "counts": {
-  "logs": 64,
-  "reviews": 184,
-  "minutes": 12776
+  "logs": 67,
+  "reviews": 187,
+  "minutes": 13393
  },
  "state": {
   "activeView": "home",
@@ -5122,9 +5122,78 @@
     "level": 3,
     "reflection": "",
     "source": "capture"
+   },
+   {
+    "id": "l-1797524266214-0",
+    "date": "2026-12-17",
+    "subjectId": "tax",
+    "durationMinutes": 403,
+    "content": "간이과세 복습 및 소득세 납세지 ~ 이자, 배당소득",
+    "level": 3,
+    "reflection": "",
+    "source": "capture"
+   },
+   {
+    "id": "l-1797524266214-1",
+    "date": "2026-12-17",
+    "subjectId": "cost",
+    "durationMinutes": 204,
+    "content": "7장. 표준원가계산",
+    "level": 3,
+    "reflection": "",
+    "source": "capture"
+   },
+   {
+    "id": "l-1797524266214-2",
+    "date": "2026-12-17",
+    "subjectId": "law",
+    "durationMinutes": 10,
+    "content": "10분 복습",
+    "level": 3,
+    "reflection": "",
+    "source": "capture"
    }
   ],
   "reviews": [
+   {
+    "id": "r-1797524266214-ggj0",
+    "logId": "l-1797524266214-2",
+    "subjectId": "law",
+    "title": "10분 복습",
+    "memo": "열품타 기록 · 누적 복습 자동 등록",
+    "nextReviewDate": "2026-12-18",
+    "status": "pending",
+    "reviewCount": 0,
+    "isSpaced": true,
+    "stepIndex": 0,
+    "liteStudyDate": "2026-12-17"
+   },
+   {
+    "id": "r-1797524266214-pv9h",
+    "logId": "l-1797524266214-1",
+    "subjectId": "cost",
+    "title": "7장. 표준원가계산",
+    "memo": "열품타 기록 · 누적 복습 자동 등록",
+    "nextReviewDate": "2026-12-18",
+    "status": "pending",
+    "reviewCount": 0,
+    "isSpaced": true,
+    "stepIndex": 0,
+    "liteStudyDate": "2026-12-17"
+   },
+   {
+    "id": "r-1797524266214-a4jw",
+    "logId": "l-1797524266214-0",
+    "subjectId": "tax",
+    "title": "간이과세 복습 및 소득세 납세지 ~ 이자, 배당소득",
+    "memo": "열품타 기록 · 누적 복습 자동 등록",
+    "nextReviewDate": "2026-12-18",
+    "status": "pending",
+    "reviewCount": 0,
+    "isSpaced": true,
+    "stepIndex": 0,
+    "liteStudyDate": "2026-12-17"
+   },
    {
     "id": "r-1797436802407-y7vu",
     "logId": "l-1797436802407-1",
@@ -8162,7 +8231,7 @@
    }
   ],
   "liteStoryLikes": {},
-  "updatedAt": 1797517385410,
+  "updatedAt": 1797524266214,
   "activeQuiz": {
    "title": "❌ 전 과목 누적 오답 다시 풀기 (28문항)",
    "day": 10,
