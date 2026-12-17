@@ -968,10 +968,10 @@ html{scrollbar-gutter:stable}
 .story-row .hl.blk>span:not(.hl-plus){white-space:nowrap}
 .story-row .hl.blk.now .hl-ring{box-shadow:0 0 0 3px rgba(214,41,118,.18)}
 .story-row .hl.blk.now>span:not(.hl-plus){font-weight:800;color:var(--text)}
-.story-row .hl.blk.done .hl-ring{background:#dbdbdb}
-html.dark .story-row .hl.blk.done .hl-ring{background:#363636}
-.story-row .hl.blk.done .hl-in{color:var(--faint);opacity:.8}
-.story-row .hl.blk.done>span:not(.hl-plus){color:var(--muted)}
+.story-row .hl.blk.done .hl-ring,.story-row .hl.blk.seen .hl-ring{background:#dbdbdb}
+html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl-ring{background:#363636}
+.story-row .hl.blk.done .hl-in,.story-row .hl.blk.seen .hl-in{color:var(--faint);opacity:.8}
+.story-row .hl.blk.done>span:not(.hl-plus),.story-row .hl.blk.seen>span:not(.hl-plus){color:var(--muted)}
 /* 블록 스토리 한 장: 어두운 배경에 무엇을·얼마나·어디까지, 아래에 완료 체크와 동작 */
 .story-slide.blk{top:0;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));justify-content:flex-start;padding:calc(68px + env(safe-area-inset-top)) 18px 14px;overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
 .story-slide.blk::-webkit-scrollbar{display:none}
@@ -4633,13 +4633,18 @@ function storySeenMineCount() {
 }
 function storySeenRecord() {
   const seen = state.liteStorySeen;
-  if (!seen || seen.date !== planDateFor()) return { date: planDateFor(), mineCount: 0, subjects: {} };
+  if (!seen || seen.date !== planDateFor()) return { date: planDateFor(), mineCount: 0, subjects: {}, blocks: {} };
   if (!seen.subjects || typeof seen.subjects !== 'object' || Array.isArray(seen.subjects)) seen.subjects = {};
+  if (!seen.blocks || typeof seen.blocks !== 'object' || Array.isArray(seen.blocks)) seen.blocks = {};
   return seen;
 }
 function storySubjectSeen(id) {
   const seen = state.liteStorySeen;
   return !!(seen && seen.date === planDateFor() && seen.subjects && seen.subjects[id]);
+}
+function storyBlockSeen(key) {
+  const seen = state.liteStorySeen;
+  return !!(seen && seen.date === planDateFor() && seen.blocks && seen.blocks[key]);
 }
 function updateStorySeenRings() {
   const mine = document.getElementById('btnMyStory');
@@ -4657,6 +4662,18 @@ function updateStorySeenRings() {
     if (label) btn.setAttribute('aria-label',
       label.textContent + ' 스토리 보기' + (seenSub ? ' (다 봄)' : ''));
   });
+  document.querySelectorAll('.story-row .hl.blk[data-block-story]').forEach(btn => {
+    const seenBlk = storyBlockSeen(btn.getAttribute('data-block-story'));
+    btn.classList.toggle('seen', seenBlk);
+  });
+}
+function markStoryBlockSeen(key) {
+  if (!key || storyBlockSeen(key)) return;
+  const rec = storySeenRecord();
+  rec.blocks[key] = true;
+  state.liteStorySeen = rec;
+  try { persistMainState(); } catch (e) {}
+  updateStorySeenRings();
 }
 function markStoryMineSeen(count) {
   if (!count || storySeenMineCount() >= count) return;
@@ -4768,6 +4785,10 @@ function renderStorySlide() {
     markStoryMineSeen(storySlideCount);
   if (isSubject && storySlideIdx >= storySlideCount - 1)
     markStorySubjectSeen(storyMode);
+  if (storyMode === 'block') {
+    const b = todayBlockList()[storySlideIdx];
+    if (b && b.key) markStoryBlockSeen(b.key);
+  }
   const slide = $('storySlide');
   if (isAd) {
     slide.className = 'story-slide ad';
@@ -5389,7 +5410,8 @@ function blockStoryRingHtml(b) {
   const tint = sub ? subjectTintBg(sub) : 'var(--fill)';
   const fg = sub ? subjectTextColor(sub) : 'var(--text)';
   const inner = String(b.inner || '');
-  return '<button type="button" class="hl blk' + (b.done ? ' done' : '') + (b.now ? ' now' : '') +
+  const seenBlk = storyBlockSeen(b.key);
+  return '<button type="button" class="hl blk' + (b.done ? ' done' : '') + (seenBlk ? ' seen' : '') + (b.now ? ' now' : '') +
     '" data-block-story="' + escapeHtml(b.key) + '" aria-label="' +
     escapeHtml(b.label + ' 스토리 보기' + (b.done ? ' (완료)' : '')) + '">' +
     '<div class="hl-ring"><div class="hl-in' + (inner.length > 3 ? ' tiny' : '') +
