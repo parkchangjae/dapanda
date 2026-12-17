@@ -4044,7 +4044,11 @@ const LUNCH_AD_OVERRIDES = {
   '2026-12-16': { name: 'KFC 창원상남동', menu: '징거버거 단품 + 제로콜라',
     price: '행사 3,900원', kcal: '약 553kcal · 단백질 33g', address: '원이대로 658',
     dx: 30, dy: -20, walk: '독서실 바로 근처 · 키오스크 혼밥 OK',
-    reason: '징거 3,900원 행사(12/21까지) · 사이드 없이 단품+제로 · 버거 쿼터 이번 주 2번째' }
+    reason: '징거 3,900원 행사(12/21까지) · 사이드 없이 단품+제로 · 버거 쿼터 이번 주 2번째' },
+  '2026-12-17': { name: '김밥일번지 상남점', menu: '새우김밥 + 떡볶이 (국물 제외)',
+    price: '12,500원', kcal: '약 1,050kcal 추정', address: '마디미로3번길 16',
+    dx: -58, dy: 30, walk: '독서실에서 도보권 · 분식 혼밥 OK',
+    reason: '본인 선택 · 떡볶이 쿼터에는 포함 안 됨 · 아침 약 650kcal라 저녁 공복 유지' }
 };
 function lunchAdForDate(dateISO, dow) {
   if (dateISO && LUNCH_AD_OVERRIDES[dateISO]) return LUNCH_AD_OVERRIDES[dateISO];
@@ -4056,8 +4060,8 @@ function lunchAdForDow(dow) {
     price: '행사 5,500원', kcal: '약 799kcal', address: '창원시 성산구 상남동',
     dx: 62, dy: -34, walk: '독서실에서 도보권 · 키오스크 혼밥 OK',
     reason: '주간 로테이션 햄버거 · 감튀 대신 단품+제로로 가볍게' };
-  const kimbap = { name: '김밥일번지 상남점', menu: '새우김밥 + 떡볶이',
-    price: '12,500원', kcal: '약 800kcal 추정', address: '창원시 성산구 상남동',
+  const kimbap = { name: '김밥일번지 상남점', menu: '새우김밥 + 떡볶이 (국물 제외)',
+    price: '12,500원', kcal: '약 1,050kcal 추정', address: '마디미로3번길 16',
     dx: -58, dy: 30, walk: '독서실에서 도보권 · 분식 혼밥 OK',
     reason: '고정 조합 · 떡순튀 쿼터와 별개 · 예산 여유' };
   const table = {
