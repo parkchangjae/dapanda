@@ -353,6 +353,10 @@ header.top{background:color-mix(in srgb,var(--card) 92%,transparent);border-bott
 .post-av.grad-blue{background:linear-gradient(45deg,#0095f6,#962fbf);color:#fff;outline:0}
 .post-av.photo{padding:0;overflow:hidden;background:var(--fill);outline:1px solid var(--line)}
 .post-av.photo img{width:100%;height:100%;object-fit:cover;border-radius:999px;display:block}
+.post-av.av-pickle{background:linear-gradient(160deg,#eefae4,#cdeec0);padding:2px}
+.post-av.av-plan{background:linear-gradient(160deg,#eef4ff,#dbe8ff);padding:1px}
+.post-av.av-review{padding:0;overflow:hidden;outline:0}
+.post-av.av-pickle svg,.post-av.av-plan svg,.post-av.av-review svg{width:100%;height:100%;display:block;flex-shrink:0}
 .profile{padding:16px 4px 12px}
 .prof-top{display:flex;align-items:center;gap:22px}
 .avatar-ring{width:88px;height:88px;border-radius:999px;background:var(--ig-grad);padding:3.5px;flex-shrink:0;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -521,7 +525,7 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 .dm-overlay{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;overflow:hidden}
 .dm-overlay.on{display:block}
 .dm-in{width:100%;max-width:600px;margin:0 auto;height:100%;max-height:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg)}
-@media(min-width:768px){.dm-in{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(min-width:768px){.dm-in{border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--card);box-shadow:0 0 0 1px rgba(0,0,0,.02)}}
 .dm-head{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-shrink:0;min-height:54px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}
 #dmHeadAvatar{display:flex;align-items:center;flex:0 0 auto;flex-shrink:0;line-height:0}
 .dm-head .grow{min-width:0;overflow:hidden}
@@ -803,8 +807,8 @@ html.dark .story-row .hl.seen .hl-ring{background:#363636}
 
 /* ===== 하단 탭: 떠 있는 알약 바 (인스타 참고) ===== */
 /* 독바 높이(68px)+아래 여백(12px)보다 넉넉히 비워 마지막 콘텐츠가 가려지지 않게 */
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 /* 위치: 화면 맨 아래에 붙인다. 예전 100svh top 기준은 아이패드에서 실제 보이는
    화면보다 위에 떠서 독바 아래로 콘텐츠가 비쳐 어색했으므로 bottom 기준으로 고정.
    높이 68px(패딩 6+버튼 54+패딩 6+테두리 2), 아래 여백 12px */
@@ -824,7 +828,7 @@ nav.bottom.dock-hidden{transform:translateY(3px) scale(.93);transform-origin:50%
 .bottom button.on{background:var(--fill)}
 .bottom button:active{background:var(--fill)}
 .bottom .bdg{top:6px}
-#toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(122px + env(safe-area-inset-bottom))}
 /* 홈 당겨서 새로고침 (인스타식): 홈 맨 위에서만, 스피너는 헤더 아래 고정 */
 #ptrSpinner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:40;transform:translateY(-14px) scale(.7)}
 #ptrSpinner svg{width:20px;height:20px;display:block}
@@ -1022,7 +1026,8 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
 .coach-metric b{display:block;font-size:14px;font-weight:900;color:var(--text)}
 .coach-metric span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .coach-body{font-size:13.5px;line-height:1.55;color:var(--text);word-break:keep-all;white-space:pre-line}
-.coach-rx{margin-top:10px;background:var(--fill);border-left:3px solid #d62976;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;word-break:keep-all}
+.coach-rx{margin-top:10px;background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5;word-break:keep-all}
+.coach-rx b{display:block;margin-bottom:3px;font-size:11px;font-weight:800;color:#d62976}
 .coach-rx b{display:block;font-size:11.5px;color:#d62976;margin-bottom:2px}
 </style>
 </head>
@@ -1054,7 +1059,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
     </div>
   </div>
   <div class="card" id="todayPlanCard">
-    <div class="row post-head"><span class="post-av grad">계</span><h2 class="grow">오늘 계획 <span class="pin-tag">고정</span></h2><span class="tag" id="planPeriodTag"></span></div>
+    <div class="row post-head"><span class="post-av av-plan"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="18" cy="17" r="10" fill="#1d1d1f"/><circle cx="46" cy="17" r="10" fill="#1d1d1f"/><ellipse cx="32" cy="35" rx="21" ry="20" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.5"/><ellipse cx="23" cy="32" rx="6.5" ry="8" fill="#1d1d1f" transform="rotate(-12 23 32)"/><ellipse cx="41" cy="32" rx="6.5" ry="8" fill="#1d1d1f" transform="rotate(12 41 32)"/><circle cx="24.5" cy="30.5" r="2" fill="#ffffff"/><circle cx="39.5" cy="30.5" r="2" fill="#ffffff"/><ellipse cx="32" cy="40" rx="3" ry="2.2" fill="#1d1d1f"/><circle cx="47" cy="48" r="12" fill="#007aff" stroke="#ffffff" stroke-width="2.5"/><path d="M41.5 48.2l3.6 3.6 7.2-7.2" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="grow"><b class="feed-user">da.panda.plan</b><div class="feed-sub">오늘 계획 <span class="pin-tag">고정</span> · <span id="planPeriodTag" class="tag"></span></div></div></div>
     <div id="todayPlanBody"><p class="empty">오늘 계획을 구성하는 중이에요.</p></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
   </div>
@@ -1069,7 +1074,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
   <div id="coachFeedList"></div>
 
   <div class="card review-first" id="reviewFirstCard">
-    <div class="rf-head post-head"><span class="post-av grad-red">복</span><h2 class="grow" style="margin:0">1교시 복습 먼저 <span class="pin-tag">고정</span></h2><span class="rf-badge" id="rfBadge"></span></div>
+    <div class="rf-head post-head"><span class="post-av av-review"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="avReviewGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a62"/><stop offset="1" stop-color="#d62976"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#avReviewGrad)"/><path d="M45 32a13 13 0 1 1-3.8-9.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M44 14v10H34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2 class="grow" style="margin:0">1교시 복습 먼저 <span class="pin-tag">고정</span></h2><span class="rf-badge" id="rfBadge"></span></div>
     <div id="reviewFirstBody"></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
   </div>
@@ -1080,7 +1085,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
   </div>
 
   <article class="card feed-post" id="bannerPost">
-    <div class="row post-head"><span class="post-av grad">판</span><div class="grow"><b class="feed-user">da.panda</b><div class="feed-sub">오늘의 공스타 · 세무사 2027</div></div></div>
+    <div class="row post-head"><span class="post-av photo"><img class="mine-avatar" alt="da.panda 프로필 사진"></span><div class="grow"><b class="feed-user">da.panda</b><div class="feed-sub">오늘의 공스타 · 세무사 2027</div></div></div>
     <div class="banner" id="banner"><div class="banner-track" id="bannerTrack"></div></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
     <p class="feed-caption"><b>da.panda</b> 오늘도 한 칸씩. 1교시 복습부터 시작해요.</p>
@@ -5775,14 +5780,14 @@ function renderCoachFeed() {
       ? '<div class="coach-rx"><b>전담 코치 처방</b>' + escapeHtml(p.prescription) + '</div>' : '';
     const tags = p.tags ? ' <span class="feed-tags">' + escapeHtml(p.tags) + '</span>' : '';
     return '<article class="card feed-post coach-post">' +
-      '<div class="row post-head"><span class="post-av grad">코</span><div class="grow"><b class="feed-user">da.panda · 전담 플래너</b><div class="feed-sub">' + escapeHtml((p.date || '') + (p.time ? ' · ' + p.time : '')) + '</div></div>' +
+      '<div class="row post-head"><span class="post-av av-pickle">' + pickleAvatarSvg() + '</span><div class="grow"><b class="feed-user">pickle.coach</b><div class="feed-sub">' + escapeHtml((p.date || '') + (p.time ? ' · ' + p.time : '')) + '</div></div>' +
       (p.badge ? '<span class="coach-badge">' + escapeHtml(p.badge) + '</span>' : '') + '</div>' +
       (p.title ? '<h3 style="margin:2px 0 6px;font-size:15.5px;line-height:1.35;word-break:keep-all">' + escapeHtml(p.title) + '</h3>' : '') +
       metrics +
       (p.body ? '<div class="coach-body">' + escapeHtml(p.body) + '</div>' : '') +
       rx +
       '<div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><span class="spacer"></span></div>' +
-      '<p class="feed-caption"><b>da.panda</b> ' + escapeHtml(p.caption || '오늘도 페이스 유지.') + tags + '</p>' +
+      '<p class="feed-caption"><b>pickle.coach</b> ' + escapeHtml(p.caption || '오늘도 페이스 유지.') + tags + '</p>' +
       '</article>';
   }).join('');
 }
