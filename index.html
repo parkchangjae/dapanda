@@ -859,6 +859,17 @@ nav.bottom.dock-hidden{transform:translateY(3px) scale(.93);transform-origin:50%
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 #view-home.ptr-anim{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
 @media(prefers-reduced-motion:reduce){#view-home.ptr-anim{transition:none}#ptrSpinner.spinning svg{animation-duration:1.6s}}
+/* 당겨서 새로고침 후 피드 카드 셔플 등장 */
+@keyframes feedShuffleIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#view-home.feed-shuffling > :not(.story-row){animation:feedShuffleIn .44s cubic-bezier(.2,.8,.25,1) both}
+#view-home.feed-shuffling > :nth-child(3){animation-delay:.035s}
+#view-home.feed-shuffling > :nth-child(4){animation-delay:.07s}
+#view-home.feed-shuffling > :nth-child(5){animation-delay:.105s}
+#view-home.feed-shuffling > :nth-child(6){animation-delay:.14s}
+#view-home.feed-shuffling > :nth-child(7){animation-delay:.175s}
+#view-home.feed-shuffling > :nth-child(8){animation-delay:.21s}
+#view-home.feed-shuffling > :nth-child(9){animation-delay:.245s}
+@media(prefers-reduced-motion:reduce){#view-home.feed-shuffling > :not(.story-row){animation:none}}
 @media(min-width:768px){nav.bottom{max-width:440px;height:58px;bottom:16px;top:auto}.bottom button{min-height:44px;padding:5px 0 4px}.bottom .bdg{top:3px}}
 /* 스크롤바 유무로 폭이 바뀌어 바가 흔들리지 않게 */
 html{scrollbar-gutter:stable}
@@ -6037,10 +6048,71 @@ function renderHomeTimetable() {
   if ($('homeTimetableTags')) $('homeTimetableTags').textContent = timetableTagsText();
   if ($('backupStamp')) $('backupStamp').textContent = backupSnapshotUsed ? '· 백업 ' + backupSnapshotUsed : '';
 }
+/* ===== 홈 피드 셔플 (인스타 당겨서 새로고침 기믹) =====
+   처음 열 때는 기본 순서(오늘 계획 → 타임테이블 → 코칭 → 복습 → 공스타 → 기록).
+   당겨서 새로고침 스피너가 끝날 때마다 홈 피드 카드 순서를 Fisher-Yates로 섞고,
+   직전에 맨 위에 보이던 카드가 곧바로 또 맨 위에 오지는 않게 보정한다.
+   스토리 줄은 항상 맨 위에 고정한다. 순서는 메모리에만 둬서 앱을 새로 열면
+   기본 순서로 돌아간다. */
+const HOME_FEED_CARD_IDS = ['todayPlanCard', 'homeTimetablePost', 'coachFeedList', 'reviewFirstCard', 'homeDueCard', 'bannerPost', 'homeRecordsCard'];
+let coachFeedPerm = null;
+function homeFeedFirstVisibleId(els) {
+  for (let i = 0; i < els.length; i++) {
+    if (els[i] && !els[i].classList.contains('hidden')) return els[i].id;
+  }
+  return '';
+}
+function fisherYatesShuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function shuffleHomeFeed() {
+  const home = $('view-home');
+  if (!home) return;
+  const cards = HOME_FEED_CARD_IDS.map(id => $(id)).filter(Boolean);
+  if (cards.length < 2) return;
+  const prevTop = homeFeedFirstVisibleId(cards);
+  let next = fisherYatesShuffle(cards);
+  for (let tries = 0; tries < 8 && homeFeedFirstVisibleId(next) === prevTop; tries++) next = fisherYatesShuffle(cards);
+  if (homeFeedFirstVisibleId(next) === prevTop) {
+    const cur = next.findIndex(el => !el.classList.contains('hidden'));
+    let j = cur;
+    while (j === cur) j = Math.floor(Math.random() * next.length);
+    const t = next[cur]; next[cur] = next[j]; next[j] = t;
+  }
+  next.forEach(el => home.appendChild(el));
+  home.classList.remove('feed-shuffling');
+  void home.offsetWidth; /* 애니메이션 재시작용 리플로우 */
+  home.classList.add('feed-shuffling');
+  clearTimeout(home._feedShuffleTimer);
+  home._feedShuffleTimer = setTimeout(() => home.classList.remove('feed-shuffling'), 900);
+  /* pickle.coach 코칭 글 순서도 함께 섞는다 */
+  const coachCount = Array.isArray(state.coachFeed) ? Math.min(5, state.coachFeed.length) : 0;
+  if (coachCount > 1) {
+    const idx = [];
+    for (let i = 0; i < coachCount; i++) idx.push(i);
+    const prevCoachTop = coachFeedPerm && coachFeedPerm.length === coachCount ? coachFeedPerm[0] : 0;
+    let perm = fisherYatesShuffle(idx);
+    for (let tries = 0; tries < 8 && perm[0] === prevCoachTop; tries++) perm = fisherYatesShuffle(idx);
+    if (perm[0] === prevCoachTop) {
+      const j = 1 + Math.floor(Math.random() * (coachCount - 1));
+      const t = perm[0]; perm[0] = perm[j]; perm[j] = t;
+    }
+    coachFeedPerm = perm;
+    renderCoachFeed();
+  }
+}
 function renderCoachFeed() {
   const box = $('coachFeedList');
   if (!box) return;
-  const posts = Array.isArray(state.coachFeed) ? state.coachFeed.slice().reverse().slice(0, 5) : [];
+  let posts = Array.isArray(state.coachFeed) ? state.coachFeed.slice().reverse().slice(0, 5) : [];
+  if (coachFeedPerm && coachFeedPerm.length === posts.length) {
+    posts = coachFeedPerm.map(i => posts[i]).filter(Boolean);
+  }
   if (!posts.length) { box.innerHTML = ''; return; }
   box.innerHTML = posts.map(p => {
     const metrics = Array.isArray(p.metrics) && p.metrics.length
@@ -7475,7 +7547,11 @@ async function ptrRefresh() {
     }
   } catch (e) { /* 동기화 실패해도 화면 새로고침은 유지 */ }
   const wait = Math.max(0, 650 - (Date.now() - started));
-  setTimeout(() => { ptrRefreshing = false; ptrReset(true); }, wait);
+  setTimeout(() => {
+    /* 스피너가 멈추는 순간 인스타처럼 피드 카드 순서가 싹 바뀐다 */
+    try { shuffleHomeFeed(); } catch (e) {}
+    ptrRefreshing = false; ptrReset(true);
+  }, wait);
 }
 /* ===== 하단 독바 자동 축소 (인스타식) =====
    아래로 스크롤하면 완전히 사라지지 않고 살짝 축소돼 남고, 위로 스크롤하거나 맨 위면 원래 크기.
