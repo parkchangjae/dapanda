@@ -6075,7 +6075,14 @@ function shuffleHomeFeed() {
   if (!home) return;
   const cards = HOME_FEED_CARD_IDS.map(id => $(id)).filter(Boolean);
   if (cards.length < 2) return;
-  const prevTop = homeFeedFirstVisibleId(cards);
+  const prevTop = (() => {
+    /* 지금 화면에서 맨 위에 보이는 카드(숨김 카드 제외) */
+    const kids = Array.from(home.children);
+    for (let i = 0; i < kids.length; i++) {
+      if (HOME_FEED_CARD_IDS.indexOf(kids[i].id) >= 0 && !kids[i].classList.contains('hidden')) return kids[i].id;
+    }
+    return '';
+  })();
   let next = fisherYatesShuffle(cards);
   for (let tries = 0; tries < 8 && homeFeedFirstVisibleId(next) === prevTop; tries++) next = fisherYatesShuffle(cards);
   if (homeFeedFirstVisibleId(next) === prevTop) {
