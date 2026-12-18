@@ -518,20 +518,25 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 
 /* ===== DM (인스타그램 메시지) ===== */
 .dm-badge{position:absolute;top:0;right:0;background:#ff3040;color:#fff;font-size:10px;font-weight:900;border-radius:999px;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;padding:0 4px;z-index:1}
-.dm-overlay{position:fixed;inset:0;z-index:70;background:var(--bg);display:none}
+.dm-overlay{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;overflow:hidden}
 .dm-overlay.on{display:block}
-.dm-in{width:100%;max-width:600px;margin:0 auto;height:100%;display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.dm-in{width:100%;max-width:600px;margin:0 auto;height:100%;max-height:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg)}
 @media(min-width:768px){.dm-in{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
-.dm-head{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}
+.dm-head{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-shrink:0;min-height:54px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}
+#dmHeadAvatar{display:flex;align-items:center;flex:0 0 auto;flex-shrink:0;line-height:0}
+.dm-head .grow{min-width:0;overflow:hidden}
+.dm-head .dm-title,.dm-head .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-back{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .dm-back svg{width:26px;height:26px}
 .dm-title{font-weight:900;font-size:16px;line-height:1.25}
-.dm-body{flex:1;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;padding-bottom:14px}
-.dm-thread-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 16px}
+.dm-body{flex:1 1 auto;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:14px}
+.dm-thread-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 16px;flex-shrink:0}
 .dm-thread-row:active{background:var(--fill)}
-.dm-av{width:54px;height:54px;border-radius:999px;background:var(--ig-grad);padding:2.5px;flex-shrink:0}
-.dm-av-in{width:100%;height:100%;border-radius:999px;overflow:hidden;background:#fff;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px}
+.dm-av{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:999px;background:var(--ig-grad);padding:2.5px;flex:0 0 auto;flex-shrink:0;box-sizing:border-box;overflow:hidden;vertical-align:middle}
+.dm-av-in{width:100%;height:100%;max-width:100%;max-height:100%;border-radius:999px;overflow:hidden;background:#fff;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;box-sizing:border-box}
 .dm-av-in img{width:100%;height:100%;object-fit:cover;display:block}
+.dm-av-in svg{width:90%;height:90%;display:block;flex-shrink:0}
+.dm-av-in.dm-av-pickle{background:linear-gradient(160deg,#f2fbea,#d8f2c8)}
 .dm-av.sm{width:30px;height:30px;padding:1.5px}
 .dm-av.head{width:38px;height:38px;padding:2px}
 .dm-av.sm .dm-av-in{border-width:1px;font-size:15px}
@@ -543,13 +548,19 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 .dm-date-sep{text-align:center;font-size:11px;color:var(--faint);font-weight:700;margin:18px 0 10px}
 .dm-msg-row{display:flex;gap:8px;padding:3px 14px;align-items:flex-end}
 .dm-msg-row.me{justify-content:flex-end}
+.dm-msg-col{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;max-width:82%}
+.dm-msg-meta{display:flex;align-items:center;gap:6px;max-width:100%;padding-left:2px;line-height:1.3}
+.dm-msg-tag{font-weight:800;font-size:10.5px;color:var(--text);background:var(--fill);border-radius:999px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dm-msg-time{font-size:10.5px;color:var(--faint);flex-shrink:0;font-variant-numeric:tabular-nums}
 .dm-bubble{max-width:78%;padding:10px 14px;border-radius:20px;background:var(--fill);font-size:14px;line-height:1.55;white-space:pre-line;word-break:break-word}
+.dm-msg-col .dm-bubble{max-width:100%}
 .dm-bubble.coach{border-bottom-left-radius:6px}
 .dm-bubble.me{background:var(--accent);color:#fff;border-bottom-right-radius:6px}
-.dm-quick{display:flex;gap:8px;padding:10px 14px 2px;flex-wrap:wrap}
+.dm-quick{display:flex;gap:8px;padding:10px 14px 2px;flex-wrap:wrap;flex-shrink:0}
 .dm-quick button{padding:9px 15px;border-radius:999px;border:1.5px solid var(--line);font-weight:800;font-size:13px;background:var(--bg);min-height:40px}
-.dm-input-row{display:flex;gap:6px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-.dm-input-row input{flex:1;border-radius:999px;padding:11px 16px;border:1px solid var(--line);background:var(--bg)}
+#dmComposer{flex:0 0 auto;flex-shrink:0}
+.dm-input-row{display:flex;gap:6px;align-items:center;flex-shrink:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.dm-input-row input{flex:1;min-width:0;border-radius:999px;padding:11px 16px;border:1px solid var(--line);background:var(--bg)}
 .dm-send{font-weight:900;color:var(--accent);padding:10px 8px;flex-shrink:0}
 .dm-send:disabled{color:var(--faint)}
 
@@ -1032,7 +1043,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
 <section class="view on" id="view-home">
   <div class="story-row" aria-label="오늘 스토리">
     <div class="highlights">
-      <button type="button" class="hl hl-mine" id="btnMyStory" aria-label="내 스토리 오늘 요약 보기"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>my.story</span></button>
+      <button type="button" class="hl hl-mine" id="btnMyStory" aria-label="내 스토리 오늘 요약 보기"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
       <div class="hl-group" id="homeBlockStories" aria-label="오늘 목표·교시·신규 인강 스토리"></div>
       <span class="hl-sep" aria-hidden="true"></span>
       <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0f6ef;color:#047857">재무</div></div><span>fin.acct</span></button>
@@ -1773,7 +1784,7 @@ function getDefaultState() {
     samReminderEnabled: true, samReminderTime: '23:00', geminiApiKey: '',
     miniTestDay: 5, miniTestRound: 1, savedMiniTests: [], bookRounds: [],
     mockExams: [], logs: [], reviews: [], studyQueue: [], liteReviewDailyGoal: 5, liteReviewDailyGoalMinutes: 100,
-    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteSeenCurriculum: null, liteReviewCycle: null,
+    liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteDmReadTs: {}, liteSeenCurriculum: null, liteReviewCycle: null,
     liteStorySeen: null, liteArchive: [], liteStoryLikes: {}
   };
 }
@@ -1831,6 +1842,7 @@ function normalizeState(st) {
   if (!Array.isArray(st.liteDmLog)) st.liteDmLog = [];
   if (typeof st.liteDmReadDate !== 'string') st.liteDmReadDate = '';
   if (!st.liteDmReadDates || typeof st.liteDmReadDates !== 'object' || Array.isArray(st.liteDmReadDates)) st.liteDmReadDates = {};
+  if (!st.liteDmReadTs || typeof st.liteDmReadTs !== 'object' || Array.isArray(st.liteDmReadTs)) st.liteDmReadTs = {};
   if (!st.liteSeenCurriculum || typeof st.liteSeenCurriculum !== 'object' || Array.isArray(st.liteSeenCurriculum)) st.liteSeenCurriculum = null;
   if (!st.liteStorySeen || typeof st.liteStorySeen !== 'object' || Array.isArray(st.liteStorySeen)) st.liteStorySeen = null;
   if (!Array.isArray(st.liteArchive)) st.liteArchive = [];
@@ -3431,7 +3443,10 @@ const DM_THREADS = [
     reply: '알겠어요. 복습 탭에서 우선순위대로 체크해 주세요 🔔' },
   { id: 'official', name: 'da.panda.official', sub: '공식 계정 · 시험 일정 안내', avatar: '판', verified: true,
     quick: [['weekly-profile', '주간플래너 보기'], ['compose', '오늘 공부 적기']],
-    reply: '메시지 감사합니다. 공스타 기록은 프로필 주간 그리드에서 확인할 수 있어요 🐼' }
+    reply: '메시지 감사합니다. 공스타 기록은 프로필 주간 그리드에서 확인할 수 있어요 🐼' },
+  { id: 'pickle', name: 'pickle.coach', sub: '피클 · 실시간 시간표·학습 관리', avatar: 'ㅍ', verified: true,
+    quick: [['home', '오늘 시간표 보기'], ['explore', '커리큘럼 보기']],
+    reply: '확인했습니다. 새 인강·타임테이블 변경이 감지되면 바로 공지로 올려드릴게요 🥒' }
 ];
 function dmThreadInfo(id) { return DM_THREADS.find(t => t.id === id) || DM_THREADS[0]; }
 function dmMsgThread(m) { return (m && DM_THREADS.some(t => t.id === m.thread)) ? m.thread : 'coach'; }
@@ -3571,6 +3586,153 @@ function dmOfficialText() {
   lines.push('오늘도 공스타 한 칸 채워봅시다 🥊');
   return lines.join('\n');
 }
+/* ===== pickle.coach: 실시간 시간표·학습 관리 DM =====
+   하루 1건이 아니라 하루에도 여러 번, 시간순으로 공지 DM이 차곡차곡 쌓인다.
+   · 오늘의 전략: 그날 첫 timetableUpdate(새벽 4시 편성) 또는 timetableOverrides로 생성
+   · 타임테이블 변경: state.timetableUpdates 새 항목이 생길 때마다 공지 1건으로 전환
+   · PICKLE_DM_SEED: 이미 지나간 날의 실제 공지(타임스탬프·태그)를 그대로 보존
+   읽음/안읽음은 날짜가 아니라 메시지 ts 기준(state.liteDmReadTs.pickle)으로 센다. */
+function dmPickleLastReadTs() {
+  const m = state.liteDmReadTs;
+  return (m && typeof m === 'object' && Number(m.pickle)) || 0;
+}
+function dmPickleMsgSort(a, b) {
+  return String(a.date || '').localeCompare(String(b.date || '')) ||
+    String(a.time || '').localeCompare(String(b.time || '')) ||
+    (Number(a.ts) || 0) - (Number(b.ts) || 0);
+}
+function dmPickleCoachLine() {
+  const tips = [
+    '한 과목은 하루 한 번, 본 공부는 3~4시간 안에서. 페이스를 지키는 쪽이 결국 더 많이 가 있습니다.',
+    '바뀐 교시만 확인하고, 이미 잡힌 블록은 그대로 밀고 나가세요. 계획을 자주 갈아엎지 않는 것이 핵심입니다.',
+    '늘어난 분량은 다음 날 이른 교시에 붙였습니다. 오늘 몫을 먼저 끝내는 쪽이 유리합니다.',
+    '교시 시작 10분 전에 책을 펴 두는 것만으로도 집중이 붙습니다. 시작 시각을 지켜 주세요.',
+    '1교시 복습은 그대로 두고, 바뀐 교시의 단원·페이지부터 책을 펴 두세요.'
+  ];
+  const d = parseISO(TODAY);
+  const idx = Math.abs(Math.floor(d.getTime() / 86400000) + d.getDate()) % tips.length;
+  return tips[idx];
+}
+function dmPickleStrategyText(firstUpdate) {
+  const lines = [];
+  lines.push(fmtDateKo(TODAY) + ' 새벽 4시 타임테이블 기준, 오늘의 전략을 정리했습니다.');
+  lines.push('');
+  if (firstUpdate && Array.isArray(firstUpdate.changes) && firstUpdate.changes.length) {
+    lines.push('■ ' + (firstUpdate.title || '오늘 타임테이블'));
+    firstUpdate.changes.slice(0, 5).forEach(c => {
+      if (typeof c === 'string') { lines.push('· ' + c); return; }
+      lines.push('· ' + (c.label || '변경') + ': ' + (c.detail || c.after || ''));
+    });
+  } else {
+    const ov = (state.timetableOverrides || {})[TODAY] || {};
+    const periods = Array.isArray(state.periods) ? state.periods : [];
+    periods.forEach((p, i) => {
+      const o = ov[String(i + 1)] || ov[i + 1];
+      const task = (o && o.task) || p.focus || '';
+      if (!task) return;
+      lines.push('· ' + (p.name || (i + 1) + '교시') + (p.time ? ' ' + p.time : '') + ' ' + task +
+        (o && o.sub ? ' · ' + o.sub : ''));
+    });
+  }
+  const st = reviewFirstStats();
+  if (st && st.due && st.due.length) {
+    lines.push('');
+    lines.push('· 1교시 복습: 오늘 몫 ' + st.withinGoal.length + '건 · 약 ' + st.withinMinutes +
+      '분 (목표 ' + st.goalMinutes + '분) · 도래·밀린 복습 총 ' + st.due.length + '건');
+  }
+  const dd = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
+  lines.push('· D-' + dd + ' · 오늘 배정된 본 공부는 과목당 3~4시간 이내, 같은 과목은 하루 한 번만 배치합니다.');
+  lines.push('');
+  lines.push(dmPickleCoachLine());
+  return lines.join('\n');
+}
+function dmPickleUpdateTag(u) {
+  if (u && u.tag) return u.tag;
+  const t = String((u && u.title) || '');
+  if (/업로드|강의|인강/.test(t)) return '인강 감지·시간표 변경';
+  return '타임테이블 업데이트';
+}
+function dmPickleUpdateText(u) {
+  const lines = [];
+  lines.push((u.title || '타임테이블이 새로 반영됐습니다.') + (u.time ? ' · ' + u.time : ''));
+  lines.push('');
+  (Array.isArray(u.changes) ? u.changes : []).slice(0, 5).forEach(c => {
+    if (typeof c === 'string') { lines.push('· ' + c); return; }
+    lines.push('· ' + (c.label || '변경') + ': ' + (c.detail || c.after || ''));
+  });
+  lines.push('');
+  lines.push(dmPickleCoachLine());
+  return lines.join('\n');
+}
+const PICKLE_DM_SEED = [
+  { id: 'pickle-2026-12-18-0400', date: '2026-12-18', time: '04:00', tag: '오늘의 전략',
+    updateId: '2026-12-18-dawn-timetable',
+    text: '12월 18일 (금) 새벽 4시 타임테이블 편성 완료. 오늘의 전략 브리핑입니다.\n\n' +
+      '· 1교시 (09:00) 오늘 도래 복습 9건 (어제 열품타 10시간 17분 1일차 복습 포함) · 70분 + 정리 30분\n' +
+      '· 2~3교시 (11:00~15:40) 상법 하영태 23~25강 (p.146~161 · 총 163분 → 1.5배속 약 109분 + 교시별 정리 여유 확보)\n' +
+      '· 4~6교시 (16:00~22:20) 밀린 복습 13건 해소 + 세법 객관식(p.290 · 마스터 p.157~170) + 금요일 신규 인강 버퍼\n' +
+      '· CTA 1차까지 D-127 · 지금 페이스면 12/22 중급회계 개강 전까지 복습 부채를 충분히 비울 수 있습니다.\n\n' +
+      '오전에 상법 23~25강을 끝내 두면 오후는 복습과 세법 객관식에 온전히 쓸 수 있습니다. 1교시 복습부터 차분히 시작하세요.' },
+  { id: 'pickle-2026-12-18-1617', date: '2026-12-18', time: '16:17', tag: '인강 감지·긴급 편성', updateId: '',
+    text: '해커스 ECPA 모니터링에서 상법 하영태 26~28강 업로드를 감지했습니다. (12/18 수업분)\n\n' +
+      '· 26강 대표이사 (p.171 · 55분)\n' +
+      '· 27강 이사의 의무 (p.180 · 71분)\n' +
+      '· 28강 이사에 대한 주주의 직접감독 (p.192 · 43분)\n' +
+      '· 총 169분 · 1.5배속 약 113분\n\n' +
+      '오늘은 이미 상법 23~25강을 들었으니 오늘 더 얹지 않고, 내일(토) 2·3·4교시에 몰아 배치하겠습니다. 잠시 후 바뀐 타임테이블을 공지로 정리해 드립니다.' },
+  { id: 'pickle-2026-12-18-1622', date: '2026-12-18', time: '16:22', tag: '과목 상한 3~4h 원칙 반영 · 6교시 재정학 전환',
+    updateId: '2026-12-18-law-26-28',
+    text: '"한 과목 하루 1회 · 본 공부 3~4시간 상한" 원칙을 오늘 시간표부터 적용했습니다.\n\n' +
+      '· 신규 업로드: 상법 하영태 26~28강 · 총 169분(1.5배속 약 113분)\n' +
+      '· 오늘(12/18) 6교시(20:40): 상법 26강 → 재정학 조세귀착·공공재 4단 와꾸 회독 & 객관식 문제풀이 (약 70분 + 정리 30분) · 12/12 이후 6일 공백 복구\n' +
+      '· 내일(12/19 토) 2교시(12:00–12:40, 40분): 상법 26강 대표이사 (p.171 · 55분 → 1.5배속 약 37분 + 정리 3분)\n' +
+      '· 내일 3교시(14:00–15:40): 상법 27강 이사의 의무 (p.180 · 71분 → 1.5배속 약 47분 + 직후 복습·정리 30분)\n' +
+      '· 내일 4교시(16:00–17:40): 상법 28강 주주의 직접감독 (p.192 · 43분 → 1.5배속 약 29분 + 정리 30분 + 26~28강 오답·객관식 41분)\n' +
+      '· 상법 2·3·4교시 합계 240분 = 4시간 이내 · 한 과목은 하루 한 번, 원칙에 정확히 맞췄습니다.' },
+  { id: 'pickle-2026-12-18-1630', date: '2026-12-18', time: '16:30', tag: '오늘 남은 시간표 코칭', updateId: '',
+    text: '오늘 남은 시간표가 정리됐습니다.\n\n' +
+      '· 4교시(16:00–17:40) 재무회계·원가 밀린 복습 & 객관식 약점 문제풀이 — 리스(판매후리스)·정상/표준원가계산(p.194~234)\n' +
+      '· 5교시(18:40–20:20) 세법 객관식 — 간이과세·소득세 이자·배당·신탁이익 (객관식 p.290~ · 마스터 p.157~170)\n' +
+      '· 6교시(20:40–22:20) 재정학 조세귀착·공공재 4단 와꾸 회독 + 객관식 (오늘 전환된 블록)\n\n' +
+      '오늘은 한 과목을 두 번 넣지 않았고, 본 공부는 3~4시간 안에서 끝납니다. 남은 교시는 시작 시각에 맞춰 하나씩만 소화하면 됩니다.' }
+];
+function ensurePickleDm(log) {
+  let added = false;
+  const hasId = id => log.some(m => m && m.id === id);
+  const coveredUpdateIds = {};
+  PICKLE_DM_SEED.forEach(s => { if (s.updateId) coveredUpdateIds[s.updateId] = true; });
+  log.forEach(m => { if (m && m.thread === 'pickle' && m.updateId) coveredUpdateIds[m.updateId] = true; });
+  const baseTs = log.reduce((a, m) => Math.max(a, Number(m && m.ts) || 0), 0);
+  let tsCursor = Math.max(Date.now(), baseTs + 1);
+  const add = (msg) => {
+    if (!msg || !msg.id || hasId(msg.id)) return;
+    log.push({ id: msg.id, date: msg.date, thread: 'pickle', from: 'pickle', auto: true, kind: 'pickle',
+      time: msg.time || '', tag: msg.tag || '', text: msg.text || '', updateId: msg.updateId || '',
+      ts: tsCursor++ });
+    if (msg.updateId) coveredUpdateIds[msg.updateId] = true;
+    added = true;
+  };
+  PICKLE_DM_SEED.forEach(add);
+  const todayUps = (Array.isArray(state.timetableUpdates) ? state.timetableUpdates : [])
+    .filter(u => u && u.date === TODAY).slice().sort(dmPickleMsgSort);
+  const hasTodayStrategy = log.some(m => m && m.thread === 'pickle' && m.date === TODAY && m.tag === '오늘의 전략');
+  if (!hasTodayStrategy) {
+    const first = todayUps[0];
+    if (first && first.id && !coveredUpdateIds[first.id]) {
+      add({ id: 'pickle-' + TODAY + '-strategy', date: TODAY, time: first.time || '04:00',
+        tag: '오늘의 전략', updateId: first.id, text: dmPickleStrategyText(first) });
+    } else if (!first) {
+      add({ id: 'pickle-' + TODAY + '-strategy', date: TODAY, time: '04:00',
+        tag: '오늘의 전략', text: dmPickleStrategyText(null) });
+    }
+  }
+  todayUps.forEach(u => {
+    if (!u || !u.id || coveredUpdateIds[u.id]) return;
+    add({ id: 'pickle-upd-' + u.id, date: TODAY, time: u.time || '',
+      tag: dmPickleUpdateTag(u), text: dmPickleUpdateText(u), updateId: u.id });
+  });
+  return added;
+}
 const DM_AUTO_TEXT = { coach: dmCoachText, review: dmReviewText, official: dmOfficialText };
 /* 내장 커리큘럼에 새 강의가 생긴 뒤 처음 열면 da.panda.official DM으로 알린다.
    liteSeenCurriculum에 과목별 마지막으로 본 강수를 저장해 중복을 막는다.
@@ -3619,6 +3781,7 @@ function ensureDmToday() {
   const log = dmLog();
   let added = ensureCurriculumDm(log);
   DM_THREADS.forEach(t => {
+    if (t.id === 'pickle') return; /* pickle.coach는 하루 여러 건 시간순 구조(ensurePickleDm)로 관리 */
     const exists = log.some(m => m && dmMsgThread(m) === t.id && m.date === TODAY &&
       (m.auto || (t.id === 'coach' && m.from === 'coach')));
     if (exists) return;
@@ -3626,6 +3789,7 @@ function ensureDmToday() {
       text: DM_AUTO_TEXT[t.id](), ts: Date.now() });
     added = true;
   });
+  if (ensurePickleDm(log)) added = true;
   if (log.length > 300) state.liteDmLog = log.slice(-300);
   if (added) dmPersist();
   return added;
@@ -3635,6 +3799,11 @@ function dmReadDate(threadId) {
   return dates[threadId] || (threadId === 'coach' ? (state.liteDmReadDate || '') : '');
 }
 function dmThreadUnread(threadId) {
+  if (threadId === 'pickle') {
+    const readTs = dmPickleLastReadTs();
+    return dmLog().filter(m => m && dmMsgThread(m) === 'pickle' && m.from !== 'me' &&
+      (Number(m.ts) || 0) > readTs).length;
+  }
   const read = dmReadDate(threadId);
   return dmLog().filter(m => m && dmMsgThread(m) === threadId && m.from !== 'me' && m.date > read).length;
 }
@@ -3660,16 +3829,38 @@ function updateBottomNavActive() {
 }
 /* 주마다 살짝 바뀌는 색감: 계정들이 가끔 프사를 바꾼 느낌 */
 function dmWeeklyHue(threadId) {
-  const seed = { coach: 0, review: 2, official: 4 }[threadId] || 0;
+  const seed = { coach: 0, review: 2, official: 4, pickle: 1 }[threadId] || 0;
   const week = Math.floor(parseISO(TODAY).getTime() / (7 * 86400000));
   return ((week + seed) % 5 - 2) * 9;
+}
+function pickleAvatarSvg() {
+  return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+    '<defs><linearGradient id="dmPickleGrad" x1="0" y1="0" x2="0.65" y2="1">' +
+    '<stop offset="0" stop-color="#8fe36d"/><stop offset="1" stop-color="#2f9e44"/></linearGradient></defs>' +
+    '<rect x="13" y="4" width="38" height="56" rx="19" fill="url(#dmPickleGrad)"/>' +
+    '<rect x="17" y="9" width="10" height="44" rx="5" fill="#ffffff" opacity=".22"/>' +
+    '<circle cx="44" cy="16" r="2" fill="#1b6e33" opacity=".45"/>' +
+    '<circle cx="21" cy="29" r="1.6" fill="#1b6e33" opacity=".35"/>' +
+    '<circle cx="45" cy="49" r="2" fill="#1b6e33" opacity=".45"/>' +
+    '<g fill="#0e4a22">' +
+    '<rect x="20" y="21" width="24" height="5" rx="2.5"/>' +
+    '<rect x="25" y="21" width="5" height="22" rx="2.5"/>' +
+    '<rect x="34" y="21" width="5" height="22" rx="2.5"/>' +
+    '<rect x="20" y="38" width="24" height="5" rx="2.5"/>' +
+    '</g></svg>';
 }
 function dmAvatarHtml(sm, threadId) {
   const info = dmThreadInfo(threadId || 'coach');
   const photo = (typeof DM_AVATARS !== 'undefined' && DM_AVATARS[info.id]) || '';
   const hue = dmWeeklyHue(info.id);
-  const ring = 'background:linear-gradient(45deg,hsl(' + (35 + hue) + ',95%,55%),hsl(' + (330 + hue) + ',75%,55%),hsl(' + (265 + hue) + ',70%,55%))';
+  const ring = info.id === 'pickle'
+    ? 'background:linear-gradient(45deg,#8fe36d,#2f9e44,#0a8a5f)'
+    : 'background:linear-gradient(45deg,hsl(' + (35 + hue) + ',95%,55%),hsl(' + (330 + hue) + ',75%,55%),hsl(' + (265 + hue) + ',70%,55%))';
   const sizeCls = sm === 'head' ? ' head' : (sm ? ' sm' : '');
+  if (info.id === 'pickle') {
+    return '<span class="dm-av' + sizeCls + '" style="' + ring + '"><span class="dm-av-in dm-av-pickle">' +
+      pickleAvatarSvg() + '</span></span>';
+  }
   if (photo) {
     return '<span class="dm-av' + sizeCls + '" style="' + ring + '"><span class="dm-av-in">' +
       '<img src="' + photo + '" alt="" style="filter:hue-rotate(' + hue + 'deg)"></span></span>';
@@ -3716,6 +3907,7 @@ function closeAccountSheet() {
 }
 function dmLastMessage(threadId) {
   const list = dmLog().filter(m => m && dmMsgThread(m) === threadId);
+  if (threadId === 'pickle') list.sort(dmPickleMsgSort);
   return list.length ? list[list.length - 1] : null;
 }
 function renderDmList() {
@@ -3727,9 +3919,10 @@ function renderDmList() {
   $('dmBody').innerHTML = DM_THREADS.map(t => {
     const last = dmLastMessage(t.id);
     const unread = dmThreadUnread(t.id);
-    const preview = last ? dmTruncate(String(last.text || '').split('\n').filter(Boolean)[0] || '', 42)
+    const preview = last ? dmTruncate((t.id === 'pickle' && last.tag ? '[' + last.tag + '] ' : '') +
+      (String(last.text || '').split('\n').filter(Boolean)[0] || ''), 42)
       : '새 메시지가 도착할 거예요';
-    const when = last ? (last.date === TODAY ? '오늘' : fmtDateKo(last.date)) : '';
+    const when = last ? (last.date === TODAY ? (t.id === 'pickle' && last.time ? last.time : '오늘') : fmtDateKo(last.date)) : '';
     return '<button type="button" class="dm-thread-row" data-dm-thread="' + t.id +
       '" aria-label="' + escapeHtml(t.name) + ' 대화 열기">' +
       dmAvatarHtml(false, t.id) +
@@ -3741,7 +3934,7 @@ function renderDmList() {
       (unread ? '<span class="dm-unread-dot" aria-label="안 읽음 ' + unread + '건"></span>' : '') +
       '</button>';
   }).join('') +
-    '<p class="small muted" style="padding:4px 16px">날짜가 바뀌면 계정별로 새 메시지가 쌓여요.</p>';
+    '<p class="small muted" style="padding:4px 16px">날짜가 바뀌면 계정별로 새 메시지가 쌓이고, pickle.coach는 하루에도 여러 번 시간순으로 올라와요.</p>';
   document.querySelectorAll('[data-dm-thread]').forEach(row =>
     row.addEventListener('click', () => openDmThread(row.dataset.dmThread)));
 }
@@ -3756,7 +3949,9 @@ function renderDmThread() {
   if (quick) quick.innerHTML = info.quick.map(([target, label]) =>
     '<button type="button" data-dm-quick="' + target + '">' + escapeHtml(label) + '</button>').join('');
   let html = '', lastDate = '';
-  dmLog().filter(m => m && dmMsgThread(m) === currentDmThread).forEach(m => {
+  let msgs = dmLog().filter(m => m && dmMsgThread(m) === currentDmThread);
+  if (currentDmThread === 'pickle') msgs = msgs.slice().sort(dmPickleMsgSort);
+  msgs.forEach(m => {
     if (!m.text) return;
     if (m.date !== lastDate) {
       lastDate = m.date;
@@ -3764,6 +3959,12 @@ function renderDmThread() {
     }
     if (m.from === 'me') {
       html += '<div class="dm-msg-row me"><div class="dm-bubble me">' + escapeHtml(m.text) + '</div></div>';
+    } else if (m.tag || m.time) {
+      html += '<div class="dm-msg-row">' + dmAvatarHtml(true, currentDmThread) +
+        '<div class="dm-msg-col">' +
+        '<div class="dm-msg-meta">' + (m.tag ? '<span class="dm-msg-tag">' + escapeHtml(m.tag) + '</span>' : '') +
+        (m.time ? '<span class="dm-msg-time">' + escapeHtml(m.time) + '</span>' : '') + '</div>' +
+        '<div class="dm-bubble coach">' + escapeHtml(m.text) + '</div></div></div>';
     } else {
       html += '<div class="dm-msg-row">' + dmAvatarHtml(true, currentDmThread) +
         '<div class="dm-bubble coach">' + escapeHtml(m.text) + '</div></div>';
@@ -3772,6 +3973,16 @@ function renderDmThread() {
   $('dmBody').innerHTML = html || '<p class="empty" style="padding:16px">아직 메시지가 없어요.</p>';
   const body = $('dmBody');
   body.scrollTop = body.scrollHeight;
+  /* pickle.coach 방을 보고 있는 동안 도착한 공지는 바로 읽음 처리 */
+  if (currentDmThread === 'pickle' && $('dmOverlay') && $('dmOverlay').classList.contains('on')) {
+    const maxTs = dmLog().reduce((a, m) => (m && dmMsgThread(m) === 'pickle')
+      ? Math.max(a, Number(m.ts) || 0) : a, 0);
+    if (maxTs > dmPickleLastReadTs()) {
+      if (!state.liteDmReadTs || typeof state.liteDmReadTs !== 'object' || Array.isArray(state.liteDmReadTs)) state.liteDmReadTs = {};
+      state.liteDmReadTs.pickle = maxTs;
+      dmPersist();
+    }
+  }
 }
 function openDm() {
   ensureDmToday();
@@ -3789,6 +4000,12 @@ function openDmThread(threadId) {
   if (!state.liteDmReadDates || typeof state.liteDmReadDates !== 'object') state.liteDmReadDates = {};
   state.liteDmReadDates[currentDmThread] = TODAY;
   if (currentDmThread === 'coach') state.liteDmReadDate = TODAY;
+  if (currentDmThread === 'pickle') {
+    if (!state.liteDmReadTs || typeof state.liteDmReadTs !== 'object' || Array.isArray(state.liteDmReadTs)) state.liteDmReadTs = {};
+    const maxTs = dmLog().reduce((a, m) => (m && dmMsgThread(m) === 'pickle')
+      ? Math.max(a, Number(m.ts) || 0) : a, 0);
+    state.liteDmReadTs.pickle = Math.max(Date.now(), maxTs);
+  }
   dmPersist();
   renderDmThread();
   renderDmBadge();
@@ -7718,7 +7935,7 @@ window.__lite = {
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml, ttBatch, ttLatestBatch, ttBatchWatched,
-  setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
+  setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, ensurePickleDm, dmPickleStrategyText, dmPickleUpdateText, dmPickleUpdateTag, pickleAvatarSvg, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
   todayBlockList, blockSlidesData, blockSlideHtml, renderHomeBlockStories, openBlockStory, blockStudyStreak, runBlockAction,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
