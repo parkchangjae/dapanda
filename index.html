@@ -1066,9 +1066,9 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
 .coach-metric b{display:block;font-size:14px;font-weight:900;color:var(--text)}
 .coach-metric span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .coach-body{font-size:13.5px;line-height:1.55;color:var(--text);word-break:keep-all;white-space:pre-line}
-.coach-rx{margin-top:10px;background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5;word-break:keep-all}
-.coach-rx b{display:block;margin-bottom:3px;font-size:11px;font-weight:800;color:#d62976}
-.coach-rx b{display:block;font-size:11.5px;color:#d62976;margin-bottom:2px}
+.coach-rx{display:flex;flex-direction:column;align-items:flex-start;margin-top:10px;background:var(--fill);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5;word-break:keep-all}
+.coach-rx .coach-rx-label{display:inline-flex;align-items:center;margin:0 0 6px;font-size:11.5px;font-weight:800;color:#d62976}
+.coach-rx .coach-rx-text{display:block;width:100%;min-width:0}
 /* ===== 인스타 피드 카드뉴스: 본문(포스트) 영역 =====
    텍스트형 피드 카드는 억지로 4:5 세로 박스에 늘리지 않는다.
    내용에 맞춘 자연 높이 + 최소 1:1(정방형, min-height 400px)을 바닥으로 두고,
@@ -1102,7 +1102,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
 .tt-media .story-tt-row.meal{padding:6px 12px}
 .tt-media .story-tt-task{font-size:13.5px}
 .tt-media .story-tt-task small{font-size:11.5px}
-.tt-media .story-tt-time{flex:0 0 72px;width:72px;min-width:72px;font-size:11.5px}
+.tt-media .story-tt-time{flex:0 0 auto;width:auto;min-width:72px;overflow:visible;font-size:11.5px}
 /* 1교시 복습 */
 #view-home .review-media{gap:14px}
 .review-media .rf-stats{font-size:14px;justify-content:center;gap:16px}
@@ -1121,7 +1121,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
 .coach-media .coach-metric span{font-size:11.5px;margin-top:4px;font-weight:700}
 .coach-media .coach-body{font-size:14.5px;line-height:1.68}
 .coach-media .coach-rx{margin-top:0;font-size:13.5px;line-height:1.55;padding:13px 14px;background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
-.coach-media .coach-rx b{display:inline-block;font-size:11px;font-weight:900;color:#d62976;background:rgba(214,41,118,.1);border-radius:999px;padding:3px 8px;margin:0 0 6px}
+.coach-media .coach-rx .coach-rx-label{display:inline-flex;align-items:center;font-size:11px;font-weight:900;color:#d62976;background:rgba(214,41,118,.1);border-radius:999px;padding:3px 8px;margin:0 0 8px}
 @media(max-width:430px){.coach-media h3{font-size:18.5px !important}.coach-media .coach-metric b{font-size:16.5px}.coach-media .coach-body{font-size:14px}}
 /* 오늘의 공스타(배너): 인스타 캐러셀처럼 한 장씩 3:4 */
 #bannerPost .banner{aspect-ratio:3/4;border-radius:16px;margin:2px 0 4px;background:var(--fill)}
@@ -1157,6 +1157,12 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
   .coach-date{font-size:12.5px}
   #bannerPost .banner{aspect-ratio:4/5}
   #view-home .records-media{padding:22px 20px;gap:12px}
+}
+/* 모바일 피드(≤767px): 카드 좌우 여백(16px)을 상쇄해 피드 미디어를 화면 끝까지 채운다.
+   인스타 모바일 피드처럼 헤더·캡션은 16px 여백, 미디어는 풀블리드(모서리·좌우 테두리 없음). */
+@media(max-width:767px){
+  #view-home .feed-media{margin:2px -16px 4px;width:auto;border-left:0;border-right:0;border-radius:0;padding-left:16px;padding-right:16px}
+  #view-home .tt-media{padding:14px 14px}
 }
 </style>
 </head>
@@ -9238,7 +9244,7 @@ function renderCoachFeed() {
           '<div class="coach-metric"><b>' + escapeHtml(m.value || '') + '</b><span>' + escapeHtml(m.label || '') + '</span></div>'
         ).join('') + '</div>' : '';
     const rx = p.prescription
-      ? '<div class="coach-rx"><b>전담 코치 처방</b>' + escapeHtml(p.prescription) + '</div>' : '';
+      ? '<div class="coach-rx"><b class="coach-rx-label">전담 코치 처방</b><span class="coach-rx-text">' + escapeHtml(p.prescription) + '</span></div>' : '';
     const tags = p.tags ? ' <span class="feed-tags">' + escapeHtml(p.tags) + '</span>' : '';
     const dateTxt = [String(p.date || '').replace(/-/g, '.'), p.time || ''].filter(Boolean).join(' · ');
     return '<article class="card feed-post coach-post">' +
