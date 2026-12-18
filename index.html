@@ -500,7 +500,6 @@ nav.bottom{background:color-mix(in srgb,var(--card) 94%,transparent)}
 .feed-tt .story-tt-row.current .story-tt-task small{color:rgba(255,255,255,.88)}
 .feed-tt .story-tt-now{background:#fff;color:#d62976}
 @media(max-width:430px){.feed-tt .story-tt-row{flex-direction:row;gap:10px}.feed-tt .story-tt-time{flex:0 0 76px;width:76px;min-width:76px;display:block;overflow:hidden}.feed-tt .story-tt-time .tt-period,.feed-tt .story-tt-time .tt-range{display:block}.feed-tt .story-tt-task{flex:1 1 auto;width:auto}.feed-tt .story-tt-now{position:static}}
-.pin-tag{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 7px;vertical-align:2px}
 .feed-recent-title{margin:14px 0 4px;font-size:13px;color:var(--muted)}
 .recent-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:44px;color:var(--text);font:inherit;cursor:pointer}
 .recent-item:last-child{border-bottom:0}
@@ -689,6 +688,30 @@ details.curr-all .curr-list{max-height:320px;overflow-y:auto;-webkit-overflow-sc
 .dm-av-letter.official{background:linear-gradient(45deg,#0095f6,#962fbf)}
 .dm-thread-row .dm-name .dm-verified{color:var(--accent);font-size:12px}
 
+/* ===== 활동·알림 화면 (우측 상단 하트) ===== */
+.activity-overlay{position:fixed;inset:0;z-index:66;background:var(--bg);display:none;overflow:hidden}
+.activity-overlay.on{display:block}
+.activity-in{width:100%;max-width:600px;margin:0 auto;height:100%;max-height:100%;display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+@media(min-width:768px){.activity-in{border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--card);box-shadow:0 0 0 1px rgba(0,0,0,.02)}}
+.activity-head{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:54px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}
+.activity-title{font-weight:900;font-size:17px;line-height:1.25}
+.activity-body{flex:1 1 auto;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.act-section-label{font-size:15px;font-weight:900;padding:16px 16px 6px;margin:0}
+.act-row{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px}
+.act-row+.act-row{border-top:1px solid var(--line)}
+.act-row .dm-av{width:44px;height:44px;padding:2px}
+.act-row .dm-av-in{font-size:19px}
+.act-av{width:44px;height:44px;border-radius:999px;overflow:hidden;flex:0 0 auto;background:var(--fill);display:flex;align-items:center;justify-content:center}
+.act-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:999px}
+.act-main{flex:1 1 auto;min-width:0}
+.act-text{font-size:13.5px;line-height:1.45;color:var(--text);word-break:keep-all;overflow-wrap:break-word}
+.act-text b{font-weight:800}
+.act-time{color:var(--faint);font-size:11.5px;font-weight:600;margin-left:5px;white-space:nowrap}
+.act-sub{font-size:12.5px;color:var(--muted);line-height:1.42;margin-top:2px;word-break:keep-all;overflow-wrap:break-word}
+.act-cta{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.act-cta:active{opacity:.85}
+.act-empty{padding:28px 18px;color:var(--muted);font-size:13.5px;text-align:center}
+
 /* ===== 설정 화면 (햄버거 ☰) ===== */
 .settings-overlay{position:fixed;inset:0;z-index:65;background:var(--bg);display:none}
 .settings-overlay.on{display:block}
@@ -866,8 +889,9 @@ html{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){.story-viewer-in.cube-in-next,.story-viewer-in.cube-in-prev,.story-cube-old.cube-out-next,.story-cube-old.cube-out-prev{animation:none}}
 .story-head-av{width:36px;height:36px;border-radius:999px;background:var(--ig-grad);padding:2px;flex-shrink:0}
 .story-head-av img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.9);box-sizing:border-box}
-.story-head b{font-size:14.5px}
-.story-head span.sub{font-size:12.5px;opacity:.85}
+.story-head b{font-size:14.5px;flex:0 1 auto;min-width:0;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-head span.sub{font-size:12.5px;opacity:.85;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-head-av.ad-av{display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;box-shadow:0 0 0 2px rgba(255,255,255,.92)}
 .story-close{margin-left:auto;width:44px;height:44px;border:0;background:none;color:#fff;font-size:30px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .story-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(96px + env(safe-area-inset-top)) 30px calc(118px + env(safe-area-inset-bottom));color:#fff;box-sizing:border-box}
 .story-slide.s1{background:linear-gradient(160deg,#4f5bd5,#962fbf 55%,#d62976)}
@@ -878,16 +902,34 @@ html{scrollbar-gutter:stable}
 .story-slide.timetable{justify-content:flex-start;padding-top:calc(82px + env(safe-area-inset-top));padding-bottom:calc(118px + env(safe-area-inset-bottom));overflow-y:auto}
 .story-slide.timetable .story-kicker{margin-bottom:6px}
 .story-slide.timetable .story-title{margin-bottom:12px !important}
-.story-slide.ad{background:linear-gradient(160deg,#f59e0b,#d62976 60%,#962fbf)}
 .story-slide.meal{background:linear-gradient(160deg,#065f46,#047857 55%,#0095f6)}
-.story-ad-badge{display:inline-block;background:#fff;color:#111;font-size:12px;font-weight:900;border-radius:6px;padding:3px 8px;margin-bottom:12px}
-.story-slide.ad{justify-content:flex-start;padding-top:calc(104px + env(safe-area-inset-top));overflow-y:auto}
-.ad-place{font-size:15px;font-weight:800;opacity:.95;margin:-12px 0 14px;word-break:keep-all}
-.ad-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.ad-chip{background:#fff;color:#111;font-size:13px;font-weight:900;border-radius:999px;padding:6px 12px}
-.ad-map{background:rgba(255,255,255,.94);border-radius:18px;padding:10px 10px 6px;margin-bottom:12px;color:#111}
-.ad-map svg{display:block;width:100%;height:auto}
-.ad-map-cap{font-size:12px;font-weight:700;color:#444;padding:4px 4px 6px;word-break:keep-all}
+/* 스토리 사이 점심 광고(Sponsored): 減量日記 추천 식당 + 실제 지도(embed/googlemap) */
+.story-slide.ad{justify-content:flex-start;padding:calc(86px + env(safe-area-inset-top)) 18px calc(98px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:linear-gradient(165deg,#111827,#3b1d4f)}
+.story-slide.ad::-webkit-scrollbar{display:none}
+.ad-card{position:relative;flex:0 0 auto;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;padding:15px 15px 14px;box-shadow:0 18px 46px rgba(0,0,0,.28)}
+.ad-sponsored-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ad-sponsor-pill{display:inline-flex;align-items:center;background:#fff;color:#111;font-size:11px;font-weight:900;letter-spacing:.03em;border-radius:999px;padding:5px 10px}
+.ad-neighborhood{margin-left:auto;font-size:11.5px;font-weight:800;opacity:.9;color:#fff}
+.ad-kicker{font-size:11.5px;font-weight:900;letter-spacing:.08em;opacity:.85;margin-bottom:4px}
+.ad-title{font-size:26px;font-weight:900;line-height:1.16;margin:0 0 5px;word-break:keep-all}
+.ad-menu-line{font-size:14.5px;font-weight:700;line-height:1.42;opacity:.96;margin:0 0 10px;word-break:keep-all}
+.ad-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.ad-chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);color:#fff;font-size:12.5px;font-weight:900;border-radius:999px;padding:6px 11px;white-space:nowrap}
+.ad-chip.strong{background:#fff;color:#111;border-color:#fff}
+.ad-why{font-size:14px;line-height:1.5;font-weight:700;margin:0 0 12px;word-break:keep-all}
+.ad-why::before{content:'“'}
+.ad-why::after{content:'”'}
+.ad-map{position:relative;z-index:3;background:#fff;border-radius:16px;overflow:hidden;margin-bottom:0;color:#111}
+.ad-map-frame{display:block;width:100%;height:210px;border:0;background:#e8e8e8}
+.ad-map-foot{display:flex;align-items:center;gap:8px;padding:2px 10px 4px 12px}
+.ad-map-addr{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;color:#333;line-height:1.35;word-break:keep-all}
+.ad-map-open{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#0095f6;font-size:13px;font-weight:900;text-decoration:none}
+.ad-cta-row{position:relative;z-index:3;display:flex;flex-direction:column;gap:8px;flex:0 0 auto;margin-top:12px}
+.ad-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:14px;font-size:14.5px;font-weight:900;text-decoration:none;box-sizing:border-box;text-align:center;padding:0 14px}
+.ad-cta.primary{background:#fff;color:#111;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.ad-cta.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff}
+.ad-cta:active{transform:scale(.985)}
+.ad-foot{flex:0 0 auto;margin:10px 0 0;text-align:center;font-size:11.5px;font-weight:700;opacity:.86;line-height:1.45;word-break:keep-all}
 .story-slide.subject{background:#000}
 .story-head-av.subj{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:-.03em}
 .story-slide .story-qbtn{position:relative;z-index:3;margin-top:16px}
@@ -949,26 +991,13 @@ html{scrollbar-gutter:stable}
 #storyLikeBtn.liked svg{fill:#ff3040;animation:storyLikePop .35s ease}
 @keyframes storyLikePop{0%{transform:scale(.6)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#storyLikeBtn.liked svg{animation:none}}
-/* 스토리 [광고] 점심 장 한 화면 맞춤: 자식이 flex로 눌려 글자가 넘치거나
-   마지막 행이 답장 바와 겹치지 않게 축소를 막고, 지도 높이를 화면 비율로
-   제한한다. 아래 여백은 답장 바(84px)보다 크게 둬 스크롤 끝에서도 안 겹친다. */
-.story-slide.ad{justify-content:flex-start;padding:calc(84px + env(safe-area-inset-top)) 22px calc(94px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none}
-.story-slide.ad::-webkit-scrollbar{display:none}
+/* 스토리 점심 광고 한 화면 맞춤: 지도·CTA가 답장 바와 겹치지 않게 축소를 막고,
+   화면이 짧으면 슬라이드가 스크롤된다. 지도 프레임은 최소 200px(맵 요구사항) 유지. */
 .story-slide.ad>*{flex:0 0 auto;min-height:min-content}
 .story-slide.ad::after{content:'';flex:0 0 6px}
-.story-slide.ad .story-ad-badge{align-self:flex-start;margin-bottom:8px}
-.story-slide.ad .story-kicker{margin-bottom:6px}
-.story-slide.ad .story-title{font-size:30px;line-height:1.15;margin-bottom:8px !important}
-.story-slide.ad .ad-place{margin:0 0 10px}
-.story-slide.ad .ad-chips{margin-bottom:10px}
-.story-slide.ad .ad-map{margin-bottom:10px}
-.story-slide.ad .ad-map svg{max-height:30dvh}
-.story-slide.ad .story-rows{gap:8px}
-.story-slide.ad .story-rowline{padding:11px 14px}
-.story-slide.ad .story-empty{font-size:14px}
-@media(max-width:430px){.story-slide.ad{padding-left:18px;padding-right:18px}.story-slide.ad .story-title{font-size:26px}.story-slide.ad .ad-map svg{max-height:25dvh}}
-@media(min-width:768px){.story-slide.ad{padding-left:28px;padding-right:28px}.story-slide.ad .story-title{font-size:32px}.story-slide.ad .ad-map svg{max-height:34dvh}}
-@media(max-height:700px){.story-slide.ad{padding-top:calc(76px + env(safe-area-inset-top))}.story-slide.ad .story-title{font-size:24px}.story-slide.ad .ad-map svg{max-height:22dvh}.story-slide.ad .story-rowline{padding:9px 12px}}
+@media(max-width:430px){.story-slide.ad{padding-left:14px;padding-right:14px}.ad-title{font-size:24px}.ad-menu-line{font-size:13.5px}.ad-why{font-size:13.5px}}
+@media(min-width:768px){.story-slide.ad{padding-left:26px;padding-right:26px}.ad-title{font-size:28px}}
+@media(max-height:700px){.story-slide.ad{padding-top:calc(78px + env(safe-area-inset-top));padding-bottom:calc(90px + env(safe-area-inset-bottom))}.ad-map-frame{height:200px}.ad-title{font-size:22px}.ad-card{padding:13px 14px 12px}}
 .story-tap.prev{left:0}
 .story-tap.next{right:0;width:62%}
 
@@ -1037,7 +1066,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
   <button type="button" class="logo" id="btnLogo" aria-label="홈으로 이동">da.panda</button>
   <button type="button" class="top-id" id="topProfileId" aria-label="da.panda 계정 전환" aria-haspopup="dialog" aria-expanded="false"><span>da.panda</span><svg class="verified-badge" viewBox="0 0 24 24" aria-label="인증됨" role="img"><path fill="#0095f6" d="M12 1.8 14.5 4l3.2-.5 1 3.1 3 1.3-1.2 3 1.2 3-3 1.3-1 3.1-3.2-.5L12 20.2 9.5 22l-3.2.5-1-3.1-3-1.3 1.2-3-1.2-3 3-1.3 1-3.1 3.2.5z" transform="scale(.92) translate(1 0)"/><path fill="#fff" d="m10.7 15.6-2.8-2.8 1.4-1.4 1.4 1.4 4-4 1.4 1.4z"/></svg><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <div class="top-right">
-    <button type="button" class="icon-btn top-heart" data-goto="review" title="복습" aria-label="복습 탭으로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg><span class="heart-dot hidden" id="heartDot"></span></button>
+    <button type="button" class="icon-btn top-heart" id="btnActivity" title="알림" aria-label="활동·알림 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg><span class="heart-dot hidden" id="heartDot"></span></button>
     <button class="icon-btn" id="btnSettings" title="설정 및 활동" aria-label="설정 및 활동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg><span class="sync-dot" id="syncDot"></span></button>
   </div>
 </div></header>
@@ -1059,7 +1088,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
     </div>
   </div>
   <div class="card" id="todayPlanCard">
-    <div class="row post-head"><span class="post-av av-plan"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="18" cy="17" r="10" fill="#1d1d1f"/><circle cx="46" cy="17" r="10" fill="#1d1d1f"/><ellipse cx="32" cy="35" rx="21" ry="20" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.5"/><ellipse cx="23" cy="32" rx="6.5" ry="8" fill="#1d1d1f" transform="rotate(-12 23 32)"/><ellipse cx="41" cy="32" rx="6.5" ry="8" fill="#1d1d1f" transform="rotate(12 41 32)"/><circle cx="24.5" cy="30.5" r="2" fill="#ffffff"/><circle cx="39.5" cy="30.5" r="2" fill="#ffffff"/><ellipse cx="32" cy="40" rx="3" ry="2.2" fill="#1d1d1f"/><circle cx="47" cy="48" r="12" fill="#007aff" stroke="#ffffff" stroke-width="2.5"/><path d="M41.5 48.2l3.6 3.6 7.2-7.2" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="grow"><b class="feed-user">da.panda.plan</b><div class="feed-sub">오늘 계획 <span class="pin-tag">고정</span> · <span id="planPeriodTag" class="tag"></span></div></div></div>
+    <div class="row post-head"><span class="post-av av-plan"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="18" cy="17" r="10" fill="#1d1d1f"/><circle cx="46" cy="17" r="10" fill="#1d1d1f"/><ellipse cx="32" cy="35" rx="21" ry="20" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.5"/><ellipse cx="23" cy="32" rx="6.5" ry="8" fill="#1d1d1f" transform="rotate(-12 23 32)"/><ellipse cx="41" cy="32" rx="6.5" ry="8" fill="#1d1d1f" transform="rotate(12 41 32)"/><circle cx="24.5" cy="30.5" r="2" fill="#ffffff"/><circle cx="39.5" cy="30.5" r="2" fill="#ffffff"/><ellipse cx="32" cy="40" rx="3" ry="2.2" fill="#1d1d1f"/></svg></span><div class="grow"><b class="feed-user">da.panda.plan</b><div class="feed-sub">오늘 계획 · <span id="planPeriodTag" class="tag"></span></div></div></div>
     <div id="todayPlanBody"><p class="empty">오늘 계획을 구성하는 중이에요.</p></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
   </div>
@@ -1074,7 +1103,7 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
   <div id="coachFeedList"></div>
 
   <div class="card review-first" id="reviewFirstCard">
-    <div class="rf-head post-head"><span class="post-av av-review"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="avReviewGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a62"/><stop offset="1" stop-color="#d62976"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#avReviewGrad)"/><path d="M45 32a13 13 0 1 1-3.8-9.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M44 14v10H34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2 class="grow" style="margin:0">1교시 복습 먼저 <span class="pin-tag">고정</span></h2><span class="rf-badge" id="rfBadge"></span></div>
+    <div class="rf-head post-head"><span class="post-av av-review"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="avReviewGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a62"/><stop offset="1" stop-color="#d62976"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#avReviewGrad)"/><path d="M45 32a13 13 0 1 1-3.8-9.2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M44 14v10H34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2 class="grow" style="margin:0">1교시 복습 먼저</h2><span class="rf-badge" id="rfBadge"></span></div>
     <div id="reviewFirstBody"></div>
     <div class="feed-actions"><button type="button" class="fa-btn" data-like aria-label="좋아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg></button><button type="button" class="fa-btn" data-goto="compose" aria-label="오늘 공부 적기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button><button type="button" class="fa-btn" data-share-today aria-label="오늘 공부 요약 공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button><span class="spacer"></span><button type="button" class="fa-btn" data-goto="more" aria-label="프로필 주간 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg></button></div>
   </div>
@@ -1447,6 +1476,15 @@ html.dark .story-row .hl.blk.done .hl-ring,html.dark .story-row .hl.blk.seen .hl
 </div></div>
 
 <!-- 설정 (인사이트·다크모드·동기화·백업) -->
+<!-- 활동·알림 (우측 상단 하트) -->
+<div class="activity-overlay" id="activityOverlay" aria-hidden="true"><div class="activity-in">
+  <div class="activity-head">
+    <button type="button" class="dm-back" id="activityBack" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="activity-title">알림</div>
+  </div>
+  <div class="activity-body" id="activityBody"></div>
+</div></div>
+
 <div class="settings-overlay" id="settingsOverlay" aria-hidden="true"><div class="settings-in">
   <div class="settings-head">
     <button type="button" class="dm-back" id="settingsBack" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1790,7 +1828,7 @@ function getDefaultState() {
     miniTestDay: 5, miniTestRound: 1, savedMiniTests: [], bookRounds: [],
     mockExams: [], logs: [], reviews: [], studyQueue: [], liteReviewDailyGoal: 5, liteReviewDailyGoalMinutes: 100,
     liteDmLog: [], liteDmReadDate: '', liteDmReadDates: {}, liteDmReadTs: {}, liteSeenCurriculum: null, liteReviewCycle: null,
-    liteStorySeen: null, liteArchive: [], liteStoryLikes: {}
+    liteStorySeen: null, liteArchive: [], liteStoryLikes: {}, liteActivityReadAt: 0
   };
 }
 function normalizeState(st) {
@@ -1852,6 +1890,7 @@ function normalizeState(st) {
   if (!st.liteStorySeen || typeof st.liteStorySeen !== 'object' || Array.isArray(st.liteStorySeen)) st.liteStorySeen = null;
   if (!Array.isArray(st.liteArchive)) st.liteArchive = [];
   if (!st.liteStoryLikes || typeof st.liteStoryLikes !== 'object' || Array.isArray(st.liteStoryLikes)) st.liteStoryLikes = {};
+  if (!Number.isFinite(Number(st.liteActivityReadAt))) st.liteActivityReadAt = 0;
   st.liteArchive = st.liteArchive.filter(e => e && typeof e.date === 'string' && Array.isArray(e.storySlides));
   if (!st.selectedDate) st.selectedDate = TODAY;
   return st;
@@ -2389,22 +2428,25 @@ let bannerIdx = 0;
 let navReady = false, navApplying = false, navIndex = 0, navReplaceNext = false;
 let storySlideIdx = 0;
 let storyMode = 'mine'; /* 'mine' | 'ad' | 과목 id(fin/tax/cost/pub/law) */
-/* 스토리 연속 보기 순서: 재무 → 세법 → 원가 → 재정 → 상법.
-   내 스토리는 체인과 분리돼 끝나면 다음 계정으로 넘어가지 않고 홈으로 돌아간다.
-   [광고] 점심 추천은 열 때마다 새로 뽑는다: 약 75% 확률로 과목 사이
-   임의 위치(재무~세법, 세법~원가, 원가~재정, 재정~상법 중 하나)에 끼고,
-   나머지 약 25%는 광고 없이 과목만 이어진다. Gemini 키 없이 Math.random만 사용. */
+/* 스토리 연속 보기 순서: 내 스토리 → 재무 → 세법 → 원가 → 재정 → 상법 (인스타 스토리 트레이처럼).
+   열 때마다 시작 계정 이후의 계정 경계 중 무작위 위치 한 곳에 점심 광고 1장이 끼어든다.
+   어느 스토리에서 넘겨도 지나가게 되고, 광고가 끼는 위치·추천 식당은 열 때마다 새로 뽑는다.
+   Gemini 키 없이 Math.random만 사용. */
 const STORY_CHAIN_BASE = ['mine', 'fin', 'tax', 'cost', 'pub', 'law'];
-const STORY_AD_SHOW_RATE = 0.75;
 let storyChain = STORY_CHAIN_BASE.slice();
-function rollStoryChain() {
-  const chain = STORY_CHAIN_BASE.slice();
-  if (Math.random() < STORY_AD_SHOW_RATE) {
-    /* 삽입 위치 2~5: 과목과 과목 사이 네 곳 중 무작위 */
-    const pos = 2 + Math.floor(Math.random() * (chain.length - 2));
-    chain.splice(pos, 0, 'ad');
+function rollStoryChain(startMode) {
+  const base = STORY_CHAIN_BASE.slice();
+  const startIdx = base.indexOf(startMode);
+  let pos;
+  if (startIdx >= 0 && startIdx < base.length - 1) {
+    pos = startIdx + 1 + Math.floor(Math.random() * (base.length - 1 - startIdx));
+  } else if (startIdx === base.length - 1) {
+    pos = base.length; /* 마지막 계정(상법)에서 시작하면 상법 다음에 광고 */
+  } else {
+    pos = 1 + Math.floor(Math.random() * (base.length - 1)); /* 무작위 계정 경계 */
   }
-  storyChain = chain;
+  base.splice(pos, 0, 'ad');
+  storyChain = base;
   return storyChain;
 }
 /* 뒤로가기 복원용: 저장된 체인이 유효하면 그대로 쓰고, 아니면 새로 뽑는다 */
@@ -3826,6 +3868,178 @@ function renderDmBadge() {
 }
 /* 하단 탭 활성 표시: DM 오버레이가 열려 있으면 DM 탭, 아니면 현재 화면.
    작성 화면은 하단 탭이 없어 아무 탭도 켜지지 않음(상단 ＋로 진입). */
+/* ===== 활동·알림(Activity) 화면: 우측 상단 하트 =====
+   인스타 '활동'처럼 시간순 섹션(오늘·이번 주)으로 복습 알림·인강/시간표 업데이트·
+   D-day 공식 안내·달성 기록을 모은다. 화면을 열면 liteActivityReadAt을 기록해
+   하트 빨간 점(unread dot)을 읽음 처리하고, 새 알림이 생기면 다시 켜진다. */
+function activityReadAt() { return Number(state.liteActivityReadAt) || 0; }
+function activityKstTs(dateISO, timeStr) {
+  const d = parseISO(dateISO);
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(timeStr || ''));
+  if (m) d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  else d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+function activityTimeText(min) {
+  const m = Math.max(0, Math.round(Number(min) || 0));
+  const h = Math.floor(m / 60), r = m % 60;
+  if (!h) return r + '분';
+  return h + '시간' + (r ? ' ' + r + '분' : '');
+}
+function activityMineAvatarHtml() {
+  const photo = (typeof AVATAR_PHOTO !== 'undefined' && AVATAR_PHOTO) || '';
+  if (photo) return '<span class="act-av"><img src="' + photo + '" alt=""></span>';
+  return '<span class="act-av">🐼</span>';
+}
+function activityStudySummary() {
+  const logs = Array.isArray(state.logs) ? state.logs : [];
+  const total = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+  const byDate = {};
+  logs.forEach(l => { if (l && l.date) byDate[l.date] = (byDate[l.date] || 0) + (Number(l.durationMinutes) || 0); });
+  const highDays = Object.keys(byDate).filter(d => byDate[d] >= 600).sort();
+  const latestHigh = highDays.length ? highDays[highDays.length - 1] : null;
+  const weekHigh = highDays.filter(d => d >= THIS_MONDAY && d <= TODAY).length;
+  return { total, count: logs.length, byDate, highDays, latestHigh,
+    latestHighMin: latestHigh ? byDate[latestHigh] : 0, weekHigh };
+}
+function activityFeedItems() {
+  const items = [];
+  const todayBase = parseISO(TODAY).getTime();
+  /* 1) 복습 알림 (review.bell) */
+  try {
+    const st = reviewFirstStats();
+    const dueToday = st.dueToday ? st.dueToday.length : 0;
+    const overdue = st.overdue ? st.overdue.length : 0;
+    const parts = [];
+    if (dueToday) parts.push('오늘 도래 복습 <b>' + dueToday + '건</b>');
+    if (overdue) parts.push('밀린 복습 <b>' + overdue + '건</b>');
+    const text = parts.length ? parts.join(' · ') : '오늘·밀린 복습이 없어요';
+    const sub = parts.length
+      ? '지금 우선순위 ' + (st.withinGoal ? st.withinGoal.length : 0) + '건 · 약 ' + (st.withinMinutes || 0) +
+        '분 / 하루 목표 ' + st.goalMinutes + '분' + (st.doneToday ? ' · 오늘 ' + st.doneToday + '건 완료' : '')
+      : '복습 탭에서 지난 복습과 일정을 볼 수 있어요';
+    items.push({
+      id: 'review-today', kind: 'review', account: 'review.bell', date: TODAY,
+      ts: todayBase + 4 * 3600000, timeText: '오늘',
+      avatar: dmAvatarHtml(false, 'review'), text: text, sub: sub,
+      cta: parts.length ? { label: '복습하기', act: 'go-review' } : null
+    });
+  } catch (e) {}
+  /* 2) 인강·시간표 업데이트 (pickle.coach) */
+  const ups = (Array.isArray(state.timetableUpdates) ? state.timetableUpdates : [])
+    .filter(u => u && u.date).slice().sort((a, b) =>
+      String(b.date).localeCompare(String(a.date)) ||
+      activityKstTs(b.date, b.time) - activityKstTs(a.date, a.time));
+  let firstTodayUp = null;
+  ups.forEach(u => {
+    const ts = activityKstTs(u.date, u.time);
+    const ch = Array.isArray(u.changes) ? u.changes : [];
+    const labels = ch.map(c => c.label || c.detail || '').filter(Boolean);
+    const isToday = u.date === TODAY;
+    if (isToday && !firstTodayUp) firstTodayUp = u;
+    items.push({
+      id: 'upd-' + (u.id || ts), kind: 'update', account: 'pickle.coach', date: u.date,
+      ts: ts, timeText: isToday ? (u.time || '오늘') : fmtDateKo(u.date),
+      avatar: dmAvatarHtml(false, 'pickle'),
+      text: escapeHtml(u.title || '시간표 업데이트'),
+      sub: ch.length ? ('변경 ' + ch.length + '건 · ' + labels.join(' · ')).slice(0, 170) : '',
+      cta: isToday && u === firstTodayUp ? { label: '시간표 보기', act: 'go-timetable' } : null
+    });
+  });
+  /* 3) D-day · 공식 안내 (da.panda.official) */
+  const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
+  const ddayTxt = dday > 0 ? 'D-' + dday : (dday === 0 ? 'D-DAY' : 'D+' + (-dday));
+  const openD = Math.round((parseISO('2026-12-22') - parseISO(TODAY)) / 86400000);
+  const openTxt = openD > 0 ? 'D-' + openD : (openD === 0 ? '오늘 개강' : '개강 ' + Math.abs(openD) + '일 지남');
+  items.push({
+    id: 'official-dday', kind: 'official', account: 'da.panda.official', date: TODAY,
+    ts: todayBase + 4 * 3600000, timeText: '오늘',
+    avatar: dmAvatarHtml(false, 'official'),
+    text: escapeHtml(state.ddayTitle || 'CTA 1차') + ' <b>' + ddayTxt + '</b> · 12/22 중급회계 개강 <b>' + openTxt + '</b>',
+    sub: '시험일 ' + (state.ddayDate || '2027-04-24') + ' · 정윤돈 중급회계 개강 12/22(화)',
+    cta: { label: '일정 보기', act: 'open-dday' }
+  });
+  /* 4) 달성 기록 (da.panda) */
+  const sum = activityStudySummary();
+  if (sum.count || sum.total) {
+    const parts = [];
+    if (sum.highDays.length) parts.push('10시간+ 달성 <b>' + sum.highDays.length + '일</b>');
+    if (sum.latestHigh) parts.push(fmtDateKo(sum.latestHigh) + ' <b>' + activityTimeText(sum.latestHighMin) + '</b>');
+    const sub = '누적 ' + activityTimeText(sum.total) + ' · 기록 ' + sum.count + '건' +
+      (sum.weekHigh ? ' · 이번 주 10시간+ ' + sum.weekHigh + '일' : '');
+    const ts = sum.latestHigh ? activityKstTs(sum.latestHigh, '23:59') : todayBase;
+    items.push({
+      id: 'achieve-' + (sum.latestHigh || TODAY), kind: 'achieve', account: 'da.panda',
+      date: sum.latestHigh || TODAY, ts: ts,
+      timeText: sum.latestHigh ? fmtDateKo(sum.latestHigh) : '오늘',
+      avatar: activityMineAvatarHtml(),
+      text: parts.length ? parts.join(' · ') : '누적 공부 <b>' + activityTimeText(sum.total) + '</b>',
+      sub: sub, cta: null
+    });
+  }
+  return items;
+}
+function activityUnreadCount() {
+  const readAt = activityReadAt();
+  return activityFeedItems().filter(it => (it.ts || 0) > readAt).length;
+}
+function updateHeartDot() {
+  const dot = $('heartDot');
+  if (!dot) return;
+  dot.classList.toggle('hidden', activityUnreadCount() === 0);
+}
+function activityFeedHtml() {
+  const items = activityFeedItems().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  if (!items.length) return '<p class="act-empty">아직 알림이 없어요.</p>';
+  const today = items.filter(it => it.date === TODAY);
+  const week = items.filter(it => it.date !== TODAY && it.date >= THIS_MONDAY);
+  const older = items.filter(it => it.date !== TODAY && it.date < THIS_MONDAY);
+  const row = it => '<div class="act-row">' + (it.avatar || '') +
+    '<div class="act-main"><div class="act-text"><b>' + escapeHtml(it.account) + '</b> ' + it.text +
+    '<span class="act-time">' + escapeHtml(it.timeText || '') + '</span></div>' +
+    (it.sub ? '<div class="act-sub">' + escapeHtml(it.sub) + '</div>' : '') + '</div>' +
+    (it.cta ? '<button type="button" class="act-cta" data-act="' + it.cta.act + '">' + escapeHtml(it.cta.label) + '</button>' : '') +
+    '</div>';
+  const section = (label, list) => list.length
+    ? '<h3 class="act-section-label">' + label + '</h3>' + list.map(row).join('') : '';
+  return section('오늘', today) + section('이번 주', week) + section('이전 알림', older);
+}
+function renderActivity() {
+  const body = $('activityBody');
+  if (body) body.innerHTML = activityFeedHtml();
+}
+function openActivity() {
+  const ov = $('activityOverlay');
+  if (!ov) return;
+  renderActivity();
+  ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+  const now = Date.now();
+  if ((Number(state.liteActivityReadAt) || 0) < now) {
+    state.liteActivityReadAt = now;
+    try { saveState(); } catch (e) {}
+    updateHeartDot();
+  }
+  pushNavState();
+}
+function closeActivity() {
+  const ov = $('activityOverlay');
+  if (!ov) return;
+  ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
+}
+function handleActivityAction(act) {
+  if (act === 'go-review') {
+    closeActivity(); navReplaceNext = true; switchView('review');
+  } else if (act === 'go-timetable') {
+    closeActivity(); navReplaceNext = true; switchView('home');
+    setTimeout(() => {
+      const el = $('homeTimetablePost');
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  } else if (act === 'open-dday') {
+    closeActivity(); navReplaceNext = true; switchView('home');
+    setTimeout(() => { try { openHighlightSheet('dday'); } catch (e) {} }, 30);
+  }
+}
 function updateBottomNavActive() {
   const ov = $('dmOverlay');
   const dmOpen = !!(ov && ov.classList.contains('on'));
@@ -4417,85 +4631,143 @@ function storyNowMinutes(now) {
   const dt = (now && typeof now.getHours === 'function') ? now : new Date();
   return dt.getHours() * 60 + dt.getMinutes();
 }
-/* 점심 광고 추천: 減量日記 오늘의 추천과 항상 같게 맞춘다.
-   날짜별 override(채팅 추천 동기화)가 있으면 그 메뉴를, 없으면
-   減量日記 규칙(상남·혼밥·15,900원 이하·주간 로테이션) 요일별 고정을 쓴다.
-   햄버거 주 2~3회(월·목), 떡순튀 주 1회(금), 샐러드/랩 주 1회(수), 나머지는 김밥일번지. */
-const LUNCH_AD_OVERRIDES = {
-  '2026-12-16': { name: 'KFC 창원상남동', menu: '징거버거 단품 + 제로콜라',
-    price: '행사 3,900원', kcal: '약 553kcal · 단백질 33g', address: '원이대로 658',
-    dx: 30, dy: -20, walk: '독서실 바로 근처 · 키오스크 혼밥 OK',
-    reason: '징거 3,900원 행사(12/21까지) · 사이드 없이 단품+제로 · 버거 쿼터 이번 주 2번째' },
-  '2026-12-17': { name: '김밥일번지 상남점', menu: '새우김밥 + 떡볶이 (국물 제외)',
-    price: '12,500원', kcal: '약 1,050kcal 추정', address: '마디미로3번길 16',
-    dx: -58, dy: 30, walk: '독서실에서 도보권 · 분식 혼밥 OK',
-    reason: '본인 선택 · 떡볶이 쿼터에는 포함 안 됨 · 아침 약 650kcal라 저녁 공복 유지' }
+/* ===== 스토리 사이 점심 광고 (減量日記 연동) =====
+   減量日記(lean_records_v1)을 2026-12-18 16:57 KST에 확인한 값:
+   - 오늘 기록 1,773kcal / 한도 1,850kcal · 여유 77kcal · 체중 90.9kg · 물 1,950ml
+   - 현재 동네 상남동(현재) · 혼밥 · 15,900원 이하 · 12월 3주(12/14~12/20)
+   식당 풀(LUNCH_AD_POOL)은 mini-apps/lean-diary/index.html SEED_DATA.guide의 상남동
+   A그룹(주력)에서 이름·메뉴·칼로리·단백질·가격·주소·위경도를 그대로 가져왔다. */
+const LUNCH_AD_CONTEXT = {
+  date: '2026-12-18', area: '상남동', kcalLimit: 1850, kcalEaten: 1773, remainingKcal: 77,
+  weightKg: 90.9, weekLabel: '12월 3주', rules: '상남동 · 혼밥 · 15,900원 이하 · 저녁 공복 유지'
 };
-function lunchAdForDate(dateISO, dow) {
-  if (dateISO && LUNCH_AD_OVERRIDES[dateISO]) return LUNCH_AD_OVERRIDES[dateISO];
-  return lunchAdForDow(dow);
+const LUNCH_AD_POOL = [
+  {"id": 12, "name": "상남 보울스 포케샐러드", "menu": "닭가슴살 현미밥 포케, 소스 1개만", "kcal": 520, "protein": 35, "price": "12,500원", "address": "마디미로4번길 9", "area": "상남동", "lat": 35.224101, "lng": 128.684654, "walk": 4, "emoji": "🥗", "why": "닭가슴살 35g · 커스텀 가능한 상남동 포케"},
+  {"id": 13, "name": "슬로우캘리 상남점", "menu": "블랙페퍼 치킨 보울 / 닭가슴살 에그 통밀 랩", "kcal": 550, "protein": 35, "price": "랩 8,500원~", "address": "상남로 126", "area": "상남동", "lat": 35.224216, "lng": 128.683764, "walk": 4, "emoji": "🥗", "why": "치킨 보울 35g · 랩은 450kcal로 더 가볍게"},
+  {"id": 14, "name": "포케올데이 창원점", "menu": "닭가슴살·연어 포케, 곡물밥 절반", "kcal": 550, "protein": 32, "price": "약 12,000~14,000원", "address": "마디미서로 51", "area": "상남동", "lat": 35.220749, "lng": 128.68124, "walk": 2, "emoji": "🥗", "why": "곡물밥 절반으로 550kcal · 단백질 32g"},
+  {"id": 15, "name": "리얼식단 웰니스푸드 상남점", "menu": "수비드 비프/치킨 식단박스", "kcal": 600, "protein": 40, "price": "13,900원", "address": "마디미로4번길 9", "area": "상남동", "lat": 35.224101, "lng": 128.684654, "walk": 4, "emoji": "🍱", "why": "단백질 40g 수비드 식단박스 · 식단 전문"},
+  {"id": 17, "name": "허티델리룸", "menu": "시저 치킨 샌드위치 (수비드 닭가슴살)", "kcal": 550, "protein": 35, "price": "11,000원", "address": "상남로 180", "area": "상남동", "lat": 35.228175, "lng": 128.687066, "walk": 10, "emoji": "🥪", "why": "수비드 닭가슴살 시저 샌드위치 · 평일 15:30 마감"},
+  {"id": 18, "name": "카페잇샌드 창원상남점", "menu": "그릴 닭가슴살 잇츠랩 / 현미주먹밥+계란", "kcal": 480, "protein": 28, "price": "9,000원", "address": "원이대로 648", "area": "상남동", "lat": 35.224654, "lng": 128.684446, "walk": 4, "emoji": "🥪", "why": "오전 8시 오픈 · 그릴 닭가슴살 랩 480kcal"},
+  {"id": 19, "name": "써브웨이 창원리베라점", "menu": "로티세리/로스트치킨 15cm, 피망 제외, 올리브오일·후추", "kcal": 480, "protein": 25, "price": "약 7,500~9,000원", "address": "중앙대로100번길 9", "area": "상남동", "lat": 35.223249, "lng": 128.680496, "walk": 2, "emoji": "🥪", "why": "로스트치킨 15cm 피망 제외 · 480kcal"},
+  {"id": 20, "name": "본죽&비빔밥 창원상남점", "menu": "닭가슴살/소고기 비빔밥, 밥 2/3, 고추장 절반", "kcal": 600, "protein": 25, "price": "약 11,000~13,000원", "address": "상남로 126", "area": "상남동", "lat": 35.22087, "lng": 128.682039, "walk": 2, "emoji": "🍚", "why": "밥 2/3·고추장 절반 비빔밥 · 단백질 25g"},
+  {"id": 21, "name": "남도시골밥상", "menu": "고등어조림+해물된장, 밥 2/3", "kcal": 650, "protein": 30, "price": "11,000원", "address": "마디미로 28", "area": "상남동", "lat": 35.222427, "lng": 128.68298, "walk": 2, "emoji": "🐟", "why": "고등어조림+해물된장 · 밥 2/3로 650kcal"},
+  {"id": 23, "name": "9번식당", "menu": "가정식 백반, 밥 2/3, 튀김 반찬 제외", "kcal": 650, "protein": 28, "price": "약 9,000~11,000원", "address": "마디미로21번길 11", "area": "상남동", "lat": 35.22203, "lng": 128.68582, "walk": 5, "emoji": "🍚", "why": "가정식 백반 · 튀김 반찬 빼고 650kcal"},
+  {"id": 24, "name": "갑진식당 상남 직영점", "menu": "백반 정식, 밥 2/3", "kcal": 650, "protein": 28, "price": "약 9,000~11,000원", "address": "마디미로10번길 7", "area": "상남동", "lat": 35.223573, "lng": 128.68453, "walk": 4, "emoji": "🍚", "why": "상남재래시장 백반 · 밥 2/3로 가볍게"},
+  {"id": 25, "name": "송담추어탕", "menu": "추어탕, 밥 2/3, 소면 제외", "kcal": 550, "protein": 30, "price": "약 11,000~13,000원", "address": "마디미로 28", "area": "상남동", "lat": 35.222199, "lng": 128.683367, "walk": 2, "emoji": "🍲", "why": "추어탕 소면 제외 · 550kcal 든든 한 끼"},
+  {"id": 26, "name": "한촌설렁탕 상남", "menu": "설렁탕, 밥 1/2, 국물 절반", "kcal": 550, "protein": 35, "price": "약 11,000~13,000원", "address": "마디미로10번길 12", "area": "상남동", "lat": 35.224219, "lng": 128.684413, "walk": 4, "emoji": "🍲", "why": "설렁탕 밥 1/2·국물 절반 · 단백질 35g"},
+  {"id": 27, "name": "원돼지집", "menu": "돼지국밥 살코기 위주, 밥 1/2, 국물 절반", "kcal": 600, "protein": 35, "price": "약 9,000~11,000원", "address": "상남로 67", "area": "상남동", "lat": 35.220165, "lng": 128.679323, "walk": 4, "emoji": "🍲", "why": "살코기 위주 돼지국밥 · 밥 1/2·국물 절반"},
+  {"id": 28, "name": "24시전주명가콩나물국밥 상남점", "menu": "콩나물국밥 + 계란, 밥 2/3", "kcal": 500, "protein": 20, "price": "약 8,000~9,500원", "address": "마디미로73번길 25", "area": "상남동", "lat": 35.219719, "lng": 128.683173, "walk": 4, "emoji": "🍲", "why": "500kcal 콩나물국밥 · 24시간 영업"},
+  {"id": 29, "name": "갑오삼계탕 상남동점", "menu": "삼계탕, 찹쌀 절반, 국물 절반", "kcal": 700, "protein": 45, "price": "15,000원", "address": "중앙대로100번길 14", "area": "상남동", "lat": 35.22238, "lng": 128.681122, "walk": 1, "emoji": "🍲", "why": "삼계탕 찹쌀·국물 절반 · 단백질 45g"},
+  {"id": 30, "name": "상무초밥 창원점", "menu": "진심 모둠초밥 10P", "kcal": 550, "protein": 25, "price": "14,900원", "address": "마디미로16번길 9", "area": "상남동", "lat": 35.223234, "lng": 128.683994, "walk": 3, "emoji": "🍣", "why": "진심 모둠초밥 10P · 간장 적게 550kcal"},
+  {"id": 32, "name": "하라식당 본점", "menu": "연어초밥/규동, 밥 2/3", "kcal": 600, "protein": 28, "price": "약 12,000~15,000원", "address": "마디미로3번길 2", "area": "상남동", "lat": 35.22351, "lng": 128.685721, "walk": 5, "emoji": "🍣", "why": "연어초밥/규동 · 밥 2/3로 600kcal"},
+  {"id": 35, "name": "미스사이공 창원상남점", "menu": "닭고기 쌀국수, 국물 절반", "kcal": 500, "protein": 28, "price": "6,900원", "address": "마디미로3번길 6", "area": "상남동", "lat": 35.223417, "lng": 128.685859, "walk": 5, "emoji": "🍜", "why": "6,900원 가성비 닭고기 쌀국수 · 국물 절반"},
+  {"id": 36, "name": "포인비에트 창원상남점", "menu": "양지쌀국수, 국물 절반", "kcal": 550, "protein": 30, "price": "10,000원", "address": "마디미로 28", "area": "상남동", "lat": 35.222427, "lng": 128.68298, "walk": 2, "emoji": "🍜", "why": "양지쌀국수 국물 절반 · 10,000원"},
+  {"id": 37, "name": "비엣남 창원상남본점", "menu": "분짜, 면 2/3", "kcal": 600, "protein": 30, "price": "14,900원", "address": "중앙대로 90", "area": "상남동", "lat": 35.222344, "lng": 128.680256, "walk": 1, "emoji": "🍜", "why": "분짜 면 2/3 · 단백질 30g"},
+  {"id": 38, "name": "도쿄스테이크 창원상남점", "menu": "큐브스테이크덮밥, 밥 2/3", "kcal": 650, "protein": 35, "price": "11,000원", "address": "마디미로15번길 3", "area": "상남동", "lat": 35.222857, "lng": 128.685299, "walk": 4, "emoji": "🍽️", "why": "큐브스테이크덮밥 · 밥 2/3로 650kcal"},
+  {"id": 39, "name": "김밥일번지 상남점", "menu": "새우김밥 + 떡볶이 (국물 제외)", "kcal": 1050, "protein": 20, "price": "12,500원", "address": "마디미로3번길 16", "area": "상남동", "lat": 35.222907, "lng": 128.686892, "walk": 6, "emoji": "🍙", "why": "새우김밥+떡볶이 · 국물 제외 1,050kcal"},
+  {"id": 40, "name": "이삭토스트 창원상남점", "menu": "햄스페셜 단품 + 구운계란 2", "kcal": 520, "protein": 22, "price": "약 6,000~8,000원", "address": "원이대로 648", "area": "상남동", "lat": 35.224654, "lng": 128.684446, "walk": 4, "emoji": "🍞", "why": "햄스페셜+구운계란 2 · 소스 적게 520kcal"},
+  {"id": 41, "name": "버거킹 창원상남FS점", "menu": "와퍼 단품 + 제로콜라 (마요 적게, 피클 제외, 토마토 추가)", "kcal": 706, "protein": 30, "price": "행사 4,900원", "address": "마디미로3번길 18", "area": "상남동", "lat": 35.22275, "lng": 128.687152, "walk": 6, "emoji": "🍔", "why": "와퍼 단품 706kcal · 12/20까지 4,900원 행사"},
+  {"id": 42, "name": "KFC 창원상남동", "menu": "징거버거 단품", "kcal": 553, "protein": 33, "price": "약 7,000~8,500원", "address": "원이대로 658", "area": "상남동", "lat": 35.224103, "lng": 128.685385, "walk": 5, "emoji": "🍗", "why": "징거버거 단품 553kcal · 독서실 바로 근처"},
+  {"id": 43, "name": "맥도날드 창원상남점", "menu": "상하이버거/쿼터파운더 단품", "kcal": 530, "protein": 28, "price": "약 6,500~8,500원", "address": "단정로 22", "area": "상남동", "lat": 35.219933, "lng": 128.682876, "walk": 4, "emoji": "🍔", "why": "상하이버거 단품 · 감자튀김 없이 530kcal"},
+  {"id": 44, "name": "맘스터치 상남점", "menu": "휠렛버거 단품", "kcal": 546, "protein": 32, "price": "약 7,000~8,500원", "address": "마디미로16번길 3", "area": "상남동", "lat": 35.222859, "lng": 128.684628, "walk": 4, "emoji": "🍔", "why": "휠렛버거 단품 546kcal · 단백질 32g"},
+  {"id": 45, "name": "롯데리아 창원상남점", "menu": "핫크리스피치킨버거 단품", "kcal": 503, "protein": 22, "price": "약 6,000~7,500원", "address": "단정로 7", "area": "상남동", "lat": 35.221046, "lng": 128.6817, "walk": 2, "emoji": "🍔", "why": "핫크리스피치킨버거 단품 · 감튀 제외 503kcal"},
+  {"id": 46, "name": "프랭크버거 스카이웰빙점", "menu": "치킨버거 단품", "kcal": 550, "protein": 28, "price": "약 5,000~7,000원", "address": "동산로 122", "area": "상남동", "lat": 35.218719, "lng": 128.690594, "walk": 12, "emoji": "🍔", "why": "치킨버거 단품 · 단백질 28g"},
+  {"id": 55, "name": "샤브토랑 창원상남점", "menu": "1인 샤브 + 닭가슴살 추가, 칼국수·죽 제외, 국물 절반", "kcal": 500, "protein": 35, "price": "11,700원", "address": "마디미로3번길 2", "area": "상남동", "lat": 35.22351, "lng": 128.685721, "walk": 5, "emoji": "🥘", "why": "1인 샤브+닭가슴살 · 단백질 35g"},
+  {"id": 56, "name": "안여사네 제철한상 상남본점", "menu": "평일 점심 갓성비 한상(순두부+제육), 밥 2/3", "kcal": 650, "protein": 30, "price": "11,000원", "address": "마디미로10번길 10", "area": "상남동", "lat": 35.223865, "lng": 128.68469, "walk": 4, "emoji": "🍚", "why": "평일 점심 순두부+제육 한상 · 11,000원"},
+  {"id": 57, "name": "사랑해베이글 창원상남점", "menu": "훈제닭가슴살 샐러드, 드레싱 절반", "kcal": 450, "protein": 30, "price": "약 11,800원", "address": "단정로76번길 22-15", "area": "상남동", "lat": 35.216637, "lng": 128.685466, "walk": 9, "emoji": "🥯", "why": "훈제 닭가슴살 샐러드 450kcal · 단백질 30g"},
+  {"id": 2, "name": "샐러디", "menu": "시저치킨 랩 / 바질치킨 랩 / 우삼겹 웜볼", "kcal": 510, "protein": 22, "price": "약 7,000~9,000원", "address": "원이대로682번길 10", "area": "상남동", "lat": 35.222314, "lng": 128.686759, "walk": 6, "emoji": "🥗", "why": "시저치킨 랩 510kcal · 드레싱 절반"},
+];
+let lunchAdPick = null;
+let lunchAdLastId = null;
+function lunchAdArea() { return (LUNCH_AD_CONTEXT && LUNCH_AD_CONTEXT.area) || '상남동'; }
+function pickLunchAd() {
+  if (!LUNCH_AD_POOL.length) return null;
+  let cands = LUNCH_AD_POOL.filter(x => x.id !== lunchAdLastId);
+  if (!cands.length) cands = LUNCH_AD_POOL;
+  const ad = cands[Math.floor(Math.random() * cands.length)];
+  lunchAdPick = ad;
+  lunchAdLastId = ad.id;
+  return ad;
 }
-function lunchAdForDow(dow) {
-  /* dx/dy: 독서실(원이대로 654) 기준 미니 지도 상대 위치(가게 핀 오프셋) */
-  const burger = { name: '버거킹 창원상남FS점', menu: '치즈와퍼 단품 + 제로콜라',
-    price: '행사 5,500원', kcal: '약 799kcal', address: '창원시 성산구 상남동',
-    dx: 62, dy: -34, walk: '독서실에서 도보권 · 키오스크 혼밥 OK',
-    reason: '주간 로테이션 햄버거 · 감튀 대신 단품+제로로 가볍게' };
-  const kimbap = { name: '김밥일번지 상남점', menu: '새우김밥 + 떡볶이 (국물 제외)',
-    price: '12,500원', kcal: '약 1,050kcal 추정', address: '마디미로3번길 16',
-    dx: -58, dy: 30, walk: '독서실에서 도보권 · 분식 혼밥 OK',
-    reason: '고정 조합 · 떡순튀 쿼터와 별개 · 예산 여유' };
-  const table = {
-    1: burger,
-    2: kimbap,
-    3: { name: '상남 보울스 포케샐러드', menu: '닭가슴살 현미밥 포케 · 소스 1개만',
-      price: '12,500원', kcal: '520kcal · 단백질 35g', address: '마디미로4번길 9',
-      dx: 18, dy: 44, walk: '독서실에서 도보권 · 피망·파프리카·브로콜리 제외 요청',
-      reason: '주간 로테이션 샐러드/랩 1회 · 대안 슬로우캘리 상남점(상남로 126)' },
-    4: burger,
-    5: { name: '상남동 분식', menu: '떡순튀 (떡볶이·순대·튀김)',
-      price: '15,900원 이하', kcal: '국물 제외 · 떡 조금 남기기', address: '창원시 성산구 상남동',
-      dx: -70, dy: -26, walk: '독서실에서 도보권 · 분식 혼밥 OK',
-      reason: '주간 로테이션 떡순튀 1회 · 금요일 보상 메뉴' },
-    6: kimbap
+function currentLunchAd() { return lunchAdPick || (lunchAdPick = pickLunchAd()); }
+/* 오늘은 방금 뽑은 식당, 아카이브 날짜는 날짜 해시로 늘 같은 식당 */
+function lunchAdForDate(dateISO) {
+  const key = String(dateISO || TODAY);
+  if (key === TODAY && lunchAdPick) return lunchAdPick;
+  if (key === LUNCH_AD_CONTEXT.date && lunchAdPick) return lunchAdPick;
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return LUNCH_AD_POOL[h % LUNCH_AD_POOL.length] || currentLunchAd();
+}
+function lunchAdAvatarGradient(ad) {
+  const map = {
+    '🥗': 'linear-gradient(135deg,#16a34a,#84cc16)',
+    '🍱': 'linear-gradient(135deg,#0d9488,#16a34a)',
+    '🥪': 'linear-gradient(135deg,#f59e0b,#f97316)',
+    '🍚': 'linear-gradient(135deg,#b45309,#ca8a04)',
+    '🐟': 'linear-gradient(135deg,#0284c7,#0d9488)',
+    '🍲': 'linear-gradient(135deg,#dc2626,#f97316)',
+    '🍣': 'linear-gradient(135deg,#0284c7,#4f46e5)',
+    '🍜': 'linear-gradient(135deg,#f59e0b,#d97706)',
+    '🍽️': 'linear-gradient(135deg,#7c3aed,#db2777)',
+    '🍙': 'linear-gradient(135deg,#15803d,#0d9488)',
+    '🍞': 'linear-gradient(135deg,#ca8a04,#f59e0b)',
+    '🍔': 'linear-gradient(135deg,#ea580c,#dc2626)',
+    '🍗': 'linear-gradient(135deg,#dc2626,#b91c1c)',
+    '🥘': 'linear-gradient(135deg,#ea580c,#b45309)',
+    '🥯': 'linear-gradient(135deg,#0891b2,#0d9488)'
   };
-  return table[dow] || table[2];
+  return map[ad && ad.emoji] || 'linear-gradient(135deg,#d62976,#f59e0b)';
 }
-function lunchAdMapSvg(ad) {
-  const sx = 130, sy = 92; /* 독서실 ★ */
-  const px = sx + ad.dx, py = sy + ad.dy;
-  return '<svg viewBox="0 0 320 180" role="img" aria-label="독서실에서 ' + escapeHtml(ad.name) + '까지 위치 지도">' +
-    '<rect x="0" y="0" width="320" height="180" rx="12" fill="#eef3ea"/>' +
-    '<path d="M0 92 H320" stroke="#fff" stroke-width="16"/><path d="M130 0 V180" stroke="#fff" stroke-width="14"/>' +
-    '<path d="M0 40 H320 M0 144 H320 M48 0 V180 M228 0 V180" stroke="#fff" stroke-width="7" opacity=".8"/>' +
-    '<path d="M0 92 H320" stroke="#d8d8d8" stroke-width="1.5" stroke-dasharray="7 6"/>' +
-    '<text x="12" y="84" font-size="11" fill="#888" font-weight="700">원이대로</text>' +
-    '<text x="238" y="36" font-size="11" fill="#999" font-weight="700">상남동</text>' +
-    '<path d="M' + sx + ' ' + sy + ' L' + px + ' ' + sy + ' L' + px + ' ' + py + '" fill="none" stroke="#d62976" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>' +
-    '<text x="' + sx + '" y="' + (sy + 6) + '" font-size="22" text-anchor="middle" fill="#f59e0b">★</text>' +
-    '<text x="' + sx + '" y="' + (sy + 24) + '" font-size="11" text-anchor="middle" fill="#111" font-weight="800">독서실</text>' +
-    '<path d="M' + px + ' ' + py + ' c-9-12-13-18-13-25 a13 13 0 1 1 26 0 c0 7-4 13-13 25z" fill="#d62976"/>' +
-    '<circle cx="' + px + '" cy="' + (py - 25) + '" r="5.5" fill="#fff"/>' +
-    '<text x="' + px + '" y="' + (py + 18) + '" font-size="11.5" text-anchor="middle" fill="#111" font-weight="900">' + escapeHtml(ad.name) + '</text>' +
-    '</svg>';
+function lunchAdBg(ad) {
+  return 'linear-gradient(180deg,rgba(0,0,0,.16) 0%,rgba(0,0,0,.58) 60%,rgba(0,0,0,.82) 100%),' +
+    lunchAdAvatarGradient(ad);
 }
-function storyLunchAdHtml(dow, dateISO) {
-  const ad = lunchAdForDate(dateISO || TODAY, dow);
-  return '<span class="story-ad-badge">[광고]</span>' +
-    '<div class="story-kicker">점심시간 · 12:40–14:00 · 오늘의 추천</div>' +
-    '<h2 class="story-title" style="margin-bottom:10px">' + escapeHtml(ad.name) + '</h2>' +
-    '<div class="ad-place">' + escapeHtml(ad.menu) + '</div>' +
-    '<div class="ad-chips"><span class="ad-chip">' + escapeHtml(ad.price) + '</span>' +
-    '<span class="ad-chip">' + escapeHtml(ad.kcal) + '</span>' +
-    '<span class="ad-chip">혼밥 OK</span></div>' +
-    '<div class="ad-map">' + lunchAdMapSvg(ad) +
-    '<div class="ad-map-cap">★ 넥스트스파르타 창원상남 (원이대로 654) → ' +
-    escapeHtml(ad.address) + ' · ' + escapeHtml(ad.walk) + '</div></div>' +
-    '<div class="story-rows">' +
-    storyRowHtml('왜 오늘 이거?', ad.reason) +
-    storyRowHtml('예산 15,900원 이하', '상남 · 12:40–14:00 안에 다녀오기') +
+/* 실제 지도 프레임 이름: embed/googlemap/위도,경도,줌 (공백·끝 슬래시 없이 소수 6자리) */
+function lunchAdMapSrc(ad) {
+  return 'embed/googlemap/' + Number(ad.lat).toFixed(6) + ',' + Number(ad.lng).toFixed(6) + ',16';
+}
+function lunchAdMapsUrl(ad) {
+  return 'https://www.google.com/maps/search/?api=1&query=' +
+    encodeURIComponent(Number(ad.lat).toFixed(6) + ',' + Number(ad.lng).toFixed(6));
+}
+function lunchAdNaverUrl(ad) {
+  return 'https://map.naver.com/p/search/' + encodeURIComponent((ad.name || '') + ' ' + (ad.address || ''));
+}
+function lunchAdTodayLine() {
+  if (TODAY !== LUNCH_AD_CONTEXT.date) return LUNCH_AD_CONTEXT.rules;
+  const c = LUNCH_AD_CONTEXT;
+  return '오늘 ' + c.kcalEaten.toLocaleString('ko-KR') + ' / ' + c.kcalLimit.toLocaleString('ko-KR') +
+    'kcal · 남은 ' + c.remainingKcal + 'kcal · ' + c.rules;
+}
+function storyLunchAdHtml(dow, dateISO, adOpt) {
+  const ad = adOpt || lunchAdForDate(dateISO || TODAY, dow);
+  if (!ad) return '';
+  const kcal = Number(ad.kcal) || 0;
+  const chips = [];
+  if (kcal) chips.push('<span class="ad-chip strong">약 ' + kcal.toLocaleString('ko-KR') + 'kcal</span>');
+  if (ad.protein) chips.push('<span class="ad-chip">단백질 ' + Number(ad.protein) + 'g</span>');
+  if (ad.price) chips.push('<span class="ad-chip">' + escapeHtml(ad.price) + '</span>');
+  const walk = ad.walk ? ' · 독서실에서 도보 약 ' + Number(ad.walk) + '분' : '';
+  return '<div class="ad-card">' +
+    '<div class="ad-sponsored-row"><span class="ad-sponsor-pill">Sponsored</span>' +
+    '<span class="ad-neighborhood">' + escapeHtml(ad.area || lunchAdArea()) + '</span></div>' +
+    '<div class="ad-kicker">오늘의 점심 추천</div>' +
+    '<h2 class="ad-title">' + escapeHtml(ad.name) + '</h2>' +
+    '<p class="ad-menu-line">' + escapeHtml(ad.menu) + '</p>' +
+    '<div class="ad-chips">' + chips.join('') + '</div>' +
+    '<p class="ad-why">' + escapeHtml(ad.why || '') + '</p>' +
+    '<div class="ad-map">' +
+      '<iframe class="ad-map-frame" src="' + lunchAdMapSrc(ad) + '" title="' + escapeHtml(ad.name) + ' 지도" loading="lazy"></iframe>' +
+      '<div class="ad-map-foot"><span class="ad-map-addr">' + escapeHtml(ad.address || '') + escapeHtml(walk) + '</span>' +
+      '<a class="ad-map-open" href="' + lunchAdMapsUrl(ad) + '">지도 열기</a></div>' +
     '</div>' +
-    '<p class="story-empty" style="margin-top:14px">減量日記 추천 참고</p>';
+  '</div>' +
+  '<div class="ad-cta-row">' +
+    '<a class="ad-cta primary" href="' + lunchAdNaverUrl(ad) + '">네이버 지도로 길찾기</a>' +
+    '<a class="ad-cta ghost" href="prompt:감량일기에서 오늘의 점심 추천 보고 싶어">減量日記에서 보기</a>' +
+  '</div>' +
+  '<p class="ad-foot">' + escapeHtml(lunchAdTodayLine()) + '</p>';
 }
 function storyPeriodSlideHtml(p, task, nextLabel, nowMin, extraRows) {
   const start = timeToMinutes(p.start), end = timeToMinutes(p.end);
@@ -4586,7 +4858,7 @@ function storySlidesData(nowMinOverride) {
   const tasks = (storyTtCache && storyTtCache.tasks) || {};
   const taskOf = n => tasks[n] || ttProblemTask(ttWeakSubjectId());
   const nextLabelAfter = n => {
-    if (n === 2) return '점심 12:40–14:00 · [광고] 점심 뭐 먹지?';
+    if (n === 2) return '점심 12:40–14:00 · 점심 뭐 먹지?';
     if (dow !== 6 && n === 4) return '저녁 17:40–18:40';
     const next = periods.find(p => p.n === n + 1);
     return next ? next.n + '교시 ' + next.start + ' · ' + taskOf(next.n).task : '오늘 교시 종료 · 기록 정리';
@@ -4604,11 +4876,6 @@ function storySlidesData(nowMinOverride) {
       unlockMin: timeToMinutes(p.start), startMin: timeToMinutes(p.start),
       endMin: timeToMinutes(p.end), includeBefore: p.n === 1
     });
-    if (p.n === 2) {
-      slides.push({ html: storyLunchAdHtml(dow, TODAY), cls: 'ad', kind: 'lunch-ad',
-        unlockMin: timeToMinutes(p.start), startMin: timeToMinutes('12:40'),
-        endMin: timeToMinutes('14:00') });
-    }
     if (dow !== 6 && p.n === 4) {
       slides.push({ html: storyMealSlideHtml('저녁', '17:40–18:40',
           '5교시 18:40 · ' + taskOf(5).task),
@@ -4931,7 +5198,7 @@ function markStorySubjectSeen(id) {
    답장은 muse.coach DM에 [스토리 답장 · 계정] 접두로 남아 나중에 확인할 수 있고,
    좋아요는 날짜+계정 키로 liteStoryLikes에 저장돼 다시 열어도 유지된다. */
 function storyReplyTargetName() {
-  if (storyMode === 'ad') return '점심 추천';
+  if (storyMode === 'ad') { const ad = currentLunchAd(); return ad ? ad.name : '점심 추천'; }
   if (storyMode === 'block') return 'da.panda';
   if (storyMode === 'mine' || storyMode === 'archive') return 'da.panda';
   return getSubject(storyMode).name;
@@ -5027,16 +5294,17 @@ function renderStorySlide() {
   }
   const slide = $('storySlide');
   if (isAd) {
+    const ad = currentLunchAd();
     slide.className = 'story-slide ad';
-    slide.style.background = '';
+    slide.style.background = ad ? lunchAdBg(ad) : 'linear-gradient(165deg,#111827,#3b1d4f)';
     const av = $('storyHeadAv');
-    av.className = 'story-head-av subj';
-    av.style.background = '#fff';
-    av.style.color = '#111';
-    av.textContent = '광고';
-    $('storyHeadName').textContent = '점심 추천';
-    $('storyHeadSub').textContent = '[광고]';
-    $('storyViewer').setAttribute('aria-label', '광고 점심 추천 스토리');
+    av.className = 'story-head-av ad-av';
+    av.style.background = ad ? lunchAdAvatarGradient(ad) : '';
+    av.style.color = '#fff';
+    av.textContent = ad ? (ad.emoji || '🍽️') : '🍽️';
+    $('storyHeadName').textContent = ad ? ad.name : '점심 추천';
+    $('storyHeadSub').textContent = '광고 · Sponsored · ' + (ad ? ad.area : lunchAdArea());
+    $('storyViewer').setAttribute('aria-label', '광고 · ' + (ad ? ad.name : '점심 추천') + ' 스토리');
   } else if (isBlock) {
     const b = todayBlockList()[storySlideIdx] || null;
     const bsub = b && b.subjectId ? getSubject(b.subjectId) : null;
@@ -5132,10 +5400,14 @@ function openStoryViewer(idx, mode, chain) {
   /* 새로 열 때만 광고 위치를 다시 뽑는다(열려 있는 동안은 유지).
      뒤로가기 복원(chain 전달)에서는 그때 뽑힌 체인을 그대로 쓴다. */
   const restored = sanitizeStoryChain(chain, storyMode);
-  if (restored) storyChain = restored;
+  if (restored) { storyChain = restored; if (!lunchAdPick) pickLunchAd(); }
   else {
     const ov0 = $('storyViewer');
-    if (!ov0 || !ov0.classList.contains('on')) rollStoryChain();
+    if (!ov0 || !ov0.classList.contains('on')) {
+      /* 새로 열 때마다 광고 위치(계정 경계)와 추천 식당을 새로 뽑는다 */
+      pickLunchAd();
+      rollStoryChain(storyMode === 'ad' ? 'mine' : storyMode);
+    }
     if (storyMode === 'ad' && !storyChain.includes('ad'))
       storyChain = sanitizeStoryChain(storyChain, 'ad');
   }
@@ -5205,7 +5477,7 @@ function storyGo(delta) {
       replaceNavState();
       return;
     }
-    if (storyMode === 'mine' || storyMode === 'block') {
+    if (storyMode === 'block') {
       if (delta > 0) {
         closeStoryViewer();
         navReplaceNext = true;
@@ -5213,12 +5485,11 @@ function storyGo(delta) {
       }
       return;
     }
-    /* 계정 경계: 마지막 장 다음은 다음 계정 첫 장, 첫 장 이전은 이전 계정 마지막 장.
-       체인 끝(상법 마지막)에서 다음을 누르면 닫힌다.
-       과목 체인에서 거꾸로 내 스토리로는 들어가지 않는다. */
+    /* 계정 경계: 내 스토리 → 과목 → (광고) 순서로 다음 계정 첫 장, 첫 장 이전은 이전 계정 마지막 장.
+       체인 끝에서 다음을 누르면 닫힌다. */
     const pos = storyChain.indexOf(storyMode);
     const target = pos >= 0 ? storyChain[pos + (delta > 0 ? 1 : -1)] : null;
-    if (!target || target === 'mine') {
+    if (!target) {
       if (delta > 0) navBack(closeStoryViewer);
       return;
     }
@@ -5241,6 +5512,7 @@ function storyGo(delta) {
 function navOverlayState() {
   if ($('storyViewer') && $('storyViewer').classList.contains('on')) return 'story';
   if ($('dmOverlay') && $('dmOverlay').classList.contains('on')) return 'dm';
+  if ($('activityOverlay') && $('activityOverlay').classList.contains('on')) return 'activity';
   if ($('settingsOverlay') && $('settingsOverlay').classList.contains('on')) return 'settings';
   const modal = document.querySelector('.modal.on');
   return modal ? 'sheet:' + modal.id : null;
@@ -5282,7 +5554,7 @@ function applyNavState(s) {
     document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on'));
     const topId = $('topProfileId');
     if (topId) topId.setAttribute('aria-expanded', 'false');
-    closeStoryViewer(); closeDm(); closeSettings();
+    closeStoryViewer(); closeDm(); closeActivity(); closeSettings();
     if (!s || !s.liteNav) { navIndex = 0; return; }
     navIndex = s.idx || 0;
     profTab = s.profTab || profTab;
@@ -5299,7 +5571,8 @@ function applyNavState(s) {
     else if (ov === 'dm') {
       openDm();
       if (s.dmScreen === 'thread') openDmThread(s.dmThread || 'coach');
-    } else if (ov === 'settings') openSettings();
+    } else if (ov === 'activity') openActivity();
+    else if (ov === 'settings') openSettings();
     else if (ov === 'sheet:highlightModal') openHighlightSheet(currentHighlight || 'tax');
     else if (ov === 'sheet:accountModal') openAccountSheet();
     else if (ov && ov.indexOf('sheet:') === 0 && $(ov.slice(6))) openModal(ov.slice(6));
@@ -5372,9 +5645,7 @@ function renderAll() {
     const due = dueReviews().filter(isLectureBasedReview).length;
     const badge = $('dueBadge');
     if (badge) { badge.textContent = due > 99 ? '99+' : due; badge.classList.toggle('hidden', due === 0); }
-    const heartDot = $('heartDot');
-    if (heartDot) heartDot.classList.toggle('hidden',
-      !dueReviews().some(r => isLectureBasedReview(r) && r.nextReviewDate < TODAY));
+    updateHeartDot();
   });
   safeStep('dm', () => { ensureDmToday(); renderDmBadge(); });
   safeStep('updateSyncStatusUI', updateSyncStatusUI);
@@ -7509,6 +7780,12 @@ function initEvents() {
   });
   $('btnSettings').addEventListener('click', openSettings);
   $('settingsBack').addEventListener('click', () => navBack(closeSettings));
+  if ($('btnActivity')) $('btnActivity').addEventListener('click', openActivity);
+  if ($('activityBack')) $('activityBack').addEventListener('click', () => navBack(closeActivity));
+  if ($('activityBody')) $('activityBody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if (btn) handleActivityAction(btn.dataset.act);
+  });
   if ($('btnDm')) $('btnDm').addEventListener('click', openDm);
   if ($('topProfileId')) $('topProfileId').addEventListener('click', openAccountSheet);
   $('dmBack').addEventListener('click', () =>
@@ -7940,9 +8217,9 @@ window.__lite = {
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml, ttBatch, ttLatestBatch, ttBatchWatched,
-  setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, ensurePickleDm, dmPickleStrategyText, dmPickleUpdateText, dmPickleUpdateTag, pickleAvatarSvg, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings,
+  setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, ensurePickleDm, dmPickleStrategyText, dmPickleUpdateText, dmPickleUpdateTag, pickleAvatarSvg, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings, openActivity, closeActivity, activityFeedItems, activityUnreadCount, updateHeartDot,
   todayBlockList, blockSlidesData, blockSlideHtml, renderHomeBlockStories, openBlockStory, blockStudyStreak, runBlockAction,
-  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, lunchAdForDow, lunchAdForDate, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
+  openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, LUNCH_AD_POOL, lunchAdForDate, pickLunchAd, currentLunchAd, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
   planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveHighlight, openArchiveStory,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
