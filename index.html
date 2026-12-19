@@ -1736,6 +1736,18 @@ html.dark .rf-stats .warn-stat,html.dark .rf-stats .warn-stat b{color:#fbbf24}
   <div class="card">
     <div class="dark-row"><span class="post-av">달</span><div class="grow"><b>다크모드</b><div class="small muted">어두운 화면으로 보기</div></div><button type="button" class="switch" id="darkSwitch" data-action="toggle-dark" role="switch" aria-checked="false" aria-label="다크모드 토글"></button></div>
   </div>
+  <div class="card" id="privateSyncCard">
+    <div class="row post-head"><span class="post-av grad-blue">연</span><h2 class="grow">private-sync 동기화</h2></div>
+    <p class="sub">GitHub Pages 웹앱에서도 비공개 저장소 private-sync의 최신 다판다 기록을 열 때마다 자동으로 불러와요. 토큰은 이 브라우저에만 저장돼요.</p>
+    <div class="field"><label for="setPrivateSyncPat">GitHub 토큰 (private-sync 읽기 전용 · 이 브라우저에만 저장)</label><input id="setPrivateSyncPat" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <button class="btn primary block" data-action="private-sync-save" type="button">저장 &amp; 지금 동기화</button>
+    <div class="frow" style="margin-top:8px">
+      <button class="btn" data-action="private-sync-now" type="button">지금 동기화</button>
+      <button class="btn" data-action="private-sync-clear" type="button">토큰 삭제</button>
+    </div>
+    <p class="small muted" id="privateSyncStatus" style="margin:10px 0 0"></p>
+    <p class="small muted" style="margin:8px 0 0">토큰 발급: GitHub → Settings → Developer settings → Fine-grained tokens → private-sync만 Contents: Read-only 선택</p>
+  </div>
   <div class="card">
     <div class="row post-head"><span class="post-av grad">인</span><h2 class="grow">인사이트 · 이번 주 순공</h2></div>
     <p class="sub" id="weekRangeLabel"></p>
@@ -5171,6 +5183,10 @@ function loadState() {
   return getDefaultState();
 }
 let state = loadState();
+/* 페이지 시작 시점(switchView가 updatedAt을 지금 시각으로 올리기 전)의 로컬 저장 시각.
+   private-sync 자동 동기화에서 "원격이 더 최신인지" 비교하는 기준으로 쓴다. */
+const DAPANDA_INITIAL_LOCAL_UPDATED_AT = Number(state.updatedAt) || 0;
+let privateSyncBaselineTs = DAPANDA_INITIAL_LOCAL_UPDATED_AT;
 
 const SUBJECT_ORDER = ['fin', 'tax', 'cost', 'pub', 'law'];
 function getAllSubjects() {
@@ -5539,6 +5555,197 @@ async function restoreGistRevision(ver) {
   hasSyncedGistOnce = true;
   await pushStateToGist();
   showToast('복원하고 Gist에 저장했습니다. (공부 ' + (state.logs || []).length + '건)');
+}
+
+/* ===== private-sync 자동 동기화 (GitHub Pages 웹앱용) =====
+   GitHub Pages 웹앱은 비공개 저장소 private-sync의 state.json을 읽을 권한이 없어
+   사용자가 이 브라우저에만 저장한 GitHub 토큰(PAT)으로 최신 스냅샷을 당겨온다.
+   · 토큰: localStorage['dapanda_sync_pat_v1'] (코드·저장소에 절대 하드코딩하지 않음)
+   · private-sync/dapanda/state.json 실제 구조:
+     { schema_version, app, revision, base_revision, updated_at, updated_by,
+       data: { dapanda_prod_v1: { …다판다 앱 상태 전체… } } }
+   · state.updatedAt(ms)와 마지막으로 반영한 revision을 현재 state와 비교해
+     더 최신이거나 강제 동기화(지금 동기화)일 때만 state에 반영한다. */
+const PRIVATE_SYNC_PAT_KEY = 'dapanda_sync_pat_v1';
+const PRIVATE_SYNC_META_KEY = 'dapanda_private_sync_meta_v1';
+const PRIVATE_SYNC_REPO = 'parkchangjae/private-sync';
+const PRIVATE_SYNC_STATE_PATH = 'dapanda/state.json';
+let isPrivateSyncing = false;
+
+function loadPrivateSyncPat() {
+  try { return String(localStorage.getItem(PRIVATE_SYNC_PAT_KEY) || '').trim(); } catch (e) { return ''; }
+}
+function savePrivateSyncPat(pat) {
+  try {
+    const v = String(pat || '').trim();
+    if (v) localStorage.setItem(PRIVATE_SYNC_PAT_KEY, v);
+    else localStorage.removeItem(PRIVATE_SYNC_PAT_KEY);
+  } catch (e) {}
+}
+function loadPrivateSyncMeta() {
+  try {
+    const raw = localStorage.getItem(PRIVATE_SYNC_META_KEY);
+    const meta = raw ? JSON.parse(raw) : null;
+    return meta && typeof meta === 'object' && !Array.isArray(meta) ? meta : {};
+  } catch (e) { return {}; }
+}
+function savePrivateSyncMeta(meta) {
+  try { localStorage.setItem(PRIVATE_SYNC_META_KEY, JSON.stringify(meta || {})); } catch (e) {}
+}
+/* 피클 앱 안의 미니앱 샌드박스는 외부 fetch가 막혀 있으므로 자동 호출을 건너뛴다.
+   브리지가 있으면 그걸로, 없으면 UA·프로토콜·호스트 이름으로 판별한다. */
+function isPickleMiniAppEnv() {
+  try {
+    if (typeof window !== 'undefined') {
+      if (window.pickleMiniApp || window.PickleMiniApp || window.pickleApp || window.PickleApp || window.PickleBridge || window.__pickleMiniApp) return true;
+    }
+    if (typeof navigator !== 'undefined' && /pickle/i.test(String(navigator.userAgent || ''))) return true;
+    if (typeof location !== 'undefined') {
+      if (String(location.protocol || '').toLowerCase() === 'pickle:') return true;
+      if (/pickle/i.test(String(location.hostname || ''))) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function formatPrivateSyncTime(ts) {
+  try {
+    if (!Number(ts)) return '';
+    const d = new Date(Number(ts));
+    return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + ' ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  } catch (e) { return ''; }
+}
+/* private-sync/dapanda/state.json을 다판다 state로 정규화한다.
+   실제 구조(data.dapanda_prod_v1)뿐 아니라 state·최상위 dapanda_prod_v1·평면 상태도 받아준다. */
+function parsePrivateSyncPayload(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const updatedIso = String(payload.updated_at || payload.updatedAtIso || (typeof payload.updatedAt === 'string' ? payload.updatedAt : '') || '');
+  const isoMs = typeof payload.updatedAt === 'number' ? Number(payload.updatedAt) : (Date.parse(updatedIso) || 0);
+  const meta = {
+    revision: Number(payload.revision) || 0,
+    updated_at: updatedIso,
+    updated_by: String(payload.updated_by || ''),
+    updatedAtMs: isoMs
+  };
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : null;
+  const looksLikeState = v => !!v && (Array.isArray(v.logs) || Array.isArray(v.reviews) || typeof v.updatedAt === 'number');
+  let st = null;
+  const data = obj(payload.data);
+  if (data) st = obj(data[STORAGE_KEY]) || obj(data.state) || obj(data.dapanda) || (looksLikeState(data) ? data : null);
+  if (!st) st = obj(payload.state) || obj(payload[STORAGE_KEY]) || (looksLikeState(payload) ? payload : null);
+  if (!st) return null;
+  const stateTs = Number(st.updatedAt) || 0;
+  meta.state_updated_at = stateTs;
+  meta.ts = Math.max(isoMs, stateTs);
+  return { state: st, meta: meta };
+}
+function privateSyncIsNewer(remoteMeta) {
+  if (isLocalStateEmpty(state)) return true;
+  /* 기준 시각: 페이지 시작 시 저장돼 있던 updatedAt, 또는 이 화면에서 마지막으로 반영한 시각.
+     (앱 시작 시 switchView가 state.updatedAt을 현재 시각으로 올리므로 그 값을 직접 쓰지 않는다.) */
+  const localTs = Number(privateSyncBaselineTs) || 0;
+  if (!localTs) return true;
+  if ((remoteMeta.ts || 0) > localTs) return true;
+  const meta = loadPrivateSyncMeta();
+  const lastRev = Number(meta.revision) || 0;
+  /* 이 브라우저가 이미 반영한 revision보다 새 스냅샷이면 내용이 바뀐 것이므로 반영 */
+  if (lastRev && remoteMeta.revision > lastRev) return true;
+  return false;
+}
+function updatePrivateSyncStatus(text, isErr) {
+  const el = $('privateSyncStatus');
+  if (!el) return;
+  if (text != null) { el.textContent = text; el.style.color = isErr ? 'var(--danger)' : ''; return; }
+  el.style.color = '';
+  const pat = loadPrivateSyncPat();
+  if (!pat) {
+    el.textContent = '토큰 미설정 — GitHub 토큰을 저장하면 웹앱을 열 때마다 private-sync 최신 기록을 자동으로 불러와요.';
+    return;
+  }
+  if (isPickleMiniAppEnv()) { el.textContent = '피클 미니앱에서는 자동 동기화를 건너뜁니다. (피클 앱 기록은 자동 최신)'; return; }
+  const meta = loadPrivateSyncMeta();
+  let line = '연결됨';
+  if (meta.revision) line += ' · r' + meta.revision;
+  if (meta.appliedAt) line += ' · 마지막 동기화 ' + formatPrivateSyncTime(meta.appliedAt);
+  else if (meta.checkedAt) line += ' · 확인 ' + formatPrivateSyncTime(meta.checkedAt);
+  if (meta.updated_by) line += ' (' + meta.updated_by + ')';
+  el.textContent = line;
+}
+function privateSyncErrorMessage(status) {
+  if (status === 401) return '토큰이 올바르지 않아요 (401).';
+  if (status === 403) return '권한이 없어요 (403) — Fine-grained token의 Contents: Read-only 권한을 확인해 주세요.';
+  if (status === 404) return 'private-sync 파일을 찾지 못했어요 (404) — 토큰의 저장소 접근 권한을 확인해 주세요.';
+  return 'GitHub 요청 실패 (' + status + ')';
+}
+async function privateSync(force, manual) {
+  if (isPrivateSyncing) return { ok: false, busy: true };
+  if (isPickleMiniAppEnv()) {
+    updatePrivateSyncStatus();
+    if (manual) showToast('피클 미니앱에서는 자동 최신 상태라 private-sync 동기화가 필요 없어요.');
+    return { ok: false, skipped: true, reason: 'pickle-miniapp' };
+  }
+  const pat = loadPrivateSyncPat();
+  if (!pat) {
+    updatePrivateSyncStatus();
+    if (manual) showToast('먼저 GitHub 토큰을 저장해 주세요.');
+    return { ok: false, reason: 'no-token' };
+  }
+  isPrivateSyncing = true;
+  if (manual) updatePrivateSyncStatus('private-sync 불러오는 중…');
+  try {
+    const url = 'https://api.github.com/repos/' + PRIVATE_SYNC_REPO + '/contents/' + PRIVATE_SYNC_STATE_PATH;
+    const res = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + pat, 'Accept': 'application/vnd.github.raw+json' },
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error(privateSyncErrorMessage(res.status));
+    const text = await res.text();
+    let payload;
+    try { payload = JSON.parse(text); } catch (e) { throw new Error('state.json 형식이 올바르지 않아요.'); }
+    const parsed = parsePrivateSyncPayload(payload);
+    if (!parsed) throw new Error('state.json에서 다판다 state를 찾지 못했어요.');
+    if (!(force || privateSyncIsNewer(parsed.meta))) {
+      const meta = loadPrivateSyncMeta();
+      meta.latestSeenRevision = Math.max(Number(meta.latestSeenRevision) || 0, parsed.meta.revision || 0);
+      meta.latestUpdatedAt = parsed.meta.updated_at || meta.latestUpdatedAt || '';
+      meta.checkedAt = Date.now();
+      savePrivateSyncMeta(meta);
+      updatePrivateSyncStatus();
+      if (manual) showToast('이미 최신 상태예요 · r' + (parsed.meta.revision || '-'));
+      return { ok: true, applied: false, meta: parsed.meta };
+    }
+    snapshotLocalState('private-sync');
+    applyRemoteState(parsed.state);
+    privateSyncBaselineTs = Number(state.updatedAt) || Date.now();
+    savePrivateSyncMeta({
+      revision: parsed.meta.revision || 0,
+      updated_at: parsed.meta.updated_at || '',
+      updated_by: parsed.meta.updated_by || '',
+      state_updated_at: parsed.meta.state_updated_at || 0,
+      appliedAt: Date.now()
+    });
+    updatePrivateSyncStatus();
+    if (manual) {
+      const totalMin = (state.logs || []).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+      showToast('private-sync 동기화 완료 — ' + (state.logs || []).length + '건 · ' + totalMin.toLocaleString('ko-KR') + '분');
+    }
+    return { ok: true, applied: true, meta: parsed.meta };
+  } catch (err) {
+    const msg = (err && err.message) ? err.message : '네트워크 오류';
+    updatePrivateSyncStatus('동기화 실패 — ' + msg, true);
+    if (manual) showToast('private-sync 동기화 실패 — ' + msg);
+    return { ok: false, error: msg };
+  } finally {
+    isPrivateSyncing = false;
+  }
+}
+/* 페이지 로드·복귀 시 자동 호출: 토큰이 있고 피클 미니앱이 아닐 때만. 실패해도 조용히 넘어간다. */
+function privateSyncAuto() {
+  try {
+    if (isPickleMiniAppEnv()) return;
+    if (!loadPrivateSyncPat()) return;
+    privateSync(false, false);
+  } catch (e) {}
 }
 
 /* ===== Gemini (열품타 사진 인식) ===== */
@@ -10935,6 +11142,7 @@ function renderMore() {
   const sw = $('darkSwitch');
   if (sw) { sw.classList.toggle('on', !!state.darkMode); sw.setAttribute('aria-checked', state.darkMode ? 'true' : 'false'); }
   updateSyncStatusUI();
+  updatePrivateSyncStatus();
 }
 function openSettings() {
   const ov = $('settingsOverlay');
@@ -10953,6 +11161,8 @@ function syncSettingsInputs() {
   $('setDdayDate').value = state.ddayDate || '2027-04-24';
   $('setGeminiKey').value = state.geminiApiKey || '';
   $('setGithubToken').value = loadSyncCfg().token || '';
+  if ($('setPrivateSyncPat')) $('setPrivateSyncPat').value = loadPrivateSyncPat();
+  updatePrivateSyncStatus();
 }
 
 
@@ -11948,6 +12158,21 @@ function initEvents() {
       if (cfg.token) syncWithGist(true);
     } else if (a === 'sync-now') {
       syncWithGist(true);
+    } else if (a === 'private-sync-save') {
+      const pat = ($('setPrivateSyncPat') && $('setPrivateSyncPat').value || '').trim();
+      if (!pat) { showToast('GitHub 토큰을 입력해 주세요.'); return; }
+      savePrivateSyncPat(pat);
+      $('setPrivateSyncPat').value = pat;
+      showToast('토큰을 저장했습니다. private-sync를 불러옵니다.');
+      privateSync(true, true);
+    } else if (a === 'private-sync-now') {
+      privateSync(true, true);
+    } else if (a === 'private-sync-clear') {
+      savePrivateSyncPat('');
+      try { localStorage.removeItem(PRIVATE_SYNC_META_KEY); } catch (e) {}
+      if ($('setPrivateSyncPat')) $('setPrivateSyncPat').value = '';
+      updatePrivateSyncStatus();
+      showToast('저장한 private-sync 토큰을 삭제했습니다.');
     } else if (a === 'gist-history') {
       showGistHistory();
     } else if (a === 'gist-restore') {
@@ -12076,6 +12301,7 @@ function initEvents() {
       if (nowToday !== TODAY) { TODAY = nowToday; renderAll(); }
       ensureDmToday(); renderDmBadge(); renderPaceForecast();
       syncWithGist(false);
+      privateSyncAuto();
     }
   });
 }
@@ -12106,6 +12332,7 @@ safeStep('avatar', () => {
 });
 safeStep('initBanner', initBanner);
 setTimeout(() => { try { syncWithGist(false); } catch (e) {} }, 400);
+setTimeout(() => { try { privateSyncAuto(); } catch (e) {} }, 600);
 /* 교시 경계를 넘으면 진행 중 강조가 따라오도록 1분마다 복습 카드만 갱신 */
 setInterval(() => { safeStep('periodTick', () => {
   const nowToday = formatDateISO(new Date());
@@ -12135,6 +12362,7 @@ window.__lite = {
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, LUNCH_AD_POOL, lunchAdForDate, pickLunchAd, currentLunchAd, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
   planDateFor, planNowMinutes, storyPublishedAt, storyExpiresAt, isStoryExpired, captureDailyArchive, archiveEntries, archiveEntryFor, openArchiveSheet, openArchiveHighlight, openArchiveStory,
+  parsePrivateSyncPayload, privateSync, privateSyncAuto, isPickleMiniAppEnv, loadPrivateSyncMeta, privateSyncIsNewer, privateSyncErrorMessage,
   get storyPlayState() { return { duration: storyPlayDuration, elapsed: storyPlayElapsed,
     paused: storyPlayPaused, holdPaused: storyHoldPaused,
     visibilityPaused: storyVisibilityPaused, timerRunning: !!storyPlayTimer }; },
