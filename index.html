@@ -9107,8 +9107,9 @@ const PACE_SPEED = 1.5;
 const PACE_WINDOW_DAYS = 14;
 const PACE_FINAL_DAYS = 21;
 const PACE_DEFAULT_MIN_PER_LEC = 60;
-const PACE_PLAN_IDS = ['tax', 'cost', 'law'];   /* CURRICULUM이 내장된 과목 */
-const PACE_SCHEDULE_IDS = ['fin', 'pub'];        /* 커리큘럼 링크 미연동 과목 */
+/* CURRICULUM이 내장된 과목은 자동으로 예측 대상에 넣고, 나머지 과목은 '미연동'으로 안내한다. */
+function pacePlanIds() { return SUBJECT_ORDER.filter(id => curriculumOf(id)); }
+function paceScheduleOnlyIds() { return SUBJECT_ORDER.filter(id => !curriculumOf(id)); }
 function paceShortDate(dateStr) {
   if (!dateStr) return '—';
   const d = parseISO(dateStr);
@@ -9189,8 +9190,8 @@ function paceSubjectForecast(subjectId) {
 function paceForecast() {
   const exam = PACE_EXAM_DATE;
   const dday = diffDays(TODAY, exam);
-  const subjects = PACE_PLAN_IDS.map(paceSubjectForecast).filter(Boolean);
-  const pendingRows = PACE_SCHEDULE_IDS.map(id => {
+  const subjects = pacePlanIds().map(paceSubjectForecast).filter(Boolean);
+  const pendingRows = paceScheduleOnlyIds().map(id => {
     const dates = (HACKERS_LECTURES || []).filter(e => e[2] === id).map(e => e[0]).sort();
     return { id, name: LECTURE_SUBJECT_LABEL[id] || getSubject(id).name,
       instructor: HIGHLIGHT_INSTRUCTOR[id] || '', lastDate: dates.length ? dates[dates.length - 1] : null };
