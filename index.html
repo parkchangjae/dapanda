@@ -1225,22 +1225,47 @@ html.dark nav.bottom{box-shadow:0 8px 24px rgba(0,0,0,.55),0 1px 4px rgba(0,0,0,
   .explore-day .ed-date span{display:inline;font-size:11.5px}
   .explore-day .lec-item{padding:8px 0}
 }
-/* ===== 집중 타이머 (2026-12-19) ===== */
-.focus-card .focus-modes,.focus-card .focus-targets{display:flex;gap:6px;flex-wrap:wrap}
-.focus-card .focus-targets{overflow-x:auto;flex-wrap:nowrap;padding:2px 1px 4px;scrollbar-width:none;margin-top:6px;-webkit-overflow-scrolling:touch}
-.focus-card .focus-targets::-webkit-scrollbar{display:none}
-.focus-chip{flex:0 0 auto;padding:8px 12px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;min-height:36px}
-.focus-chip.on{background:var(--text);color:var(--bg)}
-.focus-clock-row{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px;flex-wrap:wrap}
-.focus-clock{font-size:44px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
-.focus-clock.run{color:var(--accent)}
-.focus-clock.pomo.run{color:var(--danger)}
-.focus-mode-note{font-size:12px;font-weight:800;color:var(--muted)}
-.focus-sub{font-size:12.5px;color:var(--muted);margin:6px 0 10px;overflow-wrap:anywhere;line-height:1.45}
-.focus-actions{display:flex;gap:8px;flex-wrap:wrap}
-.focus-actions .btn{flex:1 1 110px;min-height:44px}
-.focus-saved{font-size:12.5px;color:var(--ok);font-weight:800;margin-top:8px}
-@media(min-width:768px){.focus-clock{font-size:52px}}
+/* ===== 1.5배속 완강 예측 · D-126 역산 회독 로드맵 (2026-12-19) ===== */
+.pace-card .pace-hero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.pace-hero-label{font-size:12px;font-weight:800;color:var(--muted)}
+.pace-hero-date{font-size:26px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.pace-hero-sub{font-size:12.5px;font-weight:800;color:var(--muted)}
+.pace-tl{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--fill);gap:2px;margin:2px 0 8px}
+.pace-tl i{display:block;height:100%;min-width:4px}
+.pace-tl .seg-r1{background:var(--text)}
+.pace-tl .seg-r2{background:var(--accent)}
+.pace-tl .seg-fin{background:var(--ok)}
+.pace-tl-legend{display:flex;gap:8px}
+.pace-tl-legend>div{flex:1 1 0;min-width:0}
+.pace-tl-legend b{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.pace-tl-legend b i{width:8px;height:8px;border-radius:999px;flex-shrink:0}
+.pace-tl-legend .lg-r1 i{background:var(--text)}
+.pace-tl-legend .lg-r2 i{background:var(--accent)}
+.pace-tl-legend .lg-fin i{background:var(--ok)}
+.pace-tl-legend span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pace-short-note{font-size:12px;font-weight:800;color:var(--danger);margin:8px 0 0;overflow-wrap:anywhere}
+.pace-rows{margin-top:12px;border-top:1px solid var(--line)}
+.pace-row{padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.pace-row:last-child{border-bottom:0}
+.pace-row-head{display:flex;align-items:baseline;gap:6px;min-width:0}
+.pace-row-dot{width:8px;height:8px;border-radius:999px;flex-shrink:0;align-self:center}
+.pace-row-name{flex:1;min-width:0;font-size:13.5px;font-weight:800;overflow-wrap:anywhere}
+.pace-row-name .muted{font-weight:700;font-size:12px}
+.pace-row-eta{flex-shrink:0;font-size:15px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pace-row-meta{font-size:12px;color:var(--muted);margin:3px 0 6px;overflow-wrap:anywhere}
+.pace-row-margin{font-weight:900}
+.pace-row-margin.ok{color:var(--ok)}
+.pace-row-margin.short{color:var(--danger)}
+.pace-row .bar-track{display:block;width:100%;height:5px}
+.pace-row-foot{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.pace-extra{font-size:11.5px;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.pace-more{display:block;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:12.5px;font-weight:800;color:var(--muted);min-height:44px}
+/* ===== 자동 복습 위험도 배지 (2026-12-19) ===== */
+.tag.urg-urgent{color:#fff;background:var(--danger);padding:2px 7px;font-weight:900}
+.tag.urg-warn{color:#fff;background:#b45309;padding:2px 7px;font-weight:900}
+.rf-stats .urg-stat,.rf-stats .urg-stat b{color:var(--danger)}
+.rf-stats .warn-stat,.rf-stats .warn-stat b{color:#b45309}
+html.dark .rf-stats .warn-stat,html.dark .rf-stats .warn-stat b{color:#fbbf24}
 /* ===== 학습 히트맵 (프로필) ===== */
 .heat-7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 4px}
 .heat-day{border-radius:12px;padding:8px 2px 6px;background:var(--fill);color:var(--text);min-height:62px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
@@ -1334,9 +1359,9 @@ html.dark .heat-day.lv3 .hd,html.dark .heat-day.lv3 .hv,html.dark .heat-day.lv4 
     <p class="feed-caption"><b>da.panda</b> 오늘 스케줄 한눈에. 지금 교시부터 하나씩. <span class="feed-tags" id="homeTimetableTags"></span> <span class="feed-tags" id="backupStamp"></span></p>
   </article>
 
-  <div class="card focus-card" id="focusTimerCard">
-    <div class="row post-head"><span class="post-av grad-blue">집</span><div class="grow"><b class="feed-user">da.panda.focus</b><div class="feed-sub">집중 타이머 · 스톱워치 · 뽀모도로</div></div><span class="tag" id="focusTodayTag"></span></div>
-    <div id="focusTimerBody"><p class="empty">집중 타이머를 준비하는 중이에요.</p></div>
+  <div class="card pace-card" id="paceForecastCard">
+    <div class="row post-head"><span class="post-av grad-blue">완</span><div class="grow"><b class="feed-user">da.panda.pace</b><div class="feed-sub">1.5배속 완강 예측 · D-<span id="paceDday">-</span> 역산 회독 로드맵</div></div><span class="tag" id="paceExamTag">~4/24</span></div>
+    <div id="paceForecastBody"><p class="empty">완강 페이스를 계산하는 중이에요.</p></div>
   </div>
 
   <div id="coachFeedList"></div>
@@ -5730,24 +5755,51 @@ function reviewIntervalDays(r) {
   const step = Math.min(Math.max(r.stepIndex || 0, 0), EBBINGHAUS_STEPS.length - 1);
   return EBBINGHAUS_STEPS[step];
 }
-/* 복습 우선순위: 밀린 일수/현재 간격 비율이 클수록, 초기 단계일수록 우선.
-   초기 망각이 빠르므로 1·3일차에 가중치를 크게, 30일차는 낮게 둔다. */
+/* ===== 자동 복습 위험도 (2026-12-19, 제로클릭) =====
+   "완벽/애매/막힘을 고르는 건 귀찮다"는 피드백에 맞춰 누르는 버튼 없이,
+   기한 초과 일수(연체일)와 현재 복습 간격만으로 긴급/주의를 자동으로 매기고
+   가장 급한 복습이 맨 위에 오도록 정렬에 반영한다.
+   · 긴급: 3일 이상 밀림, 또는 2일 이상 밀리면서 간격(1일차는 1일) 이상 초과
+   · 주의: 1일 이상 밀림
+   · 오늘 도래(연체 0일)는 배지 없이 기존 '오늘' 태그만 */
+function reviewUrgency(r) {
+  const none = { level: 'none', label: '', overdue: 0, interval: 1, ratio: 0, bonus: 0 };
+  if (!r || r.status !== 'pending' || !r.nextReviewDate || r.nextReviewDate > TODAY) return none;
+  const overdue = reviewOverdueDays(r);
+  if (overdue <= 0) return none;
+  const interval = Math.max(1, r.isSpaced ? reviewIntervalDays(r) : 1);
+  const ratio = overdue / interval;
+  const urgent = overdue >= 3 || (overdue >= 2 && ratio >= 1);
+  return { level: urgent ? 'urgent' : 'warn', label: urgent ? '긴급' : '주의',
+    overdue, interval, ratio, bonus: urgent ? 6 : 2 };
+}
+function reviewUrgencyBadgeHtml(r) {
+  const u = reviewUrgency(r);
+  if (u.level === 'none') return '';
+  return '<span class="tag urg-' + u.level + '" title="기한 ' + u.overdue + '일 초과">' + u.label + '</span>';
+}
+/* 복습 우선순위: 긴급/주의(기한 초과)가 맨 위, 그 안에서 밀린 일수/현재 간격 비율이
+   클수록, 초기 단계일수록 우선. 초기 망각이 빠르므로 1·3일차에 가중치를 크게 둔다. */
 function reviewPriorityScore(r) {
   const overdue = reviewOverdueDays(r);
-  if (!r.isSpaced) return 0.9 + overdue / 14;
+  const u = reviewUrgency(r);
+  if (!r.isSpaced) return 0.9 + overdue / 14 + u.bonus;
   const step = Math.min(Math.max(r.stepIndex || 0, 0), EBBINGHAUS_STEPS.length - 1);
   const earlyWeight = [1.6, 1.35, 1.1, 0.85, 0.65][step];
   const ratio = overdue / reviewIntervalDays(r);
-  return (1 + ratio) * earlyWeight + overdue * 0.02;
+  return (1 + ratio) * earlyWeight + overdue * 0.1 + u.bonus;
 }
-/* 점수 순으로 뽑되 같은 과목이 몰리면 감점해 과목을 분산시킨다. */
+/* 긴급 → 주의 → 오늘 도래 등급 순으로 뽑는다(제로클릭 자동 정렬).
+   같은 등급 안에서 점수 순으로 뽑되 같은 과목이 몰리면 감점해 과목을 분산시킨다. */
 function prioritizedReviews(list) {
   const pool = (list || []).slice();
   const picked = [], bySubject = {};
   while (pool.length) {
     let bestIdx = 0, bestScore = -Infinity;
     pool.forEach((r, i) => {
-      const adj = reviewPriorityScore(r) / (1 + 0.35 * (bySubject[r.subjectId] || 0));
+      const lvl = reviewUrgency(r).level;
+      const tier = lvl === 'urgent' ? 2 : (lvl === 'warn' ? 1 : 0);
+      const adj = tier * 100 + reviewPriorityScore(r) / (1 + 0.35 * (bySubject[r.subjectId] || 0));
       if (adj > bestScore) { bestScore = adj; bestIdx = i; }
     });
     const chosen = pool.splice(bestIdx, 1)[0];
@@ -5891,10 +5943,13 @@ function reviewFirstStats() {
     } else overGoal.push(r);
   });
   const maxOverdue = overdue.length ? Math.max.apply(null, overdue.map(reviewOverdueDays)) : 0;
+  const urgentCount = due.filter(r => reviewUrgency(r).level === 'urgent').length;
+  const warnCount = due.filter(r => reviewUrgency(r).level === 'warn').length;
   return { due, overdue, dueToday, doneToday, doneMinutes, goalMinutes, remainingMinutes,
     withinGoal, overGoal, withinMinutes, overMinutes: sumReviewMinutes(overGoal),
     dueMinutes: sumReviewMinutes(due), overdueMinutes: sumReviewMinutes(overdue),
-    dueTodayMinutes: sumReviewMinutes(dueToday), maxOverdue, excess: overGoal.length };
+    dueTodayMinutes: sumReviewMinutes(dueToday), maxOverdue, excess: overGoal.length,
+    urgentCount, warnCount };
 }
 function reviewGoalPillsHtml() {
   const goal = reviewDailyGoalMinutes();
@@ -6771,7 +6826,7 @@ const DM_THREADS = [
     quick: [['weekly-profile', '주간플래너 보기'], ['compose', '오늘 공부 적기']],
     reply: '메시지 감사합니다. 공스타 기록은 프로필 주간 그리드에서 확인할 수 있어요 🐼' },
   { id: 'pickle', name: 'pickle.coach', sub: '피클 · 실시간 시간표·학습 관리', avatar: 'ㅍ', verified: true,
-    quick: [['home', '오늘 시간표 보기'], ['explore', '커리큘럼 보기'], ['focus', '지금 교시 집중 시작'], ['review-check', '오늘 복습 체크']],
+    quick: [['home', '오늘 시간표 보기'], ['explore', '커리큘럼 보기'], ['review-check', '오늘 복습 체크']],
     reply: '확인했습니다. 새 인강·타임테이블 변경이 감지되면 바로 공지로 올려드릴게요 🥒' }
 ];
 function dmThreadInfo(id) { return DM_THREADS.find(t => t.id === id) || DM_THREADS[0]; }
@@ -7493,7 +7548,7 @@ function dmReviewPanelHtmlInner() {
   const row = (r, done) => {
     const inner = '<span class="rev-check' + (done ? ' done' : '') + '" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
       '<span class="grow" style="min-width:0"><span class="dm-rev-t" style="display:block">' + escapeHtml(planReviewTitle(r)) + '</span>' +
-      '<span class="dm-rev-s">' + escapeHtml(getSubject(r.subjectId).name) + ' · ' + reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
+      '<span class="dm-rev-s">' + reviewUrgencyBadgeHtml(r) + ' ' + escapeHtml(getSubject(r.subjectId).name) + ' · ' + reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
       (r.nextReviewDate < TODAY ? ' · ' + reviewOverdueDays(r) + '일 밀림' : ' · 오늘') + '</span></span>';
     return done
       ? '<div class="dm-rev-row">' + inner + '</div>'
@@ -9037,229 +9092,174 @@ function renderAll() {
   safeStep('updateSyncStatusUI', updateSyncStatusUI);
 }
 
-/* ===== 집중 타이머 (스톱워치 · 뽀모도로) + 원터치 공부 기록 저장 (2026-12-19) =====
-   홈 피드 카드에서 오늘 교시나 과목을 고르고 바로 시작한다. 종료하면 오늘 공부 기록
-   (state.logs)에 저장돼 누적 시간·프로필·통계에 즉시 반영된다.
-   진행 중 타이머는 localStorage(dapanda_focus_timer_v1)에 남겨 앱을 다시 열어도 이어진다. */
-const FOCUS_STORE_KEY = 'dapanda_focus_timer_v1';
-let focusTimer = null;
-let focusTickHandle = null;
-let focusMode = 'stopwatch';
-let focusTargetMin = 25;
-let focusSelPeriod = null;
-let focusSelSubject = null;
-let focusSavedNote = '';
-function focusLoad() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(FOCUS_STORE_KEY) || 'null');
-    if (raw && typeof raw === 'object' && (raw.mode === 'stopwatch' || raw.mode === 'pomodoro')) {
-      focusTimer = Object.assign({ mode: 'stopwatch', targetMin: 25, startedAt: 0, accumMs: 0, running: false,
-        periodNo: null, subjectId: 'tax', content: '', date: TODAY }, raw);
-      if (focusTimer.running && !focusTimer.startedAt) focusTimer.running = false;
-      focusMode = focusTimer.mode; focusTargetMin = focusTimer.targetMin || 25;
-    }
-  } catch (e) { focusTimer = null; }
+/* ===== 1.5배속 완강일 & D-126 역산 회독 로드맵 (2026-12-19) =====
+   기존 타이머 자리를 대신하는 자동 예측 대시보드.
+   버튼·입력 없이 렌더할 때마다 CURRICULUM과 공부 기록으로 계산한다.
+   · 남은 강의 = CURRICULUM.total − 마지막 업로드 강번호
+   · 남은 1.5배속 시간 = 남은 강의 × 평균 강의 러닝타임 ÷ 1.5
+   · 주간 학습 페이스 = 최근 14일(2주) 기록 기준 그 과목 주간 학습 시간
+   · 예상 완강일 = max(페이스 기준 완강일, 업로드 일정 기준 완강일)
+     (아직 안 올라온 강의는 들을 수 없으니 업로드 일정보다 빠를 수 없다)
+   · 시험일 2027-04-24까지 남은 D-day를 1회독 → 2회독 → 파이널 모의고사(마지막 3주)로
+     역산해 타임라인 바로 보여준다. */
+const PACE_EXAM_DATE = '2027-04-24';
+const PACE_SPEED = 1.5;
+const PACE_WINDOW_DAYS = 14;
+const PACE_FINAL_DAYS = 21;
+const PACE_DEFAULT_MIN_PER_LEC = 60;
+const PACE_PLAN_IDS = ['tax', 'cost', 'law'];   /* CURRICULUM이 내장된 과목 */
+const PACE_SCHEDULE_IDS = ['fin', 'pub'];        /* 커리큘럼 링크 미연동 과목 */
+function paceShortDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = parseISO(dateStr);
+  return (d.getMonth() + 1) + '/' + d.getDate();
 }
-function focusSave() {
-  try {
-    if (focusTimer) localStorage.setItem(FOCUS_STORE_KEY, JSON.stringify(focusTimer));
-    else localStorage.removeItem(FOCUS_STORE_KEY);
-  } catch (e) {}
-}
-function focusElapsedMs(now) {
-  if (!focusTimer) return 0;
-  const t = (now && typeof now.getTime === 'function') ? now.getTime() : Date.now();
-  return Math.max(0, (Number(focusTimer.accumMs) || 0) + (focusTimer.running ? Math.max(0, t - (Number(focusTimer.startedAt) || t)) : 0));
-}
-function focusFormat(ms) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
-  return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(s).padStart(2, '0');
-}
-function focusPeriodOptions() {
-  return withPlanDate(() => {
-    const d = todayPlanData(); const st = d.st;
-    try { storyTimetableHtml(d, st, { feed: true }); } catch (e) {}
-    const tasks = (storyTtCache && storyTtCache.tasks) || {};
-    const ovMap = (state.timetableOverrides || {})[TODAY] || {};
-    if (parseISO(TODAY).getDay() === 0) {
-      const keys = Object.keys(ovMap).filter(k => ovMap[k] && ovMap[k].task).sort((a, b) => Number(a) - Number(b));
-      if (keys.length) return keys.map(k => ({ n: k, start: '', end: '', task: ovMap[k].task, sub: ovMap[k].sub || '',
-        subjectId: blockSubjectIdOf(ovMap[k].task), label: '자율 블록 ' + k }));
-      return [{ n: '0', start: '', end: '', task: '자율 복습', sub: '일요일은 자유롭게', subjectId: 'tax', label: '일요일 자율' }];
-    }
-    return periodsForDate(TODAY).map(p => {
-      const ov = ovMap[String(p.n)] || ovMap[p.n] || null;
-      const t = (ov && ov.task) ? { task: ov.task, sub: ov.sub || '' } : (tasks[p.n] || { task: '', sub: '' });
-      const sid = (p.n === 1 && st.withinGoal && st.withinGoal[0]) ? st.withinGoal[0].subjectId : (t.task ? blockSubjectIdOf(t.task) : 'tax');
-      return { n: p.n, start: p.start, end: p.end, task: t.task || (p.n + '교시 공부'), sub: t.sub || '', subjectId: sid, label: p.n + '교시 ' + p.start };
-    });
+/* 그 과목 주간 학습 페이스(분/주): 최근 14일 합계 × 7/14.
+   최근 2주 기록이 없으면 처음 기록한 날부터의 평균으로 대체한다. */
+function paceWeeklyMinutes(subjectId) {
+  const logs = state.logs || [];
+  const from = addDays(TODAY, -(PACE_WINDOW_DAYS - 1));
+  let sum = 0;
+  logs.forEach(l => {
+    if ((!subjectId || l.subjectId === subjectId) && l.date >= from && l.date <= TODAY)
+      sum += Number(l.durationMinutes) || 0;
   });
+  if (sum > 0) return sum * 7 / PACE_WINDOW_DAYS;
+  let total = 0, first = null;
+  logs.forEach(l => {
+    if (subjectId && l.subjectId !== subjectId) return;
+    const m = Number(l.durationMinutes) || 0;
+    if (!m || !l.date || l.date > TODAY) return;
+    total += m;
+    if (!first || l.date < first) first = l.date;
+  });
+  if (!first || total <= 0) return 0;
+  const span = Math.max(PACE_WINDOW_DAYS, diffDays(first, TODAY) + 1);
+  return total * 7 / span;
 }
-function focusCurrentPeriod() {
-  const opts = focusPeriodOptions();
-  if (!opts.length) return null;
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  return opts.find(o => o.start && mins >= timeToMinutes(o.start) && mins < timeToMinutes(o.end))
-    || opts.find(o => o.start && mins < timeToMinutes(o.start))
-    || opts[opts.length - 1];
+/* 업로드 일정 기준 완강일: 지금까지의 '수업일당 업로드 강수'로 남은 강의가
+   다 올라오는 날을 어림한다. 내장 일정 범위를 넘는 분량은 미래 수업 간격으로 연장. */
+function paceUploadFinish(subjectId, remaining) {
+  if (remaining <= 0) return TODAY;
+  const c = curriculumOf(subjectId);
+  if (!c) return null;
+  const pastDates = [], futureDates = [];
+  (HACKERS_LECTURES || []).forEach(e => {
+    if (e[2] !== subjectId) return;
+    if (e[0] <= TODAY) { if (pastDates.indexOf(e[0]) < 0) pastDates.push(e[0]); }
+    else if (futureDates.indexOf(e[0]) < 0) futureDates.push(e[0]);
+  });
+  pastDates.sort(); futureDates.sort();
+  if (!futureDates.length) return null;
+  const perClass = pastDates.length ? (c.lectures.length / pastDates.length) : 3;
+  const needSessions = Math.max(1, Math.ceil(remaining / Math.max(0.5, perClass)));
+  if (needSessions <= futureDates.length) return futureDates[needSessions - 1];
+  const gaps = [];
+  for (let i = 1; i < futureDates.length; i++) gaps.push(diffDays(futureDates[i - 1], futureDates[i]));
+  let gap = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 3;
+  gap = Math.max(1, gap);
+  return addDays(futureDates[futureDates.length - 1], (needSessions - futureDates.length) * gap);
 }
-function focusSelection() {
-  const opts = focusPeriodOptions();
-  if (focusTimer && focusTimer.periodNo != null) {
-    const o = opts.find(x => String(x.n) === String(focusTimer.periodNo));
-    if (o) return { periodNo: o.n, subjectId: o.subjectId, content: focusTimer.content || o.task, label: o.label, sub: o.sub || '' };
-    return { periodNo: focusTimer.periodNo, subjectId: focusTimer.subjectId || 'tax', content: focusTimer.content || '', label: focusTimer.periodNo + '교시', sub: '' };
+function paceSubjectForecast(subjectId) {
+  const c = curriculumOf(subjectId);
+  if (!c) return null;
+  const lecs = c.lectures || [];
+  const latest = curriculumLatestNo(subjectId);
+  const total = Number(c.total) || latest;
+  const remaining = Math.max(0, total - latest);
+  const mins = lecs.reduce((a, l) => a + (Number(l.minutes) || 0), 0);
+  const avgMin = lecs.length && mins > 0 ? mins / lecs.length : PACE_DEFAULT_MIN_PER_LEC;
+  const fastMinutes = remaining * avgMin / PACE_SPEED;
+  const weeklyMinutes = remaining > 0 ? paceWeeklyMinutes(subjectId) : 0;
+  const paceDays = (remaining > 0 && weeklyMinutes > 0) ? Math.ceil(fastMinutes / weeklyMinutes * 7) : null;
+  const paceDate = paceDays == null ? null : addDays(TODAY, paceDays);
+  const uploadDate = paceUploadFinish(subjectId, remaining);
+  let eta = TODAY;
+  if (remaining > 0) {
+    const cands = [paceDate, uploadDate].filter(Boolean).sort();
+    eta = cands.length ? cands[cands.length - 1] : null;
   }
-  if (focusTimer && focusTimer.periodNo == null) {
-    const sub = getSubject(focusTimer.subjectId || 'tax');
-    return { periodNo: null, subjectId: sub.id, content: focusTimer.content || (sub.name + ' 집중'), label: sub.name, sub: '과목 집중' };
-  }
-  if (focusSelSubject) {
-    const sub = getSubject(focusSelSubject);
-    return { periodNo: null, subjectId: sub.id, content: sub.name + ' 집중', label: sub.name, sub: '과목 선택' };
-  }
-  const pick = (focusSelPeriod != null && opts.find(x => String(x.n) === String(focusSelPeriod))) || focusCurrentPeriod();
-  if (pick) return { periodNo: pick.n, subjectId: pick.subjectId, content: pick.task, label: pick.label, sub: pick.sub || '' };
-  return { periodNo: null, subjectId: 'tax', content: '세법 집중', label: '세법', sub: '' };
+  const marginDays = eta ? diffDays(eta, PACE_EXAM_DATE) : null;
+  return { id: subjectId, name: LECTURE_SUBJECT_LABEL[subjectId] || getSubject(subjectId).name,
+    instructor: HIGHLIGHT_INSTRUCTOR[subjectId] || '', color: getSubject(subjectId).color,
+    total, uploaded: lecs.length, latest, remaining, avgMin: Math.round(avgMin), fastMinutes,
+    weeklyMinutes: Math.round(weeklyMinutes), paceDays, paceDate, uploadDate, eta, marginDays,
+    progressPct: total ? Math.min(100, Math.round(latest / total * 100)) : 0 };
 }
-function ensureFocusTick() {
-  if (focusTimer && focusTimer.running) {
-    if (!focusTickHandle) focusTickHandle = setInterval(focusTick, 500);
-  } else if (focusTickHandle) { clearInterval(focusTickHandle); focusTickHandle = null; }
+function paceForecast() {
+  const exam = PACE_EXAM_DATE;
+  const dday = diffDays(TODAY, exam);
+  const subjects = PACE_PLAN_IDS.map(paceSubjectForecast).filter(Boolean);
+  const pendingRows = PACE_SCHEDULE_IDS.map(id => {
+    const dates = (HACKERS_LECTURES || []).filter(e => e[2] === id).map(e => e[0]).sort();
+    return { id, name: LECTURE_SUBJECT_LABEL[id] || getSubject(id).name,
+      instructor: HIGHLIGHT_INSTRUCTOR[id] || '', lastDate: dates.length ? dates[dates.length - 1] : null };
+  });
+  const etas = subjects.map(s => s.eta).filter(Boolean).sort();
+  const firstPassDate = etas.length ? etas[etas.length - 1] : null;
+  const marginDays = firstPassDate ? diffDays(firstPassDate, exam) : null;
+  const totalDays = Math.max(1, dday);
+  const finalDays = Math.min(PACE_FINAL_DAYS, totalDays);
+  const finalStart = addDays(exam, -finalDays);
+  const shortageDays = firstPassDate ? Math.max(0, diffDays(finalStart, firstPassDate)) : 0;
+  let r1Days = firstPassDate ? Math.max(0, diffDays(TODAY, firstPassDate)) : 0;
+  if (shortageDays > 0) r1Days = Math.max(0, totalDays - finalDays);
+  else r1Days = Math.min(r1Days, Math.max(0, totalDays - finalDays));
+  const r2Days = Math.max(0, totalDays - r1Days - finalDays);
+  return { today: TODAY, exam, dday, totalDays, finalDays, finalStart, firstPassDate, marginDays,
+    shortageDays, r1Days, r2Days, review2End: addDays(TODAY, r1Days + r2Days), subjects, pendingRows };
 }
-function focusTick() {
-  if (!focusTimer) { ensureFocusTick(); return; }
-  const el = focusElapsedMs();
-  const clock = $('focusClock');
-  if (clock) {
-    clock.textContent = focusTimer.mode === 'pomodoro'
-      ? focusFormat(Math.max(0, focusTimer.targetMin * 60000 - el)) : focusFormat(el);
-  }
-  const bar = $('focusBarFill');
-  if (bar) {
-    const denom = focusTimer.mode === 'pomodoro' ? Math.max(1, focusTimer.targetMin * 60000) : 50 * 60000;
-    bar.style.width = Math.min(100, Math.round(el / denom * 100)) + '%';
-  }
-  if (focusTimer.mode === 'pomodoro' && el >= focusTimer.targetMin * 60000) focusFinish(true);
-}
-function renderFocusTimer() {
-  const body = $('focusTimerBody');
+function renderPaceForecast() {
+  const body = $('paceForecastBody');
   if (!body) return;
-  const opts = focusPeriodOptions();
-  const sel = focusSelection();
-  const mode = focusTimer ? focusTimer.mode : focusMode;
-  const targetMin = focusTimer ? focusTimer.targetMin : focusTargetMin;
-  const elapsed = focusElapsedMs();
-  const running = !!(focusTimer && focusTimer.running);
-  const paused = !!(focusTimer && !focusTimer.running);
-  const isPomo = mode === 'pomodoro';
-  const clockMs = isPomo ? Math.max(0, targetMin * 60000 - elapsed) : elapsed;
-  const denom = isPomo ? Math.max(1, targetMin * 60000) : 50 * 60000;
-  const pct = Math.min(100, Math.round(elapsed / denom * 100));
-  const selectedPeriod = focusTimer ? focusTimer.periodNo : (focusSelSubject ? null : (sel.periodNo != null ? sel.periodNo : null));
-  const selectedSubject = focusTimer ? (focusTimer.periodNo == null ? focusTimer.subjectId : null) : focusSelSubject;
-  const modeBtn = (m, label) => {
-    const on = m === 'stopwatch' ? !isPomo : (isPomo && Number(m.slice(8)) === targetMin);
-    return '<button type="button" class="focus-chip' + (on ? ' on' : '') + '" data-focus-mode="' + m + '">' + label + '</button>';
-  };
-  let html = '<div class="focus-modes">' + modeBtn('stopwatch', '스톱워치') + modeBtn('pomodoro25', '뽀모도로 25') + modeBtn('pomodoro50', '뽀모도로 50') + '</div>';
-  html += '<div class="focus-targets" role="group" aria-label="오늘 교시 선택">' +
-    opts.map(o => '<button type="button" class="focus-chip' + ((!selectedSubject && String(selectedPeriod) === String(o.n)) ? ' on' : '') +
-      '" data-focus-period="' + escapeHtml(String(o.n)) + '">' + escapeHtml(o.label) + ' · ' + escapeHtml(blockShortText(String(o.task || '').replace(/^\s*\d+교시\s*/, ''), 22)) + '</button>').join('') +
-    '</div>';
-  html += '<div class="focus-targets" role="group" aria-label="과목 선택">' +
-    getAllSubjects().map(s => '<button type="button" class="focus-chip' + (selectedSubject === s.id ? ' on' : '') +
-      '" data-focus-subject="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</button>').join('') +
-    '</div>';
-  html += '<div class="focus-clock-row"><span class="focus-clock' + (isPomo ? ' pomo' : '') + (running ? ' run' : '') + '" id="focusClock">' +
-    focusFormat(clockMs) + '</span><span class="focus-mode-note">' + (isPomo ? '뽀모도로 ' + targetMin + '분' : '스톱워치') +
-    (running ? ' · 집중 중' : (paused ? ' · 멈춤' : '')) + '</span></div>';
-  html += '<div class="rf-progress"><i id="focusBarFill" style="width:' + pct + '%;background:' + (isPomo ? 'var(--danger)' : 'var(--accent)') + '"></i></div>';
-  html += '<div class="focus-sub">' + escapeHtml(sel.content) + (sel.sub ? ' · ' + escapeHtml(sel.sub) : '') + '</div>';
-  html += '<div class="focus-actions">';
-  if (!focusTimer) html += '<button type="button" class="btn primary" data-focus-act="start">집중 시작</button>';
-  else if (running) html += '<button type="button" class="btn" data-focus-act="pause">일시정지</button><button type="button" class="btn dark" data-focus-act="finish">집중 종료 · 기록 저장</button>';
-  else html += '<button type="button" class="btn primary" data-focus-act="resume">계속하기</button><button type="button" class="btn dark" data-focus-act="finish">집중 종료 · 기록 저장</button><button type="button" class="btn" data-focus-act="discard">버리기</button>';
-  html += '</div>';
-  if (running) html += '<div class="small muted" style="margin-top:6px">진행 중에는 교시·과목을 바꿀 수 없어요. 일시정지 후 바꿔 주세요.</div>';
-  if (focusSavedNote) html += '<div class="focus-saved">' + escapeHtml(focusSavedNote) + '</div>';
-  html += '<div class="small muted" style="margin-top:6px">오늘 누적 ' + formatShortTime(minutesOn(TODAY)) + ' · 종료하면 오늘 공부 기록에 바로 저장돼요.</div>';
-  if ($('focusTodayTag')) $('focusTodayTag').textContent = '오늘 ' + formatShortTime(minutesOn(TODAY));
+  const f = paceForecast();
+  if ($('paceDday')) $('paceDday').textContent = String(Math.max(0, f.dday));
+  if ($('paceExamTag')) $('paceExamTag').textContent = '~' + paceShortDate(f.exam);
+  if (!f.subjects.length) { body.innerHTML = '<p class="empty">내장된 커리큘럼이 없어 완강 예측을 계산할 수 없어요.</p>'; return; }
+  const fmtHours = m => m >= 60 ? (m / 60).toFixed(1) + 'h' : Math.round(m) + '분';
+  let html = '';
+  if (f.firstPassDate) {
+    const dLeft = Math.max(0, diffDays(TODAY, f.firstPassDate));
+    html += '<div class="pace-hero"><span class="pace-hero-label">1회독 완강 예상</span>' +
+      '<b class="pace-hero-date">' + paceShortDate(f.firstPassDate) + '</b>' +
+      '<span class="pace-hero-sub">D-' + dLeft + ' · 시험까지 ' +
+      (f.marginDays >= 0 ? '여유 ' + f.marginDays + '일' : Math.abs(f.marginDays) + '일 부족') + '</span></div>';
+    html += '<div class="pace-tl" role="img" aria-label="D-' + f.dday + ' 역산 회독 로드맵: 1회독 ' + f.r1Days +
+      '일, 2회독 ' + f.r2Days + '일, 파이널 모의고사 ' + f.finalDays + '일">' +
+      (f.r1Days > 0 ? '<i class="seg-r1" style="flex:' + f.r1Days + ' 1 0"></i>' : '') +
+      (f.r2Days > 0 ? '<i class="seg-r2" style="flex:' + f.r2Days + ' 1 0"></i>' : '') +
+      '<i class="seg-fin" style="flex:' + f.finalDays + ' 1 0"></i></div>';
+    html += '<div class="pace-tl-legend">' +
+      '<div class="lg-r1"><b><i></i>1회독</b><span>~' + paceShortDate(f.firstPassDate) + ' · ' + f.r1Days + '일</span></div>' +
+      '<div class="lg-r2"><b><i></i>2회독</b><span>~' + paceShortDate(f.finalStart) + ' · ' + f.r2Days + '일</span></div>' +
+      '<div class="lg-fin"><b><i></i>파이널 모의고사</b><span>~' + paceShortDate(f.exam) + ' · ' + f.finalDays + '일</span></div>' +
+      '</div>';
+    if (f.shortageDays > 0) html += '<p class="pace-short-note">1회독 완강이 파이널 시작(' + paceShortDate(f.finalStart) +
+      ')보다 ' + f.shortageDays + '일 늦어요. 2회독 시간이 부족하니 지금 페이스를 올려야 해요.</p>';
+  }
+  html += '<div class="pace-rows">' + f.subjects.map(s => {
+    const marginTxt = s.marginDays == null ? '' : (s.marginDays >= 0 ? '여유 ' + s.marginDays + '일' : Math.abs(s.marginDays) + '일 부족');
+    return '<div class="pace-row" data-pace-sub="' + escapeHtml(s.id) + '">' +
+      '<div class="pace-row-head"><span class="pace-row-dot" style="background:' + s.color + '"></span>' +
+      '<span class="pace-row-name">' + escapeHtml(s.name) + (s.instructor ? ' · ' + escapeHtml(s.instructor) : '') +
+      ' <span class="muted">' + s.latest + '/' + s.total + '강</span></span>' +
+      '<span class="pace-row-eta">' + (s.remaining > 0 ? paceShortDate(s.eta) : '완강') + '</span></div>' +
+      '<div class="pace-row-meta">' + (s.remaining > 0
+        ? '남은 ' + s.remaining + '강 · 1.5배속 ' + fmtHours(s.fastMinutes) : '남은 강의 없음') +
+        (marginTxt ? ' · <b class="pace-row-margin ' + (s.marginDays >= 0 ? 'ok' : 'short') + '">' + marginTxt + '</b>' : '') + '</div>' +
+      '<div class="bar-track"><span class="bar-fill" style="display:block;width:' + s.progressPct + '%;background:' + s.color + '"></span></div>' +
+      '<div class="pace-row-foot">' +
+        '<span>주간 학습 ' + (s.weeklyMinutes > 0 ? (s.weeklyMinutes / 60).toFixed(1) + 'h' : '기록 없음') +
+          (s.paceDate ? ' → ' + paceShortDate(s.paceDate) : '') + '</span>' +
+        '<span>' + (s.uploadDate ? '업로드 예상 ' + paceShortDate(s.uploadDate) : '업로드 일정 없음') + '</span>' +
+      '</div></div>';
+  }).join('') + '</div>';
+  if (f.pendingRows.length) {
+    html += '<p class="pace-extra">커리큘럼 미연동 · ' + f.pendingRows.map(p => escapeHtml(p.name) + (p.instructor ? ' ' + escapeHtml(p.instructor) : '') +
+      (p.lastDate ? ' (~' + paceShortDate(p.lastDate) + ')' : '')).join(' · ') + '</p>';
+  }
+  html += '<button type="button" class="pace-more" data-action="go-curriculum">탐색 탭 커리큘럼 진행 전체 보기 ›</button>';
   body.innerHTML = html;
-  ensureFocusTick();
-  if (running) focusTick();
-}
-function focusSetMode(m) {
-  if (focusTimer && focusTimer.running) { showToast('타이머를 멈춘 뒤 바꿔 주세요.'); return; }
-  if (focusTimer) { focusTimer = null; focusSave(); }
-  focusMode = m === 'stopwatch' ? 'stopwatch' : 'pomodoro';
-  if (m === 'pomodoro50') focusTargetMin = 50;
-  else if (m === 'pomodoro25') focusTargetMin = 25;
-  focusSavedNote = '';
-  renderFocusTimer();
-}
-function focusPickPeriod(n) {
-  if (focusTimer && focusTimer.running) { showToast('타이머를 멈춘 뒤 바꿔 주세요.'); return; }
-  focusTimer = null; focusSave(); ensureFocusTick();
-  focusSelPeriod = String(n); focusSelSubject = null; focusSavedNote = '';
-  renderFocusTimer();
-}
-function focusPickSubject(id) {
-  if (focusTimer && focusTimer.running) { showToast('타이머를 멈춘 뒤 바꿔 주세요.'); return; }
-  focusTimer = null; focusSave(); ensureFocusTick();
-  focusSelSubject = id; focusSelPeriod = null; focusSavedNote = '';
-  renderFocusTimer();
-}
-function focusStart() {
-  const sel = focusSelection();
-  focusTimer = { mode: focusMode, targetMin: focusTargetMin || 25, startedAt: Date.now(), accumMs: 0, running: true,
-    periodNo: focusSelSubject ? null : sel.periodNo, subjectId: sel.subjectId, content: sel.content, date: TODAY };
-  focusSavedNote = '';
-  focusSave(); ensureFocusTick(); renderFocusTimer();
-  showToast((focusMode === 'pomodoro' ? '뽀모도로 ' + focusTimer.targetMin + '분' : '스톱워치') + ' 시작 · ' + sel.label);
-}
-function focusPauseToggle() {
-  if (!focusTimer) return;
-  if (focusTimer.running) {
-    focusTimer.accumMs = focusElapsedMs(); focusTimer.running = false; focusTimer.startedAt = 0;
-  } else {
-    focusTimer.running = true; focusTimer.startedAt = Date.now();
-  }
-  focusSave(); ensureFocusTick(); renderFocusTimer();
-}
-function focusFinish(saveIt) {
-  if (!focusTimer) return;
-  const elapsed = focusElapsedMs();
-  const t = focusTimer;
-  focusTimer = null; focusSave(); ensureFocusTick();
-  if (saveIt === false) { focusSavedNote = ''; renderFocusTimer(); return; }
-  if (elapsed < 30000) { focusSavedNote = ''; renderFocusTimer(); showToast('30초 이상 집중하면 기록에 저장돼요.'); return; }
-  const mins = Math.max(1, Math.round(elapsed / 60000));
-  const date = (t.date && t.date <= TODAY) ? t.date : TODAY;
-  const subjectId = t.subjectId || 'tax';
-  const content = String(t.content || (getSubject(subjectId).name + ' 집중')).slice(0, 90);
-  const logId = uid('l');
-  state.logs.push({ id: logId, date, subjectId, durationMinutes: mins, content, level: 3, reflection: '', source: 'focus-timer' });
-  state.selectedDate = date; state.weekStart = getMondayOfWeek(date);
-  saveState();
-  focusSavedNote = '오늘 기록에 ' + formatShortTime(mins) + ' 저장 · ' + getSubject(subjectId).name + ' (오늘 누적 ' + formatShortTime(minutesOn(date)) + ')';
-  renderAll();
-  showToast('집중 ' + formatShortTime(mins) + ' · ' + getSubject(subjectId).name + ' 기록에 저장했어요');
-}
-function startFocusForCurrentPeriod(autoStart) {
-  const p = focusCurrentPeriod();
-  if (focusTimer && focusTimer.running) {
-    showToast('이미 집중 타이머가 돌고 있어요.');
-  } else {
-    focusTimer = null; focusSave(); ensureFocusTick();
-    focusSelSubject = null; focusSelPeriod = p ? String(p.n) : null;
-    focusMode = 'stopwatch'; focusTargetMin = 25; focusSavedNote = '';
-    if (autoStart !== false && p) focusStart(); else renderFocusTimer();
-  }
-  if (view !== 'home') switchView('home'); else renderFocusTimer();
-  setTimeout(() => { try { const c = $('focusTimerCard'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 80);
 }
 /* ===== 홈 ===== */
 function bannerVisibleCount() { return 1; }
@@ -9500,7 +9500,7 @@ function todayBlockListInner() {
   const reviewChecks = (limit) => {
     const out = reviewList.slice(0, limit).map(r => ({
       id: r.id, title: planReviewTitle(r),
-      sub: reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
+      sub: (reviewUrgency(r).label ? reviewUrgency(r).label + ' · ' : '') + reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
         (r.nextReviewDate < TODAY ? ' · ' + diffDays(r.nextReviewDate, TODAY) + '일 밀림' : '')
     }));
     reviewsDoneTodayList().slice(0, 2).forEach(r => {
@@ -9795,7 +9795,7 @@ function renderHomeTimetable() {
    직전에 맨 위에 보이던 카드가 곧바로 또 맨 위에 오지는 않게 보정한다.
    스토리 줄은 항상 맨 위에 고정한다. 순서는 메모리에만 둬서 앱을 새로 열면
    기본 순서로 돌아간다. */
-const HOME_FEED_CARD_IDS = ['todayPlanCard', 'homeTimetablePost', 'focusTimerCard', 'coachFeedList', 'reviewFirstCard', 'homeDueCard', 'bannerPost', 'homeRecordsCard'];
+const HOME_FEED_CARD_IDS = ['todayPlanCard', 'homeTimetablePost', 'paceForecastCard', 'coachFeedList', 'reviewFirstCard', 'homeDueCard', 'bannerPost', 'homeRecordsCard'];
 let coachFeedPerm = null;
 function homeFeedFirstVisibleId(els) {
   for (let i = 0; i < els.length; i++) {
@@ -9981,7 +9981,7 @@ function renderHome() {
 
   /* 학원 강의 (오늘·내일 + 업로드 시차) */
   renderHomeLectures();
-  renderFocusTimer();
+  renderPaceForecast();
 }
 function renderReviewFirst() {
   const card = $('reviewFirstCard'), body = $('reviewFirstBody'), badge = $('rfBadge'), hint = $('queueOrderHint');
@@ -9999,6 +9999,8 @@ function renderReviewFirst() {
     '<span>오늘 완료 <b>' + st.doneMinutes + ' / ' + st.goalMinutes + '분</b></span>' +
     (st.overdue.length ? '<span>밀림 <b>' + st.overdue.length + '건</b>' +
       (st.maxOverdue ? ' (최대 ' + st.maxOverdue + '일)' : '') + '</span>' : '') +
+    (st.urgentCount ? '<span class="urg-stat">긴급 <b>' + st.urgentCount + '건</b></span>' : '') +
+    (st.warnCount ? '<span class="warn-stat">주의 <b>' + st.warnCount + '건</b></span>' : '') +
     (st.dueToday.length ? '<span>오늘 예정 <b>' + st.dueToday.length + '건</b></span>' : '') +
     '</div>' +
     '<div class="rf-progress"><i class="' + (goalMet ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>';
@@ -10643,7 +10645,7 @@ function subjectSheetHtml(subjectId) {
       return '<div class="sheet-rev"><button type="button" class="rev-check" data-rev-toggle="' + escapeHtml(r.id) +
         '" aria-label="' + escapeHtml(planReviewTitle(r)) + ' 복습 완료 체크"></button>' +
         '<div class="grow" style="min-width:0"><div style="font-size:13.5px;font-weight:800">' + escapeHtml(reviewDisplayTitle(r)) + '</div>' +
-        '<div class="small muted">' + reviewStageLabel(r) + ' · ' + (late > 0 ? late + '일 밀림' : '오늘') + ' · 약 ' + reviewEstimatedMinutes(r) + '분</div></div></div>';
+        '<div class="small muted">' + reviewUrgencyBadgeHtml(r) + ' ' + reviewStageLabel(r) + ' · ' + (late > 0 ? late + '일 밀림' : '오늘') + ' · 약 ' + reviewEstimatedMinutes(r) + '분</div></div></div>';
     }).join('') + (s.due.length > 4 ? '<p class="small muted" style="margin:8px 0 0">외 ' + (s.due.length - 4) + '건은 복습 탭에서 확인하세요.</p>' : '')
     : '<p class="empty">오늘 할 복습이 없어요.</p>';
   html += '</div>';
@@ -10653,8 +10655,7 @@ function subjectSheetHtml(subjectId) {
     '<div class="small muted">' + fmtDateKo(l.date) + '</div></div><span class="bold">' + formatShortTime(l.durationMinutes) + '</span></div>').join('')
     : '<p class="empty">아직 기록이 없어요.</p>') + '</div>';
   html += '<div class="sheet-actions">' +
-    '<button type="button" class="btn primary" data-sheet-story="' + escapeHtml(subjectId) + '">스토리로 보기</button>' +
-    '<button type="button" class="btn" data-sheet-focus="' + escapeHtml(subjectId) + '">집중 타이머</button></div>';
+    '<button type="button" class="btn primary" data-sheet-story="' + escapeHtml(subjectId) + '">스토리로 보기</button></div>';
   return html;
 }
 function heatLevel(mins) {
@@ -10858,11 +10859,12 @@ function reviewItemHtml(r, compact) {
     ? '<span class="tag due">많이 밀림 · 완료해도 짧은 간격으로 한 번 더</span>' : '';
   const estMinutes = reviewEstimatedMinutes(r);
   const estTag = estMinutes ? '<span class="tag">예상 ' + estMinutes + '분</span>' : '';
+  const urgencyBadge = reviewUrgencyBadgeHtml(r);
   return '<div class="rev-item">' +
     '<button type="button" class="rev-check' + (r.status === 'done' ? ' done' : '') + '" data-rev-toggle="' + escapeHtml(r.id) + '" aria-label="완료 토글">' + (r.status === 'done' ? '✓' : '') + '</button>' +
     '<div class="grow"><div class="bold" style="font-size:14px;' + (r.status === 'done' ? 'text-decoration:line-through;color:var(--faint)' : '') + '">' + escapeHtml(reviewDisplayTitle(r)) + '</div>' +
     '<div class="small muted">' + escapeHtml(sub.name) + (r.memo ? ' · ' + escapeHtml(r.memo) : '') + '</div>' +
-    '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + kindTag + dateTag + estTag + urgencyTag + '</div></div>' +
+    '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + urgencyBadge + kindTag + dateTag + estTag + urgencyTag + '</div></div>' +
     (compact ? '' : '<div style="flex-shrink:0;text-align:right">' +
       (r.liteArchived ? '<button type="button" class="mini-btn" data-action="unarchive-review" data-rev-id="' + escapeHtml(r.id) + '">보관 해제</button>' : '') +
       (r.status === 'pending' && !r.liteArchived ? '<button type="button" class="mini-btn" data-rev-snooze="' + escapeHtml(r.id) + '">+3일</button>' : '') +
@@ -10877,6 +10879,8 @@ function renderReviewSummary() {
     '<div class="rf-stats" style="margin:0">' +
     '<span>오늘 완료 <b>' + st.doneMinutes + ' / ' + st.goalMinutes + '분</b></span>' +
     (st.overdue.length ? '<span>밀림 <b>' + st.overdue.length + '건</b></span>' : '') +
+    (st.urgentCount ? '<span class="urg-stat">긴급 <b>' + st.urgentCount + '건</b></span>' : '') +
+    (st.warnCount ? '<span class="warn-stat">주의 <b>' + st.warnCount + '건</b></span>' : '') +
     '</div>' + reviewGoalPillsHtml() + redistributeButtonHtml(st);
 }
 function renderReview() {
@@ -11757,11 +11761,6 @@ function initEvents() {
     const q = e.target.closest('[data-dm-quick]');
     if (!q) return;
     const target = q.dataset.dmQuick;
-    if (target === 'focus') {
-      closeDm(); navReplaceNext = true;
-      startFocusForCurrentPeriod(true);
-      return;
-    }
     if (target === 'review-check') { dmQuickReviewCheck(); return; }
     closeDm();
     navReplaceNext = true;
@@ -11844,36 +11843,10 @@ function initEvents() {
       openSubjectStory(sheetStory.dataset.sheetStory);
       return;
     }
-    const sheetFocus = e.target.closest('[data-sheet-focus]');
-    if (sheetFocus) {
-      closeModal('highlightModal');
-      navReplaceNext = true;
-      focusSelSubject = sheetFocus.dataset.sheetFocus; focusSelPeriod = null;
-      focusTimer = null; focusSave(); ensureFocusTick(); focusSavedNote = '';
-      switchView('home');
-      renderFocusTimer();
-      setTimeout(() => { try { $('focusTimerCard').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) {} }, 80);
-      return;
-    }
     const heatDay = e.target.closest('[data-heat-day]');
     if (heatDay) { heatSelDate = heatDay.dataset.heatDay; renderStudyHeat(); return; }
     const dmGo = e.target.closest('[data-dm-goto]');
     if (dmGo) { closeDm(); navReplaceNext = true; switchView(dmGo.dataset.dmGoto); return; }
-    const fMode = e.target.closest('[data-focus-mode]');
-    if (fMode) { focusSetMode(fMode.dataset.focusMode); return; }
-    const fPeriod = e.target.closest('[data-focus-period]');
-    if (fPeriod) { focusPickPeriod(fPeriod.dataset.focusPeriod); return; }
-    const fSubject = e.target.closest('[data-focus-subject]');
-    if (fSubject) { focusPickSubject(fSubject.dataset.focusSubject); return; }
-    const fAct = e.target.closest('[data-focus-act]');
-    if (fAct) {
-      const a = fAct.dataset.focusAct;
-      if (a === 'start') focusStart();
-      else if (a === 'pause' || a === 'resume') focusPauseToggle();
-      else if (a === 'finish') focusFinish(true);
-      else if (a === 'discard') focusFinish(false);
-      return;
-    }
     const logMemo = e.target.closest('[data-log-memo]');
     if (logMemo) { openLogMemoModal(logMemo.dataset.logMemo); return; }
     const editLog = e.target.closest('[data-edit-log]');
@@ -12030,6 +12003,9 @@ function initEvents() {
       try { window.scrollTo(0, 0); } catch (e) {}
     } else if (a === 'go-calendar') {
       switchView('more', { profTab: 'monthly', detail: true });
+    } else if (a === 'go-curriculum') {
+      switchView('explore');
+      setTimeout(() => { try { const el = $('exploreCurriculum'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) {} }, 80);
     } else if (a === 'go-review') {
       switchView('review');
     } else if (a === 'add-review') {
@@ -12188,7 +12164,7 @@ function initEvents() {
     if (document.visibilityState === 'visible') {
       const nowToday = formatDateISO(new Date());
       if (nowToday !== TODAY) { TODAY = nowToday; renderAll(); }
-      ensureDmToday(); renderDmBadge(); renderFocusTimer();
+      ensureDmToday(); renderDmBadge(); renderPaceForecast();
       syncWithGist(false);
     }
   });
@@ -12198,7 +12174,6 @@ function initEvents() {
    본문 표시와 렌더링을 먼저 하고, 배너 사진 초기화는 마지막에 격리해서 실행.
    어느 단계가 실패해도 홈 본문은 이미 화면에 떠 있어야 함. */
 safeStep('cleanupLegacyStorage', cleanupLegacyStorage);
-safeStep('focusLoad', focusLoad);
 safeStep('darkMode', () => document.documentElement.classList.toggle('dark', !!state.darkMode));
 safeStep('switchView', () => switchView(view));
 safeStep('initHistory', initHistory);
@@ -12226,15 +12201,14 @@ setInterval(() => { safeStep('periodTick', () => {
   const nowToday = formatDateISO(new Date());
   if (nowToday !== TODAY) { TODAY = nowToday; renderAll(); return; }
   ensureDmToday(); renderDmBadge();
-  if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); renderHomeBlockStories(); renderFocusTimer(); }
+  if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); renderHomeBlockStories(); renderPaceForecast(); }
   if (view === 'more') { renderProfileGrids(); renderStudyHeat(); }
 }); }, 60000);
 
 /* 테스트·점검용 노출 */
 window.__lite = {
   get state() { return state; },
-  focusState: () => ({ timer: focusTimer, elapsedMs: focusElapsedMs(), selection: focusSelection(), options: focusPeriodOptions(), savedNote: focusSavedNote, mode: focusMode, targetMin: focusTargetMin }),
-  focusStart, focusPauseToggle, focusFinish, focusSetMode, focusPickPeriod, focusPickSubject, startFocusForCurrentPeriod, renderFocusTimer, focusTick, focusPeriodOptions, focusCurrentPeriod, focusSelection,
+  paceForecast, paceSubjectForecast, paceWeeklyMinutes, paceUploadFinish, renderPaceForecast, reviewUrgency, reviewUrgencyBadgeHtml,
   subjectSheetHtml, subjectSheetStats, renderStudyHeat, heatLevel, dmReviewPanelHtml, dmQuickReviewCheck, dmMsgVisibleAt, dmVisibleLog, openSubjectHighlightSheet: openHighlightSheet,
   addQueueItem, applyStudyQueueToYptDrafts, consumeStudyQueueForSubjects,
   detectCtaSubjectId, switchView, handleBottomNavTap, saveState, renderAll, snapshotLocalState, sanitizeStateForSnapshot, cleanupLegacyStorage, persistMainState,
