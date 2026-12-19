@@ -1266,31 +1266,6 @@ html.dark nav.bottom{box-shadow:0 8px 24px rgba(0,0,0,.55),0 1px 4px rgba(0,0,0,
 .rf-stats .urg-stat,.rf-stats .urg-stat b{color:var(--danger)}
 .rf-stats .warn-stat,.rf-stats .warn-stat b{color:#b45309}
 html.dark .rf-stats .warn-stat,html.dark .rf-stats .warn-stat b{color:#fbbf24}
-/* ===== 학습 히트맵 (프로필) ===== */
-.heat-7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 4px}
-.heat-day{border-radius:12px;padding:8px 2px 6px;background:var(--fill);color:var(--text);min-height:62px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.heat-day .hd{font-size:11px;font-weight:800;color:var(--muted)}
-.heat-day .hm{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-.heat-day .hv{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
-.heat-day.today,.heat-cell.today{outline:2px solid var(--accent);outline-offset:-2px}
-.heat-day.sel,.heat-cell.sel{outline:2px solid var(--text);outline-offset:-2px}
-.heat-grid{display:grid;grid-template-columns:repeat(var(--heat-cols,6),1fr);gap:6px;margin:12px auto 0;max-width:560px}
-.heat-week{display:grid;grid-template-rows:repeat(7,1fr);gap:6px}
-.heat-cell{aspect-ratio:1/1;border-radius:9px;background:var(--fill);font-size:10px;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;min-width:0;padding:0;font-variant-numeric:tabular-nums}
-.heat-day.lv1,.heat-cell.lv1{background:rgba(0,0,0,.08)}
-.heat-day.lv2,.heat-cell.lv2{background:rgba(0,0,0,.18)}
-.heat-day.lv3,.heat-cell.lv3{background:rgba(0,0,0,.36);color:#fff}
-.heat-day.lv4,.heat-cell.lv4{background:rgba(0,0,0,.58);color:#fff}
-.heat-day.lv5,.heat-cell.lv5{background:rgba(0,0,0,.82);color:#fff}
-.heat-day.lv3 .hd,.heat-day.lv3 .hv,.heat-day.lv4 .hd,.heat-day.lv4 .hv,.heat-day.lv5 .hd,.heat-day.lv5 .hv{color:rgba(255,255,255,.78)}
-html.dark .heat-day.lv1,html.dark .heat-cell.lv1{background:rgba(255,255,255,.12)}
-html.dark .heat-day.lv2,html.dark .heat-cell.lv2{background:rgba(255,255,255,.24)}
-html.dark .heat-day.lv3,html.dark .heat-cell.lv3{background:rgba(255,255,255,.42);color:#111}
-html.dark .heat-day.lv4,html.dark .heat-cell.lv4{background:rgba(255,255,255,.66);color:#111}
-html.dark .heat-day.lv5,html.dark .heat-cell.lv5{background:rgba(255,255,255,.9);color:#111}
-html.dark .heat-day.lv3 .hd,html.dark .heat-day.lv3 .hv,html.dark .heat-day.lv4 .hd,html.dark .heat-day.lv4 .hv,html.dark .heat-day.lv5 .hd,html.dark .heat-day.lv5 .hv{color:rgba(0,0,0,.65)}
-.heat-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:10.5px;color:var(--faint);font-weight:700;margin-top:8px}
-.heat-legend i{width:14px;height:14px;border-radius:4px;aspect-ratio:auto;font-size:0}
 /* ===== 과목 하이라이트 시트 ===== */
 .sheet-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .sheet-stat{background:var(--fill);border-radius:14px;padding:11px 4px;text-align:center}
@@ -1502,10 +1477,6 @@ html.dark .heat-day.lv3 .hd,html.dark .heat-day.lv3 .hv,html.dark .heat-day.lv4 
       <button type="button" class="hl" data-archive="timetable" aria-label="Schedule 하이라이트 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">시간표</div></div><span>Schedule</span></button>
       <button type="button" class="hl" data-archive="story" aria-label="Stories 하이라이트 보기"><div class="hl-ring"><div class="hl-in" style="background:rgba(0,0,0,.06);color:var(--text)">스토리</div></div><span>Stories</span></button>
     </div>
-  </div>
-  <div class="card heat-card" id="studyHeatCard">
-    <div class="row post-head"><span class="post-av grad-blue">열</span><h2 class="grow">학습 히트맵</h2><span class="small muted" id="heatSelLabel"></span></div>
-    <div id="studyHeat"></div>
   </div>
 
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -9077,7 +9048,6 @@ function renderAll() {
   safeStep('renderWeekly', renderWeekly);
   safeStep('renderCalendar', renderCalendar);
   safeStep('renderProfileGrids', renderProfileGrids);
-  safeStep('renderStudyHeat', renderStudyHeat);
   safeStep('renderExplore', renderExplore);
   safeStep('renderReview', renderReview);
   safeStep('renderStats', renderStats);
@@ -10586,9 +10556,9 @@ function renderProfileGrids() {
   }).join('');
 }
 
-/* ===== 과목별 스토리 하이라이트 시트 + 주간 학습 히트맵 (2026-12-19) =====
+/* ===== 과목별 스토리 하이라이트 시트 (2026-12-19) =====
    프로필 하이라이트 원형 버튼을 누르면 과목 누적 시간·진도·대기 복습·최근 7일 분포를
-   깔끔한 시트로 보여주고, 프로필에는 최근 7일/6주 학습 히트맵을 둔다. */
+   깔끔한 시트로 보여준다. */
 function subjectSheetStats(subjectId) {
   const logs = (state.logs || []).filter(l => l.subjectId === subjectId);
   const total = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
@@ -10658,65 +10628,6 @@ function subjectSheetHtml(subjectId) {
   html += '<div class="sheet-actions">' +
     '<button type="button" class="btn primary" data-sheet-story="' + escapeHtml(subjectId) + '">스토리로 보기</button></div>';
   return html;
-}
-function heatLevel(mins) {
-  if (!mins) return 0;
-  if (mins < 60) return 1;
-  if (mins < 150) return 2;
-  if (mins < 270) return 3;
-  if (mins < 480) return 4;
-  return 5;
-}
-let heatSelDate = null;
-function renderStudyHeat() {
-  const el = $('studyHeat');
-  if (!el) return;
-  const monday = getMondayOfWeek(TODAY);
-  const days7 = [];
-  for (let i = 0; i < 7; i++) {
-    const d = addDays(monday, i);
-    days7.push({ date: d, mins: minutesOn(d) });
-  }
-  const weekTotal = days7.reduce((a, x) => a + x.mins, 0);
-  const weekCount = days7.reduce((a, x) => a + logsOn(x.date).length, 0);
-  const heatCols = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(min-width:768px)').matches) ? 9 : 6;
-  el.style.setProperty('--heat-cols', String(heatCols));
-  const weeks = [];
-  for (let w = heatCols - 1; w >= 0; w--) {
-    const ws = addDays(monday, -7 * w);
-    const cells = [];
-    for (let i = 0; i < 7; i++) {
-      const d = addDays(ws, i);
-      cells.push({ date: d, mins: minutesOn(d), future: d > TODAY });
-    }
-    weeks.push({ start: ws, cells });
-  }
-  const sel = heatSelDate || TODAY;
-  const selMins = minutesOn(sel);
-  const selSubs = [...new Set(logsOn(sel).map(l => l.subjectId))].map(id => getSubject(id).name).join(' · ');
-  let html = '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:2px">' +
-    '<span class="tag">이번 주 ' + formatShortTime(weekTotal) + '</span>' +
-    '<span class="tag">기록 ' + weekCount + '건</span>' +
-    '<span class="tag">' + escapeHtml(fmtDateKo(sel)) + ' · ' + formatShortTime(selMins) + (selSubs ? ' · ' + escapeHtml(selSubs) : '') + '</span></div>';
-  html += '<div class="heat-7">' + days7.map(d => {
-    const lv = heatLevel(d.mins);
-    return '<button type="button" class="heat-day lv' + lv + (d.date === TODAY ? ' today' : '') + (d.date === sel ? ' sel' : '') +
-      '" data-heat-day="' + d.date + '" aria-label="' + escapeHtml(fmtDateKo(d.date)) + ' ' + formatShortTime(d.mins) + '">' +
-      '<span class="hd">' + DOW[parseISO(d.date).getDay()] + '</span>' +
-      '<span class="hm">' + (d.mins ? formatShortTime(d.mins) : '·') + '</span>' +
-      '<span class="hv">' + parseISO(d.date).getDate() + '일</span></button>';
-  }).join('') + '</div>';
-  html += '<div class="heat-grid">' + weeks.map(wk => '<div class="heat-week">' + wk.cells.map(c => {
-    if (c.future) return '<span class="heat-cell" style="opacity:.25" aria-hidden="true"></span>';
-    const lv = heatLevel(c.mins);
-    return '<button type="button" class="heat-cell lv' + lv + (c.date === TODAY ? ' today' : '') + (c.date === sel ? ' sel' : '') +
-      '" data-heat-day="' + c.date + '" aria-label="' + escapeHtml(fmtDateKo(c.date)) + ' ' + formatShortTime(c.mins) + '">' +
-      parseISO(c.date).getDate() + '</button>';
-  }).join('') + '</div>').join('') + '</div>';
-  html += '<div class="heat-legend"><span>적음</span><i class="heat-cell lv0"></i><i class="heat-cell lv1"></i><i class="heat-cell lv2"></i>' +
-    '<i class="heat-cell lv3"></i><i class="heat-cell lv4"></i><i class="heat-cell lv5"></i><span>많음</span></div>';
-  el.innerHTML = html;
-  if ($('heatSelLabel')) $('heatSelLabel').textContent = fmtDateKo(sel) + ' ' + (selMins ? formatShortTime(selMins) : '기록 없음');
 }
 
 /* ===== 탐색: 기록 검색 + 학원 강의 일정 ===== */
@@ -11844,8 +11755,6 @@ function initEvents() {
       openSubjectStory(sheetStory.dataset.sheetStory);
       return;
     }
-    const heatDay = e.target.closest('[data-heat-day]');
-    if (heatDay) { heatSelDate = heatDay.dataset.heatDay; renderStudyHeat(); return; }
     const dmGo = e.target.closest('[data-dm-goto]');
     if (dmGo) { closeDm(); navReplaceNext = true; switchView(dmGo.dataset.dmGoto); return; }
     const logMemo = e.target.closest('[data-log-memo]');
@@ -12203,14 +12112,14 @@ setInterval(() => { safeStep('periodTick', () => {
   if (nowToday !== TODAY) { TODAY = nowToday; renderAll(); return; }
   ensureDmToday(); renderDmBadge();
   if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); renderHomeBlockStories(); renderPaceForecast(); }
-  if (view === 'more') { renderProfileGrids(); renderStudyHeat(); }
+  if (view === 'more') { renderProfileGrids(); }
 }); }, 60000);
 
 /* 테스트·점검용 노출 */
 window.__lite = {
   get state() { return state; },
   paceForecast, paceSubjectForecast, paceWeeklyMinutes, paceUploadFinish, renderPaceForecast, reviewUrgency, reviewUrgencyBadgeHtml,
-  subjectSheetHtml, subjectSheetStats, renderStudyHeat, heatLevel, dmReviewPanelHtml, dmQuickReviewCheck, dmMsgVisibleAt, dmVisibleLog, openSubjectHighlightSheet: openHighlightSheet,
+  subjectSheetHtml, subjectSheetStats, dmReviewPanelHtml, dmQuickReviewCheck, dmMsgVisibleAt, dmVisibleLog, openSubjectHighlightSheet: openHighlightSheet,
   addQueueItem, applyStudyQueueToYptDrafts, consumeStudyQueueForSubjects,
   detectCtaSubjectId, switchView, handleBottomNavTap, saveState, renderAll, snapshotLocalState, sanitizeStateForSnapshot, cleanupLegacyStorage, persistMainState,
   weeklyPlannerData, renderWeekly, captureWeeklyCalendar,
