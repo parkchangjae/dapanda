@@ -2128,38 +2128,291 @@ html.dark nav.bottom{background:rgba(28,28,30,.86)}
   #bannerPost .banner{flex:1;min-height:420px;height:auto;max-height:none;aspect-ratio:auto}
 }
 
+
+/* ============================================================
+   v3 — Apple HIG Large-Title Today Dashboard (2026-12-20)
+   다판다 플래너: 인스타그램 골격 완전 제거 · 대형 날짜 헤더 ·
+   글래스 브리핑 카드 · 4탭(오늘 / 복습·진도 / 코칭·메시지 / 내 기록)
+   Da Panda Planner 브랜드 · 복싱 글러브 판다 마스코트 유지
+   ============================================================ */
+html{scroll-padding-top:calc(118px + env(safe-area-inset-top))}
+
+/* ---------- Apple HIG Large-Title 헤더 ---------- */
+header.top.app-top{
+  padding-top:env(safe-area-inset-top);
+}
+.app-top .top-in{
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  padding:8px 14px 10px;min-height:0;
+}
+@media(min-width:768px){.app-top .top-in{padding:8px 20px 10px}}
+.hdr-row{display:flex;align-items:center;gap:8px;min-width:0}
+.hdr-row1{min-height:44px}
+.hdr-row2{justify-content:flex-start;gap:9px;margin-top:1px}
+.panda-badge{
+  width:36px;height:36px;border-radius:999px;flex-shrink:0;padding:0;overflow:hidden;
+  background:var(--card);border:0;box-shadow:0 0 0 2px var(--accent-strong),0 2px 8px rgba(16,185,129,.22);
+  display:flex;align-items:center;justify-content:center;
+}
+.panda-badge:active{transform:scale(.94)}
+.panda-badge img{width:100%;height:100%;object-fit:cover;display:block;border-radius:999px}
+.hdr-brandname{
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo",sans-serif;
+  font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+}
+.hdr-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pill-record{
+  min-height:44px;padding:0 14px;border-radius:999px;border:0;flex-shrink:0;
+  background:linear-gradient(180deg,#059669,#047857);color:#fff;
+  font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 4px 12px rgba(5,150,105,.26);display:inline-flex;align-items:center;gap:4px;
+}
+.pill-record:active{transform:scale(.95);filter:brightness(.96)}
+html.dark .pill-record{background:linear-gradient(180deg,#34D399,#10B981);color:#052E22;box-shadow:none}
+.hdr-gear{
+  width:44px;height:44px;border-radius:999px;flex-shrink:0;position:relative;
+  background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04);
+  display:flex;align-items:center;justify-content:center;color:var(--text);
+}
+html.dark .hdr-gear{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08);box-shadow:none}
+.hdr-gear svg{width:21px;height:21px}
+.hdr-gear:active{transform:scale(.93)}
+.hdr-gear .sync-dot{top:8px;right:8px}
+.hdr-date{
+  margin:0;font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.08;color:var(--text);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.dday-pill{
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1;
+  padding:6px 10px;border-radius:999px;color:#fff;
+  background:linear-gradient(180deg,#059669,#047857);
+  box-shadow:0 3px 10px rgba(5,150,105,.22);font-variant-numeric:tabular-nums;
+}
+html.dark .dday-pill{background:#34D399;color:#052E22;box-shadow:none}
+
+/* ---------- 뷰 공통 ---------- */
+section.view{padding-top:2px}
+.view-head{padding:10px 2px 2px}
+.view-title{margin:0 0 10px;font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.12;color:var(--text)}
+.ios-seg{
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;
+  background:var(--fill);border-radius:12px;padding:3px;margin:0 0 12px;
+}
+.ios-seg button{
+  min-height:40px;border-radius:9px;background:transparent;border:0;
+  color:var(--secondary);font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;white-space:nowrap;
+}
+.ios-seg button.on{
+  background:var(--card);color:var(--text);font-weight:800;
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);
+}
+html.dark .ios-seg button.on{background:#3A3A3C}
+
+/* ---------- 오늘: 글래스 브리핑 카드 (스토리 링 대체) ---------- */
+.brief-row{margin:8px 0 2px;min-width:0}
+.brief-scroll{
+  display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;
+  scrollbar-width:none;min-width:0;max-width:100%;-webkit-overflow-scrolling:touch;
+}
+.brief-scroll::-webkit-scrollbar{display:none}
+.brief-card{
+  flex:0 0 auto;width:132px;min-height:88px;padding:11px 12px 10px;
+  border-radius:16px;border:1px solid var(--glass-brd);
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 6px 18px rgba(0,0,0,.05);
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  text-align:left;color:var(--text);position:relative;overflow:hidden;
+  transition:transform .12s ease,box-shadow .2s ease;
+}
+html.dark .brief-card{box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3)}
+.brief-card:active{transform:scale(.965)}
+.bc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;color:var(--secondary);letter-spacing:-.01em;min-width:0}
+.bc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bc-dot{width:7px;height:7px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);flex-shrink:0;transition:background .2s,box-shadow .2s,opacity .2s}
+.brief-card.seen .bc-dot{background:var(--faint);box-shadow:none;opacity:.45}
+.brief-card.done .bc-dot{background:var(--accent-strong);box-shadow:0 0 0 3px var(--accent-soft)}
+.bc-value{display:block;font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.18;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
+.bc-value.brief-value-sm{font-size:17px;letter-spacing:-.02em}
+.bc-of{font-size:13.5px;font-weight:700;color:var(--secondary);letter-spacing:-.01em}
+.bc-sub{display:block;font-size:11px;font-weight:600;color:var(--secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bc-bar{display:block;height:4px;border-radius:999px;background:var(--fill);overflow:hidden;margin-top:7px}
+.bc-bar i{display:block;height:100%;border-radius:999px}
+@media(min-width:768px){.brief-card{width:112px}}
+
+/* ---------- 오늘: 코칭 브리핑 미리보기 1건 ---------- */
+.coach-preview{
+  border-color:rgba(16,185,129,.20);
+  background:linear-gradient(180deg,rgba(16,185,129,.055) 0%,var(--card) 88px);
+}
+html.dark .coach-preview{background:linear-gradient(180deg,rgba(16,185,129,.10) 0%,var(--card) 88px)}
+#homeCoachBody{display:flex;flex-direction:column;gap:11px;min-width:0}
+#homeCoachBody .coach-topbar{padding-bottom:9px}
+.cp-title{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.35;margin:0;color:var(--text);word-break:keep-all}
+.cp-body{
+  font-size:14px;line-height:1.6;color:var(--secondary);word-break:keep-all;white-space:pre-line;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.coach-preview .mini-btn{padding:4px 2px;font-size:13px;flex-shrink:0;white-space:nowrap}
+
+/* ---------- 코칭·메시지 탭: 전체 코칭 피드 ---------- */
+#view-coaching, #view-review{max-width:760px;margin-left:auto;margin-right:auto}
+#coachFeedFull{display:flex;flex-direction:column;gap:12px;min-width:0}
+#coachFeedFull .coach-post{margin:0}
+.coach-post .coach-media, #coachFeedFull .coach-media{display:flex;flex-direction:column;gap:13px}
+#coachFeedFull .card-note{margin-top:10px}
+
+/* ---------- 코칭·메시지 탭: DM · 알림 (인라인) ---------- */
+#dmListCard .post-head, #activityCard .post-head{margin-bottom:6px}
+#dmListBody{display:flex;flex-direction:column}
+#dmListBody .dm-thread-row{padding:12px 2px;border-top:1px solid var(--line);min-height:64px}
+#dmListBody .dm-thread-row:first-child{border-top:0}
+#dmThreadWrap{min-width:0}
+.dm-thread-card{padding:0;overflow:hidden}
+.dm-thread-card .dm-head{padding:8px 10px;min-height:54px;gap:6px;border-bottom:1px solid var(--line);background:transparent}
+.dm-thread-card .dm-body{
+  flex:none;max-height:58vh;overflow-y:auto;padding:12px 12px 6px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:transparent;
+}
+.dm-thread-card #dmComposer{background:transparent;border-top:1px solid var(--line)}
+.dm-thread-card #dmComposer .dm-quick{padding:10px 12px 2px}
+.dm-thread-card .dm-input-row{padding:8px 12px 12px}
+.dm-thread-card .dm-bubble.me{background:#047857;color:#fff}
+html.dark .dm-thread-card .dm-bubble.me{background:#34D399;color:#052E22}
+.dm-thread-card .dm-back{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text)}
+.dm-thread-card .dm-back:active{background:var(--fill)}
+#activityBodyInline .act-section-label{padding:14px 0 6px;font-size:13.5px;font-weight:800;color:var(--secondary);letter-spacing:-.01em}
+#activityBodyInline .act-row{padding:11px 2px;min-height:56px}
+#activityBodyInline .act-row:first-of-type{border-top:0}
+#activityBodyInline .act-empty{padding:8px 2px;color:var(--secondary);font-size:13.5px}
+
+/* ---------- 세그먼트로 흡수된 탐색/커리큘럼 패널 ---------- */
+#reviewSubjectsPane .card, #reviewRadarPane .card{margin-left:0;margin-right:0}
+#pacePredictorCard .pace-rows{margin-top:2px;border-top:0}
+
+/* ---------- 내 기록 (Profile) ---------- */
+#view-more .view-head{margin-bottom:0}
+.prof-hero{display:flex;align-items:center;gap:16px;min-width:0}
+.prof-id{min-width:0;flex:1}
+.prof-brand{
+  font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--accent-ink);
+  margin:0 0 5px;display:flex;align-items:center;gap:6px;
+}
+.prof-bio{margin-top:0}
+#view-more.detail-open .rec-only{display:none}
+#profileCard.compact .prof-hero{gap:10px}
+#profileCard.compact .prof-brand{font-size:12px;margin-bottom:1px}
+#profileCard.compact .prof-bio{font-size:13.5px;margin-top:0}
+#profileCard.compact .prof-date{font-size:11.5px;margin-top:0}
+#profileCard.compact .prof-stats{display:none}
+.prof-stats{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:16px}
+.prof-stats > div,.prof-stats > button{flex:1;text-align:left}
+.prof-stats > button{text-align:right}
+.prof-stats b{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.prof-stats span{font-size:11.5px;font-weight:600;color:var(--secondary);margin-top:2px}
+
+.rec-hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.rec-stat{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+  min-height:106px;padding:14px 14px 12px;border-radius:18px;
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  box-shadow:var(--shadow-card);transition:transform .12s ease;min-width:0;
+}
+.rec-stat:active{transform:scale(.975)}
+.rec-week{background:linear-gradient(160deg,rgba(16,185,129,.10),var(--card) 72%);border-color:rgba(16,185,129,.32)}
+html.dark .rec-week{background:linear-gradient(160deg,rgba(16,185,129,.16),var(--card) 72%)}
+.rs-label{font-size:12px;font-weight:700;color:var(--secondary);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rs-value{font-size:24px;font-weight:800;letter-spacing:-.035em;line-height:1.18;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rs-meta{font-size:11.5px;font-weight:700;color:var(--accent-ink);margin-top:auto;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:374px){.rs-value{font-size:21px}}
+
+#profSubjects{display:flex;flex-direction:column}
+.psub-row{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 2px;
+  border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--text);
+}
+.psub-row:first-child{border-top:0}
+.psub-row:active{background:var(--fill)}
+.psub-row .grow{min-width:0;display:flex;flex-direction:column}
+.psub-name{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.psub-meta{font-size:11.5px;font-weight:600;color:var(--secondary)}
+.psub-time{font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ---------- 하단 탭: 4탭 iOS Liquid Glass ---------- */
+nav.bottom{max-width:440px}
+.bottom-in{grid-template-columns:repeat(4,1fr);gap:2px}
+.bottom button{padding:4px 0 3px;min-height:54px;gap:1px}
+.bottom button::after{content:none !important}
+.bottom button .lbl{font-size:10.5px;font-weight:600;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.bottom button.on .lbl{font-weight:800}
+.bottom button .ic{font-size:22px;height:24px}
+.bottom .bdg,.bottom button .bdg{top:4px;right:calc(50% - 22px)}
+@media(min-width:768px){nav.bottom{max-width:440px;height:64px;bottom:16px}}
+
+/* ---------- 기록 작성(compose) 헤더 ---------- */
+.compose-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.compose-head h2{margin:0}
+.compose-head .small{margin-left:auto;text-align:right}
+
+/* ---------- 넓은 화면(iPad): 오늘 대시보드 단일 컬럼 ---------- */
+@media(min-width:768px){
+  .wrap{max-width:780px;padding:0 20px}
+  #view-home.on{display:block;max-width:760px;margin:0 auto}
+  #view-home .card{display:block;height:auto;margin:12px 0}
+  #view-home .card.hidden{display:none}
+  #view-home .card.coach-preview{border-color:rgba(16,185,129,.20)}
+  .rec-hero-grid{gap:14px}
+}
+@media(min-width:900px){
+  #view-home.on{display:block;grid-template-columns:none;gap:0;max-width:760px;padding-top:2px}
+  #view-home > .brief-row{grid-column:auto;margin:8px 0 2px;padding:0}
+  #view-home .card{margin:12px 0;height:auto;display:block}
+  #view-home .card.hidden{display:none}
+  #coachFeedFull{display:flex;flex-direction:column}
+  #todayPlanCard .plan-media, #todayPlanCard #todayPlanBody,
+  #homeRecordsCard .records-media, .pace-card .pace-rows{flex:none}
+}
+html.dark .rec-stat{box-shadow:none}
+html.dark .ios-seg{background:rgba(255,255,255,.09)}
+html.dark .dm-thread-card .dm-head{border-bottom-color:var(--line)}
+
 </style>
 </head>
 <body>
-<header class="top home-top"><div class="wrap top-in">
-  <button type="button" class="icon-btn top-plus" data-goto="compose" title="공부 기록" aria-label="공부 기록 추가로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16"/><path d="M4 12h16"/></svg></button>
-  <button type="button" class="logo" id="btnLogo" aria-label="홈으로 이동"><span class="logo-dot" aria-hidden="true"></span>Da Panda</button>
-  <button type="button" class="top-id" id="topProfileId" aria-label="Da Panda 계정 전환" aria-haspopup="dialog" aria-expanded="false"><span>Da Panda</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-  <div class="top-right">
-    <button type="button" class="icon-btn top-heart" id="btnActivity" title="알림" aria-label="활동·알림 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 3.9-3.5 7.2-8.5 11.2z"/></svg><span class="heart-dot hidden" id="heartDot"></span></button>
-    <button class="icon-btn" id="btnSettings" title="설정 및 활동" aria-label="설정 및 활동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg><span class="sync-dot" id="syncDot"></span></button>
+<header class="top app-top" id="appHeader"><div class="wrap top-in">
+  <div class="hdr-row hdr-row1">
+    <button type="button" class="panda-badge" id="btnHeaderPanda" aria-label="Da Panda Planner 오늘 요약 스토리 열기"><img class="mine-avatar" alt="복싱 글러브 낀 판다 마스코트"></button>
+    <span class="hdr-brandname">Da Panda Planner</span>
+    <div class="hdr-actions">
+      <button type="button" class="pill-record" id="btnQuickRecord" data-goto="compose" title="공부 기록" aria-label="공부 기록 추가">+ 기록</button>
+      <button type="button" class="icon-btn hdr-gear" id="btnSettings" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg><span class="sync-dot" id="syncDot"></span></button>
+    </div>
+  </div>
+  <div class="hdr-row hdr-row2">
+    <h1 class="hdr-date" id="hdrDate">12월 20일 (일)</h1>
+    <span class="dday-pill" id="hdrDday">D-125</span>
   </div>
 </div></header>
 
 <div id="ptrSpinner" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" stroke="url(#ptrGrad)"/><defs><linearGradient id="ptrGrad" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#34D399"/><stop offset=".5" stop-color="#10B981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg></div>
 <main class="wrap">
-<!-- 홈 -->
+<!-- 오늘 (Today Dashboard) -->
 <section class="view on" id="view-home">
-  <div class="story-row" aria-label="오늘 스토리">
-    <div class="highlights">
-      <button type="button" class="hl hl-mine" id="btnMyStory" aria-label="내 스토리 오늘 요약 보기"><div class="hl-ring"><div class="hl-in"><img class="mine-avatar" alt="내 프로필 사진"></div></div><span class="hl-plus" aria-hidden="true">+</span><span>내 스토리</span></button>
-      <div class="hl-group" id="homeBlockStories" aria-label="오늘 목표·교시·신규 인강 스토리"></div>
-      <span class="hl-sep" aria-hidden="true"></span>
-      <button type="button" class="hl" data-highlight="fin" aria-label="재무회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0f6ef;color:#047857">재무</div></div><span>재무회계</span></button>
-      <button type="button" class="hl" data-highlight="tax" aria-label="세법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#fef0da;color:#b45309">세법</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight="cost" aria-label="원가관리회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#f0eafe;color:#6d28d9">원가</div></div><span>원가관리</span></button>
-      <button type="button" class="hl" data-highlight="pub" aria-label="재정학 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#fde9f3;color:#be185d">재정</div></div><span>재정학</span></button>
-      <button type="button" class="hl" data-highlight="law" aria-label="상법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#e0efff;color:#005ecb">상법</div></div><span>상법</span></button>
-    </div>
+  <div class="brief-row" aria-label="오늘 브리핑 카드">
+    <div class="brief-scroll" id="briefRow"></div>
   </div>
+
   <div class="card" id="todayPlanCard">
     <div class="row post-head"><div class="grow"><h2 class="feed-user">오늘 계획</h2><div class="feed-sub">오늘 할 일 · <span id="planPeriodTag" class="tag"></span></div></div></div>
     <div id="todayPlanBody" class="feed-media plan-media"><p class="empty">오늘 계획을 구성하는 중이에요.</p></div>
+  </div>
+
+  <div class="card review-first" id="reviewFirstCard">
+    <div class="rf-head post-head"><h2 class="grow" style="margin:0">1교시 복습 먼저</h2><span class="rf-badge" id="rfBadge"></span></div>
+    <div id="reviewFirstBody" class="feed-media review-media"></div>
   </div>
 
   <article class="card feed-post" id="homeTimetablePost">
@@ -2169,30 +2422,20 @@ html.dark nav.bottom{background:rgba(28,28,30,.86)}
   </article>
 
   <div class="card pace-card" id="paceForecastCard">
-    <div class="row post-head"><div class="grow"><h2 class="feed-user">완강 예측 · 회독 로드맵</h2><div class="feed-sub">1.5배속 완강 예측 · D-<span id="paceDday">-</span> 역산 회독 로드맵</div></div><span class="tag" id="paceExamTag">~4/24</span></div>
+    <div class="row post-head"><div class="grow"><h2 class="feed-user" id="paceCardTitle">D-125 역산 회독 로드맵</h2><div class="feed-sub">1.5배속 완강 예측 · D-<span id="paceDday">-</span> 역산 회독 로드맵</div></div><span class="tag" id="paceExamTag">~4/24</span></div>
     <div id="paceForecastBody"><p class="empty">완강 페이스를 계산하는 중이에요.</p></div>
   </div>
 
-  <div id="coachFeedList"></div>
-
-  <div class="card review-first" id="reviewFirstCard">
-    <div class="rf-head post-head"><h2 class="grow" style="margin:0">1교시 복습 먼저</h2><span class="rf-badge" id="rfBadge"></span></div>
-    <div id="reviewFirstBody" class="feed-media review-media"></div>
+  <div class="card coach-preview" id="homeCoachPreview">
+    <div class="row post-head">
+      <div class="grow"><h2 class="feed-user">피클 코치 브리핑</h2><div class="feed-sub" id="homeCoachMeta">pickle.coach · 전담 학습 코치</div></div>
+      <button type="button" class="mini-btn" data-action="go-coaching" id="btnCoachAll">코칭 피드 전체 보기 ›</button>
+    </div>
+    <div id="homeCoachBody"></div>
   </div>
-
-  <div class="card hidden" id="homeDueCard">
-    <div class="row post-head"><h2 class="grow">오늘 일정</h2><button class="mini-btn" data-action="go-review" type="button">전체 보기 ›</button></div>
-    <div id="homeDue"></div>
-  </div>
-
-  <article class="card feed-post" id="bannerPost">
-    <div class="row post-head"><div class="grow"><h2 class="feed-user">오늘의 한 컷</h2><div class="feed-sub">세무사 2027 · 매일 바뀌는 응원 카드</div></div></div>
-    <div class="banner" id="banner" role="region" aria-roledescription="carousel" aria-label="오늘의 한 컷 사진"><div class="banner-track" id="bannerTrack"></div><span class="banner-count" id="bannerCount" aria-hidden="true"></span></div>
-    <p class="card-note">오늘도 한 칸씩 · 1교시 복습부터 시작해요</p>
-  </article>
 
   <div class="card" id="homeRecordsCard">
-    <div class="row post-head"><h2 class="grow">공부 기록</h2><span class="small muted">공부한 시간과 내용</span></div>
+    <div class="row post-head"><h2 class="grow">오늘 공부 기록</h2><span class="small muted">공부한 시간과 내용</span></div>
     <div class="feed-media records-media">
       <div class="date-nav">
         <button class="nav-arrow" data-action="day-prev" aria-label="이전 날">‹</button>
@@ -2212,44 +2455,106 @@ html.dark nav.bottom{background:rgba(28,28,30,.86)}
       </div>
     </div>
   </div>
-
 </section>
 
-<!-- 탐색 (학원 강의 일정) -->
-<section class="view" id="view-explore">
-  <div class="compose-head"><h2>탐색</h2><span class="small muted">기록 검색 · 학원 강의 일정</span></div>
-  <div class="card explore-search-card">
-    <div class="explore-search-box">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
-      <input type="search" id="exploreSearchInput" placeholder="기록 제목·과목 검색" autocomplete="off" aria-label="기록 제목·과목 검색">
-      <button type="button" class="explore-search-clear hidden" id="exploreSearchClear" aria-label="검색어 지우기">×</button>
+<!-- 복습·진도 (복습 레이더 + 과목·커리큘럼) -->
+<section class="view" id="view-review">
+  <div class="view-head">
+    <h2 class="view-title">복습·진도</h2>
+    <div class="ios-seg" id="reviewSeg" role="tablist" aria-label="복습·진도 보기 전환">
+      <button type="button" data-rseg="radar" class="on" role="tab" aria-selected="true">복습 레이더</button>
+      <button type="button" data-rseg="subjects" role="tab" aria-selected="false">과목·커리큘럼</button>
     </div>
-    <p class="explore-search-meta hidden" id="exploreSearchMeta"></p>
-    <div class="explore-search-results" id="exploreSearchResults"></div>
   </div>
-  <div class="card">
-    <div class="row post-head"><h2 class="grow">다음 강의</h2></div>
-    <div id="exploreNext"></div>
+  <div id="reviewRadarPane">
+    <div class="card">
+      <div class="row post-head"><h2 class="grow">복습 레이더</h2><button class="btn dark" data-action="add-review" type="button" style="padding:8px 14px">+ 추가</button></div>
+      <p class="sub">긴급·주의 순으로 먼저 · 한 번 누르면 완료 (1·3·7·14·30일)</p>
+      <div id="catchupSection"></div>
+      <div class="rev-summary" id="reviewSummary"></div>
+      <div id="reviewList" style="margin-top:6px"></div>
+    </div>
   </div>
-  <div class="card">
-    <div class="row post-head"><h2 class="grow">이번 주 강의 시간표</h2></div>
-    <div id="exploreWeek"></div>
+  <div id="reviewSubjectsPane" class="hidden">
+    <div class="card explore-search-card">
+      <div class="explore-search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+        <input type="search" id="exploreSearchInput" placeholder="기록 제목·과목 검색" autocomplete="off" aria-label="기록 제목·과목 검색">
+        <button type="button" class="explore-search-clear hidden" id="exploreSearchClear" aria-label="검색어 지우기">×</button>
+      </div>
+      <p class="explore-search-meta hidden" id="exploreSearchMeta"></p>
+      <div class="explore-search-results" id="exploreSearchResults"></div>
+    </div>
+    <div class="card" id="pacePredictorCard">
+      <div class="row post-head"><h2 class="grow">1.5배속 완강 예측</h2><span class="tag">주간 페이스 기준</span></div>
+      <p class="sub">남은 강의 × 평균 러닝타임 ÷ 1.5배속 · 최근 2주 학습 페이스로 완강일을 계산해요.</p>
+      <div id="pacePredictorBody"><p class="empty">완강 페이스를 계산하는 중이에요.</p></div>
+    </div>
+    <div class="card">
+      <div class="row post-head"><h2 class="grow">다음 강의</h2></div>
+      <div id="exploreNext"></div>
+    </div>
+    <div class="card">
+      <div class="row post-head"><h2 class="grow">이번 주 강의 시간표</h2></div>
+      <div id="exploreWeek"></div>
+    </div>
+    <div class="card">
+      <div class="row post-head"><h2 class="grow">과목별 진행</h2></div>
+      <p class="sub">과목을 누르면 다음 강의·복습·최근 기록이 열려요.</p>
+      <div id="exploreSubjects"></div>
+    </div>
+    <div class="card">
+      <div class="row post-head"><h2 class="grow">커리큘럼 진행</h2></div>
+      <p class="sub">해커스 커리큘럼 페이지에 올라온 강의 기준이에요.</p>
+      <div id="exploreCurriculum"></div>
+    </div>
   </div>
-  <div class="card">
-    <div class="row post-head"><h2 class="grow">과목별 진행</h2></div>
-    <p class="sub">과목을 누르면 다음 강의·복습·최근 기록이 열려요.</p>
-    <div id="exploreSubjects"></div>
+</section>
+
+<!-- 코칭·메시지 (피클 코칭 피드 + DM·알림) -->
+<section class="view" id="view-coaching">
+  <div class="view-head">
+    <h2 class="view-title">코칭·메시지</h2>
+    <div class="ios-seg" id="coachSeg" role="tablist" aria-label="코칭·메시지 보기 전환">
+      <button type="button" data-cseg="feed" class="on" role="tab" aria-selected="true">피클 코칭 피드</button>
+      <button type="button" data-cseg="dm" role="tab" aria-selected="false">DM · 알림</button>
+    </div>
   </div>
-  <div class="card">
-    <div class="row post-head"><h2 class="grow">커리큘럼 진행</h2></div>
-    <p class="sub">해커스 커리큘럼 페이지에 올라온 강의 기준이에요.</p>
-    <div id="exploreCurriculum"></div>
+  <div id="coachFeedPane"><div id="coachFeedFull"></div></div>
+  <div id="coachDmPane" class="hidden">
+    <div id="dmListWrap">
+      <div class="card" id="dmListCard">
+        <div class="row post-head"><h2 class="grow">메시지</h2><span class="small muted" id="dmUnreadSummary"></span></div>
+        <div id="dmListBody"></div>
+      </div>
+      <div class="card" id="activityCard">
+        <div class="row post-head"><h2 class="grow">알림</h2><span class="tag" id="activityCountTag"></span></div>
+        <div id="activityBodyInline"></div>
+      </div>
+    </div>
+    <div id="dmThreadWrap" class="hidden">
+      <div class="card dm-thread-card">
+        <div class="dm-head">
+          <button type="button" class="dm-back" id="dmBack" aria-label="메시지 목록으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span id="dmHeadAvatar"></span>
+          <div class="grow"><div class="dm-title" id="dmTitle">메시지</div><div class="small muted" id="dmSubtitle">pickle.coach</div></div>
+        </div>
+        <div class="dm-body" id="dmBody"></div>
+        <div id="dmComposer" class="hidden">
+          <div class="dm-quick"></div>
+          <form class="dm-input-row" id="dmForm">
+            <input id="dmInput" type="text" placeholder="메시지 보내기..." autocomplete="off" aria-label="메시지 입력">
+            <button class="dm-send" id="dmSend" type="submit" disabled>보내기</button>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- 공부 기록 작성 (오늘 공부내용) -->
 <section class="view" id="view-compose">
-  <div class="compose-head"><h2>공부 기록</h2><span class="small muted">오늘 배운 내용과 강의를 담아두면 플래너와 주간 일지에 쌓여요</span></div>
+  <div class="compose-head"><button type="button" class="btn" data-action="go-home" style="padding:8px 12px" aria-label="오늘 대시보드로 돌아가기">‹ 오늘</button><h2 class="grow">공부 기록</h2><span class="small muted">오늘 배운 내용과 강의를 담아두면 플래너와 주간 일지에 쌓여요</span></div>
   <div class="card" id="lectureQueueCard">
     <div class="home-subhead">
       <h3 class="grow">오늘 강의</h3>
@@ -2277,39 +2582,34 @@ html.dark nav.bottom{background:rgba(28,28,30,.86)}
 
 </section>
 
-<!-- 복습·일정 -->
-<section class="view" id="view-review">
-  <div class="card">
-    <div class="row post-head"><h2 class="grow">복습 · 일정</h2><button class="btn dark" data-action="add-review" type="button" style="padding:8px 14px">+ 추가</button></div>
-    <p class="sub">학원 강의 기준 복습(1·3·7·14·30일) · 오늘 몫만 먼저</p>
-    <div id="catchupSection"></div>
-    <div class="rev-summary" id="reviewSummary"></div>
-    <div id="reviewList" style="margin-top:6px"></div>
-  </div>
-</section>
-
 <!-- 프로필 (헤더·하이라이트·주간/월간 그리드) -->
 <section class="view" id="view-more">
+    <div class="view-head"><h2 class="view-title">내 기록</h2></div>
   <div class="profile" id="profileCard">
-    <div class="prof-top">
-      <button type="button" class="avatar-ring" id="btnProfileStory" aria-label="프로필 스토리 오늘 타임테이블 보기"><div class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="26" r="15" fill="#111"/><circle cx="72" cy="26" r="15" fill="#111"/><circle cx="50" cy="54" r="34" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="38" cy="50" rx="7" ry="9" fill="#111" transform="rotate(-18 38 50)"/><ellipse cx="62" cy="50" rx="7" ry="9" fill="#111" transform="rotate(18 62 50)"/><ellipse cx="50" cy="66" rx="6" ry="4.5" fill="#111"/></svg><img id="avatarImg" class="hidden" alt="da.panda 프로필 사진"></div></button>
-      <div class="prof-stats">
-        <div><b id="profPosts">0</b><span>기록</span></div>
-        <div><b id="profMinutes">0</b><span>누적 공부(분)</span></div>
-        <button type="button" class="prof-stat-btn" data-highlight="dday" aria-label="시험 일정 보기"><b id="profDday">—</b><span>시험까지</span></button>
+    <div class="prof-hero">
+      <button type="button" class="avatar-ring" id="btnProfileStory" aria-label="Da Panda Planner 오늘 요약 보기"><div class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="26" r="15" fill="#111"/><circle cx="72" cy="26" r="15" fill="#111"/><circle cx="50" cy="54" r="34" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="38" cy="50" rx="7" ry="9" fill="#111" transform="rotate(-18 38 50)"/><ellipse cx="62" cy="50" rx="7" ry="9" fill="#111" transform="rotate(18 62 50)"/><ellipse cx="50" cy="66" rx="6" ry="4.5" fill="#111"/></svg><img id="avatarImg" class="hidden" alt="복싱 글러브 낀 판다 마스코트"></div></button>
+      <div class="prof-id grow">
+        <div class="prof-brand">Da Panda Planner</div>
+        <div class="prof-bio" id="ddayTitle"></div>
+        <div class="prof-date" id="bannerDate"></div>
       </div>
     </div>
-    <div class="prof-bio" id="ddayTitle"></div>
-    <div class="prof-date" id="bannerDate"></div>
-    <div class="highlights">
-      <button type="button" class="hl" data-highlight-sheet="fin" aria-label="재무회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#E0F5EC;color:#047857">재무</div></div><span>재무회계</span></button>
-      <button type="button" class="hl" data-highlight-sheet="tax" aria-label="세법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#FEF0D9;color:#9A5B00">세법</div></div><span>세법</span></button>
-      <button type="button" class="hl" data-highlight-sheet="cost" aria-label="원가관리회계 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#EFE9FE;color:#5B21B6">원가</div></div><span>원가관리회계</span></button>
-      <button type="button" class="hl" data-highlight-sheet="pub" aria-label="재정학 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#FDE8F2;color:#9D174D">재정</div></div><span>재정학</span></button>
-      <button type="button" class="hl" data-highlight-sheet="law" aria-label="상법 스토리 보기"><div class="hl-ring"><div class="hl-in" style="background:#E1EEFF;color:#004999">상법</div></div><span>상법</span></button>
-      <button type="button" class="hl" data-archive="timetable" aria-label="시간표 모아보기"><div class="hl-ring"><div class="hl-in" style="background:var(--fill-2);color:var(--text)">시간표</div></div><span>지난 시간표</span></button>
-      <button type="button" class="hl" data-archive="story" aria-label="지난 스토리 모아보기"><div class="hl-ring"><div class="hl-in" style="background:var(--fill-2);color:var(--text)">스토리</div></div><span>지난 스토리</span></button>
+    <div class="prof-stats">
+      <div><b id="profPosts">0</b><span>기록</span></div>
+      <div><b id="profMinutes">0</b><span>누적 공부(분)</span></div>
+      <button type="button" class="prof-stat-btn" data-highlight="dday" aria-label="시험 일정 보기"><b id="profDday">—</b><span>시험까지</span></button>
     </div>
+  </div>
+
+  <div class="card rec-only" id="recordsSummaryCard">
+    <div class="row post-head"><h2 class="grow">학습 시간</h2><span class="small muted">카드를 누르면 열려요</span></div>
+    <p class="sub">주간 카드 → 주간 일지 · 3x PNG 이미지 저장 / 월간 카드 → 월간 캘린더</p>
+    <div class="rec-hero-grid" id="recHeroCards"></div>
+  </div>
+
+  <div class="card rec-only" id="profSubjectsCard">
+    <div class="row post-head"><h2 class="grow">과목별 누적</h2><span class="small muted">누르면 과목 스토리</span></div>
+    <div id="profSubjects"></div>
   </div>
 
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -2363,12 +2663,11 @@ html.dark nav.bottom{background:rgba(28,28,30,.86)}
 </section>
 </main>
 
-<nav class="bottom"><div class="bottom-in" id="bottomNav">
-  <button type="button" data-view="home" class="on" aria-label="홈"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 3l8 7.5V21h-5.5v-6h-5v6H4z"/></svg></span></button>
-  <button type="button" data-view="review" aria-label="복습"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4h4"/></svg></span><span class="bdg hidden" id="dueBadge"></span></button>
-  <button type="button" data-view="dm" class="nav-dm" aria-label="메시지"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><span class="bdg hidden" id="dmNavBadge"></span></button>
-  <button type="button" data-view="explore" aria-label="탐색"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></span></button>
-  <button type="button" data-view="more" aria-label="프로필"><span class="ic nav-avatar"><img id="navAvatarImg" alt="내 프로필 사진"></span></button>
+<nav class="bottom" aria-label="주요 화면"><div class="bottom-in" id="bottomNav">
+  <button type="button" data-view="home" class="on" aria-label="오늘"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 3l8 7.5V21h-5.5v-6h-5v6H4z"/></svg></span><span class="lbl">오늘</span></button>
+  <button type="button" data-view="review" aria-label="복습·진도"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h10M4 12h10M4 17.5h6"/><path d="m15.5 17 2.2 2.2 4-4.6"/></svg></span><span class="lbl">복습·진도</span><span class="bdg hidden" id="dueBadge"></span></button>
+  <button type="button" data-view="coaching" aria-label="코칭·메시지"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H10l-4.5 3.5V16h-.5A1 1 0 0 1 4 15z"/></svg></span><span class="lbl">코칭·메시지</span><span class="bdg hidden" id="dmNavBadge"></span></button>
+  <button type="button" data-view="more" aria-label="내 기록"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span class="lbl">내 기록</span></button>
 </div></nav>
 
 <!-- 공부 기록 모달 -->
@@ -2530,35 +2829,7 @@ html.dark nav.bottom{background:rgba(28,28,30,.86)}
   </form>
 </div></div>
 
-<!-- DM (메시지) -->
-<div class="dm-overlay" id="dmOverlay" aria-hidden="true"><div class="dm-in">
-  <div class="dm-head">
-    <button type="button" class="dm-back" id="dmBack" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <span id="dmHeadAvatar"></span><div class="grow"><div class="dm-title" id="dmTitle">메시지</div><div class="small muted" id="dmSubtitle">da.panda</div></div>
-  </div>
-  <div class="dm-body" id="dmBody"></div>
-  <div id="dmComposer" class="hidden">
-    <div class="dm-quick">
-      <button type="button" data-dm-quick="review">복습 시작</button>
-      <button type="button" data-dm-quick="compose">큐 담기</button>
-    </div>
-    <form class="dm-input-row" id="dmForm">
-      <input id="dmInput" type="text" placeholder="메시지 보내기..." autocomplete="off" aria-label="메시지 입력">
-      <button class="dm-send" id="dmSend" type="submit" disabled>보내기</button>
-    </form>
-  </div>
-</div></div>
-
 <!-- 설정 (인사이트·다크모드·동기화·백업) -->
-<!-- 활동·알림 -->
-<div class="activity-overlay" id="activityOverlay" aria-hidden="true"><div class="activity-in">
-  <div class="activity-head">
-    <button type="button" class="dm-back" id="activityBack" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="activity-title">알림</div>
-  </div>
-  <div class="activity-body" id="activityBody"></div>
-</div></div>
-
 <div class="settings-overlay" id="settingsOverlay" aria-hidden="true"><div class="settings-in">
   <div class="settings-head">
     <button type="button" class="dm-back" id="settingsBack" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -6685,6 +6956,8 @@ async function recognizeYeolpumta(dataUrl) {
 let view = state.liteActiveView || ({ home: 'home', week: 'more', month: 'more', day: 'more', review: 'review', stats: 'more', quiz: 'more', tutor: 'more', travel: 'more' })[state.activeView] || 'home';
 /* 주간·월간은 프로필 서브탭으로 이동. 레거시 weekly/calendar 상태는 프로필로 연다 */
 let profTab = 'weekly';
+let reviewSeg = 'radar';
+let coachSeg = 'feed';
 let profDetail = null;
 let weeklyPane = 'planner';
 if (view === 'weekly' || view === 'calendar') {
@@ -6694,7 +6967,9 @@ if (view === 'weekly' || view === 'calendar') {
 else if (state.liteWeeklyPane === 'calendar') profTab = 'monthly';
 weeklyPane = profTab === 'monthly' ? 'calendar' : 'planner';
 if (view === 'stats') view = 'more';
-if (!['home', 'explore', 'compose', 'review', 'more'].includes(view)) view = 'home';
+if (view === 'explore') { view = 'review'; reviewSeg = 'subjects'; }
+if (view === 'dm') { view = 'coaching'; coachSeg = 'dm'; }
+if (!['home', 'review', 'coaching', 'compose', 'more'].includes(view)) view = 'home';
 let calMode = 'month';
 let recentExpanded = false;
 let queueSub = 'auto';
@@ -8396,46 +8671,41 @@ function activityFeedHtml() {
   return section('오늘', today) + section('이번 주', week) + section('이전 알림', older);
 }
 function renderActivity() {
-  const body = $('activityBody');
-  if (body) body.innerHTML = activityFeedHtml();
+  const html = activityFeedHtml();
+  const a = $('activityBody'); if (a) a.innerHTML = html;
+  const b = $('activityBodyInline'); if (b) b.innerHTML = html;
+  const tag = $('activityCountTag');
+  if (tag) { const n = activityUnreadCount(); tag.textContent = n ? '새 알림 ' + n + '건' : '최근 알림'; }
 }
 function openActivity() {
-  const ov = $('activityOverlay');
-  if (!ov) return;
+  switchView('coaching', { coachSeg: 'dm' });
   renderActivity();
-  ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
   const now = Date.now();
   if ((Number(state.liteActivityReadAt) || 0) < now) {
     state.liteActivityReadAt = now;
     try { saveState(); } catch (e) {}
     updateHeartDot();
   }
-  pushNavState();
+  setTimeout(() => { try { const el = $('activityCard'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 60);
 }
-function closeActivity() {
-  const ov = $('activityOverlay');
-  if (!ov) return;
-  ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
-}
+function closeActivity() {}
 function handleActivityAction(act) {
   if (act === 'go-review') {
-    closeActivity(); navReplaceNext = true; switchView('review');
+    navReplaceNext = true; switchView('review', { reviewSeg: 'radar' });
   } else if (act === 'go-timetable') {
-    closeActivity(); navReplaceNext = true; switchView('home');
+    navReplaceNext = true; switchView('home');
     setTimeout(() => {
       const el = $('homeTimetablePost');
       if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
   } else if (act === 'open-dday') {
-    closeActivity(); navReplaceNext = true; switchView('home');
+    navReplaceNext = true; switchView('home');
     setTimeout(() => { try { openHighlightSheet('dday'); } catch (e) {} }, 30);
   }
 }
 function updateBottomNavActive() {
-  const ov = $('dmOverlay');
-  const dmOpen = !!(ov && ov.classList.contains('on'));
   document.querySelectorAll('#bottomNav button').forEach(b =>
-    b.classList.toggle('on', dmOpen ? b.dataset.view === 'dm' : b.dataset.view === view));
+    b.classList.toggle('on', b.dataset.view === view));
 }
 /* 주마다 살짝 바뀌는 색감: 계정들이 가끔 프사를 바꾼 느낌 */
 function dmWeeklyHue(threadId) {
@@ -8520,11 +8790,14 @@ function dmLastMessage(threadId) {
 
 function renderDmList() {
   dmScreen = 'list';
-  $('dmTitle').textContent = '메시지';
-  if ($('dmHeadAvatar')) $('dmHeadAvatar').innerHTML = '';
-  $('dmSubtitle').textContent = 'Da Panda';
-  $('dmComposer').classList.add('hidden');
-  $('dmBody').innerHTML = DM_THREADS.map(t => {
+  const listBody = $('dmListBody');
+  const wrap = $('dmListWrap'), tw = $('dmThreadWrap');
+  if (wrap) wrap.classList.remove('hidden');
+  if (tw) tw.classList.add('hidden');
+  if ($('dmComposer')) $('dmComposer').classList.add('hidden');
+  if ($('dmUnreadSummary')) { const n = dmUnreadCount(); $('dmUnreadSummary').textContent = n ? '안 읽음 ' + n + '건' : '모두 읽음'; }
+  if (!listBody) return;
+  listBody.innerHTML = DM_THREADS.map(t => {
     const last = dmLastMessage(t.id);
     const unread = dmThreadUnread(t.id);
     const preview = last ? dmTruncate((t.id === 'pickle' && last.tag ? '[' + last.tag + '] ' : '') +
@@ -8542,7 +8815,7 @@ function renderDmList() {
       (unread ? '<span class="dm-unread-dot" aria-label="안 읽음 ' + unread + '건"></span>' : '') +
       '</button>';
   }).join('') +
-    '<p class="small muted" style="padding:4px 16px">날짜가 바뀌면 계정별로 새 메시지가 쌓이고, pickle.coach는 하루에도 여러 번 시간순으로 올라와요.</p>';
+    '<p class="small muted" style="padding:8px 2px 2px">날짜가 바뀌면 계정별로 새 메시지가 쌓이고, pickle.coach는 하루에도 여러 번 시간순으로 올라와요.</p>';
   document.querySelectorAll('[data-dm-thread]').forEach(row =>
     row.addEventListener('click', () => openDmThread(row.dataset.dmThread)));
 }
@@ -8578,16 +8851,19 @@ function dmQuickReviewCheck() {
   const r = st.withinGoal[0] || st.due[0];
   if (!r) { showToast('오늘 체크할 복습이 없어요.'); return; }
   toggleReview(r.id);
-  if ($('dmOverlay') && $('dmOverlay').classList.contains('on') && dmScreen === 'thread' && currentDmThread === 'pickle') renderDmThread();
+  if (view === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread' && currentDmThread === 'pickle') renderDmThread();
   renderDmBadge();
 }
 function renderDmThread() {
   dmScreen = 'thread';
   const info = dmThreadInfo(currentDmThread);
-  $('dmTitle').textContent = info.name;
+  const wrap = $('dmListWrap'), tw = $('dmThreadWrap');
+  if (wrap) wrap.classList.add('hidden');
+  if (tw) tw.classList.remove('hidden');
+  if ($('dmTitle')) $('dmTitle').textContent = info.name;
   if ($('dmHeadAvatar')) $('dmHeadAvatar').innerHTML = dmAvatarHtml('head', currentDmThread);
-  $('dmSubtitle').textContent = info.sub;
-  $('dmComposer').classList.remove('hidden');
+  if ($('dmSubtitle')) $('dmSubtitle').textContent = info.sub;
+  if ($('dmComposer')) $('dmComposer').classList.remove('hidden');
   const quick = document.querySelector('#dmComposer .dm-quick');
   if (quick) quick.innerHTML = info.quick.map(([target, label]) =>
     '<button type="button" data-dm-quick="' + target + '">' + escapeHtml(label) + '</button>').join('');
@@ -8614,11 +8890,13 @@ function renderDmThread() {
     }
   });
   if (currentDmThread === 'pickle') html += dmReviewPanelHtml();
-  $('dmBody').innerHTML = html || '<p class="empty" style="padding:16px">아직 메시지가 없어요.</p>';
-  const body = $('dmBody');
-  body.scrollTop = body.scrollHeight;
+  if ($('dmBody')) {
+    $('dmBody').innerHTML = html || '<p class="empty" style="padding:16px">아직 메시지가 없어요.</p>';
+    const body = $('dmBody');
+    body.scrollTop = body.scrollHeight;
+  }
   /* pickle.coach 방을 보고 있는 동안 도착한 공지는 바로 읽음 처리 */
-  if (currentDmThread === 'pickle' && $('dmOverlay') && $('dmOverlay').classList.contains('on')) {
+  if (currentDmThread === 'pickle' && view === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread') {
     const maxTs = dmVisibleLog('pickle').reduce((a, m) => (m.from === 'me' ? a : Math.max(a, Number(m.ts) || 0)), 0);
     if (maxTs > dmPickleLastReadTs()) {
       if (!state.liteDmReadTs || typeof state.liteDmReadTs !== 'object' || Array.isArray(state.liteDmReadTs)) state.liteDmReadTs = {};
@@ -8630,13 +8908,12 @@ function renderDmThread() {
 
 function openDm() {
   ensureDmToday();
-  const ov = $('dmOverlay');
-  ov.classList.add('on');
-  ov.setAttribute('aria-hidden', 'false');
+  dmScreen = 'list';
+  switchView('coaching', { coachSeg: 'dm' });
   renderDmList();
+  renderActivity();
   renderDmBadge();
   updateBottomNavActive();
-  pushNavState();
 }
 function openDmThread(threadId) {
   ensureDmToday();
@@ -8651,16 +8928,18 @@ function openDmThread(threadId) {
     state.liteDmReadTs.pickle = Math.max(Date.now(), maxTs);
   }
   dmPersist();
+  if (view !== 'coaching' || coachSeg !== 'dm') switchView('coaching', { coachSeg: 'dm' });
+  dmScreen = 'thread';
   renderDmThread();
   renderDmBadge();
   pushNavState();
 }
 
 function closeDm() {
-  const ov = $('dmOverlay');
-  ov.classList.remove('on');
-  ov.setAttribute('aria-hidden', 'true');
   dmScreen = 'list';
+  const wrap = $('dmListWrap'), tw = $('dmThreadWrap');
+  if (wrap) wrap.classList.remove('hidden');
+  if (tw) tw.classList.add('hidden');
   updateBottomNavActive();
 }
 function sendDmMessage(text, threadId) {
@@ -8669,12 +8948,12 @@ function sendDmMessage(text, threadId) {
   const thread = DM_THREADS.some(t => t.id === threadId) ? threadId : currentDmThread;
   dmLog().push({ id: uid('dm'), date: planDateFor(), thread, from: 'me', text: txt, ts: Date.now() });
   saveState();
-  renderDmThread();
+  if (view === 'coaching' && coachSeg === 'dm') renderDmThread();
   setTimeout(() => {
     dmLog().push({ id: uid('dm'), date: planDateFor(), thread, from: thread,
       text: dmThreadInfo(thread).reply, ts: Date.now() });
     saveState();
-    if ($('dmOverlay').classList.contains('on') && dmScreen === 'thread' && currentDmThread === thread) renderDmThread();
+    if (view === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread' && currentDmThread === thread) renderDmThread();
     renderDmBadge();
   }, 700);
   return true;
@@ -9620,6 +9899,7 @@ function updateStorySeenRings() {
     const seenBlk = storyBlockSeen(btn.getAttribute('data-block-story'));
     btn.classList.toggle('seen', seenBlk);
   });
+  if (typeof updateBriefSeen === 'function') updateBriefSeen();
 }
 function markStoryBlockSeen(key) {
   if (!key || storyBlockSeen(key)) return;
@@ -9964,14 +10244,12 @@ function storyGo(delta) {
    맞춰 스택이 어긋나지 않게 한다. pushState가 막힌 환경(미리보기 등)에서는 조용히 무시. */
 function navOverlayState() {
   if ($('storyViewer') && $('storyViewer').classList.contains('on')) return 'story';
-  if ($('dmOverlay') && $('dmOverlay').classList.contains('on')) return 'dm';
-  if ($('activityOverlay') && $('activityOverlay').classList.contains('on')) return 'activity';
   if ($('settingsOverlay') && $('settingsOverlay').classList.contains('on')) return 'settings';
   const modal = document.querySelector('.modal.on');
   return modal ? 'sheet:' + modal.id : null;
 }
 function navSnapshot() {
-  return { liteNav: 1, idx: navIndex, view, profTab, profDetail,
+  return { liteNav: 1, idx: navIndex, view, profTab, profDetail, reviewSeg, coachSeg,
     overlay: navOverlayState(), dmScreen, dmThread: currentDmThread,
     highlight: currentHighlight, storySlide: storySlideIdx, storyMode,
     storyArchiveDate, storyArchiveKind,
@@ -10014,17 +10292,16 @@ function applyNavState(s) {
     profDetail = s.profDetail || null;
     weeklyPane = profTab === 'monthly' ? 'calendar' : 'planner';
     currentHighlight = s.highlight || null;
+    if (s.reviewSeg === 'radar' || s.reviewSeg === 'subjects') reviewSeg = s.reviewSeg;
+    if (s.coachSeg === 'feed' || s.coachSeg === 'dm') coachSeg = s.coachSeg;
     switchView(s.view || 'home');
+    if (s.view === 'coaching' && s.dmScreen === 'thread') openDmThread(s.dmThread || 'coach');
     const ov = s.overlay;
     if (ov === 'story') {
       if (s.storyArchiveDate) storyArchiveDate = s.storyArchiveDate;
       if (s.storyArchiveKind) storyArchiveKind = s.storyArchiveKind;
       openStoryViewer(s.storySlide || 0, s.storyMode || 'mine', s.storyChain);
     }
-    else if (ov === 'dm') {
-      openDm();
-      if (s.dmScreen === 'thread') openDmThread(s.dmThread || 'coach');
-    } else if (ov === 'activity') openActivity();
     else if (ov === 'settings') openSettings();
     else if (ov === 'sheet:highlightModal') openHighlightSheet(currentHighlight || 'tax');
     else if (ov === 'sheet:accountModal') openAccountSheet();
@@ -10039,7 +10316,10 @@ function initHistory() {
 }
 function switchView(v, opts) {
   if (v === 'stats') v = 'more';
-  /* 예전 주간/캘린더 이동은 프로필 서브탭으로 연결 */
+  /* 예전 탐색·메시지 이동은 새 4탭의 세그먼트로 연결 */
+  if (v === 'explore') { v = 'review'; opts = Object.assign({}, opts, { reviewSeg: 'subjects' }); }
+  if (v === 'dm') { v = 'coaching'; opts = Object.assign({}, opts, { coachSeg: 'dm' }); }
+  /* 예전 주간/캘린더 이동은 내 기록 서브탭으로 연결 */
   if (v === 'weekly' || v === 'calendar') {
     const tab = (v === 'calendar' || (opts && (opts.pane === 'calendar' || opts.month))) ? 'monthly' : 'weekly';
     v = 'more';
@@ -10047,15 +10327,16 @@ function switchView(v, opts) {
   }
   view = v;
   state.liteActiveView = v;
+  if (opts && (opts.reviewSeg === 'radar' || opts.reviewSeg === 'subjects')) reviewSeg = opts.reviewSeg;
+  if (opts && (opts.coachSeg === 'feed' || opts.coachSeg === 'dm')) coachSeg = opts.coachSeg;
+  applySegUI();
   if (v === 'more' && opts && opts.profTab) {
     setWeeklyPane(opts.profTab === 'monthly' ? 'calendar' : 'planner',
       { detail: opts.detail ? opts.profTab : null });
   }
   /* 원본으로 돌아갔을 때도 자연스럽게 열리도록 원본 activeView도 맞춰둠 */
-  state.activeView = (v === 'more' || v === 'compose' || v === 'explore') ? 'home' : v;
+  state.activeView = (v === 'more' || v === 'compose' || v === 'coaching') ? 'home' : v;
   try { saveState(true); } catch (e) {}
-  const topHeader = document.querySelector('header.top');
-  if (topHeader) { topHeader.classList.toggle('profile-top', v === 'more'); topHeader.classList.toggle('home-top', v === 'home'); }
   document.querySelectorAll('section.view').forEach(sec => sec.classList.toggle('on', sec.id === 'view-' + v));
   updateBottomNavActive();
   renderAll();
@@ -10069,10 +10350,16 @@ function scrollToTopSmooth() {
   catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
 }
 function handleBottomNavTap(v) {
-  if (v === 'dm') { openDm(); return; }
   if (v === view) {
     if (v === 'more' && profDetail) {
       navBack(() => { profDetail = null; renderProfileGrids(); });
+      scrollToTopSmooth();
+      return;
+    }
+    if (v === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread') {
+      renderDmList();
+      scrollToTopSmooth();
+      return;
     }
     scrollToTopSmooth();
     return;
@@ -10086,12 +10373,14 @@ function renderAll() {
   safeStep('cleanupLegacyReviews', cleanupLegacyReviews);
   safeStep('cleanupFutureCatchup20261216', cleanupFutureCatchup20261216);
   /* 한 화면 렌더링이 실패해도 나머지와 본문 표시는 유지 */
+  safeStep('renderAppHeader', renderAppHeader);
   safeStep('renderHome', renderHome);
   safeStep('renderWeekly', renderWeekly);
   safeStep('renderCalendar', renderCalendar);
   safeStep('renderProfileGrids', renderProfileGrids);
   safeStep('renderExplore', renderExplore);
   safeStep('renderReview', renderReview);
+  safeStep('renderCoaching', renderCoaching);
   safeStep('renderStats', renderStats);
   safeStep('renderMore', renderMore);
   safeStep('dueBadge', () => {
@@ -10271,8 +10560,9 @@ function renderPaceForecast() {
     html += '<p class="pace-extra">커리큘럼 미연동 · ' + f.pendingRows.map(p => escapeHtml(p.name) + (p.instructor ? ' ' + escapeHtml(p.instructor) : '') +
       (p.lastDate ? ' (~' + paceShortDate(p.lastDate) + ')' : '')).join(' · ') + '</p>';
   }
-  html += '<button type="button" class="pace-more" data-action="go-curriculum">탐색 탭 커리큘럼 진행 전체 보기 ›</button>';
+  html += '<button type="button" class="pace-more" data-action="go-curriculum">과목·커리큘럼에서 전체 보기 ›</button>';
   body.innerHTML = html;
+  renderPacePredictor();
 }
 /* ===== 홈 ===== */
 function bannerVisibleCount() { return 1; }
@@ -10758,8 +11048,8 @@ function runBlockAction(act, data) {
     } catch (e) {}
     return;
   }
-  if (act === 'review') { leaveStory(); navReplaceNext = true; switchView('review'); return; }
-  if (act === 'explore') { leaveStory(); navReplaceNext = true; switchView('explore'); return; }
+  if (act === 'review') { leaveStory(); navReplaceNext = true; switchView('review', { reviewSeg: 'radar' }); return; }
+  if (act === 'explore') { leaveStory(); navReplaceNext = true; switchView('review', { reviewSeg: 'subjects' }); return; }
   if (act === 'log') {
     leaveStory();
     openLogModal({ subjectId: (data && data.subject) || 'fin',
@@ -10868,41 +11158,230 @@ function shuffleHomeFeed() {
     renderCoachFeed();
   }
 }
-function renderCoachFeed() {
-  const box = $('coachFeedList');
-  if (!box) return;
-  let posts = Array.isArray(state.coachFeed) ? state.coachFeed.slice().reverse().filter(p => !p || dmMsgVisibleAt(p.date, p.time)).slice(0, 5) : [];
-  if (coachFeedPerm && coachFeedPerm.length === posts.length) {
-    posts = coachFeedPerm.map(i => posts[i]).filter(Boolean);
+function renderAppHeader() {
+  const d = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
+  if ($('hdrDate')) $('hdrDate').textContent = fmtDateKo(TODAY);
+  if ($('hdrDday')) $('hdrDday').textContent = (d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : 'D+' + Math.abs(d)));
+  if ($('paceCardTitle')) $('paceCardTitle').textContent = (d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : 'D+' + Math.abs(d))) + ' 역산 회독 로드맵';
+}
+
+/* ===== v3 세그먼트 전환 (복습·진도 / 코칭·메시지) ===== */
+function applySegUI() {
+  document.querySelectorAll('#reviewSeg [data-rseg]').forEach(b => {
+    const on = b.dataset.rseg === reviewSeg;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const radar = $('reviewRadarPane'), subs = $('reviewSubjectsPane');
+  if (radar) radar.classList.toggle('hidden', reviewSeg !== 'radar');
+  if (subs) subs.classList.toggle('hidden', reviewSeg !== 'subjects');
+  document.querySelectorAll('#coachSeg [data-cseg]').forEach(b => {
+    const on = b.dataset.cseg === coachSeg;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const fp = $('coachFeedPane'), dp = $('coachDmPane');
+  if (fp) fp.classList.toggle('hidden', coachSeg !== 'feed');
+  if (dp) dp.classList.toggle('hidden', coachSeg !== 'dm');
+}
+function setReviewSeg(seg, quiet) {
+  if (seg !== 'radar' && seg !== 'subjects') seg = 'radar';
+  reviewSeg = seg;
+  applySegUI();
+  try { if (seg === 'subjects') renderExplore(); else renderReview(); } catch (e) {}
+  if (!quiet) pushNavState();
+}
+function setCoachSeg(seg, quiet) {
+  if (seg !== 'feed' && seg !== 'dm') seg = 'feed';
+  coachSeg = seg;
+  applySegUI();
+  renderCoaching();
+  if (!quiet) pushNavState();
+}
+function renderCoaching() {
+  renderCoachFeedFull();
+  renderDmBadge();
+  applySegUI();
+  if (coachSeg === 'dm') {
+    if (dmScreen === 'thread') { renderDmThread(); }
+    else { renderDmList(); renderActivity(); }
   }
-  if (!posts.length) { box.innerHTML = ''; return; }
-  box.innerHTML = posts.map(p => {
-    const metrics = Array.isArray(p.metrics) && p.metrics.length
-      ? '<div class="coach-metrics">' + p.metrics.slice(0, 3).map(m =>
-          '<div class="coach-metric"><b>' + escapeHtml(m.value || '') + '</b><span>' + escapeHtml(m.label || '') + '</span></div>'
-        ).join('') + '</div>' : '';
-    const rx = p.prescription
-      ? '<div class="coach-rx"><b class="coach-rx-label">전담 코치 처방</b><span class="coach-rx-text">' + escapeHtml(p.prescription) + '</span></div>' : '';
-    const tags = p.tags ? ' <span class="feed-tags">' + escapeHtml(p.tags) + '</span>' : '';
-    const dateTxt = [String(p.date || '').replace(/-/g, '.'), p.time || ''].filter(Boolean).join(' · ');
-    return '<article class="card feed-post coach-post">' +
-      '<div class="row post-head"><div class="grow"><h2 class="feed-user">피클 코치 브리핑</h2><div class="feed-sub">pickle.coach · 전담 학습 코치</div></div></div>' +
-      '<div class="feed-media coach-media">' +
-      '<div class="coach-topbar"><span class="coach-issue">' + escapeHtml(p.badge || '전담 코치 브리핑') + '</span>' +
-      (dateTxt ? '<span class="coach-date">' + escapeHtml(dateTxt) + '</span>' : '') + '</div>' +
-      (p.title ? '<h3>' + escapeHtml(p.title) + '</h3>' : '') +
-      metrics +
-      (p.body ? '<div class="coach-body">' + escapeHtml(p.body) + '</div>' : '') +
-      rx +
-      '</div>' +
-      '<p class="card-note">' + escapeHtml(p.caption || '오늘도 페이스 유지.') + tags + '</p>' +
-      '</article>';
+}
+
+/* ===== v3 브리핑 카드 (스토리 링 대체 · 글래스 가로 카드) ===== */
+function briefCardSubjectHtml(id) {
+  const sub = getSubject(id);
+  const c = curriculumOf(id);
+  const seen = storySubjectSeen(id);
+  if (c) {
+    const latest = curriculumLatestNo(id);
+    const total = Number(c.total) || latest || 1;
+    const pct = Math.min(100, Math.round(latest / total * 100));
+    const label = LECTURE_SUBJECT_SHORT[id] || sub.name;
+    return '<button type="button" class="brief-card' + (seen ? ' seen' : '') + '" data-highlight="' + escapeHtml(id) + '" aria-label="' + escapeHtml(sub.name) + ' 스토리 보기">' +
+      '<span class="bc-top"><span class="bc-name">' + escapeHtml(label) + '</span><span class="bc-dot" aria-hidden="true"></span></span>' +
+      '<span class="bc-value">' + latest + '<span class="bc-of">/' + total + '</span></span>' +
+      '<span class="bc-bar"><i style="width:' + pct + '%;background:' + sub.color + '"></i></span></button>';
+  }
+  const totalMins = (state.logs || []).filter(l => l.subjectId === id).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+  const big = id === 'fin' ? '재무' : (id === 'pub' ? '재정' : subjectShortName(sub));
+  return '<button type="button" class="brief-card' + (seen ? ' seen' : '') + '" data-highlight="' + escapeHtml(id) + '" aria-label="' + escapeHtml(sub.name) + ' 스토리 보기">' +
+    '<span class="bc-top"><span class="bc-name">' + escapeHtml(sub.name) + '</span><span class="bc-dot" aria-hidden="true"></span></span>' +
+    '<span class="bc-value">' + escapeHtml(big) + '</span>' +
+    '<span class="bc-sub">' + escapeHtml(HIGHLIGHT_INSTRUCTOR[id] || '') + ' · 누적 ' + formatShortTime(totalMins) + '</span></button>';
+}
+function updateBriefSeen() {
+  document.querySelectorAll('#briefRow .brief-card[data-highlight]').forEach(btn => {
+    btn.classList.toggle('seen', storySubjectSeen(btn.getAttribute('data-highlight')));
+  });
+  document.querySelectorAll('#briefRow .brief-card[data-block-story]').forEach(btn => {
+    btn.classList.toggle('seen', storyBlockSeen(btn.getAttribute('data-block-story')));
+  });
+}
+function renderBriefCards() {
+  const row = $('briefRow');
+  if (!row) return;
+  const st = reviewFirstStats();
+  const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
+  const pct = st.due.length === 0 ? 100 : Math.min(100, Math.round(st.doneMinutes / st.goalMinutes * 100));
+  const seenGoal = storyBlockSeen('goal');
+  let html = '<button type="button" class="brief-card brief-strategy' + (seenGoal ? ' seen' : '') + (goalMet ? ' done' : '') + '" data-block-story="goal" aria-label="오늘 전략 스토리 보기">' +
+    '<span class="bc-top"><span class="bc-name">오늘 전략</span><span class="bc-dot" aria-hidden="true"></span></span>' +
+    '<span class="bc-value brief-value-sm">' + (goalMet ? '복습 완료' : '복습 ' + st.remainingMinutes + '분') + '</span>' +
+    '<span class="bc-bar"><i style="width:' + pct + '%;background:linear-gradient(90deg,#34D399,#059669)"></i></span></button>';
+  html += ['law', 'tax', 'cost', 'fin', 'pub'].map(briefCardSubjectHtml).join('');
+  row.innerHTML = html;
+  updateBriefSeen();
+}
+
+/* ===== v3 피클 코칭 피드 / 오늘 미리보기 1건 ===== */
+function visibleCoachPosts() {
+  return (Array.isArray(state.coachFeed) ? state.coachFeed.slice().reverse() : [])
+    .filter(p => p && dmMsgVisibleAt(p.date, p.time));
+}
+function coachMetricsHtml(p, limit) {
+  if (!Array.isArray(p.metrics) || !p.metrics.length) return '';
+  return '<div class="coach-metrics">' + p.metrics.slice(0, limit || 3).map(m =>
+    '<div class="coach-metric"><b>' + escapeHtml(m.value || '') + '</b><span>' + escapeHtml(m.label || '') + '</span></div>').join('') + '</div>';
+}
+function coachTagsText(p) {
+  if (!p || !p.tags) return '';
+  return Array.isArray(p.tags) ? p.tags.join(' ') : String(p.tags);
+}
+function coachPostCardHtml(p) {
+  const dateTxt = [String(p.date || '').replace(/-/g, '.'), p.time || ''].filter(Boolean).join(' · ');
+  const tags = coachTagsText(p);
+  const rx = p.prescription
+    ? '<div class="coach-rx"><b class="coach-rx-label">전담 코치 처방</b><span class="coach-rx-text">' + escapeHtml(p.prescription) + '</span></div>' : '';
+  return '<article class="card feed-post coach-post">' +
+    '<div class="row post-head"><div class="grow"><h2 class="feed-user">피클 코치 브리핑</h2><div class="feed-sub">pickle.coach · 전담 학습 코치</div></div></div>' +
+    '<div class="feed-media coach-media">' +
+    '<div class="coach-topbar"><span class="coach-issue">' + escapeHtml(p.badge || '전담 코치 브리핑') + '</span>' +
+    (dateTxt ? '<span class="coach-date">' + escapeHtml(dateTxt) + '</span>' : '') + '</div>' +
+    (p.title ? '<h3>' + escapeHtml(p.title) + '</h3>' : '') +
+    coachMetricsHtml(p, 3) +
+    (p.body ? '<div class="coach-body">' + escapeHtml(p.body) + '</div>' : '') +
+    rx + '</div>' +
+    '<p class="card-note">' + escapeHtml(p.caption || '오늘도 페이스 유지.') + (tags ? ' <span class="feed-tags">' + escapeHtml(tags) + '</span>' : '') + '</p>' +
+    '</article>';
+}
+function renderCoachFeedFull() {
+  const box = $('coachFeedFull');
+  if (!box) return;
+  const posts = visibleCoachPosts();
+  box.innerHTML = posts.length ? posts.map(coachPostCardHtml).join('')
+    : '<div class="card"><p class="empty">아직 도착한 코칭 브리핑이 없어요.</p></div>';
+}
+function renderHomeCoachPreview() {
+  const box = $('homeCoachBody'), meta = $('homeCoachMeta');
+  if (!box) return;
+  const p = visibleCoachPosts()[0];
+  if (!p) { box.innerHTML = '<p class="empty">아직 도착한 코칭 브리핑이 없어요.</p>'; return; }
+  const dateTxt = [String(p.date || '').replace(/-/g, '.'), p.time || ''].filter(Boolean).join(' · ');
+  if (meta) meta.textContent = 'pickle.coach · ' + (dateTxt || '전담 학습 코치');
+  box.innerHTML = '<div class="coach-topbar"><span class="coach-issue">' + escapeHtml(p.badge || '전담 코치 브리핑') + '</span>' +
+    (dateTxt ? '<span class="coach-date">' + escapeHtml(dateTxt) + '</span>' : '') + '</div>' +
+    (p.title ? '<h3 class="cp-title">' + escapeHtml(p.title) + '</h3>' : '') +
+    coachMetricsHtml(p, 3) +
+    (p.body ? '<div class="cp-body">' + escapeHtml(p.body) + '</div>' : '');
+}
+function renderCoachFeed() {
+  renderCoachFeedFull();
+  renderHomeCoachPreview();
+}
+
+/* ===== v3 1.5배속 완강 예측 (과목·커리큘럼 세그먼트) ===== */
+function renderPacePredictor() {
+  const body = $('pacePredictorBody');
+  if (!body) return;
+  const f = paceForecast();
+  if (!f.subjects.length) { body.innerHTML = '<p class="empty">내장된 커리큘럼이 없어 완강 예측을 계산할 수 없어요.</p>'; return; }
+  const fmtHours = m => m >= 60 ? (m / 60).toFixed(1) + 'h' : Math.round(m) + '분';
+  let html = '<div class="pace-rows">' + f.subjects.map(s => {
+    const marginTxt = s.marginDays == null ? '' : (s.marginDays >= 0 ? '여유 ' + s.marginDays + '일' : Math.abs(s.marginDays) + '일 부족');
+    return '<div class="pace-row" data-pace-sub="' + escapeHtml(s.id) + '">' +
+      '<div class="pace-row-head"><span class="pace-row-dot" style="background:' + s.color + '"></span>' +
+      '<span class="pace-row-name">' + escapeHtml(s.name) + (s.instructor ? ' · ' + escapeHtml(s.instructor) : '') +
+      ' <span class="muted">' + s.latest + '/' + s.total + '강</span></span>' +
+      '<span class="pace-row-eta">' + (s.remaining > 0 ? paceShortDate(s.eta) : '완강') + '</span></div>' +
+      '<div class="pace-row-meta">' + (s.remaining > 0
+        ? '남은 ' + s.remaining + '강 · 1.5배속 ' + fmtHours(s.fastMinutes) : '남은 강의 없음') +
+        (marginTxt ? ' · <b class="pace-row-margin ' + (s.marginDays >= 0 ? 'ok' : 'short') + '">' + marginTxt + '</b>' : '') + '</div>' +
+      '<div class="bar-track"><span class="bar-fill" style="display:block;width:' + s.progressPct + '%;background:' + s.color + '"></span></div>' +
+      '<div class="pace-row-foot">' +
+        '<span>주간 학습 ' + (s.weeklyMinutes > 0 ? (s.weeklyMinutes / 60).toFixed(1) + 'h' : '기록 없음') +
+          (s.paceDate ? ' → ' + paceShortDate(s.paceDate) : '') + '</span>' +
+        '<span>' + (s.uploadDate ? '업로드 예상 ' + paceShortDate(s.uploadDate) : '업로드 일정 없음') + '</span>' +
+      '</div></div>';
+  }).join('') + '</div>';
+  if (f.pendingRows.length) {
+    html += '<p class="pace-extra">커리큘럼 미연동 · ' + f.pendingRows.map(p => escapeHtml(p.name) + (p.instructor ? ' ' + escapeHtml(p.instructor) : '') +
+      (p.lastDate ? ' (~' + paceShortDate(p.lastDate) + ')' : '')).join(' · ') + '</p>';
+  }
+  body.innerHTML = html;
+}
+
+/* ===== v3 내 기록: 학습 시간 스탯 카드 + 과목별 누적 ===== */
+function renderRecordsSummary() {
+  const box = $('recHeroCards');
+  if (!box) return;
+  const logs = state.logs || [];
+  const mon = TODAY.slice(0, 7);
+  const mlogs = logs.filter(l => (l.date || '').slice(0, 7) === mon);
+  const mTotal = mlogs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+  const mDays = new Set(mlogs.map(l => l.date)).size;
+  const monday = getMondayOfWeek(TODAY), sunday = addDays(monday, 6);
+  const wlogs = logs.filter(l => l.date >= monday && l.date <= sunday);
+  const wTotal = wlogs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+  const md = d => (parseISO(d).getMonth() + 1) + '/' + parseISO(d).getDate();
+  box.innerHTML =
+    '<button type="button" class="rec-stat rec-week" data-prof-week="' + monday + '" aria-label="이번 주 주간 일지 열기">' +
+      '<span class="rs-label">이번 주 · ' + md(monday) + '–' + md(sunday) + '</span>' +
+      '<span class="rs-value">' + formatShortTime(wTotal) + '</span>' +
+      '<span class="rs-meta">기록 ' + wlogs.length + '건 · 주간 일지 ›</span></button>' +
+    '<button type="button" class="rec-stat rec-month" data-prof-month="' + mon + '" aria-label="이번 달 월간 캘린더 열기">' +
+      '<span class="rs-label">' + Number(mon.slice(5, 7)) + '월</span>' +
+      '<span class="rs-value">' + formatShortTime(mTotal) + '</span>' +
+      '<span class="rs-meta">' + mDays + '일 기록 · 월간 캘린더 ›</span></button>';
+}
+function renderProfSubjects() {
+  const box = $('profSubjects');
+  if (!box) return;
+  const logs = state.logs || [];
+  const total = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0) || 1;
+  box.innerHTML = getAllSubjects().map(sub => {
+    const mins = logs.filter(l => l.subjectId === sub.id).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+    const c = curriculumOf(sub.id);
+    const extra = c ? (curriculumLatestNo(sub.id) + '/' + c.total + '강') : (HIGHLIGHT_INSTRUCTOR[sub.id] || '');
+    return '<button type="button" class="psub-row" data-highlight="' + escapeHtml(sub.id) + '" aria-label="' + escapeHtml(sub.name) + ' 스토리 보기">' +
+      '<span class="log-av" style="border-color:' + sub.color + ';color:' + sub.color + '">' + escapeHtml(subjectShortName(sub)) + '</span>' +
+      '<span class="grow"><span class="psub-name">' + escapeHtml(sub.name) + '</span><span class="psub-meta">' + escapeHtml(extra) + '</span></span>' +
+      '<span class="psub-time">' + formatShortTime(mins) + '</span></button>';
   }).join('');
 }
+
 function renderHome() {
   updateStorySeenRings();
-  renderHomeBlockStories();
-  renderCoachFeed();
+  renderBriefCards();
+  renderHomeCoachPreview();
   const dday = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
   if ($('profDday')) $('profDday').textContent = String(dday);
   $('ddayTitle').textContent = (state.ddayTitle || '') + ' · ' + (state.ddayDate || '');
@@ -10961,35 +11440,24 @@ function renderHome() {
   renderHomeTimetable();
   renderReviewFirst();
 
-  /* 오늘 일정 (복습은 위 카드에서, 여기서는 강의·미리알림만)
-     오늘 것만 최대 2건 보여주고, 밀린 일정은 한 줄로 접어 전체 보기에서만 보이게 한다. */
-  const dueData = homeDueData();
+  /* v3: 오늘 일정 카드는 오늘 대시보드에서 제외 (구버전 DOM 호환 가드) */
   const dueCard = $('homeDueCard');
-  if (dueCard) dueCard.classList.toggle('hidden', dueData.due.length === 0);
-  let dueHtml = '';
-  if (dueData.shown.length) {
-    dueHtml += '<p class="home-due-guide">순서는 Muse가 정했어요. 지금 할 것부터 하나씩 보면 돼요.</p>';
-    dueHtml += '<div class="home-due-now" data-home-due-now="' + escapeHtml(dueData.now.id) + '">' +
-      '<span class="home-due-now-label">지금 할 것 1건 · Muse 판단</span>' +
-      reviewItemHtml(dueData.shown[0], true) + '</div>';
-    if (dueData.shown[1]) {
-      dueHtml += '<div class="home-due-next-label">다음 순서</div>' + reviewItemHtml(dueData.shown[1], true);
+  if (dueCard || $('homeDue')) {
+    const dueData = homeDueData();
+    if (dueCard) dueCard.classList.toggle('hidden', dueData.due.length === 0);
+    let dueHtml = '';
+    if (dueData.shown.length) {
+      dueHtml += '<p class="home-due-guide">순서는 Muse가 정했어요. 지금 할 것부터 하나씩 보면 돼요.</p>';
+      dueHtml += '<div class="home-due-now" data-home-due-now="' + escapeHtml(dueData.now.id) + '">' +
+        '<span class="home-due-now-label">지금 할 것 1건 · Muse 판단</span>' + reviewItemHtml(dueData.shown[0], true) + '</div>';
+      if (dueData.shown[1]) dueHtml += '<div class="home-due-next-label">다음 순서</div>' + reviewItemHtml(dueData.shown[1], true);
+      if (dueData.hiddenTodayCount) dueHtml += '<button type="button" class="home-due-fold" data-action="go-review"><span>오늘 일정 외 <b>' + dueData.hiddenTodayCount + '건</b>은 접어뒀어요</span><span class="arrow">전체 보기 ›</span></button>';
+    } else if (dueData.overdue.length) {
+      dueHtml += '<p class="empty home-due-empty">오늘 일정은 없어요. 밀린 일정은 접어뒀어요.</p>';
     }
-    if (dueData.hiddenTodayCount) {
-      dueHtml += '<button type="button" class="home-due-fold" data-action="go-review">' +
-        '<span>오늘 일정 외 <b>' + dueData.hiddenTodayCount + '건</b>은 접어뒀어요</span>' +
-        '<span class="arrow">전체 보기 ›</span></button>';
-    }
-  } else if (dueData.overdue.length) {
-    dueHtml += '<p class="empty home-due-empty">오늘 일정은 없어요. 밀린 일정은 접어뒀어요.</p>';
+    if (dueData.overdue.length) dueHtml += '<button type="button" class="home-due-fold" data-action="go-review"><span>밀린 일정 <b>' + dueData.overdue.length + '건</b></span><span class="arrow">전체 보기 ›</span></button>';
+    if ($('homeDue')) $('homeDue').innerHTML = dueHtml || '<p class="empty">오늘 일정이 없어요.</p>';
   }
-  if (dueData.overdue.length) {
-    dueHtml += '<button type="button" class="home-due-fold" data-action="go-review" aria-label="밀린 일정 ' +
-      dueData.overdue.length + '건 전체 보기에서 확인">' +
-      '<span>밀린 일정 <b>' + dueData.overdue.length + '건</b></span>' +
-      '<span class="arrow">전체 보기 ›</span></button>';
-  }
-  $('homeDue').innerHTML = dueHtml || '<p class="empty">오늘 일정이 없어요.</p>';
 
   /* 학원 강의 (오늘·내일 + 업로드 시차) */
   renderHomeLectures();
@@ -11101,6 +11569,14 @@ function addQueueItem(text, subId) {
 
 /* ===== 주간플래너 (원본 주간 달력 형태 + PNG 캡처) ===== */
 let lastCapturedDataUrl = null;
+let weeklyPandaImg = null;
+function preloadWeeklyPandaImg() {
+  try {
+    if (weeklyPandaImg || typeof AVATAR_PHOTO === 'undefined' || !AVATAR_PHOTO) return;
+    weeklyPandaImg = new Image();
+    weeklyPandaImg.src = AVATAR_PHOTO;
+  } catch (e) {}
+}
 function weeklyPlannerData() {
   const monday = getMondayOfWeek(state.weekStart || state.selectedDate || TODAY);
   state.weekStart = monday;
@@ -11183,7 +11659,7 @@ function captureWeeklyCalendar() {
   const start = data.monday;
   const W = 1120;
   const PAD_X = 32;
-  const HEADER_H = 72;
+  const HEADER_H = 86;
   const COL_W = (W - PAD_X * 2) / 7;
   const INNER_W = COL_W - 18;
   const FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif';
@@ -11233,22 +11709,61 @@ function captureWeeklyCalendar() {
   ctx.fillStyle = C_BG;
   ctx.fillRect(0, 0, W, H);
 
+  /* Da Panda Planner 브랜드 + 복싱 글러브 낀 판다 마스코트 (주간 일지 캡처 카드) */
+  preloadWeeklyPandaImg();
+  const pandaSize = 56, pandaX = PAD_X, pandaY = 15;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(pandaX + pandaSize / 2, pandaY + pandaSize / 2, pandaSize / 2, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fillStyle = isDark ? '#2C2C2E' : '#F2F2F7';
+  ctx.fill();
+  ctx.clip();
+  if (weeklyPandaImg && weeklyPandaImg.complete && weeklyPandaImg.naturalWidth) {
+    ctx.drawImage(weeklyPandaImg, pandaX, pandaY, pandaSize, pandaSize);
+  } else {
+    ctx.font = '36px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🐼', pandaX + pandaSize / 2, pandaY + pandaSize / 2 + 2);
+    ctx.textAlign = 'left';
+    if (weeklyPandaImg && !weeklyPandaImg._hooked) {
+      weeklyPandaImg._hooked = true;
+      weeklyPandaImg.addEventListener('load', () => {
+        try { if ($('captureModal') && $('captureModal').classList.contains('on')) captureWeeklyCalendar(); } catch (e) {}
+      });
+    }
+  }
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(pandaX + pandaSize / 2, pandaY + pandaSize / 2, pandaSize / 2 - 1.5, 0, Math.PI * 2);
+  ctx.strokeStyle = isDark ? '#34D399' : '#059669';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  const headX = pandaX + pandaSize + 16;
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = isDark ? '#34D399' : '#047857';
+  ctx.font = '800 14px ' + FONT;
+  ctx.fillText('Da Panda Planner', headX, 37);
+
   ctx.fillStyle = C_INK;
-  ctx.font = '700 24px ' + FONT;
-  ctx.fillText(data.rangeStr, PAD_X, 46);
+  ctx.font = '700 21px ' + FONT;
+  ctx.fillText(data.rangeStr, headX, 65);
 
   const totalStr = formatShortTime(data.weekTotal);
   ctx.font = '700 24px ' + FONT;
   const totalW = ctx.measureText(totalStr).width;
   ctx.fillStyle = C_INK;
-  ctx.fillText(totalStr, W - PAD_X - totalW, 46);
+  ctx.textAlign = 'right';
+  ctx.fillText(totalStr, W - PAD_X, 46);
 
   const countStr = data.weekCount + '개 기록';
   ctx.font = '500 12px ' + FONT;
-  const countW = ctx.measureText(countStr).width;
   ctx.fillStyle = C_MUTED;
-  ctx.fillText(countStr, W - PAD_X - totalW - countW - 12, 45);
+  ctx.fillText(countStr, W - PAD_X, 65);
+  ctx.textAlign = 'left';
 
   ctx.strokeStyle = C_LINE;
   ctx.lineWidth = 1;
@@ -11364,6 +11879,13 @@ function captureWeeklyCalendar() {
     ctx.textBaseline = 'top';
     ctx.fillText(formatShortTime(day.dayTotal), x0 + 10, totalLineY + 10);
   });
+
+  ctx.fillStyle = C_MUTED;
+  ctx.font = '600 11px ' + FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Da Panda Planner · 세무사 2027 · 3x PNG', W / 2, H - 20);
+  ctx.textAlign = 'left';
 
   lastCapturedDataUrl = canvas.toDataURL('image/png');
   const preview = $('captureResultPreview');
@@ -11556,6 +12078,8 @@ function renderProfileGrids() {
   monthGrid.classList.toggle('hidden', profTab !== 'monthly' || !!profDetail);
   const profCard = $('profileCard');
   if (profCard) profCard.classList.toggle('compact', !!profDetail);
+  const viewMoreEl = $('view-more');
+  if (viewMoreEl) viewMoreEl.classList.toggle('detail-open', !!profDetail);
   const plannerPane = $('weeklyPlannerPane'), calendarPane = $('weeklyCalendarPane');
   if (plannerPane) plannerPane.classList.toggle('hidden', profDetail !== 'weekly');
   if (calendarPane) calendarPane.classList.toggle('hidden', profDetail !== 'monthly');
@@ -11595,6 +12119,8 @@ function renderProfileGrids() {
       '<span class="pt-bottom"><span class="pt-meta">기록한 날 ' + days + '일 · ' + mlogs.length + '건</span>' +
       (ym === TODAY.slice(0, 7) ? '<span class="pt-badge">이번 달</span>' : '') + '</span></button>';
   }).join('');
+  renderRecordsSummary();
+  renderProfSubjects();
 }
 
 /* ===== 과목별 스토리 하이라이트 시트 (2026-12-19) =====
@@ -12395,8 +12921,6 @@ async function ptrRefresh() {
   } catch (e) { /* 동기화 실패해도 화면 새로고침은 유지 */ }
   const wait = Math.max(0, 650 - (Date.now() - started));
   setTimeout(() => {
-    /* 스피너가 멈추는 순간 인스타처럼 피드 카드 순서가 싹 바뀐다 */
-    try { shuffleHomeFeed(); } catch (e) {}
     ptrRefreshing = false; ptrReset(true);
   }, wait);
 }
@@ -12503,8 +13027,15 @@ function initPullToRefresh() {
 /* ===== 이벤트 ===== */
 function initEvents() {
   /* 로고 클릭: 홈 탭으로 이동 + 맨 위로 (switchView가 스크롤을 맨 위로 올림) */
-  const logoBtn = $('btnLogo');
-  if (logoBtn) logoBtn.addEventListener('click', () => switchView('home'));
+  if ($('btnHeaderPanda')) $('btnHeaderPanda').addEventListener('click', () => openStoryViewer());
+  if ($('reviewSeg')) $('reviewSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-rseg]');
+    if (b) setReviewSeg(b.dataset.rseg);
+  });
+  if ($('coachSeg')) $('coachSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-cseg]');
+    if (b) setCoachSeg(b.dataset.cseg);
+  });
   /* 트랙패드·스와이프 제스처(뒤로가기 등)는 막지 않음. 더블탭 확대만 방지 */
   document.addEventListener('dblclick', e => {
     if (!e.target.closest('input,textarea,select,[contenteditable]')) e.preventDefault();
@@ -12705,9 +13236,12 @@ function initEvents() {
   $('settingsBack').addEventListener('click', () => navBack(closeSettings));
   if ($('btnActivity')) $('btnActivity').addEventListener('click', openActivity);
   if ($('activityBack')) $('activityBack').addEventListener('click', () => navBack(closeActivity));
-  if ($('activityBody')) $('activityBody').addEventListener('click', e => {
-    const btn = e.target.closest('[data-act]');
-    if (btn) handleActivityAction(btn.dataset.act);
+  ['activityBody', 'activityBodyInline'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('click', e => {
+      const btn = e.target.closest('[data-act]');
+      if (btn) handleActivityAction(btn.dataset.act);
+    });
   });
   if ($('btnDm')) $('btnDm').addEventListener('click', openDm);
   if ($('topProfileId')) $('topProfileId').addEventListener('click', openAccountSheet);
@@ -12725,9 +13259,10 @@ function initEvents() {
       switchView('home');
       setTimeout(() => { try { $('homeTimetablePost').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) {} }, 80);
     } else if (target === 'explore') {
-      switchView('explore');
+      switchView('review', { reviewSeg: 'subjects' });
       setTimeout(() => { try { const el = $('exploreCurriculum'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) {} }, 80);
-    } else switchView(target);
+    } else if (target === 'review') switchView('review', { reviewSeg: 'radar' });
+    else switchView(target);
   });
   $('dmInput').addEventListener('input', e => {
     $('dmSend').disabled = !e.target.value.trim();
@@ -12800,7 +13335,7 @@ function initEvents() {
       return;
     }
     const dmGo = e.target.closest('[data-dm-goto]');
-    if (dmGo) { closeDm(); navReplaceNext = true; switchView(dmGo.dataset.dmGoto); return; }
+    if (dmGo) { closeDm(); navReplaceNext = true; const gt = dmGo.dataset.dmGoto; switchView(gt === 'explore' ? 'review' : gt, gt === 'explore' ? { reviewSeg: 'subjects' } : (gt === 'review' ? { reviewSeg: 'radar' } : undefined)); return; }
     const logMemo = e.target.closest('[data-log-memo]');
     if (logMemo) { openLogMemoModal(logMemo.dataset.logMemo); return; }
     const editLog = e.target.closest('[data-edit-log]');
@@ -12846,7 +13381,7 @@ function initEvents() {
       toggleReview(revToggle.dataset.revToggle);
       if (storyMode === 'block' && $('storyViewer') && $('storyViewer').classList.contains('on'))
         renderStorySlide();
-      if ($('dmOverlay') && $('dmOverlay').classList.contains('on') && dmScreen === 'thread') renderDmThread();
+      if (view === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread') renderDmThread();
       if ($('highlightModal') && $('highlightModal').classList.contains('on') && HIGHLIGHT_ORDER.includes(currentHighlight))
         openHighlightSheet(currentHighlight);
       return;
@@ -12958,10 +13493,14 @@ function initEvents() {
     } else if (a === 'go-calendar') {
       switchView('more', { profTab: 'monthly', detail: true });
     } else if (a === 'go-curriculum') {
-      switchView('explore');
+      switchView('review', { reviewSeg: 'subjects' });
       setTimeout(() => { try { const el = $('exploreCurriculum'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) {} }, 80);
     } else if (a === 'go-review') {
-      switchView('review');
+      switchView('review', { reviewSeg: 'radar' });
+    } else if (a === 'go-coaching') {
+      switchView('coaching', { coachSeg: 'feed' });
+    } else if (a === 'go-home') {
+      switchView('home');
     } else if (a === 'add-review') {
       openReviewModal(null);
     } else if (a === 'pick-photo') {
@@ -13149,7 +13688,7 @@ safeStep('switchView', () => switchView(view));
 safeStep('initHistory', initHistory);
 safeStep('initEvents', initEvents);
 safeStep('initPullToRefresh', initPullToRefresh);
-safeStep('initDockAutoHide', initDockAutoHide);
+safeStep('preloadWeeklyPandaImg', preloadWeeklyPandaImg);
 safeStep('syncSettingsInputs', syncSettingsInputs);
 safeStep('matchDateHome', () => { if (!$('matchDateHome').value) $('matchDateHome').value = TODAY; });
 safeStep('avatar', () => {
@@ -13172,7 +13711,8 @@ setInterval(() => { safeStep('periodTick', () => {
   const nowToday = formatDateISO(new Date());
   if (nowToday !== TODAY) { TODAY = nowToday; renderAll(); return; }
   ensureDmToday(); renderDmBadge();
-  if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); renderHomeBlockStories(); renderPaceForecast(); }
+  renderAppHeader();
+  if (view === 'home') { renderTodayPlan(); renderHomeTimetable(); renderReviewFirst(); updateStorySeenRings(); renderBriefCards(); renderPaceForecast(); renderHomeCoachPreview(); }
   if (view === 'more') { renderProfileGrids(); }
 }); }, 60000);
 
@@ -13191,7 +13731,7 @@ window.__lite = {
   periodsForDate, currentPeriodInfo, reviewPeriodGuideText, periodTimetableHtml, normalizeState,
   lecturesOn, lectureUploadNote, homeLecturesFor, lectureProgressSummary, addLectureToQueue, openHighlightSheet,
   catchupTargets, catchupStats, catchupPlan, registerCatchupReviews, renderCatchup, isLectureBasedReview, visibleReviews, archivedReviews, cleanupLegacyReviews, catchupPullForwardPlan, applyCatchupPullForward, curriculumLabelFor, reviewDisplayTitle, reviewStageLabel, todayPlanData, renderTodayPlan, renderHomeTimetable, periodNowHtml, ttBatch, ttLatestBatch, ttBatchWatched,
-  setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, ensurePickleDm, dmPickleStrategyText, dmPickleUpdateText, dmPickleUpdateTag, pickleAvatarSvg, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings, openActivity, closeActivity, activityFeedItems, activityUnreadCount, updateHeartDot,
+  setWeeklyPane, openProfDetail, renderProfileGrids, setProfTab, updateProfTabIndicator, renderExplore, renderAppHeader, renderBriefCards, renderHomeCoachPreview, renderCoachFeedFull, renderCoaching, setReviewSeg, setCoachSeg, renderRecordsSummary, renderProfSubjects, visibleCoachPosts, renderPacePredictor, searchLogs, renderExploreSearch, openLogMemoModal, ensureDmToday, ensurePickleDm, dmPickleStrategyText, dmPickleUpdateText, dmPickleUpdateTag, pickleAvatarSvg, dmCoachText, dmReviewText, dmOfficialText, dmUnreadCount, dmThreadUnread, openDm, openDmThread, closeDm, openAccountSheet, closeAccountSheet, verifiedBadgeHtml, sendDmMessage, openSettings, closeSettings, openActivity, closeActivity, activityFeedItems, activityUnreadCount, updateHeartDot,
   todayBlockList, blockSlidesData, blockSlideHtml, renderHomeBlockStories, openBlockStory, blockStudyStreak, runBlockAction,
   openStoryViewer, openSubjectStory, closeStoryViewer, storyGo, fitStoryTimetable, syncStoryReplyBar, toggleStoryLike, sendStoryReply, storyLikeKey, storyReplyTargetName, rollStoryChain, storySlideCountFor, storySlidesHtml, storySlidesData, storyStartIndex, storyLunchAdHtml, LUNCH_AD_POOL, lunchAdForDate, pickLunchAd, currentLunchAd, subjectStorySlidesHtml, storyTimetableHtml, cleanupFutureCatchup20261216, pushNavState, applyNavState,
   pauseStoryPlay, resumeStoryPlay, restartStoryPlay, storyDurationForSlide, storySeenMineCount, storySubjectSeen, updateStorySeenRings,
