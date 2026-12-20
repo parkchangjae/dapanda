@@ -2533,6 +2533,341 @@ header.top.app-top.compact .hdr-date-sm{display:inline-flex;align-items:center}
   .cal-nav-row{flex:1}
   .cal-nav-row .cal-title{padding:0 4px}
 }
+
+/* ============================================================
+   v6 — Apple 기본 앱 문법 (미리알림 · 캘린더 · 메시지 · 피트니스) · 2026-12-20
+   캔버스 #F2F2F7 / #000 · 흰 inset 카드 16px · 헤어라인 구분선 ·
+   왼쪽 색 막대 타임테이블 · iMessage 말풍선 · iOS 하단 탭바
+   ============================================================ */
+:root{
+  --bg:#F2F2F7;--canvas:#F2F2F7;--card:#FFFFFF;
+  --text:#000000;--secondary:#6C6C70;--muted:#6C6C70;--faint:#8E8E93;
+  --line:rgba(60,60,67,.12);--hairline:rgba(60,60,67,.12);
+  --fill:rgba(118,118,128,.12);--fill-2:#F2F2F7;
+  --accent:#059669;--accent-strong:#059669;--accent-soft:rgba(5,150,105,.12);--accent-ink:#047857;
+  --danger:#E5484D;--warn:#B45309;--ok:#059669;
+  --radius:16px;--radius-sm:12px;--radius-lg:22px;
+  --shadow-card:none;--shadow-float:0 10px 30px rgba(0,0,0,.12);
+  --glass:rgba(242,242,247,.86);--glass-brd:rgba(60,60,67,.12);
+  --glass-hi:rgba(255,255,255,.92);
+}
+html.dark{
+  --bg:#000000;--canvas:#000000;--card:#1C1C1E;
+  --text:#FFFFFF;--secondary:#98989F;--muted:#98989F;--faint:#8E8E93;
+  --line:rgba(84,84,88,.55);--hairline:rgba(84,84,88,.55);
+  --fill:rgba(118,118,128,.24);--fill-2:#2C2C2E;
+  --accent:#30D158;--accent-strong:#30D158;--accent-soft:rgba(48,209,88,.16);--accent-ink:#30D158;
+  --glass:rgba(0,0,0,.82);--glass-brd:rgba(84,84,88,.55);
+  --glass-hi:rgba(44,44,46,.92);
+  --shadow-card:none;--shadow-float:0 10px 30px rgba(0,0,0,.5);
+}
+html,body{background:var(--bg);color:var(--text)}
+
+/* ---------- 헤더: iOS 큰 제목 ---------- */
+header.top{background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:.5px solid var(--line);box-shadow:none;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+html.dark header.top{background:color-mix(in srgb,#000 88%,transparent);box-shadow:none}
+header.top.app-top.compact{background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 .5px 0 var(--line)}
+html.dark header.top.app-top.compact{background:rgba(0,0,0,.92)}
+.hdr-brandname{font-weight:700;font-size:15px}
+.hdr-date{font-size:31px;font-weight:800;letter-spacing:-.03em}
+.dday-pill{background:var(--accent-strong);box-shadow:none;font-weight:700}
+html.dark .dday-pill{background:var(--accent);color:#04331F}
+.pill-record{background:var(--accent-strong);box-shadow:none;font-weight:700}
+html.dark .pill-record{background:var(--accent);color:#04331F}
+.hdr-gear{box-shadow:none;border:.5px solid var(--line);background:var(--card)}
+.panda-badge{box-shadow:0 0 0 2px var(--accent-strong)}
+
+/* ---------- 카드: iOS inset grouped ---------- */
+.card{background:var(--card);border:0;border-radius:var(--radius);box-shadow:none;padding:16px;margin:12px 0}
+#view-home .card,#view-review .card,#view-coaching .card,#view-more .card{border:0;border-radius:var(--radius);box-shadow:none}
+#view-home .card{margin:12px 0;padding:16px}
+#view-home .card.review-first,#view-home .card.coach-preview,#view-home .card.coach-post{border-color:transparent;background:var(--card)}
+#view-home #homeTimetablePost .story-tt-row.current{background:var(--accent-soft) !important}
+.card h2,.feed-user{font-weight:700;letter-spacing:-.02em}
+.card .sub{color:var(--secondary)}
+.post-head{margin-bottom:10px}
+.card.review-first,.card.review-first.done{border-color:transparent}
+.coach-preview,html.dark .coach-preview,.coach-post,html.dark .coach-post{background:var(--card);border-color:transparent}
+.coach-topbar{border-bottom:.5px solid var(--line)}
+.coach-rx{background:var(--accent-soft);border:0;border-radius:14px}
+.mini-btn{color:var(--accent-strong)}
+.btn{border-radius:12px;font-weight:600}
+.btn.primary{background:var(--accent-strong);box-shadow:none;color:#fff;font-weight:700}
+html.dark .btn.primary{background:var(--accent);color:#04331F}
+.btn.dark{background:var(--text);color:var(--card)}
+
+/* ---------- 오늘: 가로 브리핑 카드 ---------- */
+.brief-scroll{gap:8px;padding:2px 2px 8px}
+.brief-card{width:124px;min-height:82px;padding:11px 12px 10px;border-radius:14px;border:0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.brief-card:active{transform:scale(.97);background:var(--fill-2)}
+.bc-top{font-size:11.5px;font-weight:600;color:var(--secondary)}
+.bc-value{font-size:20px;font-weight:800;color:var(--text)}
+.bc-dot{width:6px;height:6px;background:var(--accent);box-shadow:none}
+.brief-card.seen .bc-dot{background:var(--faint);opacity:.55}
+.brief-card.done .bc-dot{background:var(--accent);opacity:1}
+.bc-bar{height:3px;background:rgba(118,118,128,.16)}
+
+/* ---------- 오늘: 계획 · 복습 먼저 (Apple Reminders) ---------- */
+#todayPlanBody .plan-line{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.4}
+.plan-media .plan-step{padding:11px 0;gap:12px;border-top:.5px solid var(--line)}
+.plan-no{width:26px;height:26px;background:transparent;border:1.5px solid rgba(60,60,67,.3);color:var(--secondary);font-size:12px;font-weight:600}
+html.dark .plan-no{border-color:rgba(235,235,245,.3)}
+.plan-step.done .plan-no{background:var(--accent-strong);border-color:transparent;color:#fff}
+html.dark .plan-step.done .plan-no{color:#04331F}
+.plan-media .btn{background:var(--accent-soft);color:var(--accent-ink);border-radius:12px;min-height:44px;box-shadow:none}
+.rf-badge{background:rgba(229,72,77,.12);color:#C42B30;font-weight:700}
+.rf-badge.ok{background:var(--accent-soft);color:var(--accent-ink)}
+.rf-done-msg{background:var(--accent-soft);color:var(--accent-ink);border-radius:12px}
+.rev-item{padding:11px 2px;border-top:.5px solid var(--line);gap:11px}
+.rev-check{width:25px;height:25px;border:1.5px solid rgba(60,60,67,.3);background:transparent}
+html.dark .rev-check{border-color:rgba(235,235,245,.3)}
+.rev-check.done{background:var(--accent-strong);border-color:var(--accent-strong)}
+.rf-progress{height:5px;background:rgba(118,118,128,.16)}
+.rf-progress i{background:var(--accent-strong)}
+.rf-progress i.ok{background:var(--accent-strong)}
+.rf-goal-seg{background:rgba(118,118,128,.12);border-radius:9px}
+.rf-goal-seg .pill{background:transparent;border-radius:7px;min-height:36px}
+.rf-goal-seg .pill.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fold{border-top:.5px solid var(--line)}
+.fold summary{font-weight:600}
+.period{background:var(--fill-2);border-radius:10px}
+.period.current{border-color:var(--accent);background:var(--accent-soft)}
+.period.current .pk{color:var(--accent-ink)}
+.period.review .pk{color:var(--danger)}
+.forecast .fc{background:var(--fill-2);border-radius:8px}
+.queue-order{background:rgba(245,158,11,.12);color:#B45309;border-radius:10px}
+.queue-order.ok{background:var(--accent-soft);color:var(--accent-ink)}
+.rf-period-guide{background:rgba(229,72,77,.08);border-radius:10px}
+
+/* ---------- 오늘: 타임테이블 — Apple Calendar 이벤트 행 ---------- */
+.tt-sub-arrow{display:block}
+.story-slide .tt-sub-arrow{margin-top:1px;font-weight:600;opacity:.95}
+.feed-tt .story-tt{gap:0;border-radius:12px;overflow:hidden}
+.feed-tt .story-tt-row{position:relative;align-items:center;gap:10px;padding:11px 10px 11px 20px;border:0;border-top:.5px solid var(--line);border-radius:0;background:transparent !important;color:var(--text);box-shadow:none}
+.feed-tt .story-tt-row:first-child{border-top:0}
+.feed-tt .story-tt-row::before{content:'';position:absolute;left:8px;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--sc,#059669)}
+.feed-tt .story-tt-row.meal{background:transparent !important;border-top:.5px solid var(--line);opacity:.7}
+.feed-tt .story-tt-row.meal::before{display:none}
+.feed-tt .story-tt-row.current{background:var(--accent-soft) !important;border-top-color:transparent;border-radius:10px;box-shadow:none;margin:2px 0}
+.feed-tt .story-tt-row.current::before{left:6px;top:8px;bottom:8px;background:var(--accent)}
+.feed-tt .story-tt-row.done{opacity:.55}
+.feed-tt .story-tt-time{flex:0 0 66px;width:66px;min-width:66px;font-size:11.5px;font-weight:600;color:var(--secondary);letter-spacing:-.01em}
+.feed-tt .story-tt-row.current .story-tt-time{color:var(--accent-ink);opacity:1}
+.feed-tt .story-tt-task{font-size:14.5px;font-weight:600;line-height:1.4;letter-spacing:-.01em;color:var(--text)}
+.feed-tt .story-tt-task small{font-size:12px;font-weight:400;color:var(--secondary);margin-top:3px;line-height:1.5}
+.feed-tt .story-tt-row.current .story-tt-task small{color:var(--secondary)}
+.feed-tt .tt-sub-arrow{display:block;margin-top:2px;color:var(--accent-ink);font-weight:600}
+.feed-tt .story-tt-row.current .tt-sub-arrow{color:var(--accent-ink)}
+.feed-tt .tt-av{width:24px;height:24px;border-radius:7px;font-size:9.5px}
+.feed-tt .story-tt-row.current .tt-av{background:#fff !important;color:var(--accent-ink) !important}
+.feed-tt .tt-state{font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--fill-2);color:var(--secondary);border:0}
+.feed-tt .story-tt-row.current .tt-state{background:var(--accent-strong);color:#fff;border-color:transparent}
+@media(max-width:430px){
+  .feed-tt .story-tt-row{padding:11px 10px 11px 18px;row-gap:4px}
+  .feed-tt .story-tt-row::before{left:7px;top:10px;bottom:10px}
+}
+@media(min-width:431px){
+  .feed-tt .story-tt-time{flex:0 0 72px;width:72px;min-width:72px}
+}
+
+/* ---------- 로드맵 · D-day 카드 ---------- */
+.pace-card .pace-hero-date{letter-spacing:-.04em}
+.pace-hero-sub{background:var(--accent-soft);color:var(--accent-ink)}
+.pace-tl{height:8px;background:rgba(118,118,128,.16)}
+.pace-rows{border-top:.5px solid var(--line)}
+.pace-row{border-top:.5px solid var(--line)}
+.pace-row:first-child{border-top:0}
+.pace-more{background:var(--fill-2)}
+.rec-stat{background:var(--fill-2);border:0;border-radius:14px;box-shadow:none;min-height:100px}
+.rec-week,html.dark .rec-week{background:var(--accent-soft);border-color:transparent}
+.rs-value{letter-spacing:-.03em}
+
+/* ---------- 공부 기록 · 최근 기록 ---------- */
+.date-nav .dlabel{font-weight:700}
+.nav-arrow{background:var(--fill-2);color:var(--secondary);width:34px;height:34px}
+.log-item,.recent-item{padding:11px 2px;border-top:.5px solid var(--line);gap:11px}
+.log-av{border-radius:9px;font-size:11.5px}
+.log-content{font-weight:600}
+.log-comment-btn{border-radius:999px;color:var(--secondary)}
+.log-comment-btn.has-memo{color:var(--accent-strong)}
+.feed-recent-title{font-weight:700;color:var(--secondary)}
+.home-due-now{border:0;background:var(--accent-soft);border-radius:12px}
+.home-due-now-label{background:transparent;color:var(--accent-ink);padding:2px 0}
+.home-due-fold{border-top:.5px solid var(--line)}
+
+/* ---------- 복습·진도: Apple Reminders ---------- */
+.view-title{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.ios-seg{background:rgba(118,118,128,.12);border-radius:9px;padding:2px;margin:0 0 12px}
+html.dark .ios-seg{background:rgba(118,118,128,.24)}
+.ios-seg button{min-height:38px;border-radius:7px;font-size:13px;font-weight:500}
+.ios-seg button.on{background:var(--card);font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+html.dark .ios-seg button.on{background:#636366}
+.rev-summary{background:var(--fill-2);border-radius:12px}
+.catchup{background:var(--fill-2);border-radius:12px}
+.cu-item{border-top:.5px solid var(--line)}
+.rf-section{font-weight:700;color:var(--secondary)}
+.tag{background:var(--fill-2);color:var(--secondary);font-weight:600;border-radius:6px;padding:2px 7px}
+.tag.due{background:rgba(229,72,77,.12);color:#C42B30}
+.tag.lecture{background:var(--accent-soft);color:var(--accent-ink)}
+.pill{background:var(--fill-2);font-weight:500;border-radius:999px}
+.pill.on{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none;font-weight:700}
+.rf-stats{font-size:13px;color:var(--secondary)}
+.explore-search-box{background:var(--fill-2);border-radius:10px}
+.curr-sub,.explore-sub,.explore-day,.lec-item{border-color:var(--line)}
+
+/* ---------- 내 기록: Apple Fitness / Health + Calendar ---------- */
+#view-more .profile,#profileCard{background:var(--card);border:0;border-radius:var(--radius);box-shadow:none}
+.avatar-ring{box-shadow:none}
+.prof-brand{font-weight:700;color:var(--accent-ink)}
+.prof-stats b{font-weight:800}
+.prof-tabs{background:rgba(118,118,128,.12);border-radius:9px;padding:2px;gap:2px}
+.prof-tabs button{border-radius:7px;font-weight:500;min-height:38px}
+.prof-tabs button.on{background:var(--card);font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.prof-grid{gap:10px}
+.prof-tile{background:var(--card);border:0;border-radius:14px;box-shadow:none;padding:14px 14px 12px;min-height:120px}
+.prof-tile.this{border-color:transparent;box-shadow:0 0 0 1.5px var(--accent-strong);background:var(--card)}
+.prof-tile .pt-total{letter-spacing:-.035em}
+.prof-tile .pt-badge{background:var(--accent-soft);color:var(--accent-ink)}
+.psub-row{border-top:.5px solid var(--line);min-height:50px;padding:9px 2px}
+.psub-row:first-child{border-top:0}
+.psub-row .log-av{width:32px;height:32px;border-radius:9px;font-size:11px}
+.psim-sec,.psim-line{border-color:var(--line)}
+.psim-big{font-weight:800}
+.psim-line .dt{color:var(--accent-ink)}
+.stat-box{background:var(--fill-2)}
+
+/* ---------- 월간 캘린더 ---------- */
+.mcell{background:var(--fill-2);border-radius:10px}
+.mcell.sel{outline:2px solid var(--accent-strong)}
+.mcell.today .md{color:var(--accent-ink)}
+#weeklyCalendarPane .card{padding:16px}
+
+/* ---------- 주간 일지: Apple Calendar 도구 막대 · 7열 스크롤 ---------- */
+.cal-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 10px;min-width:0}
+.cal-tb-left{display:flex;align-items:center;gap:8px;min-width:0}
+.cal-tb-right{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0}
+.cal-back,.cal-rem-pill,.cal-save-pill,.cal-today-pill{min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0}
+.cal-back{background:var(--card);color:var(--accent-strong)}
+.cal-back:active{background:var(--fill)}
+.cal-rem-pill{background:var(--card);color:var(--text)}
+.cal-rem-pill .ic{font-size:12px;line-height:1}
+.cal-rem-pill.on{background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 0 0 1.5px rgba(5,150,105,.4)}
+.cal-rem-pill:active{transform:scale(.97)}
+.cal-save-pill{background:var(--accent-strong);color:#fff;font-weight:700}
+html.dark .cal-save-pill{background:var(--accent);color:#04331F}
+.cal-save-pill:active{opacity:.85}
+.cal-today-pill{background:var(--card);color:var(--accent-strong)}
+.cal-today-pill:active{background:var(--fill)}
+.cal-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;height:40px;border-radius:10px;background:rgba(118,118,128,.12);flex-shrink:0}
+html.dark .cal-seg{background:rgba(118,118,128,.24)}
+.cal-seg-btn{position:relative;width:34px;min-height:36px;border-radius:8px;color:var(--text);font-size:18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.cal-seg-btn::after{content:'';position:absolute;inset:-4px}
+.cal-seg-btn:active{background:var(--fill)}
+.cal-seg-mid{position:relative;min-height:36px;padding:0 10px;border-radius:8px;background:var(--card);font-size:13.5px;font-weight:700;color:var(--text);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cal-seg-mid:active{background:var(--fill-2)}
+.cal-seg-mid.cal-title{font-size:15px;min-width:0;flex:none}
+@media(max-width:480px){
+  .wp-toolbar .cal-tb-right{width:100%;margin-left:0;justify-content:space-between}
+  .wp-toolbar .cal-rem-pill{flex:1 1 auto}
+  .cal-toolbar-month .cal-tb-right{margin-left:auto}
+}
+.wp-sheet{background:var(--card);border:0;border-radius:var(--radius);box-shadow:none;padding:16px 16px 12px;margin:0 0 12px}
+.wp-head{gap:8px;padding-bottom:10px;border-bottom:.5px solid var(--line)}
+.wp-range{font-size:clamp(18px,4.4vw,22px);font-weight:800;letter-spacing:-.03em}
+.wp-head .cnt{font-size:12px;color:var(--secondary)}
+.wp-head .tot{font-size:clamp(20px,5vw,24px);color:var(--accent-ink);font-weight:800}
+.wp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px;overscroll-behavior-x:contain;scrollbar-width:thin}
+.wp-grid{display:grid;grid-template-columns:repeat(7,minmax(116px,1fr));min-width:calc(7 * 116px);gap:0;width:100%}
+.wp-col{min-width:0;padding:8px 8px 4px;min-height:300px}
+.wp-col + .wp-col{border-left:.5px solid var(--line)}
+.wp-col.today{background:rgba(5,150,105,.06);border-radius:10px}
+.wp-dhead{padding:0 2px 8px}
+.wp-dhead .dw{font-size:12px;font-weight:600;color:var(--secondary);letter-spacing:-.01em}
+.wp-dhead .dn{font-size:16px;font-weight:700}
+.wp-rem{font-size:12px;font-weight:500;line-height:1.4;padding:2px 2px 5px;gap:6px}
+.wp-rem .rt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.wp-rem .rc{width:10px;height:10px;border-width:1.5px;margin-top:3px}
+.wp-rem-more{font-size:11px;font-weight:700;color:var(--accent-ink);padding:0 2px 6px 18px}
+.wp-log{border:0;border-radius:9px;padding:8px 8px 9px 11px;margin:0 0 7px}
+.wp-log::before{width:3px}
+.wp-log .lc{font-weight:500}
+.wp-foot{border-top:.5px solid var(--line);font-weight:700}
+.wp-hint{font-size:12px;color:var(--secondary)}
+@media(min-width:920px){
+  .wp-grid{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
+  .wp-col{padding:10px 9px 4px}
+}
+
+/* ---------- 코칭·메시지: Apple Messages / iMessage ---------- */
+#dmListBody .dm-thread-row{padding:12px 2px;border-top:.5px solid var(--line);border-bottom:0;min-height:70px;gap:12px}
+#dmListBody .dm-thread-row:first-child{border-top:0}
+#dmListBody .dm-thread-row:active{background:var(--fill-2);border-radius:10px}
+.dm-row-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dm-row-top{display:flex;align-items:baseline;gap:8px;min-width:0}
+.dm-row-top .dm-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-row-top .dm-time{margin-left:auto}
+.dm-row-bot{display:flex;align-items:center;gap:6px;min-width:0}
+.dm-preview{display:block;flex:1 1 auto;min-width:0}
+.dm-chev{flex-shrink:0;color:var(--faint);font-size:22px;font-weight:500;line-height:1;margin-left:2px}
+.dm-av{width:48px;height:48px}
+.dm-av-in{background:var(--fill-2) !important;border:0 !important}
+.dm-unread-dot{width:9px;height:9px;background:var(--accent-strong)}
+#dmThreadWrap .dm-thread-card .dm-body{background:var(--card)}
+html.dark #dmThreadWrap .dm-thread-card .dm-body{background:#000}
+#dmThreadWrap .dm-thread-card .dm-bubble{background:#E9E9EB;color:#000;border-radius:18px;border-bottom-left-radius:18px;padding:9px 13px;font-size:15px;line-height:1.5}
+#dmThreadWrap .dm-thread-card .dm-bubble.coach{border-bottom-left-radius:5px}
+#dmThreadWrap .dm-thread-card .dm-bubble.me{background:#059669;color:#fff;border-radius:18px;border-bottom-right-radius:5px;border-bottom-left-radius:18px}
+html.dark #dmThreadWrap .dm-thread-card .dm-bubble{background:#2C2C2E;color:#fff}
+html.dark #dmThreadWrap .dm-thread-card .dm-bubble.me{background:#30D158;color:#04331F}
+.dm-msg-tag{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.dm-date-sep{color:var(--secondary);font-weight:600}
+#dmThreadWrap .dm-thread-card .dm-head{background:color-mix(in srgb,var(--card) 90%,transparent);border-bottom:.5px solid var(--line)}
+.dm-back{color:var(--accent-strong)}
+#dmThreadWrap .dm-thread-card #dmComposer{background:color-mix(in srgb,var(--card) 92%,transparent);border-top:.5px solid var(--line)}
+#dmThreadWrap .dm-thread-card .dm-quick{padding:10px 12px 2px}
+.dm-quick button{background:var(--fill-2);border:0;color:var(--text);font-weight:600}
+.dm-quick button:active{background:var(--fill)}
+.dm-input-row{gap:8px}
+.dm-input-row input{border-radius:999px;background:var(--card);border:.5px solid var(--line);padding:10px 16px;min-height:40px}
+.dm-send{width:36px;height:36px;min-width:36px;border-radius:999px;background:var(--accent-strong);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+html.dark .dm-send{background:var(--accent);color:#04331F}
+.dm-send svg{width:19px;height:19px;display:block}
+.dm-send:disabled{background:rgba(118,118,128,.2);color:var(--faint)}
+.dm-rev-panel{background:var(--fill-2);border:0;border-radius:14px;box-shadow:none}
+.dm-rev-more{background:var(--card);color:var(--secondary)}
+#activityCard .act-row{padding:11px 2px;border-top:.5px solid var(--line)}
+.act-cta{background:var(--accent-soft);color:var(--accent-ink);border-radius:999px}
+
+/* ---------- 하단 탭: iOS 탭 바 ---------- */
+nav.bottom{left:0;right:0;bottom:0;max-width:none;margin:0;height:auto;border:0;border-top:.5px solid var(--line);border-radius:0;padding:6px 0 env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:none;transform:none}
+html.dark nav.bottom{background:rgba(0,0,0,.84);box-shadow:none}
+nav.bottom.dock-hidden{transform:none;opacity:1}
+.bottom-in{max-width:520px;margin:0 auto;gap:0}
+.bottom button{min-height:50px;padding:4px 0 2px;border-radius:0;background:none !important;color:var(--faint);font-weight:500}
+.bottom button.on{color:var(--accent-strong);background:none !important;font-weight:700}
+.bottom button .ic{height:26px}
+.bottom button .ic svg{width:23px;height:23px}
+.bottom button .lbl{font-size:10.5px;font-weight:500;letter-spacing:-.01em}
+.bottom button.on .lbl{font-weight:700}
+.bottom .bdg,.bottom button .bdg{top:3px;right:calc(50% - 22px);background:var(--danger);color:#fff;min-width:16px;height:16px;font-size:9.5px;font-weight:700}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+@media(min-width:768px){
+  nav.bottom{max-width:none;height:auto;bottom:0}
+  .bottom-in{max-width:560px}
+}
+
+/* ---------- 시트 · 설정 · 모달 ---------- */
+.sheet{border-radius:22px 22px 0 0;border:0;box-shadow:0 -8px 34px rgba(0,0,0,.16)}
+.sheet h3{font-weight:700;letter-spacing:-.02em}
+.settings-body .card{border:0;border-radius:14px;box-shadow:none}
+.seg{background:rgba(118,118,128,.12);border-radius:9px;padding:2px;gap:2px}
+.seg button{border-radius:7px;font-weight:500}
+.seg button.on{font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+input,select,textarea{background:var(--fill-2);border-radius:10px}
+html.dark input,html.dark select,html.dark textarea{background:var(--fill-2)}
+.switch.on{background:var(--accent-strong)}
 </style>
 </head>
 <body>
@@ -2698,8 +3033,8 @@ header.top.app-top.compact .hdr-date-sm{display:inline-flex;align-items:center}
         <div id="dmComposer" class="hidden">
           <div class="dm-quick"></div>
           <form class="dm-input-row" id="dmForm">
-            <input id="dmInput" type="text" placeholder="메시지 보내기..." autocomplete="off" aria-label="메시지 입력">
-            <button class="dm-send" id="dmSend" type="submit" disabled>보내기</button>
+            <input id="dmInput" type="text" placeholder="메시지 보내기…" autocomplete="off" aria-label="메시지 입력">
+            <button class="dm-send" id="dmSend" type="submit" disabled aria-label="메시지 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
           </form>
         </div>
       </div>
@@ -2781,18 +3116,19 @@ header.top.app-top.compact .hdr-date-sm{display:inline-flex;align-items:center}
   </div>
 
   <div id="weeklyPlannerPane" class="prof-detail hidden">
-  <div class="wp-controls prof-detail-controls">
-    <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 주간 목록</button>
-    <b class="prof-detail-title">주간 일지</b>
-    <span class="spacer"></span>
-    <button class="nav-arrow" data-action="week-prev" aria-label="이전 주">‹</button>
-    <button class="btn" data-action="week-this" type="button" style="padding:7px 12px">이번 주</button>
-    <button class="nav-arrow" data-action="week-next" aria-label="다음 주">›</button>
-  </div>
-  <div class="wp-actions">
-    <button class="btn" data-action="toggle-week-reminders" type="button" id="btnWeekReminders" style="padding:8px 12px">미리알림</button>
-    <span class="spacer"></span>
-    <button class="btn primary" data-action="capture-weekly" type="button" style="padding:8px 14px">이미지 저장</button>
+  <div class="cal-toolbar wp-toolbar" role="toolbar" aria-label="주간 일지 도구">
+    <div class="cal-tb-left">
+      <button type="button" class="cal-back" data-action="prof-back">‹ 주간 목록</button>
+      <div class="cal-seg" role="group" aria-label="주 이동">
+        <button type="button" class="cal-seg-btn" data-action="week-prev" aria-label="이전 주">‹</button>
+        <button type="button" class="cal-seg-mid" data-action="week-this" aria-label="이번 주로">이번 주</button>
+        <button type="button" class="cal-seg-btn" data-action="week-next" aria-label="다음 주">›</button>
+      </div>
+    </div>
+    <div class="cal-tb-right">
+      <button type="button" class="cal-rem-pill" data-action="toggle-week-reminders" id="btnWeekReminders" aria-pressed="false"><span class="ic" aria-hidden="true">🔔</span><span class="lbl">미리알림</span></button>
+      <button type="button" class="cal-save-pill" data-action="capture-weekly"><span class="lbl">이미지 저장</span></button>
+    </div>
   </div>
   <div class="wp-sheet">
     <div class="wp-head">
@@ -2805,20 +3141,20 @@ header.top.app-top.compact .hdr-date-sm{display:inline-flex;align-items:center}
   <p class="wp-hint">카드를 누르면 기록을 수정하고, ‘이미지 저장’으로 이번 주 7일을 캡처해 주간 일지로 남길 수 있어요.</p>
   </div>
   <div id="weeklyCalendarPane" class="prof-detail hidden">
-  <div class="card">
-    <div class="cal-top">
-      <div class="cal-top-row">
-        <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 월간 목록</button>
-        <b class="prof-detail-title">월간 캘린더</b>
-        <span class="spacer"></span>
-        <button class="btn" data-action="cal-today" type="button" style="padding:7px 12px">오늘</button>
-      </div>
-      <div class="cal-nav-row">
-        <button class="nav-arrow" data-action="cal-prev" aria-label="이전 달">‹</button>
-        <span class="dlabel bold cal-title" id="calTitle"></span>
-        <button class="nav-arrow" data-action="cal-next" aria-label="다음 달">›</button>
+  <div class="cal-toolbar cal-toolbar-month" role="toolbar" aria-label="월간 캘린더 도구">
+    <div class="cal-tb-left">
+      <button type="button" class="cal-back" data-action="prof-back">‹ 월간 목록</button>
+      <div class="cal-seg" role="group" aria-label="달 이동">
+        <button type="button" class="cal-seg-btn" data-action="cal-prev" aria-label="이전 달">‹</button>
+        <span class="cal-seg-mid cal-title" id="calTitle"></span>
+        <button type="button" class="cal-seg-btn" data-action="cal-next" aria-label="다음 달">›</button>
       </div>
     </div>
+    <div class="cal-tb-right">
+      <button type="button" class="cal-today-pill" data-action="cal-today">오늘</button>
+    </div>
+  </div>
+  <div class="card">
     <div id="calBody"></div>
   </div>
   <div class="card">
@@ -8323,8 +8659,10 @@ function dmCoachText() {
   lines.push(fmtDateKo(TODAY) + ' 오늘 할 일 정리해서 보냅니다.');
   lines.push('');
   if (st.due.length) {
-    lines.push('① ' + (isSunday ? '자율 복습' : '1교시 복습') + ' 먼저 · 우선순위 ' +
-      st.withinGoal.length + '건 · 약 ' + st.withinMinutes + '분 (목표 ' + st.goalMinutes + '분)');
+    lines.push('① ' + (isSunday ? '자율 복습' : '1교시 복습') + ' 먼저 · ' +
+      (st.withinGoal.length
+        ? '우선순위 ' + st.withinGoal.length + '건 · 약 ' + st.withinMinutes + '분 (목표 ' + st.goalMinutes + '분)'
+        : '오늘 몫 ' + (st.doneToday ? st.doneMinutes + '분 완료' : '완료') + ' (목표 ' + st.goalMinutes + '분)'));
     st.withinGoal.forEach(r => {
       lines.push('· 오늘 복습: ' + dmTruncate(reviewDisplayTitle(r), 48) +
         ' (' + reviewStageLabel(r) + ') · 약 ' + reviewEstimatedMinutes(r) + '분' +
@@ -8386,8 +8724,9 @@ function dmReviewText() {
     lines.push('오늘 도래 ' + st.dueToday.length + '건 · 밀린 복습 ' + st.overdue.length + '건' +
       (st.maxOverdue ? ' (최대 ' + st.maxOverdue + '일 밀림)' : '') +
       ' · 총 약 ' + st.dueMinutes + '분');
-    lines.push('오늘 몫은 목표 ' + st.goalMinutes + '분 안에서 ' + st.withinGoal.length +
-      '건 · 약 ' + st.withinMinutes + '분이에요.');
+    lines.push(st.withinGoal.length
+      ? '오늘 몫은 목표 ' + st.goalMinutes + '분 안에서 ' + st.withinGoal.length + '건 · 약 ' + st.withinMinutes + '분이에요.'
+      : '오늘 몫은 목표 ' + st.goalMinutes + '분을 이미 채웠어요.' + (st.doneToday ? ' (' + st.doneToday + '건 · ' + st.doneMinutes + '분 완료)' : ''));
     st.withinGoal.forEach(r => {
       lines.push('· 오늘 복습: ' + dmTruncate(reviewDisplayTitle(r), 48) +
         ' (' + reviewStageLabel(r) + ') · 약 ' + reviewEstimatedMinutes(r) + '분' +
@@ -8520,8 +8859,10 @@ function dmPickleStrategyText(firstUpdate) {
   const st = reviewFirstStats();
   if (st && st.due && st.due.length) {
     lines.push('');
-    lines.push('· ' + (parseISO(TODAY).getDay() === 0 ? '자율' : '1교시') + ' 복습: 오늘 몫 ' + st.withinGoal.length + '건 · 약 ' + st.withinMinutes +
-      '분 (목표 ' + st.goalMinutes + '분) · 도래·밀린 복습 총 ' + st.due.length + '건');
+    lines.push('· ' + (parseISO(TODAY).getDay() === 0 ? '자율' : '1교시') + ' 복습: ' +
+      (st.withinGoal.length ? '오늘 몫 ' + st.withinGoal.length + '건 · 약 ' + st.withinMinutes + '분 (목표 ' + st.goalMinutes + '분)'
+        : '오늘 몫 ' + (st.doneToday ? st.doneMinutes + '분 완료' : '완료')) +
+      ' · 도래·밀린 복습 총 ' + st.due.length + '건');
   }
   const dd = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
   lines.push('· ' + (dd > 0 ? 'D-' + dd : (dd === 0 ? 'D-DAY' : 'D+' + (-dd))) +
@@ -8778,8 +9119,9 @@ function activityFeedItems() {
     if (overdue) parts.push('밀린 복습 <b>' + overdue + '건</b>');
     const text = parts.length ? parts.join(' · ') : '오늘·밀린 복습이 없어요';
     const sub = parts.length
-      ? '지금 우선순위 ' + (st.withinGoal ? st.withinGoal.length : 0) + '건 · 약 ' + (st.withinMinutes || 0) +
-        '분 / 하루 목표 ' + st.goalMinutes + '분' + (st.doneToday ? ' · 오늘 ' + st.doneToday + '건 완료' : '')
+      ? (st.withinGoal && st.withinGoal.length
+          ? '지금 우선순위 ' + st.withinGoal.length + '건 · 약 ' + (st.withinMinutes || 0) + '분 / 하루 목표 ' + st.goalMinutes + '분'
+          : '오늘 몫 완료 · 하루 목표 ' + st.goalMinutes + '분') + (st.doneToday ? ' · 오늘 ' + st.doneToday + '건 완료' : '')
       : '복습 탭에서 지난 복습과 일정을 볼 수 있어요';
     items.push({
       id: 'review-today', kind: 'review', account: 'review.bell', date: TODAY,
@@ -9006,12 +9348,13 @@ function renderDmList() {
     return '<button type="button" class="dm-thread-row" data-dm-thread="' + t.id +
       '" aria-label="' + escapeHtml(t.name) + ' 대화 열기">' +
       dmAvatarHtml(false, t.id) +
-      '<span class="grow"><span class="dm-name">' + escapeHtml(t.name) +
+      '<span class="grow dm-row-main"><span class="dm-row-top"><span class="dm-name">' + escapeHtml(t.name) +
       (t.verified ? ' ' + verifiedBadgeHtml() : '') + '</span>' +
-      '<span class="dm-preview' + (unread ? ' unread' : '') + '" style="display:block">' +
-      escapeHtml(preview) + '</span></span>' +
-      (when ? '<span class="dm-time">' + escapeHtml(when) + '</span>' : '') +
-      (unread ? '<span class="dm-unread-dot" aria-label="안 읽음 ' + unread + '건"></span>' : '') +
+      (when ? '<span class="dm-time">' + escapeHtml(when) + '</span>' : '') + '</span>' +
+      '<span class="dm-row-bot"><span class="dm-preview' + (unread ? ' unread' : '') + '">' +
+      escapeHtml(preview) + '</span>' +
+      (unread ? '<span class="dm-unread-dot" aria-label="안 읽음 ' + unread + '건"></span>' : '') + '</span></span>' +
+      '<span class="dm-chev" aria-hidden="true">›</span>' +
       '</button>';
   }).join('') +
     '<p class="small muted" style="padding:8px 2px 2px">날짜가 바뀌면 계정별로 새 메시지가 쌓이고, pickle.coach는 하루에도 여러 번 시간순으로 올라와요.</p>';
@@ -9328,6 +9671,22 @@ function ttBufferText(task, sub) {
   if (t.indexOf('강의') >= 0 || /\d+강/.test(t)) return hasBuf ? '직후는 백지·암기로 정리' : '강의 1.5x + 직후 백지·암기 정리 15분';
   return '끝나고 5분 암기 정리';
 }
+/* 타임테이블 부제: '→' 뒤 요약(1.5배속·정리 시간)은 새 줄에서 시작하게 나눈다 */
+function ttSubHtml(sub) {
+  const s = String(sub || '');
+  if (!s) return '';
+  const i = s.indexOf('→');
+  if (i < 0) return escapeHtml(s);
+  const head = s.slice(0, i).trim(), tail = s.slice(i).trim();
+  return (head ? escapeHtml(head) : '') + '<span class="tt-sub-arrow">' + escapeHtml(tail) + '</span>';
+}
+/* 복습 블록 부제: 실제 오늘 몫(소화 분량)을 보여주고 '약 0분'은 쓰지 않는다 */
+function ttReviewSubText(st) {
+  const share = todayReviewShare(st);
+  if (share && share.minutes > 0) return '이론요약서 보고 스스로 문제풀기 · 오늘 몫 약 ' + share.minutes + '분';
+  if (st && (st.doneToday > 0 || st.doneMinutes > 0)) return '이론요약서 보고 스스로 문제풀기 · 오늘 몫 ' + (st.doneMinutes || 0) + '분 완료';
+  return '이론요약서 보고 스스로 문제풀기';
+}
 let storyTtCache = null;
 function storyTimetableHtml(d, st, opts) {
   const dow = parseISO(TODAY).getDay();
@@ -9360,10 +9719,7 @@ function storyTimetableHtml(d, st, opts) {
     : (dow === 6 ? 4 : 6);
 
   if (dow !== 0) {
-    if (st.due.length) put(1, '복습: ' + reviewNames,
-      st.remainingMinutes > 0
-        ? '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분'
-        : '오늘 복습 목표 ' + st.doneMinutes + '분 완료');
+    if (st.due.length) put(1, '복습: ' + reviewNames, ttReviewSubText(st));
     else {
       const weak = ttProblemTask(ttWeakSubjectId());
       put(1, weak.task, '오늘·밀린 복습 없음 · ' + weak.sub);
@@ -9477,21 +9833,22 @@ function storyTimetableHtml(d, st, opts) {
   const feedRow = (time, task, sub, cls, isNow, subjectId, statusLabel, statusCls) => {
     const fsub = getSubject(subjectId);
     const buf = ttBufferText(task, sub);
-    return '<div class="story-tt-row' + (cls ? ' ' + cls : '') + '">' +
+    return '<div class="story-tt-row' + (cls ? ' ' + cls : '') + '" style="--sc:' + fsub.color + '">' +
       '<span class="tt-av" style="background:' + subjectTintBg(fsub) + ';color:' +
       subjectTextColor(fsub) + '">' + escapeHtml(subjectShortName(fsub)) + '</span>' +
       '<span class="story-tt-time">' + timeHtml(time) + '</span>' +
       '<span class="story-tt-task">' + escapeHtml(task) +
-      (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') +
+      (sub ? '<small>' + ttSubHtml(sub) + '</small>' : '') +
       (buf ? '<small class="tt-buf">' + escapeHtml(buf) + '</small>' : '') + '</span>' +
       '<span class="tt-state' + (statusCls ? ' ' + statusCls : '') + '">' +
       escapeHtml(statusLabel) + '</span></div>';
   };
   const row = (time, task, sub, cls, isNow) => {
     const buf = ttBufferText(task, sub);
-    return '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + timeHtml(time) +
+    const sc = getSubject(blockSubjectIdOf(task)).color;
+    return '<div class="story-tt-row ' + cls + '" style="--sc:' + sc + '"><span class="story-tt-time">' + timeHtml(time) +
       '</span><span class="story-tt-task">' + escapeHtml(task) +
-      (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') +
+      (sub ? '<small>' + ttSubHtml(sub) + '</small>' : '') +
       (buf ? '<small class="tt-buf">' + escapeHtml(buf) + '</small>' : '') + '</span>' +
       (isNow ? '<span class="story-tt-now">지금</span>' : '') + '</div>';
   };
@@ -9509,7 +9866,7 @@ function storyTimetableHtml(d, st, opts) {
     let sunRows = '';
     let sunFeed = '';
     if (st.due.length) {
-      const dueRow = row('자율', '복습: ' + reviewNames, '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분', '', false);
+      const dueRow = row('자율', '복습: ' + reviewNames, ttReviewSubText(st), '', false);
       sunRows += dueRow; sunFeed += dueRow;
     }
     sunOv.forEach(o => {
@@ -9798,7 +10155,7 @@ function storySlidesData(nowMinOverride) {
     slides.push({ html: '<div class="story-kicker">일요일 자율</div>' +
       '<h2 class="story-title">가볍게 복습하고<br>쉬는 날</h2><div class="story-rows">' +
       storyRowHtml(st.due.length ? '복습: ' + reviewNames : weak.task,
-        st.due.length ? '이론요약서 보고 스스로 문제풀기 · 약 ' + st.remainingMinutes + '분' : weak.sub) +
+        st.due.length ? ttReviewSubText(st) : weak.sub) +
       sunOvRows +
       '</div>', cls: 's4', kind: 'sunday', unlockMin: 0, startMin: 0, endMin: 0 });
     slides.push({ html: s4, cls: 's5', kind: 'record', unlockMin: 0, startMin: 0, endMin: 0 });
@@ -12015,11 +12372,25 @@ function weeklyPlannerData() {
     const d = addDays(monday, i);
     const logs = logsOn(d);
     const dayTotal = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
-    const reminders = state.showRemindersInWeek ? visibleReviews(state.reviews.filter(r => r.nextReviewDate === d)) : [];
+    const allReminders = state.showRemindersInWeek ? weeklyDayReminders(d) : [];
+    const reminders = allReminders.slice(0, WEEKLY_REMINDER_MAX);
+    const reminderMore = Math.max(0, allReminders.length - reminders.length);
     weekTotal += dayTotal; weekCount += logs.length;
-    days.push({ date: d, dayName: dayNames[i], dateNum: parseISO(d).getDate(), logs, reminders, dayTotal, isSat: i === 5, isSun: i === 6, isToday: d === TODAY });
+    days.push({ date: d, dayName: dayNames[i], dateNum: parseISO(d).getDate(), logs, reminders, reminderMore, dayTotal, isSat: i === 5, isSun: i === 6, isToday: d === TODAY });
   }
   return { monday, sunday, rangeStr, days, weekTotal, weekCount };
+}
+/* 주간 일지 미리알림: 그날 예정된 복습만 — 밀린 [따라잡기] backlog는 빼고 하루 최대 3건 */
+const WEEKLY_REMINDER_MAX = 3;
+function weeklyDayReminders(date) {
+  return visibleReviews((state.reviews || []).filter(r =>
+    r && (r.isSpaced || !isLecture(r)) && r.nextReviewDate === date && !r.liteCatchup &&
+    String(r.title || '').indexOf('[따라잡기]') !== 0))
+    .slice()
+    .sort((a, b) => {
+      const da = a.status === 'done' ? 1 : 0, db = b.status === 'done' ? 1 : 0;
+      return da - db || reviewPriorityScore(b) - reviewPriorityScore(a);
+    });
 }
 function renderWeekly() {
   const data = weeklyPlannerData();
@@ -12028,16 +12399,22 @@ function renderWeekly() {
   $('wpTotal').textContent = formatShortTime(data.weekTotal);
   const remBtn = $('btnWeekReminders');
   if (remBtn) {
-    remBtn.textContent = state.showRemindersInWeek ? '미리알림 표시 중' : '미리알림 숨김';
-    remBtn.style.color = state.showRemindersInWeek ? 'var(--accent)' : '';
+    const on = !!state.showRemindersInWeek;
+    remBtn.classList.toggle('on', on);
+    remBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const lbl = remBtn.querySelector('.lbl');
+    if (lbl) lbl.textContent = on ? '미리알림 켬' : '미리알림';
+    else remBtn.textContent = on ? '미리알림 표시 중' : '미리알림 숨김';
+    remBtn.style.color = '';
   }
   $('wpGrid').innerHTML = data.days.map(day => {
     const dnCls = day.isToday ? 'dn today' : ('dn' + (day.isSat ? ' sat' : day.isSun ? ' sun' : ''));
     const rems = day.reminders.map(r => {
       const sub = getSubject(r.subjectId);
       const done = r.status === 'done';
-      return '<div class="wp-rem' + (done ? ' done' : '') + '"><span class="rc" style="border-color:' + (done ? '' : sub.color) + '"></span><span>' + escapeHtml(cleanScheduleTitle(r.title, r.subjectId)) + '</span></div>';
-    }).join('');
+      const title = cleanScheduleTitle(r.title, r.subjectId);
+      return '<div class="wp-rem' + (done ? ' done' : '') + '"><span class="rc" style="border-color:' + (done ? '' : sub.color) + '"></span><span class="rt" title="' + escapeHtml(title) + '">' + escapeHtml(title) + '</span></div>';
+    }).join('') + (day.reminderMore ? '<div class="wp-rem-more">+' + day.reminderMore + '건</div>' : '');
     const cards = day.logs.map(l => {
       const sub = getSubject(l.subjectId);
       return '<button type="button" class="wp-log" data-edit-log="' + escapeHtml(l.id) + '" style="background:' + subjectTintBg(sub) + ';--sc:' + sub.color + '">' +
@@ -12095,12 +12472,16 @@ function captureWeeklyCalendar() {
     let yCursor = 42;
     const remBlocks = day.reminders.map(r => {
       mctx.font = '500 11.5px ' + FONT;
-      const lines = wrapCanvasText(mctx, r.title, INNER_W - 18);
+      const lines = wrapCanvasText(mctx, cleanScheduleTitle(r.title, r.subjectId), INNER_W - 18).slice(0, 2);
       const h = lines.length * 16 + 4;
       const b = { r, lines, y: yCursor, h };
       yCursor += h + 2;
       return b;
     });
+    if (day.reminderMore) {
+      remBlocks.push({ more: day.reminderMore, y: yCursor, h: 18 });
+      yCursor += 18 + 2;
+    }
     if (remBlocks.length > 0) yCursor += 10;
     const logBlocks = day.logs.map(log => {
       mctx.font = '600 12.5px ' + FONT;
@@ -12238,6 +12619,13 @@ function captureWeeklyCalendar() {
     }
 
     col.remBlocks.forEach(rb => {
+      if (rb.more) {
+        ctx.font = '600 11px ' + FONT;
+        ctx.fillStyle = C_MUTED;
+        ctx.textBaseline = 'top';
+        ctx.fillText('+' + rb.more + '건', x0 + 25, gridTop + rb.y);
+        return;
+      }
       const sub = getSubject(rb.r.subjectId);
       const isDone = rb.r.status === 'done';
       const ry = gridTop + rb.y;
@@ -12781,10 +13169,14 @@ function renderReviewSummary() {
   if (!el) return;
   const st = reviewFirstStats();
   const share = todayReviewShare(st);
+  const shareDone = !(share.items.length && share.minutes > 0);
+  const shareLabel = !shareDone
+    ? '오늘 몫 <b>' + share.items.length + '건 · 약 ' + share.minutes + '분</b>'
+    : '오늘 몫 <b>' + (st.doneToday ? '완료 · ' + st.doneMinutes + '분' : '없음') + '</b>';
   el.innerHTML =
     '<div class="rf-stats" style="margin:0">' +
-    '<span>오늘 몫 <b>' + share.items.length + '건 · 약 ' + share.minutes + '분</b></span>' +
-    (st.doneToday ? '<span>오늘 완료 <b>' + st.doneMinutes + '분</b></span>' : '') +
+    '<span>' + shareLabel + '</span>' +
+    (!shareDone && st.doneToday ? '<span>오늘 완료 <b>' + st.doneMinutes + '분</b></span>' : '') +
     '</div>' +
     '<p class="rf-gentle" style="margin:6px 0 0">오늘 몫 외의 복습은 이번 주에 나눠서 소화하면 돼요. 조급해하지 않아도 괜찮아요.</p>' +
     reviewGoalPillsHtml() + redistributeButtonHtml(st);
