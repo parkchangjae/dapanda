@@ -2868,6 +2868,44 @@ html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 input,select,textarea{background:var(--fill-2);border-radius:10px}
 html.dark input,html.dark select,html.dark textarea{background:var(--fill-2)}
 .switch.on{background:var(--accent-strong)}
+
+/* ============================================================
+   v7 — 앞으로가기 · 탭 재탭 전환 · 내 기록 스탯 정렬 · 마음의 평화 UI · 2026-12-20
+   ============================================================ */
+:root{--secondary:#6E6E76;--muted:#6E6E76}
+
+/* 1) 비-홈 탭: 중복 날짜 행을 숨기고 탭 Large Title + D-day 배지 한 줄만 */
+header.top.app-top.hide-date .hdr-row2{display:none}
+header.top.app-top.hide-date .top-in{padding-bottom:6px}
+.view-title-row{display:flex;align-items:center;gap:10px;min-width:0;margin:0 0 12px}
+.view-title-row .view-title{margin:0}
+.view-dday{font-size:12.5px;padding:5px 10px;letter-spacing:-.01em}
+#view-review .view-head,#view-coaching .view-head,#view-more .view-head{padding:14px 2px 2px}
+.hdr-date{font-weight:700}
+.view-title{font-weight:700}
+
+/* 2) 마음의 평화: 조용한 세로 리듬(14px) · Apple 18px 패딩 */
+.card{margin:14px 0;padding:18px}
+#view-home .card{margin:14px 0;padding:18px}
+#view-review .card,#view-coaching .card,#view-more .card{margin:14px 0}
+#coachFeedFull{gap:14px}
+#dmListCard .post-head,#activityCard .post-head{margin-bottom:8px}
+.rec-hero-grid{gap:12px}
+@media(min-width:768px){.rec-hero-grid{gap:14px}}
+
+/* 3) 내 기록 히어로 스탯: 대칭 3열 그리드 · 가운데 정렬 · 0.5px 헤어라인 구분선 */
+#profileCard .prof-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:0;margin-top:18px;text-align:center}
+#profileCard .prof-stats > div,#profileCard .prof-stats > button{
+  flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;min-width:0;min-height:44px;padding:2px 8px;position:relative;
+}
+#profileCard .prof-stats > :not(:first-child)::before{
+  content:'';position:absolute;left:0;top:4px;bottom:4px;width:.5px;background:var(--line);
+}
+#profileCard .prof-stats b{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--text)}
+#profileCard .prof-stats span{display:block;font-size:11.5px;font-weight:600;color:var(--secondary);margin-top:3px;white-space:nowrap}
+#profileCard.compact .prof-stats{display:none}
+@media(max-width:374px){#profileCard .prof-stats b{font-size:20px}#profileCard .prof-stats span{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -2950,7 +2988,7 @@ html.dark input,html.dark select,html.dark textarea{background:var(--fill-2)}
 <!-- 복습·진도 (복습 레이더 + 과목·커리큘럼) -->
 <section class="view" id="view-review">
   <div class="view-head">
-    <h2 class="view-title">복습·진도</h2>
+    <div class="view-title-row"><h2 class="view-title">복습·진도</h2><span class="dday-pill view-dday" data-dday>D-125</span></div>
     <div class="ios-seg" id="reviewSeg" role="tablist" aria-label="복습·진도 보기 전환">
       <button type="button" data-rseg="radar" class="on" role="tab" aria-selected="true">복습 레이더</button>
       <button type="button" data-rseg="subjects" role="tab" aria-selected="false">과목·커리큘럼</button>
@@ -3004,7 +3042,7 @@ html.dark input,html.dark select,html.dark textarea{background:var(--fill-2)}
 <!-- 코칭·메시지 (피클 코칭 피드 + DM·알림) -->
 <section class="view" id="view-coaching">
   <div class="view-head">
-    <h2 class="view-title">코칭·메시지</h2>
+    <div class="view-title-row"><h2 class="view-title">코칭·메시지</h2><span class="dday-pill view-dday" data-dday>D-125</span></div>
     <div class="ios-seg" id="coachSeg" role="tablist" aria-label="코칭·메시지 보기 전환">
       <button type="button" data-cseg="feed" class="on" role="tab" aria-selected="true">피클 코칭 피드</button>
       <button type="button" data-cseg="dm" role="tab" aria-selected="false">DM · 알림</button>
@@ -3074,7 +3112,7 @@ html.dark input,html.dark select,html.dark textarea{background:var(--fill-2)}
 
 <!-- 프로필 (헤더·하이라이트·주간/월간 그리드) -->
 <section class="view" id="view-more">
-    <div class="view-head"><h2 class="view-title">내 기록</h2></div>
+    <div class="view-head"><div class="view-title-row"><h2 class="view-title">내 기록</h2><span class="dday-pill view-dday" data-dday>D-125</span></div></div>
   <div class="profile" id="profileCard">
     <div class="prof-hero">
       <button type="button" class="avatar-ring" id="btnProfileStory" aria-label="Da Panda Planner 오늘 요약 보기"><div class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="26" r="15" fill="#111"/><circle cx="72" cy="26" r="15" fill="#111"/><circle cx="50" cy="54" r="34" fill="#fff" stroke="#111" stroke-width="3"/><ellipse cx="38" cy="50" rx="7" ry="9" fill="#111" transform="rotate(-18 38 50)"/><ellipse cx="62" cy="50" rx="7" ry="9" fill="#111" transform="rotate(18 62 50)"/><ellipse cx="50" cy="66" rx="6" ry="4.5" fill="#111"/></svg><img id="avatarImg" class="hidden" alt="복싱 글러브 낀 판다 마스코트"></div></button>
@@ -10832,11 +10870,24 @@ function navSnapshot() {
     storyArchiveDate, storyArchiveKind,
     storyChain: storyChain.slice() };
 }
+/* 앞으로가기 스택 (2026-12-20): 뒤로가기로 한 단계 닫힌 화면 스냅샷을 쌓아 두고
+   트랙패드 왼쪽 스와이프 · 오른쪽 가장자리 터치 · ⌘]/Ctrl+]/Alt+→ 로 그대로 복원한다.
+   새 이동(탭·세그먼트·대화방 열기 등 pushNavState)이 일어나면 비운다. */
+let forwardStack = [];
+function forwardPush(snap) {
+  if (!snap || !snap.liteNav) return;
+  var sig = function (x) { var c = Object.assign({}, x); delete c.idx; return JSON.stringify(c); };
+  var top = forwardStack[forwardStack.length - 1];
+  if (top && sig(top) === sig(snap)) return;
+  forwardStack.push(Object.assign({}, snap));
+  if (forwardStack.length > 40) forwardStack.shift();
+}
 function pushNavState() {
   if (!navReady || navApplying) return;
   try {
     if (navReplaceNext) {
       navReplaceNext = false;
+      forwardStack.length = 0;
       history.replaceState(navSnapshot(), '', location.href);
       return;
     }
@@ -10844,6 +10895,7 @@ function pushNavState() {
     if (JSON.stringify(history.state) === JSON.stringify(snap)) return;
     history.pushState(snap, '', location.href);
     navIndex++;
+    forwardStack.length = 0;   /* 새 이동: 앞으로가기 기록 비움 */
   } catch (e) { /* history 사용 불가 환경에서는 기존 동작 유지 */ }
 }
 function replaceNavState() {
@@ -10854,6 +10906,8 @@ function navBack(fallback) {
   if (navReady && navIndex > 0) {
     try { history.back(); return; } catch (e) {}
   }
+  /* history 없이 바로 닫는 경우에도 지금 화면을 앞으로가기 스택에 남긴다 */
+  forwardPush(navSnapshot());
   if (fallback) fallback();
 }
 function applyNavState(s) {
@@ -10889,7 +10943,19 @@ function initHistory() {
   if (navReady) return;
   try { history.replaceState(navSnapshot(), '', location.href); } catch (e) {}
   navReady = true;
-  window.addEventListener('popstate', e => applyNavState(e.state));
+  window.addEventListener('popstate', e => {
+    const s = e.state;
+    if (s && s.liteNav && typeof s.idx === 'number' && navReady) {
+      if (s.idx < navIndex) {
+        /* 뒤로가기(제스처·버튼·브라우저 뒤로): 지금 화면을 앞으로가기 스택에 기록 */
+        forwardPush(navSnapshot());
+      } else if (s.idx > navIndex) {
+        /* 브라우저 자체 앞으로가기: 우리 스택과 중복되지 않게 맞춘다 */
+        forwardStack.pop();
+      }
+    }
+    applyNavState(s);
+  });
 }
 function switchView(v, opts) {
   if (v === 'stats') v = 'more';
@@ -10904,6 +10970,12 @@ function switchView(v, opts) {
   }
   view = v;
   state.liteActiveView = v;
+  /* 비-홈 탭(복습·진도 / 코칭·메시지 / 내 기록)은 헤더의 날짜 행을 접고
+     탭 Large Title + D-day 배지 한 줄만 보여준다 */
+  const nonHomeTab = (v === 'review' || v === 'coaching' || v === 'more');
+  const hdrEl = $('appHeader');
+  if (hdrEl) hdrEl.classList.toggle('hide-date', nonHomeTab);
+  if (document.body) document.body.dataset.view = v;
   if (opts && (opts.reviewSeg === 'radar' || opts.reviewSeg === 'subjects')) reviewSeg = opts.reviewSeg;
   if (opts && (opts.coachSeg === 'feed' || opts.coachSeg === 'dm')) coachSeg = opts.coachSeg;
   applySegUI();
@@ -10933,8 +11005,20 @@ function handleBottomNavTap(v) {
       scrollToTopSmooth();
       return;
     }
-    if (v === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread') {
-      renderDmList();
+    /* 복습·진도 재탭: 복습 레이더 ↔ 과목·커리큘럼 */
+    if (v === 'review') {
+      setReviewSeg(reviewSeg === 'radar' ? 'subjects' : 'radar');
+      scrollToTopSmooth();
+      return;
+    }
+    /* 코칭·메시지 재탭: DM 대화방 안이면 대화방부터 닫고, 아니면 피클 코칭 피드 ↔ DM·알림 */
+    if (v === 'coaching') {
+      if (coachSeg === 'dm' && dmScreen === 'thread') {
+        navBack(() => { renderDmList(); });
+        scrollToTopSmooth();
+        return;
+      }
+      setCoachSeg(coachSeg === 'feed' ? 'dm' : 'feed');
       scrollToTopSmooth();
       return;
     }
@@ -11792,7 +11876,15 @@ function renderAppHeader() {
   const ddayTxt = (d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : 'D+' + Math.abs(d)));
   if ($('hdrDate')) $('hdrDate').textContent = fmtDateKo(TODAY);
   if ($('hdrDday')) $('hdrDday').textContent = ddayTxt;
-  if ($('hdrDateSm')) $('hdrDateSm').textContent = fmtDateKo(TODAY) + ' · ' + ddayTxt;
+  document.querySelectorAll('.view-dday').forEach(el => { el.textContent = ddayTxt; });
+  if ($('hdrDateSm')) {
+    if (view === 'review' || view === 'coaching' || view === 'more') {
+      const t = document.querySelector('#view-' + view + ' .view-title');
+      $('hdrDateSm').textContent = (t ? t.textContent : '') + ' · ' + ddayTxt;
+    } else {
+      $('hdrDateSm').textContent = fmtDateKo(TODAY) + ' · ' + ddayTxt;
+    }
+  }
   if ($('paceCardTitle')) $('paceCardTitle').textContent = (d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : 'D+' + Math.abs(d))) + ' 역산 회독 로드맵';
 }
 
@@ -14571,6 +14663,8 @@ window.__lite = {
   get storyChain() { return storyChain.slice(); },
   get STORY_CHAIN() { return storyChain.slice(); },
   get navIndex() { return navIndex; },
+  get forwardDepth() { return forwardStack.length; },
+  forwardPush, navSnapshot, gestureGoForward,
   get dmScreen() { return dmScreen; },
   get currentDmThread() { return currentDmThread; },
   get view() { return view; },
@@ -14618,17 +14712,21 @@ document.addEventListener('input', e => {
   }
 });
 
-/* ===== 뒤로가기 제스처 (2026-12-20): 트랙패드 두 손가락 스와이프 · 왼쪽 가장자리 터치 · 키보드 =====
-   goBack()은 한 단계 돌아갔으면 true, 돌아갈 곳이 없으면 false를 반환한다.
-   가로 스크롤 영역(주간 7일 그리드·가로 카드 줄) 위에서는 아직 왼쪽 끝이 아니면
-   뒤로가기를 가로채지 않는다. */
-function installBackGestures(goBack, opts) {
+/* ===== 뒤로가기·앞으로가기 제스처 (2026-12-20):
+   트랙패드 두 손가락 스와이프(오른→뒤로, 왼→앞으로) · 터치 좌/우 가장자리 스와이프 · 키보드
+   · Esc / Cmd·Ctrl+[ / Alt+←  = 뒤로가기
+   · Cmd·Ctrl+] / Alt+→        = 앞으로가기
+   goBack()/goForward()는 한 단계 이동했으면 true, 갈 곳이 없으면 false를 반환한다.
+   가로 스크롤 영역(주간 7일 그리드·가로 카드 줄) 위에서는 아직 끝이 아니면
+   제스처를 가로채지 않는다(뒤로는 왼쪽 끝, 앞으로는 오른쪽 끝에서만). */
+function installBackGestures(goBack, goForward, opts) {
+  if (typeof goForward !== 'function') { opts = goForward || {}; goForward = null; }
   opts = opts || {};
-  var WHEEL_STEP = 100;     /* 누적 -deltaX(px)가 이만큼 모이면 한 번 뒤로 */
+  var WHEEL_STEP = 100;     /* 누적 |deltaX|(px)가 이만큼 모이면 한 단계 이동 */
   var WHEEL_WINDOW = 320;   /* 이 시간(ms) 안의 휠만 한 스와이프로 합산 */
   var COOLDOWN = 450;       /* 한 스와이프가 두 단계를 지우지 않게 */
   var EDGE = 36, TOUCH_DX = 64;
-  var wheelAcc = 0, wheelLast = 0, wheelResetTimer = 0, wheelBlockedUntil = 0, lastBack = 0;
+  var wheelAcc = 0, wheelDir = '', wheelLast = 0, wheelResetTimer = 0, wheelBlockedUntil = 0, lastNav = 0;
   var touch = null;
 
   function hScrollerAt(target) {
@@ -14646,48 +14744,62 @@ function installBackGestures(goBack, opts) {
     var sc = hScrollerAt(target);
     return !sc || sc.scrollLeft <= 2;
   }
-  function fire() {
+  function atRightEdge(target) {
+    var sc = hScrollerAt(target);
+    return !sc || sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 2;
+  }
+  function fire(dir) {
     var now = Date.now();
-    if (now - lastBack < COOLDOWN) return false;
-    var ok = goBack();
-    if (ok !== false) lastBack = now;
+    if (now - lastNav < COOLDOWN) return false;
+    var fn = dir === 'forward' ? goForward : goBack;
+    if (typeof fn !== 'function') return false;
+    var ok = fn();
+    if (ok !== false) lastNav = now;
     return ok !== false;
   }
 
-  /* ① 트랙패드 두 손가락 오른쪽 스와이프 = wheel deltaX<0 */
+  /* ① 트랙패드 두 손가락 스와이프:
+        오른쪽(deltaX<0) = 뒤로가기, 왼쪽(deltaX>0) = 앞으로가기 */
   document.addEventListener('wheel', function (e) {
     if (e.ctrlKey || e.defaultPrevented) return;    /* 핀치 줌 · 화면 위젯이 이미 처리 */
     var unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerWidth : 1);
     var dx = e.deltaX * unit, dy = e.deltaY * unit;
-    if (Math.abs(dx) < 0.5) { wheelAcc = 0; return; }
-    if (Math.abs(dy) > Math.abs(dx) * 0.85 || dx >= 0) { wheelAcc = 0; return; }
+    if (Math.abs(dx) < 0.5) { wheelAcc = 0; wheelDir = ''; return; }
+    if (Math.abs(dy) > Math.abs(dx) * 0.85) { wheelAcc = 0; wheelDir = ''; return; }
+    var dir = dx < 0 ? 'back' : 'forward';
+    if (dir === 'forward' && !goForward) { wheelAcc = 0; wheelDir = ''; return; }
     var now = Date.now();
-    if (!atLeftEdge(e.target)) {
-      /* 가로 스크롤 영역이 아직 왼쪽 끝이 아니면 이 제스처는 스크롤에 맡긴다 */
-      wheelAcc = 0; wheelBlockedUntil = now + WHEEL_WINDOW; return;
+    var edgeOk = dir === 'back' ? atLeftEdge(e.target) : atRightEdge(e.target);
+    if (!edgeOk) {
+      /* 가로 스크롤 영역이 아직 끝이 아니면 이 제스처는 스크롤에 맡긴다 */
+      wheelAcc = 0; wheelDir = ''; wheelBlockedUntil = now + WHEEL_WINDOW; return;
     }
     if (now < wheelBlockedUntil) return;
-    if (now - wheelLast > WHEEL_WINDOW) wheelAcc = 0;
-    wheelLast = now;
+    if (now - wheelLast > WHEEL_WINDOW || wheelDir !== dir) wheelAcc = 0;
+    wheelDir = dir; wheelLast = now;
     if (e.cancelable) e.preventDefault();
-    wheelAcc += -dx;
+    wheelAcc += Math.abs(dx);
     clearTimeout(wheelResetTimer);
-    wheelResetTimer = setTimeout(function () { wheelAcc = 0; }, WHEEL_WINDOW);
+    wheelResetTimer = setTimeout(function () { wheelAcc = 0; wheelDir = ''; }, WHEEL_WINDOW);
     if (wheelAcc >= WHEEL_STEP) {
-      wheelAcc = 0;
-      fire();
+      wheelAcc = 0; wheelDir = '';
+      fire(dir);
     }
   }, { passive: false });
 
-  /* ② 터치 왼쪽 가장자리(36px)에서 오른쪽으로 스와이프 */
+  /* ② 터치 가장자리 스와이프:
+        왼쪽 가장자리(36px)에서 오른쪽 = 뒤로가기, 오른쪽 가장자리(36px)에서 왼쪽 = 앞으로가기 */
   document.addEventListener('touchstart', function (e) {
     touch = null;
     if (!e.touches || e.touches.length !== 1) return;
     var t = e.touches[0];
-    if (t.clientX > EDGE) return;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var fromLeft = t.clientX <= EDGE;
+    var fromRight = !!goForward && t.clientX >= vw - EDGE;
+    if (!fromLeft && !fromRight) return;
     if (opts.ignoreTouch && opts.ignoreTouch(e)) return;
-    if (!atLeftEdge(e.target)) return;
-    touch = { id: t.identifier, x: t.clientX, y: t.clientY, done: false };
+    if (fromLeft ? !atLeftEdge(e.target) : !atRightEdge(e.target)) return;
+    touch = { id: t.identifier, x: t.clientX, y: t.clientY, dir: fromLeft ? 'back' : 'forward', done: false };
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!touch || touch.done) return;
@@ -14695,9 +14807,10 @@ function installBackGestures(goBack, opts) {
     for (var i = 0; i < list.length; i++) if (list[i].identifier === touch.id) t = list[i];
     if (!t) return;
     var dx = t.clientX - touch.x, dy = t.clientY - touch.y;
-    if (dx < -10) { touch.done = true; return; }                                /* 방향 반전 */
-    if (Math.abs(dy) > 24 && Math.abs(dy) > dx) { touch.done = true; return; }  /* 세로 스크롤 */
-    if (dx > TOUCH_DX && dx > Math.abs(dy) * 1.4) { touch.done = true; fire(); }
+    var want = touch.dir === 'back' ? dx : -dx;                 /* 진행 방향 기준 양수 */
+    if (want < -10) { touch.done = true; return; }                              /* 방향 반전 */
+    if (Math.abs(dy) > 24 && Math.abs(dy) > want) { touch.done = true; return; } /* 세로 스크롤 */
+    if (want > TOUCH_DX && want > Math.abs(dy) * 1.4) { touch.done = true; fire(touch.dir); }
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (!touch) return;
@@ -14706,17 +14819,21 @@ function installBackGestures(goBack, opts) {
     var ct = e.changedTouches && e.changedTouches[0];
     if (!ct || ct.identifier !== t.id) return;
     var dx = ct.clientX - t.x, dy = ct.clientY - t.y;
-    if (dx > TOUCH_DX && dx > Math.abs(dy) * 1.4) fire();
+    var want = t.dir === 'back' ? dx : -dx;
+    if (want > TOUCH_DX && want > Math.abs(dy) * 1.4) fire(t.dir);
   }, { passive: true });
   document.addEventListener('touchcancel', function () { touch = null; }, { passive: true });
 
-  /* ③ 키보드: Esc · Cmd/Ctrl+[ · Alt+← (입력칸 안에서는 Esc만 blur) */
+  /* ③ 키보드: Esc · Cmd/Ctrl+[ · Alt+← = 뒤로 / Cmd/Ctrl+] · Alt+→ = 앞으로
+        (입력칸 안에서는 Esc만 blur) */
   window.addEventListener('keydown', function (e) {
     if (e.defaultPrevented) return;
     var isEsc = e.key === 'Escape' || e.key === 'Esc';
-    var isCmdBracket = (e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '[' || e.code === 'BracketLeft');
+    var isCmdBack = (e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '[' || e.code === 'BracketLeft');
     var isAltLeft = e.altKey && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.code === 'ArrowLeft');
-    if (!isEsc && !isCmdBracket && !isAltLeft) return;
+    var isCmdFwd = (e.metaKey || e.ctrlKey) && !e.altKey && (e.key === ']' || e.code === 'BracketRight');
+    var isAltRight = e.altKey && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowRight' || e.code === 'ArrowRight');
+    if (!isEsc && !isCmdBack && !isAltLeft && !isCmdFwd && !isAltRight) return;
     var t = e.target;
     var typing = !!(t && t.closest && t.closest('input,textarea,select,[contenteditable]'));
     if (typing) {
@@ -14724,7 +14841,9 @@ function installBackGestures(goBack, opts) {
       return;
     }
     if (e.repeat) return;
-    if (fire()) { e.preventDefault(); e.stopPropagation(); }
+    var dir = (isCmdFwd || isAltRight) ? 'forward' : 'back';
+    if (dir === 'forward' && !goForward) return;
+    if (fire(dir)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 }
 
@@ -14749,7 +14868,8 @@ function gestureGoBack() {
     }
     var inStack = !!(history.state && history.state.overlay === 'sheet:' + m.id);
     var close = m.id === 'accountModal' ? closeAccountSheet : function () { closeModal(m.id); };
-    if (inStack) navBack(close); else close();
+    if (inStack) navBack(close);
+    else { forwardPush(navSnapshot()); close(); }
     return true;
   }
   if (view === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread') {
@@ -14763,7 +14883,20 @@ function gestureGoBack() {
   if (navReady && navIndex > 0) { navBack(null); return true; }
   return false;
 }
-installBackGestures(gestureGoBack, {
+
+/* ===== Da Panda 앞으로가기 (2026-12-20) =====
+   뒤로가기로 닫힌 화면의 스냅샷을 forwardStack에서 꺼내 그대로 복원하고,
+   브라우저 history에도 현재 항목으로 pushState해 이후 뒤로가기가 한 단계씩 맞물리게 한다. */
+function gestureGoForward() {
+  if (!forwardStack.length) return false;
+  var snap = forwardStack.pop();
+  if (!snap || !snap.liteNav) return false;
+  var target = Object.assign({}, snap, { idx: navIndex + 1 });
+  applyNavState(target);
+  try { history.pushState(navSnapshot(), '', location.href); } catch (e) {}
+  return true;
+}
+installBackGestures(gestureGoBack, gestureGoForward, {
   /* 스토리 뷰어 안 좌우 스와이프는 뷰어의 장 넘기기(이전/다음)가 담당 */
   ignoreTouch: function (e) {
     var sv = $('storyViewer');
