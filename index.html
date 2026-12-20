@@ -2460,6 +2460,79 @@ html.dark .psim-slider::-webkit-slider-thumb{background:#F2F2F7}
 .psim-line .dt.muted{color:var(--secondary)}
 .psim-line .vl{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .psim-note{font-size:11.5px;color:var(--secondary);line-height:1.5;margin:8px 0 0;word-break:keep-all}
+
+
+/* ===== v5: 전수 UI/UX 수리 (2026-12-20) ===== */
+/* 1) 하단 탭 배지: 빨간 경고 대신 차분한 초록 — 복습은 '오늘 몫', 메시지는 '안 읽은 대화' 수 */
+.bottom .bdg,.bottom button .bdg{background:var(--accent-ink);color:var(--card);font-weight:800}
+html.dark .bottom .bdg,html.dark .bottom button .bdg{background:var(--accent);color:#052E22}
+
+/* 2) DM 대화 화면: iOS 메시지처럼 화면 전체를 덮는 시트 — 헤더·하단 독과 절대 겹치지 않음 */
+#dmThreadWrap:not(.hidden){
+  position:fixed;inset:0;z-index:66;display:flex;justify-content:center;align-items:stretch;
+  background:var(--bg);padding:0;
+}
+#dmThreadWrap .dm-thread-card{
+  width:100%;max-width:600px;height:100vh;height:100dvh;max-height:100dvh;margin:0;
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  border:0;border-radius:0;box-shadow:none;background:var(--bg);padding:0;
+}
+#dmThreadWrap .dm-thread-card .dm-head{
+  flex:0 0 auto;min-height:56px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background:var(--glass);border-bottom:1px solid var(--glass-brd);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+}
+#dmThreadWrap .dm-thread-card .dm-body{
+  flex:1 1 auto;max-height:none;min-height:0;overflow-y:auto;
+  padding:12px 12px 12px;background:transparent;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+#dmThreadWrap .dm-thread-card #dmComposer{
+  flex:0 0 auto;background:var(--glass);border-top:1px solid var(--glass-brd);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+#dmThreadWrap .dm-thread-card .dm-input-row{padding:8px 12px 10px;background:transparent;border-top:0}
+#dmThreadWrap .dm-thread-card .dm-quick{padding:10px 12px 2px}
+@media(min-width:768px){
+  #dmThreadWrap{background:var(--bg)}
+  #dmThreadWrap .dm-thread-card{max-width:600px;background:var(--card);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  #dmThreadWrap .dm-thread-card .dm-body{background:var(--bg)}
+}
+body.dm-open{overflow:hidden}
+
+/* 3) 스크롤 시 헤더: 큰 날짜 줄을 접고(컴팩트) 불투명하게 — 카드 글자 비침·겹침 방지 */
+.hdr-date-sm{display:none;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-left:2px;font-variant-numeric:tabular-nums}
+header.top.app-top.compact{background:rgba(245,245,247,.97);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 1px 0 var(--line),0 6px 18px rgba(0,0,0,.05)}
+html.dark header.top.app-top.compact{background:rgba(0,0,0,.95);box-shadow:0 1px 0 var(--line)}
+header.top.app-top.compact .hdr-row2{max-height:0;opacity:0;margin-top:0;pointer-events:none}
+.hdr-row2{overflow:hidden;max-height:44px;transition:max-height .22s cubic-bezier(.2,.8,.25,1),opacity .16s ease,margin-top .22s ease}
+.app-top .top-in{transition:padding .22s cubic-bezier(.2,.8,.25,1)}
+header.top.app-top.compact .top-in{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
+header.top.app-top.compact .hdr-brandname{display:none}
+header.top.app-top.compact .hdr-date-sm{display:inline-flex;align-items:center}
+
+/* 3.5) 전 코칭 피드(전담 코치 처방 라벨)까지 핑크 잔존 제거 */
+.coach-media .coach-rx .coach-rx-label{color:var(--accent-ink) !important;background:rgba(16,185,129,.14) !important}
+
+/* 4) 주간 일지·월간 캘린더 컨트롤 정리 */
+.wp-actions{display:flex;align-items:center;gap:8px;margin:-2px 0 12px;flex-wrap:wrap}
+.wp-actions .spacer{flex:1}
+.wp-actions .btn{min-height:44px}
+.cal-top{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.cal-top-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-top-row .spacer{flex:1}
+.cal-nav-row{display:flex;align-items:center;gap:8px;min-width:0}
+.cal-nav-row .cal-title{flex:1;min-width:0;text-align:center;font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-nav-row .nav-arrow{flex-shrink:0}
+.cal-nav-row .btn{flex-shrink:0;min-height:40px;padding:7px 12px}
+@media(min-width:768px){
+  .brief-card .bc-value.brief-value-sm{font-size:15px;letter-spacing:-.025em}
+  .cal-top{flex-direction:row;align-items:center;gap:10px}
+  .cal-top-row{flex:0 0 auto}
+  .cal-nav-row{flex:1}
+  .cal-nav-row .cal-title{padding:0 4px}
+}
 </style>
 </head>
 <body>
@@ -2467,6 +2540,7 @@ html.dark .psim-slider::-webkit-slider-thumb{background:#F2F2F7}
   <div class="hdr-row hdr-row1">
     <button type="button" class="panda-badge" id="btnHeaderPanda" aria-label="Da Panda Planner 오늘 요약 스토리 열기"><img class="mine-avatar" alt="복싱 글러브 낀 판다 마스코트"></button>
     <span class="hdr-brandname">Da Panda Planner</span>
+    <span class="hdr-date-sm" id="hdrDateSm" aria-hidden="true"></span>
     <div class="hdr-actions">
       <button type="button" class="pill-record" id="btnQuickRecord" data-goto="compose" title="공부 기록" aria-label="공부 기록 추가">+ 기록</button>
       <button type="button" class="icon-btn hdr-gear" id="btnSettings" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg><span class="sync-dot" id="syncDot"></span></button>
@@ -2710,11 +2784,14 @@ html.dark .psim-slider::-webkit-slider-thumb{background:#F2F2F7}
   <div class="wp-controls prof-detail-controls">
     <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 주간 목록</button>
     <b class="prof-detail-title">주간 일지</b>
+    <span class="spacer"></span>
     <button class="nav-arrow" data-action="week-prev" aria-label="이전 주">‹</button>
     <button class="btn" data-action="week-this" type="button" style="padding:7px 12px">이번 주</button>
     <button class="nav-arrow" data-action="week-next" aria-label="다음 주">›</button>
-    <span class="spacer"></span>
+  </div>
+  <div class="wp-actions">
     <button class="btn" data-action="toggle-week-reminders" type="button" id="btnWeekReminders" style="padding:8px 12px">미리알림</button>
+    <span class="spacer"></span>
     <button class="btn primary" data-action="capture-weekly" type="button" style="padding:8px 14px">이미지 저장</button>
   </div>
   <div class="wp-sheet">
@@ -2729,13 +2806,18 @@ html.dark .psim-slider::-webkit-slider-thumb{background:#F2F2F7}
   </div>
   <div id="weeklyCalendarPane" class="prof-detail hidden">
   <div class="card">
-    <div class="prof-detail-controls" style="margin:0 0 12px">
-      <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 월간 목록</button>
-      <b class="prof-detail-title">월간 캘린더</b>
-      <button class="nav-arrow" data-action="cal-prev" aria-label="이전">‹</button>
-      <div class="grow" style="text-align:center"><span class="dlabel bold" id="calTitle"></span></div>
-      <button class="btn" data-action="cal-today" type="button" style="padding:7px 12px">오늘</button>
-      <button class="nav-arrow" data-action="cal-next" aria-label="다음">›</button>
+    <div class="cal-top">
+      <div class="cal-top-row">
+        <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 월간 목록</button>
+        <b class="prof-detail-title">월간 캘린더</b>
+        <span class="spacer"></span>
+        <button class="btn" data-action="cal-today" type="button" style="padding:7px 12px">오늘</button>
+      </div>
+      <div class="cal-nav-row">
+        <button class="nav-arrow" data-action="cal-prev" aria-label="이전 달">‹</button>
+        <span class="dlabel bold cal-title" id="calTitle"></span>
+        <button class="nav-arrow" data-action="cal-next" aria-label="다음 달">›</button>
+      </div>
     </div>
     <div id="calBody"></div>
   </div>
@@ -8389,9 +8471,12 @@ function dmVisibleLog(threadId, now) {
   return dmLog().filter(m => m && dmMsgThread(m) === threadId && dmMsgVisibleAt(m.date, m.time, d));
 }
 function dmPickleMsgSort(a, b) {
-  return String(a.date || '').localeCompare(String(b.date || '')) ||
-    String(a.time || '').localeCompare(String(b.time || '')) ||
-    (Number(a.ts) || 0) - (Number(b.ts) || 0);
+  const da = String(a.date || ''), db = String(b.date || '');
+  if (da !== db) return da.localeCompare(db);
+  /* v5: time 태그가 없는(내가 보낸·답장) 메시지도 실제 시각(ts) 순서대로 아래에 쌓이게 한다 */
+  const tsa = Number(a.ts) || 0, tsb = Number(b.ts) || 0;
+  if (tsa && tsb && tsa !== tsb) return tsa - tsb;
+  return String(a.time || '').localeCompare(String(b.time || '')) || (tsa - tsb);
 }
 function dmPickleCoachLine() {
   const tips = [
@@ -8624,14 +8709,25 @@ function dmThreadUnread(threadId) {
 function dmUnreadCount() {
   return DM_THREADS.reduce((a, t) => a + dmThreadUnread(t.id), 0);
 }
+/* v5: 탭 배지는 메시지 총량(9+ 같은 숫자)이 아니라 '안 읽은 대화' 수만 조용히 보여준다.
+   대화를 하나 열면 그 방이 읽음 처리되어 배지가 바로 줄고, 다 읽으면 사라진다. */
+function dmUnreadThreadCount() {
+  return DM_THREADS.filter(t => dmThreadUnread(t.id) > 0).length;
+}
 function renderDmBadge() {
-  const n = dmUnreadCount();
+  const n = dmUnreadThreadCount();
   ['dmBadge', 'dmNavBadge'].forEach(id => {
     const badge = $(id);
     if (!badge) return;
-    badge.textContent = n > 9 ? '9+' : n;
+    badge.textContent = String(n);
     badge.classList.toggle('hidden', n === 0);
+    badge.setAttribute('aria-label', n ? '안 읽은 대화 ' + n + '개' : '새 메시지 없음');
   });
+}
+/* DM 대화 화면이 열려 있는 동안 배경 스크롤을 잠근다(전체 화면 시트). */
+function syncDmBodyLock() {
+  const open = view === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread';
+  document.body.classList.toggle('dm-open', !!open);
 }
 /* 하단 탭 활성 표시: DM 오버레이가 열려 있으면 DM 탭, 아니면 현재 화면.
    작성 화면은 하단 탭이 없어 아무 탭도 켜지지 않음(상단 ＋로 진입). */
@@ -8892,12 +8988,13 @@ function dmLastMessage(threadId) {
 
 function renderDmList() {
   dmScreen = 'list';
+  syncDmBodyLock();
   const listBody = $('dmListBody');
   const wrap = $('dmListWrap'), tw = $('dmThreadWrap');
   if (wrap) wrap.classList.remove('hidden');
   if (tw) tw.classList.add('hidden');
   if ($('dmComposer')) $('dmComposer').classList.add('hidden');
-  if ($('dmUnreadSummary')) { const n = dmUnreadCount(); $('dmUnreadSummary').textContent = n ? '안 읽음 ' + n + '건' : '모두 읽음'; }
+  if ($('dmUnreadSummary')) { const n = dmUnreadThreadCount(); $('dmUnreadSummary').textContent = n ? '안 읽은 대화 ' + n + '개' : '모두 읽음'; }
   if (!listBody) return;
   listBody.innerHTML = DM_THREADS.map(t => {
     const last = dmLastMessage(t.id);
@@ -8934,8 +9031,7 @@ function dmReviewPanelHtmlInner() {
   const row = (r, done) => {
     const inner = '<span class="rev-check' + (done ? ' done' : '') + '" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
       '<span class="grow" style="min-width:0"><span class="dm-rev-t" style="display:block">' + escapeHtml(planReviewTitle(r)) + '</span>' +
-      '<span class="dm-rev-s">' + reviewUrgencyBadgeHtml(r) + ' ' + escapeHtml(getSubject(r.subjectId).name) + ' · ' + reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
-      (r.nextReviewDate < TODAY ? ' · ' + reviewOverdueDays(r) + '일 밀림' : ' · 오늘') + '</span></span>';
+      '<span class="dm-rev-s">' + escapeHtml(getSubject(r.subjectId).name) + ' · ' + reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분 · 오늘 몫</span></span>';
     return done
       ? '<div class="dm-rev-row">' + inner + '</div>'
       : '<button type="button" class="dm-rev-row" style="width:100%;text-align:left" data-rev-toggle="' + escapeHtml(r.id) +
@@ -8945,7 +9041,7 @@ function dmReviewPanelHtmlInner() {
     '<div class="dm-rev-head"><b class="grow">오늘 복습 원터치 체크</b><span>' + st.doneMinutes + ' / ' + st.goalMinutes + '분</span></div>' +
     pending.map(r => row(r, false)).join('') + doneList.map(r => row(r, true)).join('') +
     '<button type="button" class="dm-rev-more" data-dm-goto="review">' +
-    (st.due.length > pending.length ? '복습 탭에서 ' + st.due.length + '건 더 보기 ›' : '복습 탭 열기 ›') + '</button>' +
+    (st.due.length > pending.length ? '이번 주 복습 계획 보기 ›' : '복습 탭 열기 ›') + '</button>' +
     '</div>';
 }
 function dmQuickReviewCheck() {
@@ -8958,6 +9054,7 @@ function dmQuickReviewCheck() {
 }
 function renderDmThread() {
   dmScreen = 'thread';
+  syncDmBodyLock();
   const info = dmThreadInfo(currentDmThread);
   const wrap = $('dmListWrap'), tw = $('dmThreadWrap');
   if (wrap) wrap.classList.add('hidden');
@@ -9039,6 +9136,7 @@ function openDmThread(threadId) {
 
 function closeDm() {
   dmScreen = 'list';
+  syncDmBodyLock();
   const wrap = $('dmListWrap'), tw = $('dmThreadWrap');
   if (wrap) wrap.classList.remove('hidden');
   if (tw) tw.classList.add('hidden');
@@ -10506,9 +10604,17 @@ function renderAll() {
   safeStep('renderStats', renderStats);
   safeStep('renderMore', renderMore);
   safeStep('dueBadge', () => {
-    const due = dueReviews().filter(isLectureBasedReview).length;
+    /* v5: 복습 탭 배지는 전체 적체 건수가 아니라 '오늘 몫' 남은 건수만 조용히 표시한다.
+       오늘 몫을 다 채웠거나 오늘 볼 복습이 없으면 숨긴다(홈의 '오늘 딱 2건만'과 같은 숫자). */
+    const st = reviewFirstStats();
+    const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
+    const n = goalMet ? 0 : todayReviewShare(st).items.length;
     const badge = $('dueBadge');
-    if (badge) { badge.textContent = due > 99 ? '99+' : due; badge.classList.toggle('hidden', due === 0); }
+    if (badge) {
+      badge.textContent = n > 9 ? '9+' : String(n);
+      badge.classList.toggle('hidden', n === 0);
+      badge.setAttribute('aria-label', n ? '오늘 복습 ' + n + '건' : '오늘 복습 없음');
+    }
     updateHeartDot();
   });
   safeStep('dm', () => { ensureDmToday(); renderDmBadge(); });
@@ -11326,8 +11432,10 @@ function shuffleHomeFeed() {
 }
 function renderAppHeader() {
   const d = Math.round((parseISO(state.ddayDate || '2027-04-24') - parseISO(TODAY)) / 86400000);
+  const ddayTxt = (d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : 'D+' + Math.abs(d)));
   if ($('hdrDate')) $('hdrDate').textContent = fmtDateKo(TODAY);
-  if ($('hdrDday')) $('hdrDday').textContent = (d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : 'D+' + Math.abs(d)));
+  if ($('hdrDday')) $('hdrDday').textContent = ddayTxt;
+  if ($('hdrDateSm')) $('hdrDateSm').textContent = fmtDateKo(TODAY) + ' · ' + ddayTxt;
   if ($('paceCardTitle')) $('paceCardTitle').textContent = (d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : 'D+' + Math.abs(d))) + ' 역산 회독 로드맵';
 }
 
@@ -11366,6 +11474,7 @@ function renderCoaching() {
   renderCoachFeedFull();
   renderDmBadge();
   applySegUI();
+  syncDmBodyLock();
   if (coachSeg === 'dm') {
     if (dmScreen === 'thread') { renderDmThread(); }
     else { renderDmList(); renderActivity(); }
@@ -11388,11 +11497,10 @@ function briefCardSubjectHtml(id) {
       '<span class="bc-bar"><i style="width:' + pct + '%;background:' + sub.color + '"></i></span></button>';
   }
   const totalMins = (state.logs || []).filter(l => l.subjectId === id).reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
-  const big = id === 'fin' ? '재무' : (id === 'pub' ? '재정' : subjectShortName(sub));
   return '<button type="button" class="brief-card' + (seen ? ' seen' : '') + '" data-highlight="' + escapeHtml(id) + '" aria-label="' + escapeHtml(sub.name) + ' 스토리 보기">' +
     '<span class="bc-top"><span class="bc-name">' + escapeHtml(sub.name) + '</span><span class="bc-dot" aria-hidden="true"></span></span>' +
-    '<span class="bc-value">' + escapeHtml(big) + '</span>' +
-    '<span class="bc-sub">' + escapeHtml(HIGHLIGHT_INSTRUCTOR[id] || '') + ' · 누적 ' + formatShortTime(totalMins) + '</span></button>';
+    '<span class="bc-value brief-value-sm">' + escapeHtml(formatShortTime(totalMins)) + '</span>' +
+    '<span class="bc-sub">' + escapeHtml(HIGHLIGHT_INSTRUCTOR[id] || '누적 공부') + ' · 누적</span></button>';
 }
 function updateBriefSeen() {
   document.querySelectorAll('#briefRow .brief-card[data-highlight]').forEach(btn => {
@@ -11436,16 +11544,21 @@ function coachTagsText(p) {
 function coachPostCardHtml(p) {
   const dateTxt = [String(p.date || '').replace(/-/g, '.'), p.time || ''].filter(Boolean).join(' · ');
   const tags = coachTagsText(p);
-  const rx = p.prescription
-    ? '<div class="coach-rx"><b class="coach-rx-label">전담 코치 처방</b><span class="coach-rx-text">' + escapeHtml(p.prescription) + '</span></div>' : '';
+  /* v5: 전체 피드에서도 홈과 같은 눈덩이 방지 문구를 쓴다(원본 데이터는 그대로). */
+  const title = softenCoachTitleHome(p.title);
+  const metrics = softenCoachMetricsHome(p.metrics);
+  const body = softenCoachBodyHome(p.body);
+  const rxText = p.prescription ? softenCoachBodyHome(p.prescription) : '';
+  const rx = rxText
+    ? '<div class="coach-rx"><b class="coach-rx-label">전담 코치 처방</b><span class="coach-rx-text">' + escapeHtml(rxText) + '</span></div>' : '';
   return '<article class="card feed-post coach-post">' +
     '<div class="row post-head"><div class="grow"><h2 class="feed-user">피클 코치 브리핑</h2><div class="feed-sub">pickle.coach · 전담 학습 코치</div></div></div>' +
     '<div class="feed-media coach-media">' +
     '<div class="coach-topbar"><span class="coach-issue">' + escapeHtml(p.badge || '전담 코치 브리핑') + '</span>' +
     (dateTxt ? '<span class="coach-date">' + escapeHtml(dateTxt) + '</span>' : '') + '</div>' +
-    (p.title ? '<h3>' + escapeHtml(p.title) + '</h3>' : '') +
-    coachMetricsHtml(p, 3) +
-    (p.body ? '<div class="coach-body">' + escapeHtml(p.body) + '</div>' : '') +
+    (title ? '<h3>' + escapeHtml(title) + '</h3>' : '') +
+    coachMetricsHtml(Object.assign({}, p, { metrics: metrics }), 3) +
+    (body ? '<div class="coach-body">' + escapeHtml(body) + '</div>' : '') +
     rx + '</div>' +
     '<p class="card-note">' + escapeHtml(p.caption || '오늘도 페이스 유지.') + (tags ? ' <span class="feed-tags">' + escapeHtml(tags) + '</span>' : '') + '</p>' +
     '</article>';
@@ -12427,7 +12540,7 @@ function renderProfileGrids() {
       '<span class="pt-period">' + ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월</span>' +
       '<span><span class="pt-total">' + formatShortTime(total) + '</span>' +
       '<span class="pt-dots">' + subIds.map(id => '<i style="background:' + getSubject(id).color + '"></i>').join('') + '</span></span>' +
-      '<span class="pt-bottom"><span class="pt-meta">기록한 날 ' + days + '일 · ' + mlogs.length + '건</span>' +
+      '<span class="pt-bottom"><span class="pt-meta">' + days + '일 · ' + mlogs.length + '건</span>' +
       (ym === TODAY.slice(0, 7) ? '<span class="pt-badge">이번 달</span>' : '') + '</span></button>';
   }).join('');
   renderRecordsSummary();
@@ -13245,6 +13358,7 @@ async function ptrRefresh() {
 function initDockAutoHide() {
   const nav = document.querySelector('nav.bottom');
   if (!nav) return;
+  const hdr = document.getElementById('appHeader');
   let lastY = window.scrollY || document.documentElement.scrollTop || 0;
   let acc = 0, ticking = false;
   const show = () => { nav.classList.remove('dock-hidden'); };
@@ -13254,6 +13368,8 @@ function initDockAutoHide() {
     requestAnimationFrame(() => {
       ticking = false;
       const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      /* v5: 스크롤하면 큰 날짜 헤더를 한 줄 컴팩트 바로 접어 카드 내용을 가리지 않게 한다 */
+      if (hdr) hdr.classList.toggle('compact', hdr.classList.contains('compact') ? y > 24 : y > 56);
       const dy = y - lastY; lastY = y;
       const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       if (y <= 8 || y >= maxY - 4 || navOverlayState() || document.querySelector('.modal.on')) { show(); acc = 0; return; }
@@ -14003,6 +14119,7 @@ safeStep('switchView', () => switchView(view));
 safeStep('initHistory', initHistory);
 safeStep('initEvents', initEvents);
 safeStep('initPullToRefresh', initPullToRefresh);
+safeStep('dockAutoHide', initDockAutoHide);
 safeStep('preloadWeeklyPandaImg', preloadWeeklyPandaImg);
 safeStep('syncSettingsInputs', syncSettingsInputs);
 safeStep('matchDateHome', () => { if (!$('matchDateHome').value) $('matchDateHome').value = TODAY; });
