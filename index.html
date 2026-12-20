@@ -14617,6 +14617,159 @@ document.addEventListener('input', e => {
     renderPaceSimOut();
   }
 });
+
+/* ===== 뒤로가기 제스처 (2026-12-20): 트랙패드 두 손가락 스와이프 · 왼쪽 가장자리 터치 · 키보드 =====
+   goBack()은 한 단계 돌아갔으면 true, 돌아갈 곳이 없으면 false를 반환한다.
+   가로 스크롤 영역(주간 7일 그리드·가로 카드 줄) 위에서는 아직 왼쪽 끝이 아니면
+   뒤로가기를 가로채지 않는다. */
+function installBackGestures(goBack, opts) {
+  opts = opts || {};
+  var WHEEL_STEP = 100;     /* 누적 -deltaX(px)가 이만큼 모이면 한 번 뒤로 */
+  var WHEEL_WINDOW = 320;   /* 이 시간(ms) 안의 휠만 한 스와이프로 합산 */
+  var COOLDOWN = 450;       /* 한 스와이프가 두 단계를 지우지 않게 */
+  var EDGE = 36, TOUCH_DX = 64;
+  var wheelAcc = 0, wheelLast = 0, wheelResetTimer = 0, wheelBlockedUntil = 0, lastBack = 0;
+  var touch = null;
+
+  function hScrollerAt(target) {
+    var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (el.scrollWidth > el.clientWidth + 4) {
+        var ox = getComputedStyle(el).overflowX;
+        if (ox === 'auto' || ox === 'scroll') return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function atLeftEdge(target) {
+    var sc = hScrollerAt(target);
+    return !sc || sc.scrollLeft <= 2;
+  }
+  function fire() {
+    var now = Date.now();
+    if (now - lastBack < COOLDOWN) return false;
+    var ok = goBack();
+    if (ok !== false) lastBack = now;
+    return ok !== false;
+  }
+
+  /* ① 트랙패드 두 손가락 오른쪽 스와이프 = wheel deltaX<0 */
+  document.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.defaultPrevented) return;    /* 핀치 줌 · 화면 위젯이 이미 처리 */
+    var unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? window.innerWidth : 1);
+    var dx = e.deltaX * unit, dy = e.deltaY * unit;
+    if (Math.abs(dx) < 0.5) { wheelAcc = 0; return; }
+    if (Math.abs(dy) > Math.abs(dx) * 0.85 || dx >= 0) { wheelAcc = 0; return; }
+    var now = Date.now();
+    if (!atLeftEdge(e.target)) {
+      /* 가로 스크롤 영역이 아직 왼쪽 끝이 아니면 이 제스처는 스크롤에 맡긴다 */
+      wheelAcc = 0; wheelBlockedUntil = now + WHEEL_WINDOW; return;
+    }
+    if (now < wheelBlockedUntil) return;
+    if (now - wheelLast > WHEEL_WINDOW) wheelAcc = 0;
+    wheelLast = now;
+    if (e.cancelable) e.preventDefault();
+    wheelAcc += -dx;
+    clearTimeout(wheelResetTimer);
+    wheelResetTimer = setTimeout(function () { wheelAcc = 0; }, WHEEL_WINDOW);
+    if (wheelAcc >= WHEEL_STEP) {
+      wheelAcc = 0;
+      fire();
+    }
+  }, { passive: false });
+
+  /* ② 터치 왼쪽 가장자리(36px)에서 오른쪽으로 스와이프 */
+  document.addEventListener('touchstart', function (e) {
+    touch = null;
+    if (!e.touches || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    if (t.clientX > EDGE) return;
+    if (opts.ignoreTouch && opts.ignoreTouch(e)) return;
+    if (!atLeftEdge(e.target)) return;
+    touch = { id: t.identifier, x: t.clientX, y: t.clientY, done: false };
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!touch || touch.done) return;
+    var t = null, list = e.touches || [];
+    for (var i = 0; i < list.length; i++) if (list[i].identifier === touch.id) t = list[i];
+    if (!t) return;
+    var dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    if (dx < -10) { touch.done = true; return; }                                /* 방향 반전 */
+    if (Math.abs(dy) > 24 && Math.abs(dy) > dx) { touch.done = true; return; }  /* 세로 스크롤 */
+    if (dx > TOUCH_DX && dx > Math.abs(dy) * 1.4) { touch.done = true; fire(); }
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!touch) return;
+    var t = touch; touch = null;
+    if (t.done) return;
+    var ct = e.changedTouches && e.changedTouches[0];
+    if (!ct || ct.identifier !== t.id) return;
+    var dx = ct.clientX - t.x, dy = ct.clientY - t.y;
+    if (dx > TOUCH_DX && dx > Math.abs(dy) * 1.4) fire();
+  }, { passive: true });
+  document.addEventListener('touchcancel', function () { touch = null; }, { passive: true });
+
+  /* ③ 키보드: Esc · Cmd/Ctrl+[ · Alt+← (입력칸 안에서는 Esc만 blur) */
+  window.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented) return;
+    var isEsc = e.key === 'Escape' || e.key === 'Esc';
+    var isCmdBracket = (e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '[' || e.code === 'BracketLeft');
+    var isAltLeft = e.altKey && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.code === 'ArrowLeft');
+    if (!isEsc && !isCmdBracket && !isAltLeft) return;
+    var t = e.target;
+    var typing = !!(t && t.closest && t.closest('input,textarea,select,[contenteditable]'));
+    if (typing) {
+      if (isEsc) { try { t.blur(); } catch (err) {} }
+      return;
+    }
+    if (e.repeat) return;
+    if (fire()) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
+
+/* ===== Da Panda 뒤로가기 우선순위 =====
+   1) 스토리 뷰어 → 닫기
+   2) 설정 화면·열린 모달/시트 → 가장 나중에 연 것부터 닫기
+   3) DM 대화방 → DM 목록
+   4) 내 기록 › 주간 일지 / 월간 캘린더 상세 → 주간·월간 목록
+   5) 탭 이동 등 화면 이력이 있으면 한 단계 되돌리기(history 연동) */
+function gestureGoBack() {
+  var sv = $('storyViewer');
+  if (sv && sv.classList.contains('on')) { navBack(closeStoryViewer); return true; }
+  var so = $('settingsOverlay');
+  if (so && so.classList.contains('on')) { navBack(closeSettings); return true; }
+  var modals = Array.prototype.slice.call(document.querySelectorAll('.modal.on'));
+  if (modals.length) {
+    var m = modals[modals.length - 1];
+    if (m.id === 'confirmModal') {
+      var no = $('confirmNo');
+      if (no) no.click(); else m.classList.remove('on');
+      return true;
+    }
+    var inStack = !!(history.state && history.state.overlay === 'sheet:' + m.id);
+    var close = m.id === 'accountModal' ? closeAccountSheet : function () { closeModal(m.id); };
+    if (inStack) navBack(close); else close();
+    return true;
+  }
+  if (view === 'coaching' && coachSeg === 'dm' && dmScreen === 'thread') {
+    navBack(function () { renderDmList(); });
+    return true;
+  }
+  if (view === 'more' && profDetail) {
+    navBack(function () { profDetail = null; renderProfileGrids(); });
+    return true;
+  }
+  if (navReady && navIndex > 0) { navBack(null); return true; }
+  return false;
+}
+installBackGestures(gestureGoBack, {
+  /* 스토리 뷰어 안 좌우 스와이프는 뷰어의 장 넘기기(이전/다음)가 담당 */
+  ignoreTouch: function (e) {
+    var sv = $('storyViewer');
+    return !!(sv && sv.classList.contains('on') && e.target && e.target.closest && e.target.closest('#storyViewer'));
+  }
+});
 </script>
 </body>
 </html>
