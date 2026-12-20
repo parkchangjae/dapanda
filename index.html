@@ -2375,10 +2375,91 @@ nav.bottom{max-width:440px}
   #todayPlanCard .plan-media, #todayPlanCard #todayPlanBody,
   #homeRecordsCard .records-media, .pace-card .pace-rows{flex:none}
 }
-html.dark .rec-stat{box-shadow:none}
+html.dark .rec-stat{box-shadow:var(--shadow-card)}
 html.dark .ios-seg{background:rgba(255,255,255,.09)}
 html.dark .dm-thread-card .dm-head{border-bottom-color:var(--line)}
 
+/* ---------- v3 보완: 내 기록 순서 · 눈덩이 방지 · 암기 여백 · D-day 예측 · 7회독 로드맵 (2026-12-20) ---------- */
+#view-more #profTabs{margin-top:12px}
+#view-more .prof-tiles-wrap{min-width:0}
+.rf-badge.calm{background:var(--accent-soft);color:var(--accent-ink)}
+.rf-calm{font-size:15.5px;font-weight:700;letter-spacing:-.02em;line-height:1.45;margin:4px 0 6px;color:var(--text);word-break:keep-all}
+.rf-calm b{color:var(--accent-ink);font-weight:800}
+.rf-gentle{font-size:13px;color:var(--secondary);line-height:1.55;margin:2px 0 10px;word-break:keep-all}
+.rf-rest{margin-top:10px}
+.rf-rest summary{font-weight:700}
+.feed-tt .story-tt-task small.tt-buf{display:inline-block;width:auto;margin-top:5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:10.5px;font-weight:700;line-height:1.4}
+.feed-tt .story-tt-row.current .story-tt-task small.tt-buf{background:rgba(255,255,255,.22);color:#fff}
+.story-tt-task small.tt-buf{display:inline-block;width:auto;margin-top:3px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:700;line-height:1.4}
+.story-tt-row.current .story-tt-task small.tt-buf{background:rgba(16,185,129,.16);color:#047857}
+/* 7회독 압축 로드맵 */
+.pace-tl .seg-p1{background:#3A3A3C}
+html.dark .pace-tl .seg-p1{background:#E5E5EA}
+.pace-tl .seg-p2{background:#10B981}
+.pace-tl .seg-p3{background:#0EA5E9}
+.pace-tl .seg-p4{background:#6366F1}
+.pace-tl .seg-p5{background:#8B5CF6}
+.pace-tl .seg-p6{background:#F59E0B}
+.pace-tl .seg-p7{background:#E5484D}
+.pace-legend2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.pace-legend2>div{min-width:0}
+.pace-legend2 b{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;white-space:nowrap}
+.pace-legend2 b i{width:8px;height:8px;border-radius:999px;flex-shrink:0}
+.pace-legend2 .lg-p1 i{background:#3A3A3C}
+html.dark .pace-legend2 .lg-p1 i{background:#E5E5EA}
+.pace-legend2 .lg-p2 i{background:#10B981}
+.pace-legend2 .lg-date{display:block;font-size:11px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pace-legend2 .lg-desc{display:block;font-size:10.5px;font-weight:600;color:var(--secondary);line-height:1.3;word-break:keep-all}
+.pace-final-month{border:1px solid var(--line);border-radius:16px;padding:10px 10px 11px;background:var(--fill-2);min-width:0}
+.pfm-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pfm-head b{font-size:12px;font-weight:800;letter-spacing:-.01em}
+.pfm-head span{font-size:10.5px;font-weight:600;color:var(--secondary);font-variant-numeric:tabular-nums}
+.pfm-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.pfm-step{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:7px 6px 6px;border-radius:11px;background:var(--card);border:1px solid var(--line)}
+.pfm-step i{width:7px;height:7px;border-radius:999px;margin-bottom:3px;flex-shrink:0}
+.pfm-step.lg-p3 i{background:#0EA5E9}
+.pfm-step.lg-p4 i{background:#6366F1}
+.pfm-step.lg-p5 i{background:#8B5CF6}
+.pfm-step.lg-p6 i{background:#F59E0B}
+.pfm-step.lg-p7 i{background:#E5484D}
+.pfm-step b{font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.pfm-step .pfm-win{font-size:10px;font-weight:700;color:var(--text);white-space:nowrap}
+.pfm-step .pfm-date{font-size:9.5px;font-weight:700;color:var(--secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* D-day 공부시간 예측 · 배속 시뮬레이터 */
+.psim-hero{min-width:0}
+.psim-big{font-size:32px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.psim-sub{font-size:12.5px;font-weight:600;color:var(--secondary);margin-top:5px;line-height:1.45;word-break:keep-all}
+.psim-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.psim-sec-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;letter-spacing:-.01em;margin:0 0 8px}
+.psim-sec-note{font-size:11.5px;font-weight:600;color:var(--secondary)}
+.psim-bal-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;background:var(--fill);min-width:0}
+.psim-bal-bar i{display:block;height:100%;min-width:3px}
+.psim-bal-rows{display:flex;flex-direction:column;margin-top:6px}
+.psim-bal-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;min-width:0}
+.psim-bal-row .dot{width:8px;height:8px;border-radius:999px;flex-shrink:0}
+.psim-bal-row .nm{font-weight:700;min-width:0;white-space:nowrap}
+.psim-bal-row .pc{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.psim-bal-row .tg{color:var(--secondary);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.psim-delta{margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--fill);color:var(--secondary)}
+.psim-delta.over{background:rgba(245,158,11,.14);color:#B45309}
+html.dark .psim-delta.over{color:#FCD34D}
+.psim-delta.under{background:var(--accent-soft);color:var(--accent-ink)}
+.psim-slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+.psim-speed{font-size:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.psim-slider{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;accent-color:var(--accent);cursor:pointer}
+.psim-slider:focus{background:transparent;box-shadow:none;border-color:transparent;outline:none}
+.psim-slider::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--fill)}
+.psim-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+html.dark .psim-slider::-webkit-slider-thumb{background:#F2F2F7}
+.psim-slider-ticks{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--secondary);margin:-2px 2px 0}
+.psim-out{margin-top:8px;display:flex;flex-direction:column}
+.psim-line{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;min-width:0}
+.psim-line:first-child{border-top:0}
+.psim-line .lb{color:var(--secondary);font-weight:600;min-width:0;flex:1 1 auto}
+.psim-line .dt{font-size:11px;font-weight:700;color:var(--accent-ink);white-space:nowrap}
+.psim-line .dt.muted{color:var(--secondary)}
+.psim-line .vl{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.psim-note{font-size:11.5px;color:var(--secondary);line-height:1.5;margin:8px 0 0;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -2418,11 +2499,11 @@ html.dark .dm-thread-card .dm-head{border-bottom-color:var(--line)}
   <article class="card feed-post" id="homeTimetablePost">
     <div class="row post-head"><div class="grow"><h2 class="feed-user">오늘 타임테이블</h2><div class="feed-sub" id="homeTimetableSub">오늘 타임테이블</div></div></div>
     <div class="feed-tt feed-media tt-media" id="homeTimetableBody"><p class="empty">오늘 타임테이블을 구성하는 중이에요.</p></div>
-    <p class="card-note">오늘 스케줄 한눈에 · 지금 교시부터 하나씩 <span class="card-note-tags" id="homeTimetableTags"></span> <span class="card-note-tags" id="backupStamp"></span></p>
+    <p class="card-note">오늘 스케줄 한눈에 · 지금 교시부터 하나씩 <span class="card-note-tags" id="homeTimetableTags"></span> <span class="card-note-tags" id="backupStamp"></span> · 강의 1.5x + 직후 백지·암기 정리</p>
   </article>
 
   <div class="card pace-card" id="paceForecastCard">
-    <div class="row post-head"><div class="grow"><h2 class="feed-user" id="paceCardTitle">D-125 역산 회독 로드맵</h2><div class="feed-sub">1.5배속 완강 예측 · D-<span id="paceDday">-</span> 역산 회독 로드맵</div></div><span class="tag" id="paceExamTag">~4/24</span></div>
+    <div class="row post-head"><div class="grow"><h2 class="feed-user" id="paceCardTitle">D-125 역산 회독 로드맵</h2><div class="feed-sub"><span>1.5배속 완강 예측 · D-<span id="paceDday">-</span> · 7회독 압축 로드맵</span></div></div><span class="tag" id="paceExamTag">~4/24</span></div>
     <div id="paceForecastBody"><p class="empty">완강 페이스를 계산하는 중이에요.</p></div>
   </div>
 
@@ -2469,7 +2550,7 @@ html.dark .dm-thread-card .dm-head{border-bottom-color:var(--line)}
   <div id="reviewRadarPane">
     <div class="card">
       <div class="row post-head"><h2 class="grow">복습 레이더</h2><button class="btn dark" data-action="add-review" type="button" style="padding:8px 14px">+ 추가</button></div>
-      <p class="sub">긴급·주의 순으로 먼저 · 한 번 누르면 완료 (1·3·7·14·30일)</p>
+      <p class="sub">우선순위 순으로 먼저 · 한 번 누르면 완료 (1·3·7·14·30일)</p>
       <div id="catchupSection"></div>
       <div class="rev-summary" id="reviewSummary"></div>
       <div id="reviewList" style="margin-top:6px"></div>
@@ -2602,14 +2683,9 @@ html.dark .dm-thread-card .dm-head{border-bottom-color:var(--line)}
   </div>
 
   <div class="card rec-only" id="recordsSummaryCard">
-    <div class="row post-head"><h2 class="grow">학습 시간</h2><span class="small muted">카드를 누르면 열려요</span></div>
-    <p class="sub">주간 카드 → 주간 일지 · 3x PNG 이미지 저장 / 월간 카드 → 월간 캘린더</p>
+    <div class="row post-head"><h2 class="grow">학습 시간</h2><span class="small muted">주간 · 월간</span></div>
+    <p class="sub">카드를 누르면 주간 일지(이미지 저장) · 월간 캘린더가 열려요</p>
     <div class="rec-hero-grid" id="recHeroCards"></div>
-  </div>
-
-  <div class="card rec-only" id="profSubjectsCard">
-    <div class="row post-head"><h2 class="grow">과목별 누적</h2><span class="small muted">누르면 과목 스토리</span></div>
-    <div id="profSubjects"></div>
   </div>
 
   <div class="prof-tabs" id="profTabs" role="tablist" aria-label="주간 월간 보기">
@@ -2619,6 +2695,17 @@ html.dark .dm-thread-card .dm-head{border-bottom-color:var(--line)}
   </div>
   <div id="profWeekGrid" class="prof-grid" aria-label="주간 기록 그리드"></div>
   <div id="profMonthGrid" class="prof-grid hidden" aria-label="월간 기록 그리드"></div>
+
+  <div class="card rec-only" id="profSubjectsCard">
+    <div class="row post-head"><h2 class="grow">과목별 누적</h2><span class="small muted">누르면 과목 스토리</span></div>
+    <div id="profSubjects"></div>
+  </div>
+
+  <div class="card rec-only" id="paceSimCard">
+    <div class="row post-head"><h2 class="grow">D-day 공부시간 예측</h2><span class="small muted" id="paceSimDday">D-125</span></div>
+    <div id="paceSimBody"></div>
+  </div>
+
   <div id="weeklyPlannerPane" class="prof-detail hidden">
   <div class="wp-controls prof-detail-controls">
     <button type="button" class="btn" data-action="prof-back" style="padding:7px 12px">‹ 주간 목록</button>
@@ -7236,6 +7323,21 @@ function reviewFirstStats() {
     dueTodayMinutes: sumReviewMinutes(dueToday), maxOverdue, excess: overGoal.length,
     urgentCount, warnCount };
 }
+/* 눈덩이 방지: 오늘 화면에는 오늘 사람이 실제로 소화할 수 있는 몫만 보여준다.
+   우선순위 순서대로 최대 3건 · 하루 100분 안팎으로 자른다. */
+function todayReviewShare(st) {
+  const src = (st && Array.isArray(st.withinGoal)) ? st.withinGoal : [];
+  const items = [];
+  let minutes = 0;
+  src.forEach(r => {
+    if (items.length >= 3) return;
+    const m = reviewEstimatedMinutes(r);
+    if (items.length > 0 && (minutes >= 100 || minutes + m > 100)) return;
+    items.push(r); minutes += m;
+  });
+  if (!items.length && src.length) { items.push(src[0]); minutes = reviewEstimatedMinutes(src[0]); }
+  return { items, minutes };
+}
 function reviewGoalPillsHtml() {
   const goal = reviewDailyGoalMinutes();
   return '<div class="rf-goal"><span class="gl">하루 복습 목표 시간</span><div class="rf-goal-seg">' +
@@ -7245,11 +7347,9 @@ function reviewGoalPillsHtml() {
 }
 function redistributeButtonHtml(stats) {
   if (!stats.excess) return '';
-  return '<p class="rf-excess">목표 시간을 넘는 복습 <b>' + stats.excess + '건 · ' + stats.overMinutes + '분</b>은 내일부터 하루 ' +
-    stats.goalMinutes + '분씩(일요일은 자율 · ' + Math.floor(stats.goalMinutes / 2) + '분 이하) 나눠 배치할 수 있어요. ' +
-    '초기 단계·많이 밀린 것부터 앞날에 들어가요.</p>' +
-    '<button type="button" class="btn block" data-action="redistribute-reviews" style="margin-top:8px">목표 넘는 복습 ' +
-    stats.excess + '건 내일 이후로 재배치</button>';
+  return '<p class="rf-excess">오늘 몫을 넘는 복습은 이번 주 빈 시간에 나눠서 소화할 수 있게 배치해 둘게요. ' +
+    '하루 ' + stats.goalMinutes + '분씩(일요일은 자율 · ' + Math.floor(stats.goalMinutes / 2) + '분 이하) 나눠 들어가요.</p>' +
+    '<button type="button" class="btn block" data-action="redistribute-reviews" style="margin-top:8px">남은 복습 이번 주에 나눠서 재배치</button>';
 }
 /* 목표 시간을 넘는 복습을 내일부터 하루 목표 시간씩 재배치.
    날짜별 예상 시간 합이 목표를 넘지 않게 하고(단, 그날 첫 항목 1건은 무조건 배치),
@@ -8044,7 +8144,8 @@ function planReviewTitle(r) {
     .replace(/\s*\d+강\s*/, ' ')
     .replace(/문제\s*\d+번\s*·?\s*/g, '')
     .replace(/\s*·\s*/g, '·')
-    .replace(/\s+/g, ' ').trim();
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^[·,]+|[·,]+$/g, '').trim();
   if (/강의 복습$/.test(t)) t = t.replace(/강의 복습$/, '기본 복습');
   return t || (LECTURE_SUBJECT_SHORT[r.subjectId] || getSubject(r.subjectId).name) + ' 복습';
 }
@@ -8059,7 +8160,8 @@ function renderTodayPlan() {
     : (info.current ? info.current.n + '교시 진행 중'
       : (info.next ? '다음 ' + info.next.n + '교시 ' + info.next.start : '교시 종료'));
   const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
-  const reviewTitles = (st.withinGoal.length ? st.withinGoal : st.due.slice(0, 3))
+  const share = todayReviewShare(st);
+  const reviewTitles = (share.items.length ? share.items : st.due.slice(0, 3))
     .map(planReviewTitle);
   const reviewNames = reviewTitles.slice(0, 2).join(', ') +
     (reviewTitles.length > 2 ? ' 외 ' + (reviewTitles.length - 2) + '건' : '');
@@ -8070,7 +8172,7 @@ function renderTodayPlan() {
   const summary = goalMet
     ? (st.doneToday ? '복습 목표 완료 · 이제 강의·진도 차례예요.'
       : '오늘 복습은 없어요 · 강의·진도부터 가면 돼요.')
-    : '복습 ' + st.remainingMinutes + '분 먼저, 그다음 강의·진도예요.';
+    : '오늘 몫만 먼저 끝내고, 그다음 강의·진도예요.';
   const step = (no, done, title, sub, subClass, subTitle) =>
     '<div class="plan-step' + (done ? ' done' : '') + '"><span class="plan-no">' +
     (done ? '✓' : no) + '</span><div class="grow"><div class="pt-t">' + title +
@@ -8079,8 +8181,8 @@ function renderTodayPlan() {
   let html = '<p class="plan-line">' + summary + '</p><div class="plan-steps">';
   html += step(1, goalMet && st.doneToday > 0,
     (isSunday ? '자율 복습' : '1교시 복습') + ' · ' +
-      (goalMet ? st.doneMinutes + '분 완료' : st.remainingMinutes + '분 남음'),
-    st.due.length ? escapeHtml(reviewNames) : '오늘·밀린 복습 없음',
+      (goalMet ? st.doneMinutes + '분 완료' : '오늘 딱 ' + share.items.length + '건만 · 약 ' + share.minutes + '분'),
+    st.due.length ? escapeHtml(reviewNames) : '오늘 할 복습 없음',
     st.due.length ? 'one-line' : '', reviewTitles.join(', '));
   html += step(2, false, '오늘 강의 · 진도',
     d.todayLectures.length ? lecNames : '오늘 학원 강의 없음 · 큐 진도로 채우세요');
@@ -9116,6 +9218,18 @@ function ttBatchWatched(subjectId, batch) {
     r.subjectId === subjectId && reviewLectureDate(r) === batch.date &&
     (r.status === 'done' || Number(r.reviewCount) > 0 || Number(r.stepIndex) > 0));
 }
+/* 암기·정리 여백: 강의·복습·문제풀이 뒤에 사람이 소화할 수 있는 짧은 정리 시간을
+   타임테이블 블록 안에 표시한다(기계처럼 빽빽한 일정이 아니라 호흡이 있는 일정). */
+function ttBufferText(task, sub) {
+  const t = String(task || '');
+  if (!t || /점심|저녁|휴식/.test(t)) return '';
+  const hasBuf = /정리|백지|암기/.test(String(sub || ''));
+  if (t.indexOf('예습') >= 0) return '키워드 5분 정리';
+  if (t.indexOf('복습') >= 0) return hasBuf ? '직후는 백지·암기로 정리' : '복습 후 5분 백지 정리';
+  if (t.indexOf('문제') >= 0) return '오답 암기 정리 10분';
+  if (t.indexOf('강의') >= 0 || /\d+강/.test(t)) return hasBuf ? '직후는 백지·암기로 정리' : '강의 1.5x + 직후 백지·암기 정리 15분';
+  return '끝나고 5분 암기 정리';
+}
 let storyTtCache = null;
 function storyTimetableHtml(d, st, opts) {
   const dow = parseISO(TODAY).getDay();
@@ -9264,20 +9378,25 @@ function storyTimetableHtml(d, st, opts) {
   };
   const feedRow = (time, task, sub, cls, isNow, subjectId, statusLabel, statusCls) => {
     const fsub = getSubject(subjectId);
+    const buf = ttBufferText(task, sub);
     return '<div class="story-tt-row' + (cls ? ' ' + cls : '') + '">' +
       '<span class="tt-av" style="background:' + subjectTintBg(fsub) + ';color:' +
       subjectTextColor(fsub) + '">' + escapeHtml(subjectShortName(fsub)) + '</span>' +
       '<span class="story-tt-time">' + timeHtml(time) + '</span>' +
       '<span class="story-tt-task">' + escapeHtml(task) +
-      (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</span>' +
+      (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') +
+      (buf ? '<small class="tt-buf">' + escapeHtml(buf) + '</small>' : '') + '</span>' +
       '<span class="tt-state' + (statusCls ? ' ' + statusCls : '') + '">' +
       escapeHtml(statusLabel) + '</span></div>';
   };
-  const row = (time, task, sub, cls, isNow) =>
-    '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + timeHtml(time) +
-    '</span><span class="story-tt-task">' + escapeHtml(task) +
-    (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</span>' +
-    (isNow ? '<span class="story-tt-now">지금</span>' : '') + '</div>';
+  const row = (time, task, sub, cls, isNow) => {
+    const buf = ttBufferText(task, sub);
+    return '<div class="story-tt-row ' + cls + '"><span class="story-tt-time">' + timeHtml(time) +
+      '</span><span class="story-tt-task">' + escapeHtml(task) +
+      (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') +
+      (buf ? '<small class="tt-buf">' + escapeHtml(buf) + '</small>' : '') + '</span>' +
+      (isNow ? '<span class="story-tt-now">지금</span>' : '') + '</div>';
+  };
   let rows = '';
   let feedRows = '';
   const ovMapEarly = (state.timetableOverrides && state.timetableOverrides[TODAY]) || null;
@@ -9499,10 +9618,12 @@ function storyPeriodSlideHtml(p, task, nextLabel, nowMin, extraRows) {
   const start = timeToMinutes(p.start), end = timeToMinutes(p.end);
   const stateLabel = nowMin < start ? '예정 · ' + p.start + ' 시작'
     : (nowMin < end ? '지금 이 교시' : '지난 교시');
+  const buf = ttBufferText(task.task, task.sub);
   return '<div class="story-kicker">' + p.n + '교시 · ' + p.start + '–' + p.end + '</div>' +
     '<h2 class="story-title" style="font-size:30px">' + escapeHtml(task.task) + '</h2>' +
     '<div class="story-rows">' +
     storyRowHtml(stateLabel, task.sub || '') +
+    (buf ? storyRowHtml('암기·정리 여백', buf) : '') +
     (extraRows || '') +
     storyRowHtml('다음', nextLabel) +
     '</div>';
@@ -9537,11 +9658,12 @@ function storySlidesData(nowMinOverride) {
   const todayLogs = logsOn(TODAY).slice().sort((a, b) => String(b.id).localeCompare(String(a.id)));
   const todayMins = minutesOn(TODAY);
   const timetable = storyTimetableHtml(d, st);
+  const shareS1 = todayReviewShare(st);
   const s1 = '<div class="story-kicker">오늘 계획 · ' + escapeHtml(fmtDateKo(TODAY)) + '</div>' +
-    '<h2 class="story-title">' + (goalMet ? '복습 목표 완료,<br>이제 진도 차례' : '복습 ' + st.remainingMinutes + '분 먼저,<br>그다음 강의·진도') + '</h2>' +
+    '<h2 class="story-title">' + (goalMet ? '오늘 몫 완료,<br>이제 진도 차례' : '오늘 몫 ' + shareS1.items.length + '건만 먼저,<br>그다음 강의·진도') + '</h2>' +
     '<div class="story-rows">' +
-    storyRowHtml('1교시 복습 · ' + (goalMet ? st.doneMinutes + '분 완료' : st.remainingMinutes + '분 남음'),
-      st.due.length ? reviewNames : '오늘·밀린 복습 없음') +
+    storyRowHtml('1교시 복습 · ' + (goalMet ? st.doneMinutes + '분 완료' : '약 ' + shareS1.minutes + '분'),
+      st.due.length ? reviewNames : '오늘 할 복습 없음') +
     storyRowHtml('오늘 강의 · 진도', d.todayLectures.length ? lecNames : '오늘 학원 강의 없음 · 큐 진도로 채우기') +
     storyRowHtml('예습 한 줄', d.tomorrowLectures.length ? '내일 ' + tomorrowNames : '내일 강의 없음') +
     storyRowHtml('공부 큐', d.queue.length ? d.queue.length + '건 대기 중' : '큐 비어 있음 · 오늘 할 내용 미리 담기') +
@@ -10408,6 +10530,27 @@ const PACE_SPEED = 1.5;
 const PACE_WINDOW_DAYS = 14;
 const PACE_FINAL_DAYS = 21;
 const PACE_DEFAULT_MIN_PER_LEC = 60;
+/* 7회독 압축 로드맵: 1~2회독으로 기본·약점을 선별한 뒤, 마지막 한 달(D-30 ~ D-day)은
+   2주 → 1주 → 5일 → 3일 → 시험 전날 1일로 볼 양을 줄여가며 회독을 돌린다. */
+const PACE_FINAL_MONTH_DAYS = 30;
+const PACE_COMPRESSED_SPRINTS = [
+  { key: 'p3', label: '3회독', desc: '2주 압축', window: '2주', days: 14 },
+  { key: 'p4', label: '4회독', desc: '1주 압축', window: '1주', days: 7 },
+  { key: 'p5', label: '5회독', desc: '5일 압축', window: '5일', days: 5 },
+  { key: 'p6', label: '6회독', desc: '3일 압축', window: '3일', days: 3 },
+  { key: 'p7', label: '7회독', desc: '시험 전날 · 전과목 1일', window: '시험 전날', days: 1 }
+];
+function paceSprintDays(avail) {
+  const n = PACE_COMPRESSED_SPRINTS.length;
+  if (avail <= 0) return PACE_COMPRESSED_SPRINTS.map(() => 0);
+  if (avail === PACE_FINAL_MONTH_DAYS) return PACE_COMPRESSED_SPRINTS.map(s => s.days);
+  const sumW = PACE_COMPRESSED_SPRINTS.reduce((a, s) => a + s.days, 0);
+  const out = PACE_COMPRESSED_SPRINTS.map(s => Math.max(0, Math.floor(s.days / sumW * avail)));
+  let rem = avail - out.reduce((a, b) => a + b, 0);
+  /* 남는 날은 시험 직전 회독부터 채운다 */
+  for (let i = n - 1; rem > 0; i = (i - 1 + n) % n) { out[i] += 1; rem -= 1; }
+  return out;
+}
 /* CURRICULUM이 내장된 과목은 자동으로 예측 대상에 넣고, 나머지 과목은 '미연동'으로 안내한다. */
 function pacePlanIds() { return SUBJECT_ORDER.filter(id => curriculumOf(id)); }
 function paceScheduleOnlyIds() { return SUBJECT_ORDER.filter(id => !curriculumOf(id)); }
@@ -10489,7 +10632,10 @@ function paceSubjectForecast(subjectId) {
     progressPct: total ? Math.min(100, Math.round(latest / total * 100)) : 0 };
 }
 function paceForecast() {
-  const exam = PACE_EXAM_DATE;
+  /* 시험일은 상태의 ddayDate를 매번 읽는다(날짜를 바꾸면 로드맵·D-day도 함께 움직임). */
+  const ddDate = (state && typeof state.ddayDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(state.ddayDate))
+    ? state.ddayDate : PACE_EXAM_DATE;
+  const exam = ddDate;
   const dday = diffDays(TODAY, exam);
   const subjects = pacePlanIds().map(paceSubjectForecast).filter(Boolean);
   const pendingRows = paceScheduleOnlyIds().map(id => {
@@ -10503,13 +10649,26 @@ function paceForecast() {
   const totalDays = Math.max(1, dday);
   const finalDays = Math.min(PACE_FINAL_DAYS, totalDays);
   const finalStart = addDays(exam, -finalDays);
-  const shortageDays = firstPassDate ? Math.max(0, diffDays(finalStart, firstPassDate)) : 0;
-  let r1Days = firstPassDate ? Math.max(0, diffDays(TODAY, firstPassDate)) : 0;
-  if (shortageDays > 0) r1Days = Math.max(0, totalDays - finalDays);
-  else r1Days = Math.min(r1Days, Math.max(0, totalDays - finalDays));
-  const r2Days = Math.max(0, totalDays - r1Days - finalDays);
-  return { today: TODAY, exam, dday, totalDays, finalDays, finalStart, firstPassDate, marginDays,
-    shortageDays, r1Days, r2Days, review2End: addDays(TODAY, r1Days + r2Days), subjects, pendingRows };
+  const finalMonthStart = addDays(exam, -PACE_FINAL_MONTH_DAYS); /* D-30 */
+  const shortageDays = firstPassDate ? Math.max(0, diffDays(finalMonthStart, firstPassDate)) : 0;
+  const r1Days = firstPassDate ? Math.max(0, diffDays(TODAY, firstPassDate)) : 0;
+  /* 1회독이 D-30을 넘기면 남은 기간에 맞춰 초압축 스프린트를 자동으로 줄인다 */
+  const sprintBase = (firstPassDate && firstPassDate > finalMonthStart) ? firstPassDate : finalMonthStart;
+  const avail = Math.max(0, diffDays(sprintBase, exam));
+  const sd = paceSprintDays(avail);
+  let cursor = sprintBase;
+  const sprints = PACE_COMPRESSED_SPRINTS.map((s, i) => {
+    const start = cursor, end = addDays(cursor, sd[i]); cursor = end;
+    return { key: s.key, label: s.label, desc: s.desc, window: s.window, start, end, days: sd[i] };
+  });
+  const p1End = firstPassDate || TODAY;
+  const p2Days = Math.max(0, diffDays(p1End, sprintBase));
+  const passes = [
+    { key: 'p1', label: '1회독', desc: '이해·전체 지도', start: TODAY, end: p1End, days: r1Days },
+    { key: 'p2', label: '2회독', desc: '기본·객관식 약점 선별', start: p1End, end: sprintBase, days: p2Days }
+  ].concat(sprints);
+  return { today: TODAY, exam, dday, totalDays, finalDays, finalStart, finalMonthStart,
+    firstPassDate, marginDays, shortageDays, r1Days, passes, subjects, pendingRows };
 }
 function renderPaceForecast() {
   const body = $('paceForecastBody');
@@ -10526,18 +10685,25 @@ function renderPaceForecast() {
       '<b class="pace-hero-date">' + paceShortDate(f.firstPassDate) + '</b>' +
       '<span class="pace-hero-sub">D-' + dLeft + ' · 시험까지 ' +
       (f.marginDays >= 0 ? '여유 ' + f.marginDays + '일' : Math.abs(f.marginDays) + '일 부족') + '</span></div>';
-    html += '<div class="pace-tl" role="img" aria-label="D-' + f.dday + ' 역산 회독 로드맵: 1회독 ' + f.r1Days +
-      '일, 2회독 ' + f.r2Days + '일, 파이널 모의고사 ' + f.finalDays + '일">' +
-      (f.r1Days > 0 ? '<i class="seg-r1" style="flex:' + f.r1Days + ' 1 0"></i>' : '') +
-      (f.r2Days > 0 ? '<i class="seg-r2" style="flex:' + f.r2Days + ' 1 0"></i>' : '') +
-      '<i class="seg-fin" style="flex:' + f.finalDays + ' 1 0"></i></div>';
-    html += '<div class="pace-tl-legend">' +
-      '<div class="lg-r1"><b><i></i>1회독</b><span>~' + paceShortDate(f.firstPassDate) + ' · ' + f.r1Days + '일</span></div>' +
-      '<div class="lg-r2"><b><i></i>2회독</b><span>~' + paceShortDate(f.finalStart) + ' · ' + f.r2Days + '일</span></div>' +
-      '<div class="lg-fin"><b><i></i>파이널 모의고사</b><span>~' + paceShortDate(f.exam) + ' · ' + f.finalDays + '일</span></div>' +
-      '</div>';
-    if (f.shortageDays > 0) html += '<p class="pace-short-note">1회독 완강이 파이널 시작(' + paceShortDate(f.finalStart) +
-      ')보다 ' + f.shortageDays + '일 늦어요. 2회독 시간이 부족하니 지금 페이스를 올려야 해요.</p>';
+    const passes = f.passes || [];
+    const passA = passes.filter(p => p.key === 'p1' || p.key === 'p2');
+    const passB = passes.filter(p => p.key !== 'p1' && p.key !== 'p2');
+    html += '<div class="pace-tl" role="img" aria-label="D-' + f.dday + ' 역산 회독 로드맵: ' +
+      passes.map(p => p.label + ' ' + p.days + '일').join(', ') + '">' +
+      passes.map(p => p.days > 0
+        ? '<i class="seg-' + p.key + '" style="flex:' + p.days + ' 1 0"></i>' : '').join('') + '</div>';
+    html += '<div class="pace-legend2">' + passA.map(p =>
+      '<div class="lg-' + p.key + '"><b><i></i>' + p.label + '</b>' +
+      '<span class="lg-date">~' + paceShortDate(p.end) + ' · ' + p.days + '일</span>' +
+      '<span class="lg-desc">' + escapeHtml(p.desc) + '</span></div>').join('') + '</div>';
+    html += '<div class="pace-final-month"><div class="pfm-head"><b>마지막 한 달 초압축</b><span>' +
+      paceShortDate(f.finalMonthStart) + ' ~ ' + paceShortDate(f.exam) + ' · 2주→1주→5일→3일→1일</span></div>' +
+      '<div class="pfm-steps">' + passB.map(p =>
+        '<div class="pfm-step lg-' + p.key + '"><i></i><b>' + p.label + '</b>' +
+        '<span class="pfm-win">' + escapeHtml(p.window || p.desc) + '</span>' +
+        '<span class="pfm-date">~' + paceShortDate(p.end) + '</span></div>').join('') + '</div></div>';
+    if (f.shortageDays > 0) html += '<p class="pace-short-note">1회독 완강이 D-30(' + paceShortDate(f.finalMonthStart) +
+      ')보다 ' + f.shortageDays + '일 늦어요. 마지막 한 달 초압축 일정이 그만큼 짧아져요.</p>';
   }
   html += '<div class="pace-rows">' + f.subjects.map(s => {
     const marginTxt = s.marginDays == null ? '' : (s.marginDays >= 0 ? '여유 ' + s.marginDays + '일' : Math.abs(s.marginDays) + '일 부족');
@@ -10794,7 +10960,8 @@ function todayBlockListInner() {
   const goalDone = blockReviewDone(st);
   const dday = blockDday();
   const streak = blockStudyStreak();
-  const reviewList = st.withinGoal.length ? st.withinGoal : st.due.slice(0, 3);
+  const shareBlk = todayReviewShare(st);
+  const reviewList = shareBlk.items.length ? shareBlk.items : st.due.slice(0, 2);
   const reviewNames = blockReviewSummary(reviewList, 2);
   const lecNames = d.todayLectures.map(l => LECTURE_SUBJECT_SHORT[l.subjectId] + ' ' + l.slot).join(' · ');
   const tomorrowNames = d.tomorrowLectures.map(l =>
@@ -10803,8 +10970,7 @@ function todayBlockListInner() {
   const reviewChecks = (limit) => {
     const out = reviewList.slice(0, limit).map(r => ({
       id: r.id, title: planReviewTitle(r),
-      sub: (reviewUrgency(r).label ? reviewUrgency(r).label + ' · ' : '') + reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분' +
-        (r.nextReviewDate < TODAY ? ' · ' + diffDays(r.nextReviewDate, TODAY) + '일 밀림' : '')
+      sub: reviewStageLabel(r) + ' · 약 ' + reviewEstimatedMinutes(r) + '분'
     }));
     reviewsDoneTodayList().slice(0, 2).forEach(r => {
       if (out.some(o => o.id === r.id)) return;
@@ -10844,15 +11010,15 @@ function todayBlockListInner() {
     subjectId: reviewList[0] ? reviewList[0].subjectId : null,
     done: goalDone, now: false,
     kicker: '오늘 목표 · ' + fmtDateKo(TODAY),
-    title: goalDone ? '복습 목표 완료, 이제 진도 차례'
-      : '복습 ' + st.remainingMinutes + '분 먼저, 그다음 진도',
+    title: goalDone ? '오늘 몫 완료, 이제 진도 차례'
+      : '오늘 몫만 먼저, 그다음 진도',
     chips: baseChips.concat([goalDone
-      ? '복습 ' + st.doneMinutes + '분 · 목표 ' + st.goalMinutes + '분 달성'
-      : '복습 ' + st.doneMinutes + ' / ' + st.goalMinutes + '분']),
+      ? '오늘 몫 ' + st.doneMinutes + '분 완료'
+      : '오늘 딱 ' + shareBlk.items.length + '건 · 약 ' + shareBlk.minutes + '분']),
     rows: [
       { t: (isSunday ? '자율 복습' : '1교시 복습') + ' · ' +
-          (goalDone ? st.doneMinutes + '분 완료' : st.remainingMinutes + '분 남음'),
-        s: st.due.length ? (reviewNames || '오늘 복습 ' + st.due.length + '건') : '오늘·밀린 복습 없음' },
+          (goalDone ? st.doneMinutes + '분 완료' : '오늘 딱 ' + shareBlk.items.length + '건만 · 약 ' + shareBlk.minutes + '분'),
+        s: st.due.length ? (reviewNames || '오늘 복습 준비됨') : '오늘 할 복습 없음' },
       { t: '오늘 강의 · 진도', s: d.todayLectures.length ? lecNames
           : '오늘 학원 강의 없음 · 큐 진도로 채우기' },
       { t: '예습 한 줄', s: d.tomorrowLectures.length ? '내일 ' + tomorrowNames : '내일 강의 없음' },
@@ -11240,12 +11406,13 @@ function renderBriefCards() {
   const row = $('briefRow');
   if (!row) return;
   const st = reviewFirstStats();
+  const shareB = todayReviewShare(st);
   const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
   const pct = st.due.length === 0 ? 100 : Math.min(100, Math.round(st.doneMinutes / st.goalMinutes * 100));
   const seenGoal = storyBlockSeen('goal');
   let html = '<button type="button" class="brief-card brief-strategy' + (seenGoal ? ' seen' : '') + (goalMet ? ' done' : '') + '" data-block-story="goal" aria-label="오늘 전략 스토리 보기">' +
     '<span class="bc-top"><span class="bc-name">오늘 전략</span><span class="bc-dot" aria-hidden="true"></span></span>' +
-    '<span class="bc-value brief-value-sm">' + (goalMet ? '복습 완료' : '복습 ' + st.remainingMinutes + '분') + '</span>' +
+    '<span class="bc-value brief-value-sm">' + (goalMet ? '복습 완료' : '오늘 몫 ' + shareB.minutes + '분') + '</span>' +
     '<span class="bc-bar"><i style="width:' + pct + '%;background:linear-gradient(90deg,#34D399,#059669)"></i></span></button>';
   html += ['law', 'tax', 'cost', 'fin', 'pub'].map(briefCardSubjectHtml).join('');
   row.innerHTML = html;
@@ -11290,6 +11457,23 @@ function renderCoachFeedFull() {
   box.innerHTML = posts.length ? posts.map(coachPostCardHtml).join('')
     : '<div class="card"><p class="empty">아직 도착한 코칭 브리핑이 없어요.</p></div>';
 }
+/* 눈덩이 방지: 홈의 코치 브리핑 미리보기에서만 총량·밀림 숫자 문구를 부드럽게 바꾼다(원본 데이터는 유지). */
+function softenCoachTitleHome(title) {
+  return String(title || '')
+    .replace(/\s*\+\s*도래\s*\d+\s*[·,]\s*밀린\s*\d+건\s*(복습)?/g, '')
+    .replace(/도래\s*\d+\s*[·,]\s*밀린\s*\d+건\s*복습/g, '오늘 몫 복습');
+}
+function softenCoachMetricsHome(metrics) {
+  return (Array.isArray(metrics) ? metrics : []).filter(m => !/밀린|도래|긴급|밀림/.test(String((m && m.label) || '')));
+}
+function softenCoachBodyHome(text) {
+  return String(text || '')
+    .replace(/도래\s*\d+건\s*\(약\s*\d+분\)\s*\+\s*밀린\s*\d+건\s*\(약\s*\d+분\)\s*=\s*\d+건\s*·\s*약\s*\d+분이\s*됐습니다\.?/g,
+      '오늘 몫만 먼저 끝내면 돼요. 나머지는 이번 주에 나눠서 조금씩 소화해요.')
+    .replace(/도래\s*\d+건\s*\+\s*밀린\s*(?:복습\s*)?\d+건\s*=\s*\d+건/g, '오늘 몫 복습')
+    .replace(/밀린\s*(?:복습\s*)?\d+건\s*\(약\s*\d+분\)/g, '이번 주에 나눠서 볼 복습')
+    .replace(/도래\s*\d+건\s*\(약\s*\d+분\)/g, '오늘 몫 복습');
+}
 function renderHomeCoachPreview() {
   const box = $('homeCoachBody'), meta = $('homeCoachMeta');
   if (!box) return;
@@ -11299,9 +11483,9 @@ function renderHomeCoachPreview() {
   if (meta) meta.textContent = 'pickle.coach · ' + (dateTxt || '전담 학습 코치');
   box.innerHTML = '<div class="coach-topbar"><span class="coach-issue">' + escapeHtml(p.badge || '전담 코치 브리핑') + '</span>' +
     (dateTxt ? '<span class="coach-date">' + escapeHtml(dateTxt) + '</span>' : '') + '</div>' +
-    (p.title ? '<h3 class="cp-title">' + escapeHtml(p.title) + '</h3>' : '') +
-    coachMetricsHtml(p, 3) +
-    (p.body ? '<div class="cp-body">' + escapeHtml(p.body) + '</div>' : '');
+    (p.title ? '<h3 class="cp-title">' + escapeHtml(softenCoachTitleHome(p.title)) + '</h3>' : '') +
+    coachMetricsHtml(Object.assign({}, p, { metrics: softenCoachMetricsHome(p.metrics) }), 3) +
+    (p.body ? '<div class="cp-body">' + escapeHtml(softenCoachBodyHome(p.body)) + '</div>' : '');
 }
 function renderCoachFeed() {
   renderCoachFeedFull();
@@ -11376,6 +11560,148 @@ function renderProfSubjects() {
       '<span class="grow"><span class="psub-name">' + escapeHtml(sub.name) + '</span><span class="psub-meta">' + escapeHtml(extra) + '</span></span>' +
       '<span class="psub-time">' + formatShortTime(mins) + '</span></button>';
   }).join('');
+}
+
+/* ===== D-day 공부시간 예측 & 배속 페이스 시뮬레이터 (2026-12-20) =====
+   · 최근 2주 주간 페이스로 시험일(상태의 ddayDate)까지 누적 공부시간을 예측한다.
+   · 최근 2주 실제 학습 비중과 남은 1회독 분량 비중을 비교해 과목 밸런스를 점검한다.
+   · 배속(1.2x~2.0x) 슬라이더로 1회독 완강일·2회독 완료 예상일이 며칠 달라지는지 보여준다.
+     업로드 일정보다 먼저 강의를 들을 수는 없으니 완강일은 업로드 일정과 내 페이스 중 늦은 쪽. */
+let paceSimSpeed = 1.5;
+const PACE_SIM_MIN = 1.2, PACE_SIM_MAX = 2.0;
+function paceSimBalance() {
+  const logs = state.logs || [];
+  const from = addDays(TODAY, -(PACE_WINDOW_DAYS - 1));
+  const recent = {}, need = {};
+  let recentSum = 0, needSum = 0;
+  SUBJECT_ORDER.forEach(id => { recent[id] = 0; });
+  logs.forEach(l => {
+    if (!l || !l.date || l.date < from || l.date > TODAY) return;
+    if (!(l.subjectId in recent)) return;
+    const m = Number(l.durationMinutes) || 0;
+    recent[l.subjectId] += m; recentSum += m;
+  });
+  SUBJECT_ORDER.forEach(id => {
+    const c = curriculumOf(id);
+    if (c) {
+      const lecs = c.lectures || [];
+      const mins = lecs.reduce((a, x) => a + (Number(x.minutes) || 0), 0);
+      const avg = lecs.length && mins > 0 ? mins / lecs.length : PACE_DEFAULT_MIN_PER_LEC;
+      const remaining = Math.max(0, (Number(c.total) || 0) - curriculumLatestNo(id));
+      need[id] = remaining * avg / PACE_SPEED;
+    } else {
+      const sessions = (HACKERS_LECTURES || []).filter(e => e[2] === id && e[0] > TODAY).length;
+      need[id] = sessions * PACE_DEFAULT_MIN_PER_LEC / PACE_SPEED;
+    }
+    needSum += need[id];
+  });
+  return SUBJECT_ORDER.map(id => {
+    const sub = getSubject(id);
+    const actualPct = recentSum > 0 ? recent[id] / recentSum * 100 : 0;
+    const targetPct = needSum > 0 ? need[id] / needSum * 100 : 20;
+    const delta = actualPct - targetPct;
+    return { id, name: sub.name, color: sub.color, minutes: recent[id], actualPct, targetPct, delta,
+      status: delta >= 5 ? 'over' : (delta <= -5 ? 'under' : 'ok') };
+  });
+}
+function paceSimData(speed) {
+  const s = Math.min(PACE_SIM_MAX, Math.max(PACE_SIM_MIN, Number(speed) || PACE_SPEED));
+  const f = paceForecast();
+  const logs = state.logs || [];
+  const totalMin = logs.reduce((a, l) => a + (Number(l.durationMinutes) || 0), 0);
+  const weekly = paceWeeklyMinutes(null); /* 분/주 */
+  const dday = Math.max(0, f.dday);
+  const projectedMin = totalMin + weekly / 7 * dday;
+  const baseFast = f.subjects.reduce((a, x) => a + x.remaining * x.avgMin, 0);
+  const remainFast = baseFast / s;
+  const uploadMax = f.subjects.map(x => x.uploadDate).filter(Boolean).sort().pop() || null;
+  const needDays = weekly > 0 ? Math.ceil(remainFast / weekly * 7) : null;
+  const paceOnlyDate = needDays == null ? null : addDays(TODAY, needDays);
+  const firstPassDate = (paceOnlyDate && uploadMax) ? (paceOnlyDate > uploadMax ? paceOnlyDate : uploadMax)
+    : (paceOnlyDate || uploadMax);
+  const uploadBound = !!(paceOnlyDate && uploadMax && uploadMax >= paceOnlyDate);
+  const finalMonthStart = f.finalMonthStart || addDays(f.exam, -PACE_FINAL_MONTH_DAYS);
+  const r2EndDate = firstPassDate && needDays != null ? addDays(firstPassDate, needDays) : null;
+  return { speed: s, weeklyMinutes: weekly, totalMin, dday, projectedMin, remainFast,
+    uploadMax, paceOnlyDate, firstPassDate, uploadBound, needDays, r2EndDate,
+    r2BufferDays: r2EndDate ? diffDays(r2EndDate, finalMonthStart) : null, finalMonthStart, exam: f.exam };
+}
+function paceSimSpeedText(s) { return (Math.round(s * 10) / 10).toFixed(1) + 'x'; }
+function renderPaceSimOut() {
+  const out = $('paceSimOut');
+  if (!out) return;
+  const sp = $('paceSimSpeedLabel');
+  if (sp) sp.textContent = paceSimSpeedText(paceSimSpeed);
+  const d = paceSimData(paceSimSpeed);
+  if (!d.weeklyMinutes || !d.paceOnlyDate) {
+    out.innerHTML = '<p class="psim-note">최근 2주 학습 기록이 없어 페이스를 계산할 수 없어요. 공부 기록을 남기면 자동으로 업데이트돼요.</p>';
+    return;
+  }
+  const base = paceSimData(PACE_SPEED);
+  const md = ds => ds ? (parseISO(ds).getMonth() + 1) + '/' + parseISO(ds).getDate() : '—';
+  const deltaTxt = n => n == null ? '' : (n > 0 ? n + '일 빨라요' : (n < 0 ? Math.abs(n) + '일 늦어요' : '차이 없어요'));
+  const hrs = m => (m / 60).toFixed(1) + 'h';
+  const diff1 = d.paceOnlyDate && base.paceOnlyDate ? diffDays(d.paceOnlyDate, base.paceOnlyDate) : null;
+  const diffR2 = d.r2EndDate && base.r2EndDate ? diffDays(d.r2EndDate, base.r2EndDate) : null;
+  let html = '';
+  html += '<div class="psim-line"><span class="lb">남은 1회독 분량 (강의 시간)</span><span class="vl">' + hrs(d.remainFast) + '</span></div>';
+  html += '<div class="psim-line"><span class="lb">1회독 완강 · 내 페이스</span>' +
+    (diff1 != null && Math.abs(diff1) > 0 ? '<span class="dt">' + deltaTxt(diff1) + '</span>' : '') +
+    '<span class="vl">' + md(d.paceOnlyDate) + '</span></div>';
+  html += '<div class="psim-line"><span class="lb">1회독 완강 · 업로드 포함</span>' +
+    (d.uploadBound ? '<span class="dt muted">업로드 일정 먼저</span>' : '') +
+    '<span class="vl">' + md(d.firstPassDate) + '</span></div>';
+  html += '<div class="psim-line"><span class="lb">2회독 완료 예상</span>' +
+    (diffR2 != null && Math.abs(diffR2) > 0 ? '<span class="dt">' + deltaTxt(diffR2) + '</span>' : '') +
+    '<span class="vl">' + md(d.r2EndDate) + '</span></div>';
+  if (d.r2BufferDays != null) {
+    html += '<div class="psim-line"><span class="lb">마지막 한 달(D-30) 전 여유</span><span class="vl">' +
+      (d.r2BufferDays >= 0 ? d.r2BufferDays + '일' : Math.abs(d.r2BufferDays) + '일 부족') + '</span></div>';
+  }
+  out.innerHTML = html;
+}
+function renderPaceSim() {
+  const body = $('paceSimBody');
+  if (!body) return;
+  const f = paceForecast();
+  if ($('paceSimDday')) $('paceSimDday').textContent = 'D-' + Math.max(0, f.dday);
+  const d = paceSimData(paceSimSpeed);
+  const bal = paceSimBalance();
+  const fmtH = m => { const h = Math.floor(m / 60), r = Math.round(m % 60); return r ? h + 'h ' + r + 'm' : h + 'h'; };
+  let html = '';
+  if (d.weeklyMinutes > 0) {
+    html += '<div class="psim-hero"><div class="psim-big">' + Math.round(d.projectedMin / 60).toLocaleString('ko-KR') + '시간</div>' +
+      '<div class="psim-sub">시험일까지 D-' + d.dday + ' · 지금까지 ' + fmtH(d.totalMin) + ' + 주 ' + fmtH(d.weeklyMinutes) +
+      ' 페이스(하루 약 ' + (d.weeklyMinutes / 7 / 60).toFixed(1) + '시간)</div></div>';
+  } else {
+    html += '<div class="psim-hero"><div class="psim-big">—</div><div class="psim-sub">최근 2주 학습 기록이 없어 예측을 계산할 수 없어요.</div></div>';
+  }
+  const balSum = bal.reduce((a, x) => a + x.actualPct, 0);
+  if (balSum > 0) {
+    html += '<div class="psim-sec"><div class="psim-sec-h"><span>과목 밸런스</span>' +
+      '<span class="psim-sec-note">최근 2주 실제 비중 vs 남은 1회독 비중</span></div>' +
+      '<div class="psim-bal-bar" role="img" aria-label="최근 2주 과목별 학습 비중">' +
+      bal.map(x => '<i style="width:' + x.actualPct.toFixed(1) + '%;background:' + x.color + '"></i>').join('') + '</div>' +
+      '<div class="psim-bal-rows">' + bal.map(x => {
+        const a = Math.round(x.delta);
+        const dl = (a >= 0 ? '+' : '−') + Math.abs(a);
+        const lbl = x.status === 'ok' ? '균형' : (x.status === 'over' ? dl + '%p 많음' : dl + '%p 적음');
+        return '<div class="psim-bal-row"><span class="dot" style="background:' + x.color + '"></span>' +
+          '<span class="nm">' + escapeHtml(x.name) + '</span>' +
+          '<span class="pc">' + Math.round(x.actualPct) + '%</span>' +
+          '<span class="tg">목표 ' + Math.round(x.targetPct) + '%</span>' +
+          '<span class="psim-delta ' + x.status + '">' + lbl + '</span></div>';
+      }).join('') + '</div></div>';
+  }
+  html += '<div class="psim-sec"><div class="psim-slider-head"><span class="psim-sec-h" style="margin:0">배속 시뮬레이터</span>' +
+    '<span class="psim-speed" id="paceSimSpeedLabel">' + paceSimSpeedText(paceSimSpeed) + '</span></div>' +
+    '<input type="range" class="psim-slider" id="paceSimSlider" min="' + PACE_SIM_MIN + '" max="' + PACE_SIM_MAX +
+    '" step="0.1" value="' + paceSimSpeed.toFixed(1) + '" aria-label="재생 배속 시뮬레이터">' +
+    '<div class="psim-slider-ticks"><span>1.2x 여유</span><span>1.5x 기본</span><span>2.0x 빠르게</span></div>' +
+    '<div class="psim-out" id="paceSimOut"></div>' +
+    '<p class="psim-note">1회독 완강일은 업로드 일정보다 빠를 수 없어요. 2회독은 1회독과 같은 분량을 같은 페이스로 다시 본다고 가정했어요.</p></div>';
+  body.innerHTML = html;
+  renderPaceSimOut();
 }
 
 function renderHome() {
@@ -11469,59 +11795,44 @@ function renderReviewFirst() {
   const st = reviewFirstStats();
   const goalMet = st.remainingMinutes === 0 || st.due.length === 0;
   card.classList.toggle('done', goalMet);
-  badge.className = 'rf-badge' + (goalMet ? ' ok' : '');
+  /* 눈덩이 방지: 오늘 화면에는 오늘 사람이 실제로 소화할 수 있는 몫(최대 3건 · 약 100분)만 보여준다. */
+  const share = todayReviewShare(st);
+  const todayList = share.items;
+  badge.className = 'rf-badge' + (goalMet ? ' ok' : ' calm');
   badge.textContent = (!st.due.length && !st.doneToday) ? '복습 없음'
-    : (goalMet ? '목표 완료' : ('복습 ' + st.remainingMinutes + '분 먼저'));
+    : (goalMet ? '오늘 몫 완료' : ('오늘 딱 ' + todayList.length + '건만 · 약 ' + share.minutes + '분'));
   const pct = st.due.length === 0 ? 100 : Math.min(100, Math.round(st.doneMinutes / st.goalMinutes * 100));
   const isSunday = parseISO(TODAY).getDay() === 0;
   let html = periodNowHtml(TODAY) +
-    '<div class="rf-stats" style="margin-bottom:2px">' +
-    '<span>오늘 완료 <b>' + st.doneMinutes + ' / ' + st.goalMinutes + '분</b></span>' +
-    (st.overdue.length ? '<span>밀림 <b>' + st.overdue.length + '건</b>' +
-      (st.maxOverdue ? ' (최대 ' + st.maxOverdue + '일)' : '') + '</span>' : '') +
-    (st.urgentCount ? '<span class="urg-stat">긴급 <b>' + st.urgentCount + '건</b></span>' : '') +
-    (st.warnCount ? '<span class="warn-stat">주의 <b>' + st.warnCount + '건</b></span>' : '') +
-    (st.dueToday.length ? '<span>오늘 예정 <b>' + st.dueToday.length + '건</b></span>' : '') +
-    '</div>' +
     '<div class="rf-progress"><i class="' + (goalMet ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>';
   if (!st.due.length && !st.doneToday) {
     html += '<div class="rf-done-msg">오늘 할 복습이 없어요. ' +
       (isSunday ? '자율로 쉬거나 진도를 봐도 돼요.' : '1교시부터 바로 진도 큐로 가도 돼요.') + '</div>';
   } else if (goalMet) {
-    html += '<div class="rf-done-msg">오늘 복습 목표를 채웠어요. ' +
-      (isSunday ? '자율 시간으로 넘어가세요.' : '2교시부터 진도 큐로 넘어가세요.') +
-      (st.due.length ? ' 남은 ' + st.due.length + '건 · ' + st.dueMinutes + '분은 아래에서 재배치할 수 있어요.' : '') + '</div>';
+    html += '<div class="rf-done-msg">오늘 복습 몫을 다 채웠어요. ' +
+      (isSunday ? '남은 시간은 자율로 쉬어도 좋아요.' : '2교시부터 진도 큐로 넘어가세요.') + '</div>';
   } else {
-    const showWithin = st.withinGoal.slice(0, 2);
-    html += '<div>' + showWithin.map(r => reviewItemHtml(r, true)).join('') + '</div>';
-    if (st.withinGoal.length > showWithin.length) {
-      html += '<details class="fold"><summary>오늘 복습 나머지 ' +
-        (st.withinGoal.length - showWithin.length) + '건은 접어뒀어요 · 지금은 위 2건만</summary><div>' +
-        st.withinGoal.slice(2).map(r => reviewItemHtml(r, true)).join('') + '</div></details>';
-    }
-    if (st.overGoal.length) {
-      html += '<details class="fold"><summary>목표 넘음 · 내일 이후 ' + st.overGoal.length +
-        '건 · ' + st.overMinutes + '분</summary><div>' +
-        st.overGoal.slice(0, 5).map(r => reviewItemHtml(r, true)).join('') + '</div>' +
-        (st.overGoal.length > 5
-          ? '<p class="small muted">외 ' + (st.overGoal.length - 5) + '건 더 있어요.</p>' : '') +
-        '</details>';
-    }
+    html += '<div class="rf-calm">오늘은 이 ' + todayList.length + '건만 하면 돼요. <b>약 ' + share.minutes + '분</b>이면 충분해요.</div>' +
+      '<div>' + todayList.map(r => reviewItemHtml(r, true, true)).join('') + '</div>';
+  }
+  if (st.due.length > todayList.length || st.doneToday > 0) {
+    html += '<details class="fold rf-rest"><summary>나머지 복습은 이번 주에 나눠서 소화해요</summary>' +
+      '<p class="rf-gentle">오늘 몫 외의 복습은 이번 주에 나눠서 조금씩 봐요. 한 번에 다 하지 않아도 괜찮아요.</p>' +
+      '<button type="button" class="btn block" data-action="go-review">복습·진도에서 이번 주 계획 보기 ›</button></details>';
   }
   html += '<details class="fold"><summary>교시 시간표 · 목표 시간 설정</summary>' +
-    periodTimetableHtml(TODAY) + reviewGoalPillsHtml() + '</details>' +
-    redistributeButtonHtml(st);
+    periodTimetableHtml(TODAY) + reviewGoalPillsHtml() + '</details>';
   body.innerHTML = html;
   if (hint) {
     if (!goalMet) {
       hint.className = 'queue-order';
       hint.textContent = isSunday
-        ? '순서: 자율 복습 ' + st.remainingMinutes + '분 먼저 보고 쉬어요.'
-        : '순서: 1교시 복습 ' + st.remainingMinutes + '분 먼저, 2교시부터 진도 큐.';
+        ? '오늘은 이 ' + todayList.length + '건만 하면 돼요. 나머지는 이번 주에 나눠서 해요.'
+        : '오늘 몫 ' + todayList.length + '건(약 ' + share.minutes + '분)만 먼저, 2교시부터 진도 큐.';
     } else if (st.doneToday > 0) {
       hint.className = 'queue-order ok';
-      hint.textContent = isSunday ? '복습 목표 완료 — 일요일은 자율로 쉬어요.'
-        : '복습 목표 완료 — 2교시부터 진도 큐로 가도 돼요.';
+      hint.textContent = isSunday ? '오늘 몫 완료 — 남은 시간은 자유롭게 쉬어요.'
+        : '오늘 몫 완료 — 2교시부터 진도 큐로 가도 돼요.';
     } else {
       hint.className = 'queue-order hidden';
       hint.textContent = '';
@@ -12121,6 +12432,7 @@ function renderProfileGrids() {
   }).join('');
   renderRecordsSummary();
   renderProfSubjects();
+  renderPaceSim();
 }
 
 /* ===== 과목별 스토리 하이라이트 시트 (2026-12-19) =====
@@ -12323,7 +12635,7 @@ function cleanScheduleTitle(title, subjectId) {
   const pick = parts.find(x => mine && x.includes('(' + mine + ')')) || parts[parts.length - 1];
   return pick.replace(/\s*\(/, ' (').trim();
 }
-function reviewItemHtml(r, compact) {
+function reviewItemHtml(r, compact, calm) {
   const sub = getSubject(r.subjectId);
   const overdue = r.status === 'pending' && r.nextReviewDate < TODAY;
   const dueToday = r.status === 'pending' && r.nextReviewDate === TODAY;
@@ -12343,7 +12655,8 @@ function reviewItemHtml(r, compact) {
     '<button type="button" class="rev-check' + (r.status === 'done' ? ' done' : '') + '" data-rev-toggle="' + escapeHtml(r.id) + '" aria-label="완료 토글">' + (r.status === 'done' ? '✓' : '') + '</button>' +
     '<div class="grow"><div class="bold" style="font-size:14px;' + (r.status === 'done' ? 'text-decoration:line-through;color:var(--faint)' : '') + '">' + escapeHtml(reviewDisplayTitle(r)) + '</div>' +
     '<div class="small muted">' + escapeHtml(sub.name) + (r.memo ? ' · ' + escapeHtml(r.memo) : '') + '</div>' +
-    '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + urgencyBadge + kindTag + dateTag + estTag + urgencyTag + '</div></div>' +
+    '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' +
+      (calm ? (kindTag + estTag) : (urgencyBadge + kindTag + dateTag + estTag + urgencyTag)) + '</div></div>' +
     (compact ? '' : '<div style="flex-shrink:0;text-align:right">' +
       (r.liteArchived ? '<button type="button" class="mini-btn" data-action="unarchive-review" data-rev-id="' + escapeHtml(r.id) + '">보관 해제</button>' : '') +
       (r.status === 'pending' && !r.liteArchived ? '<button type="button" class="mini-btn" data-rev-snooze="' + escapeHtml(r.id) + '">+3일</button>' : '') +
@@ -12354,13 +12667,14 @@ function renderReviewSummary() {
   const el = $('reviewSummary');
   if (!el) return;
   const st = reviewFirstStats();
+  const share = todayReviewShare(st);
   el.innerHTML =
     '<div class="rf-stats" style="margin:0">' +
-    '<span>오늘 완료 <b>' + st.doneMinutes + ' / ' + st.goalMinutes + '분</b></span>' +
-    (st.overdue.length ? '<span>밀림 <b>' + st.overdue.length + '건</b></span>' : '') +
-    (st.urgentCount ? '<span class="urg-stat">긴급 <b>' + st.urgentCount + '건</b></span>' : '') +
-    (st.warnCount ? '<span class="warn-stat">주의 <b>' + st.warnCount + '건</b></span>' : '') +
-    '</div>' + reviewGoalPillsHtml() + redistributeButtonHtml(st);
+    '<span>오늘 몫 <b>' + share.items.length + '건 · 약 ' + share.minutes + '분</b></span>' +
+    (st.doneToday ? '<span>오늘 완료 <b>' + st.doneMinutes + '분</b></span>' : '') +
+    '</div>' +
+    '<p class="rf-gentle" style="margin:6px 0 0">오늘 몫 외의 복습은 이번 주에 나눠서 소화하면 돼요. 조급해하지 않아도 괜찮아요.</p>' +
+    reviewGoalPillsHtml() + redistributeButtonHtml(st);
 }
 function renderReview() {
   renderCatchup();
@@ -12378,14 +12692,15 @@ function renderReview() {
   html += todayReviews.length
     ? todayReviews.slice(0, 2).map(r => reviewItemHtml(r, false)).join('') +
       (todayReviews.length > 2
-        ? '<details class="fold"><summary>오늘 복습 나머지 ' + (todayReviews.length - 2) +
+        ? '<details class="fold"><summary>오늘 몫 나머지 ' + (todayReviews.length - 2) +
           '건은 접어뒀어요 · 지금은 위 2건만</summary><div>' +
           todayReviews.slice(2).map(r => reviewItemHtml(r, false)).join('') + '</div></details>'
         : '')
     : '<p class="empty">오늘 몫 복습이 없어요.</p>';
   if (st.overGoal.length) {
-    html += '<details class="fold"><summary>목표 넘는 밀린 복습 ' + st.overGoal.length +
-      '건 · ' + st.overMinutes + '분</summary><div>' +
+    html += '<details class="fold"><summary>이번 주에 나눠서 소화할 복습 (' + st.overGoal.length +
+      '건)</summary><div>' +
+      '<p class="rf-gentle">오늘 몫 외의 복습은 이번 주에 나눠서 조금씩 봐요. 서두르지 않아도 괜찮아요.</p>' +
       st.overGoal.map(r => reviewItemHtml(r, false)).join('') + '</div></details>';
   }
   /* ② 앞으로 예정 (날짜별 그룹, 접기 기본) */
@@ -13445,8 +13760,8 @@ function initEvents() {
       showToast('하루 복습 목표 시간을 ' + state.liteReviewDailyGoalMinutes + '분으로 정했어요.');
     } else if (a === 'redistribute-reviews') {
       const st = reviewFirstStats();
-      if (!st.excess) { showToast('재배치할 밀린 복습이 없어요.'); return; }
-      askConfirm('목표 시간을 넘는 복습 ' + st.excess + '건 · ' + st.overMinutes + '분을 내일부터 하루 ' + st.goalMinutes +
+      if (!st.excess) { showToast('재배치할 남은 복습이 없어요.'); return; }
+      askConfirm('오늘 몫을 넘는 복습을 내일부터 하루 ' + st.goalMinutes +
         '분씩(일요일은 자율 · ' + Math.floor(st.goalMinutes / 2) + '분 이하) 나눠 배치할까요?').then(ok => {
         if (!ok) return;
         const res = redistributeOverdueReviews();
@@ -13719,7 +14034,7 @@ setInterval(() => { safeStep('periodTick', () => {
 /* 테스트·점검용 노출 */
 window.__lite = {
   get state() { return state; },
-  paceForecast, paceSubjectForecast, paceWeeklyMinutes, paceUploadFinish, renderPaceForecast, reviewUrgency, reviewUrgencyBadgeHtml,
+  paceForecast, paceSubjectForecast, paceWeeklyMinutes, paceUploadFinish, renderPaceForecast, paceSimData, paceSimBalance, renderPaceSim, renderPaceSimOut, paceSprintDays, reviewUrgency, reviewUrgencyBadgeHtml,
   subjectSheetHtml, subjectSheetStats, dmReviewPanelHtml, dmQuickReviewCheck, dmMsgVisibleAt, dmVisibleLog, openSubjectHighlightSheet: openHighlightSheet,
   addQueueItem, applyStudyQueueToYptDrafts, consumeStudyQueueForSubjects,
   detectCtaSubjectId, switchView, handleBottomNavTap, saveState, renderAll, snapshotLocalState, sanitizeStateForSnapshot, cleanupLegacyStorage, persistMainState,
@@ -13750,6 +14065,7 @@ window.__lite = {
   get dmScreen() { return dmScreen; },
   get currentDmThread() { return currentDmThread; },
   get view() { return view; },
+  get paceSimSpeed() { return paceSimSpeed; },
   get weeklyPane() { return weeklyPane; },
   get profTab() { return profTab; },
   get profDetail() { return profDetail; },
@@ -13785,6 +14101,12 @@ document.addEventListener('click', e => {
   if (shareBtn) { shareTodaySummary(); return; }
   const go = e.target.closest('[data-goto]');
   if (go) switchView(go.dataset.goto);
+});
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'paceSimSlider') {
+    paceSimSpeed = Number(e.target.value) || PACE_SPEED;
+    renderPaceSimOut();
+  }
 });
 </script>
 </body>
