@@ -2993,6 +2993,67 @@ html.dark .fold{border-top-color:rgba(235,235,245,.18)}
 .fold[open] summary::after,details.curr-all[open] summary::after{content:'▾';transform:rotate(180deg)}
 .home-due-fold{border-top:1px solid rgba(60,60,67,.16);min-height:48px;padding:10px 0 4px}
 html.dark .home-due-fold{border-top-color:rgba(235,235,245,.18)}
+
+/* ============================================================
+   v7.2 — weekly planner popup sheet (2026-12-20)
+   Weekly/monthly detail opens as a near-fullscreen popup instead of
+   being squeezed into the 760px records column. Other tabs keep 760px.
+   Columns keep a readable minimum width; narrow screens scroll sideways
+   inside the sheet instead of crushing text.
+   ============================================================ */
+#view-more .prof-detail:not(.hidden){
+  position:fixed;inset:0;z-index:55;width:auto;max-width:none;margin:0;transform:none;
+  display:block;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:rgba(20,24,22,.44);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  padding:calc(10px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom));
+}
+html.dark #view-more .prof-detail:not(.hidden){background:rgba(0,0,0,.62)}
+#weeklyPlannerPane .cal-toolbar,#weeklyPlannerPane .wp-sheet,#weeklyPlannerPane .wp-hint,
+#weeklyCalendarPane .cal-toolbar,#weeklyCalendarPane > .card{
+  width:min(1180px,100%);max-width:1180px;margin-left:auto;margin-right:auto;
+}
+#weeklyCalendarPane .cal-toolbar,#weeklyCalendarPane > .card{width:min(980px,100%);max-width:980px}
+#view-more .prof-detail .cal-toolbar{
+  position:sticky;top:0;z-index:3;margin-top:0;margin-bottom:10px;
+  padding:8px;border-radius:18px;background:var(--glass);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 8px 28px rgba(0,0,0,.16);
+}
+.prof-pop-close{
+  width:44px;height:44px;flex:0 0 auto;border-radius:999px;display:grid;place-items:center;
+  background:var(--card);color:var(--text);font-size:19px;font-weight:700;line-height:1;
+}
+.prof-pop-close:active{background:var(--fill)}
+#weeklyPlannerPane .wp-sheet{border-radius:22px;padding:18px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.20)}
+#weeklyPlannerPane .wp-hint{color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.35);padding:0 4px}
+#weeklyPlannerPane .wp-scroll{margin:0 -18px;padding:0 18px}
+#weeklyPlannerPane .wp-grid{
+  grid-template-columns:repeat(7,minmax(132px,1fr));
+  min-width:calc(7 * 132px);width:100%;
+}
+#weeklyPlannerPane .wp-col{min-width:0;padding:10px 9px 4px}
+#weeklyPlannerPane .wp-log{overflow:hidden;padding:9px 10px 10px 13px}
+#weeklyPlannerPane .wp-log .lh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:1px;min-width:0}
+#weeklyPlannerPane .wp-log .ls{white-space:nowrap;word-break:keep-all}
+#weeklyPlannerPane .wp-log .lt{margin-left:auto;white-space:nowrap}
+#weeklyPlannerPane .wp-log .lc{
+  font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;
+}
+#weeklyPlannerPane .wp-rem .rt{word-break:keep-all;overflow-wrap:break-word}
+#weeklyCalendarPane > .card{border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+@media(max-width:767px){
+  #view-more .prof-detail:not(.hidden){padding-left:6px;padding-right:6px}
+  #weeklyPlannerPane .wp-sheet{padding:14px 12px 12px;border-radius:18px}
+  #weeklyPlannerPane .wp-scroll{margin:0 -12px;padding:0 12px}
+  #weeklyPlannerPane .wp-head{flex-wrap:wrap}
+  #weeklyPlannerPane .wp-head .cnt{margin-left:auto}
+}
+@media(min-width:768px){
+  #view-more .prof-detail:not(.hidden){
+    padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+  }
+}
 </style>
 </head>
 <body>
@@ -3253,6 +3314,7 @@ html.dark .home-due-fold{border-top-color:rgba(235,235,245,.18)}
     <div class="cal-tb-right">
       <button type="button" class="cal-rem-pill" data-action="toggle-week-reminders" id="btnWeekReminders" aria-pressed="false"><span class="ic" aria-hidden="true">🔔</span><span class="lbl">미리알림</span></button>
       <button type="button" class="cal-save-pill" data-action="capture-weekly"><span class="lbl">이미지 저장</span></button>
+      <button type="button" class="prof-pop-close" data-action="prof-back" aria-label="주간 플래너 닫기">✕</button>
     </div>
   </div>
   <div class="wp-sheet">
@@ -3277,6 +3339,7 @@ html.dark .home-due-fold{border-top-color:rgba(235,235,245,.18)}
     </div>
     <div class="cal-tb-right">
       <button type="button" class="cal-today-pill" data-action="cal-today">오늘</button>
+      <button type="button" class="prof-pop-close" data-action="prof-back" aria-label="월간 캘린더 닫기">✕</button>
     </div>
   </div>
   <div class="card">
@@ -9637,6 +9700,38 @@ function setWeeklyPane(pane, opts) {
   else if (opts && opts.detail === null) profDetail = null;
   renderProfileGrids();
 }
+/* v7.2 weekly/monthly popup: backdrop tap and swipe-down close.
+   Swipe only counts when it starts on the toolbar or the dimmed
+   backdrop, so sideways scrolling of the 7 columns is untouched. */
+(function installProfPopupClose() {
+  ['weeklyPlannerPane', 'weeklyCalendarPane'].forEach(id => {
+    const pane = document.getElementById(id);
+    if (!pane || pane._popCloseInstalled) return;
+    pane._popCloseInstalled = true;
+    const close = () => {
+      navBack(() => { profDetail = null; renderProfileGrids(); });
+      try { window.scrollTo(0, 0); } catch (e) {}
+    };
+    pane.addEventListener('click', e => { if (e.target === pane) close(); });
+    let startY = null, startX = null;
+    pane.addEventListener('touchstart', e => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      const onBar = e.target.closest && e.target.closest('.cal-toolbar');
+      if (e.target === pane || onBar) { startY = t.clientY; startX = t.clientX; }
+      else { startY = null; startX = null; }
+    }, { passive: true });
+    pane.addEventListener('touchend', e => {
+      if (startY == null) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      const dy = t ? t.clientY - startY : 0;
+      const dx = t ? Math.abs(t.clientX - startX) : 0;
+      startY = null; startX = null;
+      if (dy > 90 && dy > dx * 1.5) close();
+    }, { passive: true });
+  });
+})();
+
 function openProfDetail(type, key) {
   profTab = type;
   weeklyPane = type === 'monthly' ? 'calendar' : 'planner';
@@ -12609,18 +12704,27 @@ function renderWeekly() {
 }
 /* 원본 wrapCanvasText / drawRoundRect 그대로 */
 function wrapCanvasText(ctx, text, maxWidth) {
-  const chars = String(text || '').split('');
+  /* word-aware wrap: break at spaces first, only split a word that
+     is itself wider than the column (keeps Korean phrases readable) */
+  const words = String(text || '').split(/\s+/).filter(Boolean);
   const lines = [];
   let line = '';
-  for (let i = 0; i < chars.length; i++) {
-    const test = line + chars[i];
-    if (ctx.measureText(test).width > maxWidth && line.length > 0) {
-      lines.push(line);
-      line = chars[i];
-    } else {
-      line = test;
+  const pushLongWord = word => {
+    let rest = word;
+    while (ctx.measureText(rest).width > maxWidth && rest.length > 1) {
+      let cut = rest.length - 1;
+      while (cut > 1 && ctx.measureText(rest.slice(0, cut)).width > maxWidth) cut--;
+      lines.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
     }
-  }
+    return rest;
+  };
+  words.forEach(word => {
+    const test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width <= maxWidth) { line = test; return; }
+    if (line) { lines.push(line); line = ''; }
+    line = ctx.measureText(word).width > maxWidth ? pushLongWord(word) : word;
+  });
   if (line) lines.push(line);
   return lines.length ? lines : [''];
 }
@@ -12663,10 +12767,17 @@ function captureWeeklyCalendar() {
     }
     if (remBlocks.length > 0) yCursor += 10;
     const logBlocks = day.logs.map(log => {
+      const sub = getSubject(log.subjectId);
+      mctx.font = '700 11px ' + FONT;
+      const nameW = mctx.measureText(sub.name).width;
+      mctx.font = '600 11px ' + FONT;
+      const durW = mctx.measureText(formatShortTime(log.durationMinutes)).width;
+      const headerTwoLines = nameW + durW + 14 > INNER_W - 18;
+      const headerH = headerTwoLines ? 38 : 24;
       mctx.font = '600 12.5px ' + FONT;
-      const lines = wrapCanvasText(mctx, log.content, INNER_W - 16);
-      const h = 24 + lines.length * 17 + 8;
-      const b = { log, lines, y: yCursor, h };
+      const lines = wrapCanvasText(mctx, log.content, INNER_W - 20);
+      const h = headerH + lines.length * 17 + 8;
+      const b = { log, lines, y: yCursor, h, headerTwoLines, headerH };
       yCursor += h + 7;
       return b;
     });
@@ -12849,12 +12960,13 @@ function captureWeeklyCalendar() {
       const durText = formatShortTime(lb.log.durationMinutes);
       ctx.font = '600 11px ' + FONT;
       const durW = ctx.measureText(durText).width;
-      ctx.fillText(durText, bx + bw - 8 - durW, by + 7);
+      if (lb.headerTwoLines) ctx.fillText(durText, bx + 10, by + 21);
+      else ctx.fillText(durText, bx + bw - 8 - durW, by + 7);
 
       ctx.fillStyle = C_INK;
       ctx.font = '600 12.5px ' + FONT;
       lb.lines.forEach((ln, li) => {
-        ctx.fillText(ln, bx + 10, by + 24 + li * 17);
+        ctx.fillText(ln, bx + 10, by + (lb.headerH || 24) + li * 17);
       });
     });
 
