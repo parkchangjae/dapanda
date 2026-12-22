@@ -8002,8 +8002,14 @@ function isLecture(r) { return !r.isSpaced && (r.memo && r.memo.indexOf('학원 
          원가 https://ecpa.hackers.com/lecture/50154 (강경태 객관식, 전체 60강)
    2026-12-15 확인 기준 업로드분까지 내장. 새 강의가 올라오면 모니터링 자동화가
    lectures 배열 뒤에 { no, title, date, minutes } 항목을 추가하고 updated를 바꾼다.
-   중급회계·재정학·상법은 커리큘럼 링크가 생기면 같은 형식으로 과목을 추가한다. */
+   중급회계·재정학·상법은 커리큘럼 링크가 생기면 같은 형식으로 과목을 추가한다.
+   중급회계 정윤돈 객관식(전체 80강): 2026-12-22 개강분 1~3강 내장 · 강좌 링크는 아직 없음. */
 const CURRICULUM = {
+  fin: { total: 80, updated: '2026-12-22', source: null, lectures: [
+      { no: 1, title: 'OT + 2장 재고자산 - 최초측정 (키핸드북 p.90)', date: '2026-12-22', minutes: 68 },
+      { no: 2, title: '2장 재고자산 - 재고자산 조정 (키핸드북 p.97)', date: '2026-12-22', minutes: 54 },
+      { no: 3, title: '2장 재고자산 - 기출유형정리 2번 (문제집 p.65)', date: '2026-12-22', minutes: 48 }
+  ] },
   tax: { total: 90, updated: '2026-12-21', source: 'https://ecpa.hackers.com/lecture/49963', lectures: [
       { no: 1, title: 'OT + 부가가치세법 (마스터 p.8)', date: '2026-11-30', minutes: 54 },
       { no: 2, title: '신탁 관련 납세의무 (마스터 p.10)', date: '2026-11-30', minutes: 67 },
