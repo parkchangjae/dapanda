@@ -8000,12 +8000,15 @@ function isLecture(r) { return !r.isSpaced && (r.memo && r.memo.indexOf('학원 
 /* ===== 해커스 커리큘럼 (파일 내장 · 자동 모니터링이 이 블록만 갱신) =====
    출처: 세법 https://ecpa.hackers.com/lecture/49963 (이훈엽 객관식, 전체 90강)
          원가 https://ecpa.hackers.com/lecture/50154 (강경태 객관식, 전체 60강)
+         상법 https://ecpa.hackers.com/lecture/49802 (하영태 기본, 전체 34강)
+         재무회계 https://ecpa.hackers.com/lecture/50313 ([세무사 객관식] 정윤돈_중급회계 (2026년 12월),
+         학습기간 90일(80강) / 1.5배수 · 교재 해커스 IFRS 정윤돈 객관식 재무회계 9판 · 키 핸드북 5판)
    2026-12-15 확인 기준 업로드분까지 내장. 새 강의가 올라오면 모니터링 자동화가
    lectures 배열 뒤에 { no, title, date, minutes } 항목을 추가하고 updated를 바꾼다.
-   중급회계·재정학·상법은 커리큘럼 링크가 생기면 같은 형식으로 과목을 추가한다.
-   중급회계 정윤돈 객관식(전체 80강): 2026-12-22 개강분 1~3강 내장 · 강좌 링크는 아직 없음. */
+   재무회계 정윤돈 객관식(전체 80강): 2026-12-22 개강분 1~3강 내장 · 50313 강좌 링크 확인(2026-12-23).
+   재정학·상법 객관식은 커리큘럼 링크가 생기면 같은 형식으로 과목을 추가한다. */
 const CURRICULUM = {
-  fin: { total: 80, updated: '2026-12-22', source: null, lectures: [
+  fin: { total: 80, updated: '2026-12-22', source: 'https://ecpa.hackers.com/lecture/50313', lectures: [
       { no: 1, title: 'OT + 2장 재고자산 - 최초측정 (키핸드북 p.90)', date: '2026-12-22', minutes: 68 },
       { no: 2, title: '2장 재고자산 - 재고자산 조정 (키핸드북 p.97)', date: '2026-12-22', minutes: 54 },
       { no: 3, title: '2장 재고자산 - 기출유형정리 2번 (문제집 p.65)', date: '2026-12-22', minutes: 48 }
